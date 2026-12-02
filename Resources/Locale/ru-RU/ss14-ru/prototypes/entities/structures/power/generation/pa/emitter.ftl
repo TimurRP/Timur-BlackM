@@ -1,0 +1,15 @@
+ent-ParticleAcceleratorEmitterPort = правый сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним.
+ent-ParticleAcceleratorEmitterFore = центральный сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним.
+ent-ParticleAcceleratorEmitterStarboard = левый сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним.
+ent-ParticleAcceleratorEmitterPortUnfinished = правый сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним. Выглядит незаконченным.
+    .suffix = Незаконченный, Правый
+ent-ParticleAcceleratorEmitterForeUnfinished = центральный сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним. Выглядит незаконченным.
+    .suffix = Незаконченный, Центральный
+ent-ParticleAcceleratorEmitterStarboardUnfinished = левый сдерживающий излучатель УЧ
+    .desc = Запускает Альфа-частицы, не стоит стоять перед ним. Выглядит незаконченным.
+    .suffix = Незаконченный, Левый
