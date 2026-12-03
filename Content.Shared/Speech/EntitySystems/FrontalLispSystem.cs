@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Content.Shared.Speech.Components;
+using Robust.Shared.Random;
 
 namespace Content.Shared.Speech.EntitySystems;
 
@@ -11,7 +12,19 @@ public sealed partial class FrontalLispSystem : RelayAccentSystem<FrontalLispCom
     private static readonly Regex RegexUpperEcks = new("[E]+[Xx]+[Cc]*|[X]+");
     private static readonly Regex RegexLowerEcks = new("[e]+[x]+[c]*|[x]+");
     // @formatter:on
-
+    // BlackM Tweak Start: Locale
+    private static readonly Regex _regexLowerC = new Regex("с");// для "с" на "ш"/"с"
+    private static readonly Regex _regexUpperC = new Regex("С");// для "С" на "Ш"/"С"
+    private static readonly Regex _regexLowerCh = new Regex("ч");// для "ч" на "ш"/"ч"
+    private static readonly Regex _regexUpperCh = new Regex("Ч");// для "Ч" на "Ш"/"Ч"
+    private static readonly Regex _regexLowerTs = new Regex("ц");// для "ц" на "ч"/"ц"
+    private static readonly Regex _regexUpperTs = new Regex("Ц");// для "Ц" на "Ч"/"Ц"
+    private static readonly Regex _regexLowerT = new Regex(@"\B[т](?![АЕЁИОУЫЭЮЯаеёиоуыэюя])");
+    private static readonly Regex _regexUpperT = new Regex(@"\B[Т](?![АЕЁИОУЫЭЮЯаеёиоуыэюя])");
+    private static readonly Regex _regexLowerZ = new Regex("з");// для "з" на "ж"/"з"
+    private static readonly Regex _regexUpperZ = new Regex("З");// для "З" на "Ж"/"З"
+    // BlackM Tweak End
+    [Dependency] private IRobustRandom _random = default!; // BlackM Tweak: Locale
     public override string Accentuate(string message, Entity<FrontalLispComponent>? ent = null)
     {
         // handles ts, sc(i|e|y), c(i|e|y), ps, st(io(u|n)), ch(i|e), z, s
@@ -20,6 +33,20 @@ public sealed partial class FrontalLispSystem : RelayAccentSystem<FrontalLispCom
         // handles ex(c), x
         message = RegexUpperEcks.Replace(message, "EKTH");
         message = RegexLowerEcks.Replace(message, "ekth");
+
+        // BlackM Tweak Start: Locale
+        message = _regexLowerC.Replace(message, _random.Prob(0.90f) ? "ш" : "с");
+        message = _regexUpperC.Replace(message, _random.Prob(0.90f) ? "Ш" : "С");
+        message = _regexLowerCh.Replace(message, _random.Prob(0.90f) ? "ш" : "ч");
+        message = _regexUpperCh.Replace(message, _random.Prob(0.90f) ? "Ш" : "Ч");
+        message = _regexLowerTs.Replace(message, _random.Prob(0.90f) ? "ч" : "ц");
+        message = _regexUpperTs.Replace(message, _random.Prob(0.90f) ? "Ч" : "Ц");
+        message = _regexLowerT.Replace(message, _random.Prob(0.90f) ? "ч" : "т");
+        message = _regexUpperT.Replace(message, _random.Prob(0.90f) ? "Ч" : "Т");
+        message = _regexLowerZ.Replace(message, _random.Prob(0.90f) ? "ж" : "з");
+        message = _regexUpperZ.Replace(message, _random.Prob(0.90f) ? "Ж" : "З");
+        // BlackM Tweak End
+
         return message;
     }
 }
