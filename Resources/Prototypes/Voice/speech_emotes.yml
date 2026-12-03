@@ -25,6 +25,17 @@
     - yells
     - yelled
     - yelling
+    # BlackM Tweak Start: Locale: Locale
+    - кричит
+    - кричит.
+    - кричит!
+    - орёт
+    - орёт.
+    - орёт!
+    - визжит
+    - визжит.
+    - визжит!
+    # BlackM Tweak End
 
 - type: emote
   id: Laugh
@@ -54,6 +65,15 @@
     - chortle
     - chortles
     - chortling
+    # BlackM Tweak Start: Locale
+    - смеется
+    - смеётся
+    - хохочет
+    - хихикает
+    - хихикнул
+    - хихикнула
+    - ржёт
+    # BlackM Tweak End
 
 - type: emote
   id: Honk
@@ -72,6 +92,9 @@
     - honks
     - honked
     - honking
+    # BlackM Tweak Start: Locale
+    - хонк
+    # BlackM Tweak End
 
 - type: emote
   id: Sigh
@@ -89,6 +112,11 @@
     - sigh
     - sighs
     - sighed
+    # BlackM Tweak Start: Locale
+    - вздыхает
+    - вздохнул
+    - вздохнула
+    # BlackM Tweak End
 
 - type: emote
   id: Whistle
@@ -106,6 +134,11 @@
     - whistle
     - whistles
     - whistleblowing
+    # BlackM Tweak Start: Locale
+    - свистит
+    - свистнул
+    - свистнула
+    # BlackM Tweak End
 
 - type: emote
   id: Crying
@@ -126,6 +159,10 @@
     - sob
     - sobs
     - sobbing
+    # BlackM Tweak Start: Locale
+    - плачет
+    - рыдает
+    # BlackM Tweak End
 
 - type: emote
   id: Squish
@@ -144,6 +181,11 @@
     - squish
     - squishing
     - squishes
+    # BlackM Tweak Start: Locale
+    - хлюпает
+    - хлюпнул
+    - хлюпнула
+    # BlackM Tweak End
 
 - type: emote
   id: Chitter
@@ -162,6 +204,11 @@
    - chitter
    - chitters
    - chittered
+   # BlackM Tweak Start: Locale
+   - стрекочет
+   - застрекотал
+   - застрекотала
+   # BlackM Tweak End
 
 - type: emote
   id: Squeak
@@ -180,6 +227,11 @@
    - squeak
    - squeaks
    - squeaked
+   # BlackM Tweak Start: Locale
+   - пищит
+   - пискнул
+   - пискнула
+   # BlackM Tweak End
 
 - type: emote
   id: Click
@@ -197,6 +249,11 @@
   chatTriggers:
    - click
    - clicks
+   # BlackM Tweak Start: Locale
+   - клацает
+   - клацнул
+   - клацнула
+   # BlackM Tweak End
 
 - type: emote
   id: Hiss
@@ -216,6 +273,18 @@
   - hisses
   - hissed
   - hissing
+  # BlackM Tweak Start: Locale
+  - шипит
+  - шипят
+  - зашипел
+  - зашипела
+  - зашипело
+  - зашипели
+  - прошипел
+  - прошипела
+  - прошипело
+  - прошипели
+  # BlackM Tweak End
 
 # Vulpkanin
 - type: emote
@@ -235,6 +304,11 @@
   - barks
   - barked
   - barking
+  # BlackM Tweak Start: Locale
+  - лает
+  - залаял
+  - залаяла
+  # BlackM Tweak End
 
 - type: emote
   id: Snarl
@@ -253,6 +327,10 @@
   - snarls
   - snarled
   - snarling
+  # BlackM Tweak Start: Locale
+  - зарычал
+  - зарычала
+  # BlackM Tweak End
 
 - type: emote
   id: Whine
@@ -271,6 +349,11 @@
   - whines
   - whined
   - whining
+  # BlackM Tweak Start: Locale
+  - скулит
+  - заскулил
+  - заскулила
+  # BlackM Tweak End
 
 - type: emote
   id: Howl
@@ -289,6 +372,12 @@
   - howls
   - howling
   - howled
+# BlackM Tweak Start: Locale
+  - воет
+  - завывает
+  - завыл
+  - завыла
+# BlackM Tweak End
 
 - type: emote
   id: Growl
@@ -307,6 +396,9 @@
   - growls
   - growled
   - growling
+  # BlackM Tweak Start: Locale
+  - рычит
+  # BlackM Tweak End
 
 #vox
 - type: emote
@@ -327,6 +419,13 @@
   - caws
   - cawed
   - cawing
+  # BlackM Tweak Start: Locale
+  - каркает
+  - каркнул
+  - каркнула
+  - каркнуло
+  - каркнули
+  # BlackM Tweak End
 
 # hand emotes
 - type: emote
@@ -345,6 +444,12 @@
     - claps
     - clapping
     - clapped
+    # BlackM Tweak Start: Locale
+    - хлопает
+    - хлопает в ладоши
+    - апплодирует
+    - аплодирует
+    # BlackM Tweak End
 
 - type: emote
   id: ClapSingle
@@ -364,6 +469,14 @@
     - claps her hands together
     - claps his hands together
     - claps its hands together
+    # BlackM Tweak Start: Locale
+    - хлопнул
+    - хлопнула
+    - делает хлопок
+    - делает одиночный хлопок
+    - хлопнул в ладоши
+    - хлопнула в ладоши
+    # BlackM Tweak End
 
 - type: emote
   id: Snap
@@ -390,6 +503,20 @@
     - snaps its fingers
     - snapping fingers
     - snapped fingers
+    # BlackM Tweak Start: Locale
+    - щелкает
+    - щелкнул
+    - щелкнула
+    - щёлкает
+    - щёлкнул
+    - щёлкнула
+    - щелкает пальцами
+    - щелкнул пальцами
+    - щелкнула пальцами
+    - щёлкает пальцами
+    - щёлкнул пальцами
+    - щёлкнула пальцами
+    # BlackM Tweak End
 
 - type: emote
   id: Thump
@@ -415,6 +542,13 @@
     - thumps her tail
     - thumps his tail
     - thumps its tail
+    # BlackM Tweak Start: Locale
+    - стучит хвостом
+    - стукнул хвостом
+    - стукнула хвостом
+    - стукнул своим хвостом
+    - стукнула своим хвостом
+    # BlackM Tweak End
 
 - type: emote
   id: Salute
@@ -431,6 +565,12 @@
   chatTriggers:
     - salute
     - salutes
+    # BlackM Tweak Start: Locale
+    - салютует
+    - отдаёт честь
+    - отдал честь
+    - отдала честь
+    # BlackM Tweak End
 
 - type: emote
   id: Gasp
@@ -443,6 +583,14 @@
    - gasp
    - gasps
    - gasped
+   # BlackM Tweak Start: Locale
+   - задыхается
+   - не может вдохнуть
+   - ахает
+   - охает
+   - хватает ртом воздух
+   - вдыхает
+   # BlackM Tweak End
 
 - type: emote
   id: DefaultDeathgasp
@@ -454,6 +602,12 @@
   chatMessages: ["chat-emote-msg-deathgasp"]
   chatTriggers:
   - deathgasp
+  # BlackM Tweak Start: Locale
+  - издаёт предсмертный хрип
+  - хрипит
+  - умирает
+  - умер
+  # BlackM Tweak End
 
 - type: emote
   id: KoboldDeathgasp
@@ -490,6 +644,11 @@
     - buzz
     - buzzed
     - buzzes
+    # BlackM Tweak Start: Locale
+    - жужжит
+    - зажужжал
+    - зажужжала
+    # BlackM Tweak End
 
 - type: emote
   id: Weh
@@ -524,6 +683,11 @@
     - chirps
     - chirped
     - chirping
+    # BlackM Tweak Start: Locale
+    - чирикает
+    - чирикнул
+    - чирикнула
+    # BlackM Tweak End
 
 - type: emote
   id: Flap
@@ -559,6 +723,9 @@
    - flutters her wings
    - flutters their wings
    - flutters its wings
+   # BlackM Tweak Start: Locale
+   - махает крыльями
+   # BlackM Tweak End
 
 # Machine Emotes
 - type: emote
@@ -578,6 +745,9 @@
     - beeps
     - beeped
     - beeping
+    # BlackM Tweak Start: Locale
+    - бип
+    # BlackM Tweak End
 
 - type: emote
   id: Chime
@@ -596,6 +766,9 @@
     - chimes
     - chimed
     - chiming
+    # BlackM Tweak Start: Locale
+    - дзынь
+    # BlackM Tweak End
 
 - type: emote
   id: Buzz-Two
@@ -620,6 +793,14 @@
     - buzzes twice
     - buzzing twice
     - buzzed twice
+    # BlackM Tweak Start: Locale
+    - бипбуп
+    - бип буп
+    - бип-буп
+    - бипбип
+    - бип бип
+    - бип-бип
+    # BlackM Tweak End
 
 - type: emote
   id: Ping
@@ -638,3 +819,6 @@
     - pings
     - pinged
     - pinging
+    # BlackM Tweak Start: Locale
+    - пинг
+    # BlackM Tweak End

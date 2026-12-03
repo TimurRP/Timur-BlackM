@@ -10,8 +10,8 @@ namespace Content.Shared.Localizations
         [Dependency] private ILocalizationManager _loc = default!;
 
         // If you want to change your codebase's language, do it here.
-        private const string Culture = "ru-RU"; // black tweak: locale
-        private const string FallbackCulture = "en-US"; // black tweak: locale
+        private const string Culture = "ru-RU"; // BlackM Tweak: Locale
+        private const string FallbackCulture = "en-US"; // BlackM Tweak: Locale
 
         /// <summary>
         /// Custom format strings used for parsing and displaying minutes:seconds timespans.
@@ -27,12 +27,12 @@ namespace Content.Shared.Localizations
         public void Initialize()
         {
             var culture = new CultureInfo(Culture);
-            var fallbackCulture = new CultureInfo(FallbackCulture); // black tweak: locale
+            var fallbackCulture = new CultureInfo(FallbackCulture); // BlackM Tweak: Locale
 
             _loc.LoadCulture(culture);
-            _loc.LoadCulture(fallbackCulture); // black tweak: locale
-            _loc.SetFallbackCulture(fallbackCulture); // black tweak: locale
-            _loc.AddFunction(culture, "MANY", FormatMany); // black tweak: locale: To prevent problems in auto-generated locale files
+            _loc.LoadCulture(fallbackCulture); // BlackM Tweak: Locale
+            _loc.SetFallbackCulture(fallbackCulture); // BlackM Tweak: Locale
+            _loc.AddFunction(culture, "MANY", FormatMany); // BlackM Tweak: Locale: To prevent problems in auto-generated locale files
             _loc.AddFunction(culture, "PRESSURE", FormatPressure);
             _loc.AddFunction(culture, "POWERWATTS", FormatPowerWatts);
             _loc.AddFunction(culture, "POWERJOULES", FormatPowerJoules);
