@@ -20,7 +20,7 @@
   id: JanitorGear
   equipment:
     shoes: ClothingShoesGaloshes
-    id: JanitorPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
     belt: ClothingBeltJanitorFilled
   #storage:

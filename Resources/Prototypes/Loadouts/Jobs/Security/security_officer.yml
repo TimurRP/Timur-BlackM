@@ -139,7 +139,7 @@
 - type: loadout
   id: SecurityPDA
   equipment:
-    id: SecurityPDA
+    id: AccessCardHolderSec # BlackM
 
 - type: loadout
   id: SeniorOfficerPDA

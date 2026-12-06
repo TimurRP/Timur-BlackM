@@ -1,0 +1,45 @@
+- type: entity
+  parent: BaseMachinePowered
+  id: PassportCheckerTerminal
+  name: терминал проверки паспортов
+  description: Используй его чтобы находить ошибки в паспорте, лучше не совершать ошибки при проверки.
+  components:
+  - type: PassportChecker
+  - type: ItemSlots
+    slots:
+      passportChecker-slot:
+        name: passport-checker-slot
+        whitelist:
+          components:
+          - Passport
+        insertSound: /Audio/Machines/id_swipe.ogg
+        ejectSound: /Audio/Machines/id_swipe.ogg
+  - type: ActivatableUI
+    key: enum.PassportCheckerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.PassportCheckerUiKey.Key:
+        type: PassportCheckerBoundUserInterface
+  - type: Sprite
+    sprite: _BlackM/Structures/Machines/passport_checker.rsi
+    layers:
+    - state: icon
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+          - MachineMask
+        layer:
+          - MachineLayer
+  - type: Anchorable
+  - type: Transform
+    anchored: true
+  - type: Appearance
+  - type: WiresPanel
+  - type: ApcPowerReceiver
+    powerLoad: 100

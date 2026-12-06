@@ -32,7 +32,7 @@
   id: WardenGear
   equipment:
     eyes: ClothingEyesGlassesSecurity
-    id: WardenPDA
+    id: AccessCardHolderSecWarden # BlackM
     ears: ClothingHeadsetSecurity
     pocket1: WeaponPistolMk58
   storage:

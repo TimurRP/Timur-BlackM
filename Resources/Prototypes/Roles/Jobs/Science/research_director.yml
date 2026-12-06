@@ -31,7 +31,7 @@
 - type: startingGear
   id: ResearchDirectorGear
   equipment:
-    id: RnDPDA
+    id: AccessCardHolderRD # BlackM
     ears: ClothingHeadsetRD
   storage:
     back:

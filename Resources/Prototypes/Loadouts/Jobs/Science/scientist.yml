@@ -146,7 +146,7 @@
 - type: loadout
   id: ScientistPDA
   equipment:
-    id: SciencePDA
+    id: AccessCardHolder # BlackM
 
 - type: loadout
   id: SeniorResearcherPDA

@@ -21,7 +21,7 @@
   id: SalvageSpecialistGear
   equipment:
     jumpsuit: ClothingUniformJumpsuitSalvageSpecialist
-    id: SalvagePDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetCargo
   #storage:
     #back:

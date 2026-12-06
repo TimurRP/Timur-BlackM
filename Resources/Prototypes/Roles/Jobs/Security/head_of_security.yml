@@ -43,7 +43,7 @@
   id: HoSGear
   equipment:
     eyes: ClothingEyesGlassesSecurity
-    id: HoSPDA
+    id: AccessCardHolderHoS # BlackM
     ears: ClothingHeadsetAltSecurity
     pocket1: WeaponPistolMk58
   storage:

@@ -23,7 +23,7 @@
   id: ChefGear
   equipment:
     shoes: ClothingShoesChef
-    id: ChefPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
     belt: ClothingBeltChefFilled
   #storage:

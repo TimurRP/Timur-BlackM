@@ -39,7 +39,7 @@
     shoes: ClothingShoesBootsLaceup
     eyes: ClothingEyesGlassesCommand
     gloves: ClothingHandsGlovesCaptain
-    id: CaptainPDA
+    id: AccessCardHolderCaptain # BlackM
     ears: ClothingHeadsetAltCommand
   storage:
     back:

@@ -1,0 +1,91 @@
+- type: entity
+  id: BadgePrinter
+  name: принтер проверяющего
+  description: я говорил тебе, что такое безумие? Печатает ключи доступа и перепечатает бракованый паспорт.
+  parent: BaseMachinePowered
+  components:
+    - type: Sprite
+      sprite: _BlackM/Structures/Machines/badge_printer.rsi
+      layers:
+        - state: icon-off
+          map: ["enum.PowerDeviceVisualLayers.Powered"]
+    - type: BadgePrinter
+      cardSlotId: badge_printer_card_slot
+      maxBadgesPerPrint: 6
+      availableBadges:
+        - proto: BadgeSecurity
+          iconState: security 
+          department: badge-printer-department-security
+        - proto: BadgeWarden
+          iconState: security
+          department: badge-printer-department-security
+        - proto: BadgeEngineer
+          iconState: maintenance
+          department: badge-printer-department-engineering
+        - proto: BadgeSupply
+          iconState: supply
+          department: badge-printer-department-supply
+        - proto: BadgeScience
+          iconState: science
+          department: badge-printer-department-science
+        - proto: BadgeService
+          iconState: service
+          department: badge-printer-department-service
+        - proto: BadgeMedical
+          iconState: medical
+          department: badge-printer-department-medical
+        - proto: BadgeMaintenance
+          iconState: maintenance
+          department: badge-printer-department-maintenance
+          warning: badge-printer-warning-maintenance
+    - type: ItemSlots
+      slots:
+        badge_printer_card_slot:
+          name: badge-printer-card-slot
+          whitelist:
+            components:
+              - AccessCardHolder
+          insertSound: /Audio/Machines/id_swipe.ogg
+          ejectSound: /Audio/Machines/id_swipe.ogg
+        badge_printer_permit_slot:
+          name: badge-printer-permit-slot
+          whitelist:
+            components:
+              - BadgePrintPermit
+          insertSound: /Audio/Machines/id_swipe.ogg
+          ejectSound: /Audio/Machines/id_swipe.ogg
+        badge_printer_passport_slot:
+          name: badge-printer-passport-slot
+          whitelist:
+            components:
+              - Passport
+          insertSound: /Audio/Machines/id_swipe.ogg
+          ejectSound: /Audio/Machines/id_swipe.ogg
+    - type: AccessReader
+      access:
+        - [Security]
+    - type: ActivatableUI
+      key: enum.BadgePrinterUiKey.Key
+    - type: UserInterface
+      interfaces:
+        enum.BadgePrinterUiKey.Key:
+          type: BadgePrinterBoundUserInterface
+    - type: Physics
+      bodyType: Static
+    - type: Fixtures
+      fixtures:
+        fix1:
+          shape: !type:PhysShapeAabb
+            bounds: "-0.4,-0.4,0.4,0.4"
+          density: 190
+          mask:
+            - MachineMask
+          layer:
+            - MachineLayer
+    - type: Anchorable
+    - type: Transform
+      anchored: true
+    - type: Appearance
+    - type: WiresPanel
+    - type: ApcPowerReceiver
+      powerLoad: 100

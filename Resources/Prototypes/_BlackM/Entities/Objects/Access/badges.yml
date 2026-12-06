@@ -1,0 +1,473 @@
+- type: entity
+  id: AccessCardHolder
+  name: карта доступа
+  description: Специальная карта-держатель. Вмещает до 6 ключей доступа, которые дают различные уровни доступа. Осмотрите карту, чтобы увидеть вставленные ключи.
+  parent: BaseItem
+  components:
+    - type: AccessCardHolder
+      maxBadges: 6
+      badgeContainerId: badge_slots
+    - type: Access
+    - type: IdCard
+    - type: StationRecordKeyStorage
+    - type: Clothing
+      slots:
+        - idcard
+    - type: Tag
+      tags:
+        - WhitelistChameleon
+        - WhitelistChameleonIdCard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/access_card_holder.rsi
+      layers:
+        - state: icon
+    - type: Item
+      size: Small
+      storedRotation: -90
+    - type: ContainerContainer
+      containers:
+        badge_slots: !type:Container {}
+
+- type: entity
+  id: BaseBadge
+  abstract: true
+  parent: BaseItem
+  components:
+    - type: Badge
+    - type: Item
+      size: Tiny
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: maintenance
+
+- type: entity
+  id: BadgeSecurity
+  name: ключ безопасности Ковак
+  description: Фиолетовый ключ Ковак. Даёт доступ к зонам отдела контроля и подавления, оружейной и изолятору.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Security
+        - Detective
+        - Brig
+        - GenpopEnter
+        - GenpopLeave
+      examineColor: "#8727F5"
+      cardSpriteState: seconcard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: security
+
+- type: entity
+  id: BadgeMaintenance
+  name: ключ технического обслуживания
+  description: Серый ключ техников. Даёт доступ к техническим туннелям.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Maintenance
+      examineColor: "#8c8c32"
+      cardSpriteState: maintenance
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: maintenance
+
+- type: entity
+  id: BadgeSupply
+  name: ключ снабжения
+  description: Коричневый ключ снабженцев. Даёт доступ к карго, снабжению и утилизации.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Cargo
+        - Salvage
+      examineColor: "#a86432"
+      cardSpriteState: supplyoncard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: supply
+
+- type: entity
+  id: BadgeScience
+  name: ключ научного отдела
+  description: Оранжевый ключ учёных. Даёт доступ к лабораториям и исследовательским зонам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Research
+        - Robotics
+      examineColor: "#E8892B"
+      cardSpriteState: scienoncard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: science
+
+- type: entity
+  id: BadgeService
+  name: ключ сервисного отдела
+  description: Зеленый ключ сервисного персонала. Даёт доступ к сервисным зонам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Service
+        - Bar
+        - Kitchen
+        - Hydroponics
+        - Theatre
+        - Chapel
+        - Janitor
+      examineColor: "#c832a0"
+      cardSpriteState: engioncard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: service
+
+- type: entity
+  id: BadgeCaptain
+  name: ключ руководителя комплекса
+  description: Ключ руководителя комплекса. Даёт полный доступ к зонам станции.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Captain
+        - Service
+        - Bar
+        - Kitchen
+        - Hydroponics
+        - Theatre
+        - Chapel
+        - Cargo
+        - Salvage
+        - Maintenance
+        - Security
+        - Armory
+        - Brig
+        - Detective
+        - GenpopEnter
+        - GenpopLeave
+        - Research
+        - Robotics
+        - Quartermaster
+        - Command
+        - ChiefEngineer
+        - Engineering
+        - External
+        - ResearchDirector
+        - ChiefMedicalOfficer
+        - HeadOfSecurity
+        - Medical
+        - Chemistry
+        - Cryogenics
+        - Janitor
+
+      examineColor: "#e6c832"
+      cardSpriteState: captain
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: captain
+
+- type: entity
+  id: BadgeQuartermaster
+  name: ключ квартирмейстера
+  description: Ключ квартирмейстера. Полный доступ к зонам снабжения.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Quartermaster
+        - Cargo
+        - Salvage
+        - Command
+      examineColor: "#a86432"
+      cardSpriteState: supplychief
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: supplychief
+
+- type: entity
+  id: BadgeChiefEngineer
+  name: ключ главного инженера
+  description: Ключ главного инженера. Полный доступ к инженерным системам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - ChiefEngineer
+        - Engineering
+        - Maintenance
+        - External
+        - Atmospherics
+        - Command
+      examineColor: "#e6a032"
+      cardSpriteState: engineerchief
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: engineerchief
+  
+- type: entity
+  id: BadgeEngineer
+  name: ключ инженера
+  description: Ключ инженера. доступ к инженерным системам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Engineering
+        - Maintenance
+        - External
+        - Atmospherics
+      examineColor: "#FFC500"
+      cardSpriteState: maintenance
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: maintenance
+
+- type: entity
+  id: BadgeResearchDirector
+  name: ключ директора исследований
+  description: Ключ директора исследований. Полный доступ к научным зонам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - ResearchDirector
+        - Research
+        - Robotics
+        - Command
+      examineColor: "#b432e6"
+      cardSpriteState: sciencechief
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: sciencechief
+
+- type: entity
+  id: BadgeChiefMedicalOfficer
+  name: ключ главного врача
+  description: Ключ главного врача. Полный доступ к медицинским зонам.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - ChiefMedicalOfficer
+        - Medical
+        - Chemistry
+        - Cryogenics
+        - Command
+      examineColor: "#32c8e6"
+      cardSpriteState: medicalchief
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: medicalchief
+
+- type: entity
+  id: BadgeHeadOfSecurity
+  name: ключ начальника Ковак
+  description: Ключ начальника Ковак. Полный доступ к зонам отдела контроля и подавления.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - HeadOfSecurity
+        - Security
+        - Armory
+        - Brig
+        - Detective
+        - GenpopEnter
+        - GenpopLeave
+        - Command
+      examineColor: "#8727F5"
+      cardSpriteState: securityhos
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: securityhos
+
+- type: entity
+  id: BadgeWarden
+  name: ключ Изо.Сектора Ковак
+  description: Ключ оператора изо сектора Ковак. Полный доступ к зонам отдела контроля и подавления.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Security
+        - Armory
+        - Brig
+        - Detective
+        - GenpopEnter
+        - GenpopLeave
+      examineColor: "#8727F5"
+      cardSpriteState: seconcard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: security
+
+- type: entity
+  id: AccessCardHolderCaptain
+  name: карта доступа руководителя комплекса
+  description: Карта доступа руководителя комплекса. Открывает все зоны станции.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeCommand
+          - BadgeCaptain
+
+- type: entity
+  id: AccessCardHolderHecu
+  name: карта доступа для агентов
+  description: Карта доступа для агентов. Открывает все зоны станции.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeCommand
+          - BadgeCaptain
+
+- type: entity
+  id: AccessCardHolderQM
+  name: карта доступа квартирмейстера
+  description: Карта доступа квартирмейстера.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeQuartermaster
+
+- type: entity
+  id: AccessCardHolderCE
+  name: карта доступа главного инженера
+  description: Карта доступа главного инженера.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeChiefEngineer
+
+- type: entity
+  id: AccessCardHolderRD
+  name: карта доступа директора исследований
+  description: Карта доступа директора исследований.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeResearchDirector
+
+- type: entity
+  id: AccessCardHolderCMO
+  name: карта доступа главного врача
+  description: Карта доступа главного врача.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeChiefMedicalOfficer
+
+- type: entity
+  id: AccessCardHolderHoS
+  name: карта доступа начальника Ковак
+  description: Карта доступа начальника отдела контроля и подавления.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeHeadOfSecurity
+          - BadgeMaintenance
+
+- type: entity
+  id: AccessCardHolderSec
+  name: карта доступа Ковак
+  description: Карта доступа отдела контроля и подавления.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeSecurity
+          - BadgeMaintenance
+
+- type: entity
+  id: AccessCardHolderSecMed
+  name: карта доступа медик силового сектора
+  description: Карта доступа медика силового сектора Ковак.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeSecurity
+          - BadgeMedical
+          - BadgeMaintenance
+
+- type: entity
+  id: AccessCardHolderSecWarden
+  name: карта доступа Оператора Изо.Сектора
+  description: Карта доступа Изо.Сектора Ковак.
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeWarden
+          - BadgeMaintenance
+
+- type: entity
+  id: BadgeMedical
+  name: ключ медицинского отдела
+  description: Синий ключ медиков. Даёт доступ к медицинским зонам, медицинской,хирургии и моргу.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Medical
+        - Chemistry
+        - Cryogenics
+      examineColor: "#32c8e6"
+      cardSpriteState: medoncard
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: medical
+
+- type: entity
+  id: BadgeCommand
+  name: ключ командования
+  description: Синий ключ командования. Даёт доступ к мостику зонам командования.
+  parent: BaseBadge
+  components:
+    - type: Badge
+      accessTags:
+        - Command
+      examineColor: "#32c8e6"
+      cardSpriteState: command
+    - type: Sprite
+      sprite: _BlackM/Objects/Access/badges.rsi
+      layers:
+        - state: command

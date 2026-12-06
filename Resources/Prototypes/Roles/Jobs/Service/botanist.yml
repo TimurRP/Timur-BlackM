@@ -23,7 +23,7 @@
   id: BotanistGear
   equipment:
     shoes: ClothingShoesColorBrown
-    id: BotanistPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
     belt: ClothingBeltPlantFilled
   #storage:
