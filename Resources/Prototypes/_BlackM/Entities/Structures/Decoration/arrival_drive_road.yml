@@ -1,0 +1,162 @@
+- type: entity
+  id: BlackMDecorStreetlight
+  parent: BaseBlackMMapDecor
+  name: streetlight
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_streetlights.rsi
+    state: streetlight-on
+    offset: 0,0.5
+    drawdepth: Overdoors
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_streetlights.rsi
+    state: streetlight-on
+
+- type: entity
+  id: BlackMArrivalDriveStreetlight
+  parent: BlackMDecorStreetlight
+  categories: [ HideSpawnMenu ]
+  name: streetlight
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 6.5
+    energy: 1.8
+    softness: 1
+    color: "#FFC77A"
+    offset: 0, 1
+    castShadows: false
+
+- type: entity
+  id: BlackMDecorStreetlightBroken
+  parent: BaseBlackMMapDecor
+  name: broken streetlight
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_streetlights.rsi
+    state: streetlight-broken
+    offset: 0,0.5
+    drawdepth: Overdoors
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_streetlights.rsi
+    state: streetlight-broken
+
+- type: entity
+  id: BlackMDecorRoadRailCrossing
+  parent: BaseBlackMMapDecor
+  name: railway crossing sign
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_street_signs.rsi
+    state: railcrossing
+    offset: 0,0.25
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_street_signs.rsi
+    state: railcrossing
+
+- type: entity
+  id: BlackMDecorRoadSignCheckpoint
+  parent: BaseBlackMMapDecorSolid
+  name: checkpoint road sign
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_road_signs.rsi
+    state: traffic_2
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_road_signs.rsi
+    state: traffic_2
+
+- type: entity
+  id: BlackMDecorDesertYucca
+  parent: BaseBlackMMapDecor
+  name: desert yucca
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_desert_yuccas.rsi
+    state: joshua_1
+    drawdepth: Overdoors
+    offset: 0,0.5
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_desert_yuccas.rsi
+    state: joshua_1
+
+- type: entity
+  id: BlackMDecorDesertYuccaBranched
+  parent: BaseBlackMMapDecor
+  name: branching desert yucca
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_desert_yuccas.rsi
+    state: joshua_2
+    drawdepth: Overdoors
+    offset: 0,0.5
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_desert_yuccas.rsi
+    state: joshua_2
+
+- type: entity
+  id: BlackMDecorRockLedge
+  parent: BaseBlackMMapDecorSolid
+  name: rock ledge
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_rock_ledge.rsi
+    state: canyon_wall_short
+    drawdepth: WallTops
+    offset: 0.5,1.19
+    noRot: false
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_rock_ledge.rsi
+    state: canyon_wall_short
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PolygonShape
+          vertices:
+          - -2.5,-0.42
+          - 3.5,-0.42
+          - 3.5,0.42
+          - -2.5,0.42
+        density: 60
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+
+- type: entity
+  id: BlackMDecorRubbleSmall
+  parent: BaseBlackMMapDecor
+  name: concrete rubble
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: rubble_small
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: rubble_small
+
+- type: entity
+  id: BlackMDecorTire
+  parent: BaseBlackMMapDecor
+  name: old tire
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: tire
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: tire
+
+- type: entity
+  id: BlackMDecorBarrelTipped
+  parent: BaseBlackMMapDecor
+  name: tipped barrel
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: barrel_tipped
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/hl_map_scrap.rsi
+    state: barrel_tipped

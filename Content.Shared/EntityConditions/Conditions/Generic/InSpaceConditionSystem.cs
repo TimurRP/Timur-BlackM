@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.Environment; // BlackM
 using Robust.Shared.Prototypes;
 
 namespace Content.Shared.EntityConditions.Conditions.Generic;
@@ -9,7 +10,9 @@ public sealed partial class InSpaceConditionSystem : EntityConditionSystem<Trans
 {
     protected override void Condition(Entity<TransformComponent> entity, ref EntityConditionEvent<InSpaceCondition> args)
     {
-        args.Result = entity.Comp.GridUid == null;
+        // BlackM
+        args.Result = entity.Comp.GridUid == null
+            && (!TryComp<NoSpaceComponent>(entity.Comp.MapUid, out var noSpace) || !noSpace.NoSpaceAmbience);
     }
 }
 

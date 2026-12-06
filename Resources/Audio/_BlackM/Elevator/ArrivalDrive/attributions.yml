@@ -1,0 +1,10 @@
+- files: ["receive_1.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "by tgstation"
+  source: "https://github.com/tgstation/tgstation/blob/master/sound/items/radio/radio_receive.ogg"
+
+- files: ["static_1.ogg", "static_2.ogg", "static_3.ogg"]
+  license: "CC-BY-SA-3.0"
+  copyright: "tgstation"
+  source: "https://github.com/tgstation/tgstation/blob/master/sound/effects/hallucinations/radio_static.ogg"
+

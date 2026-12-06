@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.Environment; // BlackM
 using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.Mobs.Components;
@@ -105,6 +106,10 @@ public sealed partial class AtmosphereSystem
 
     private void HighPressureMovements(Entity<GridAtmosphereComponent> gridAtmosphere, TileAtmosphere tile)
     {
+        // BlackM
+        if (TryComp<NoSpaceComponent>(Transform(gridAtmosphere).MapUid, out var noSpace) && noSpace.SilenceWind)
+            return;
+
         // TODO ATMOS finish this
 
         // Don't play the space wind sound on tiles that are on fire...

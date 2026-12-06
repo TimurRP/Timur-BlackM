@@ -1,0 +1,51 @@
+- type: entity
+  id: BlackMArrivalDriveGMan
+  name: человек в костюме
+  description: Стоит у дороги под фонарём и смотрит прямо на вас. Кажется, он чего-то ждёт.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Events/GManWalker/gman_walker.rsi
+    state: gman_idle
+    drawdepth: Mobs
+    noRot: true
+
+
+- type: entity
+  id: BlackMArrivalDriveGuardFlashlight
+  name: охранник КПП
+  description: Сонный охранник с фонариком. Проверяет документы на въезде.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Mobs/arrival_guard.rsi
+    state: guard
+    drawdepth: Mobs
+    noRot: true
+  - type: PointLight
+    enabled: false
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 7
+    energy: 2.2
+    softness: 1
+    color: "#FFF2D0"
+  - type: DoAfter
+
+- type: entity
+  id: BlackMArrivalDriveGuardArmed
+  name: постовой КПП
+  description: Вооружённый охранник. Осматривает машины на въезде.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Mobs/arrival_guard.rsi
+    state: guard_armed
+    drawdepth: Mobs
+    noRot: true
+  - type: PointLight
+    radius: 2.2
+    energy: 0.7
+    softness: 1
+    color: "#FFE2A8"
+  - type: DoAfter
