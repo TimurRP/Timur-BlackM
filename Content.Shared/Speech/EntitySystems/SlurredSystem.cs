@@ -38,6 +38,12 @@ public sealed partial class SlurredSystem : RelayAccentSystem<SlurredAccentCompo
                     'a' => "ah",
                     'u' => "oo",
                     'c' => "k",
+                    // BlackM Tweak Start: Locale
+                    'о' => "а",
+                    'к' => "кх",
+                    'щ' => "шч",
+                    'ц' => "тс",
+                    // BlackM Tweak End
                     _ => $"{character}",
                 };
 

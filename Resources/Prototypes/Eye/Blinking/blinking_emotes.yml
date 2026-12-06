@@ -6,3 +6,11 @@
   chatTriggers:
   - blink
   - blinks
+  # BlackM Tweak Start: Locale
+  - моргает
+  - моргают
+  - моргнул
+  - моргнула
+  - моргнуло
+  - моргнули
+  # BlackM Tweak End
