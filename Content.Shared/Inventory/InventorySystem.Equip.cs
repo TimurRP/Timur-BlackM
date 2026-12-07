@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._BlackM.Headcrab; // BlackM
 using Content.Shared.Armor;
 using Content.Shared.Clothing.Components;
 using Content.Shared.DoAfter;
@@ -79,6 +80,9 @@ public abstract partial class InventorySystem
     private void OnUseSlot(UseSlotNetworkMessage ev, EntitySessionEventArgs eventArgs)
     {
         if (eventArgs.SenderSession.AttachedEntity is not { Valid: true } actor)
+            return;
+
+        if (HasComp<HeadcrabCapturedComponent>(actor)) // BlackM
             return;
 
         if (!TryComp(actor, out InventoryComponent? inventory) || !TryComp<HandsComponent>(actor, out var hands))

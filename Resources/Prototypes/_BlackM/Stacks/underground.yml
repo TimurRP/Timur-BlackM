@@ -1,0 +1,12 @@
+- type: stack
+  id: XenCrystalConcentrate
+  name: stack-xen-crystal-concentrate
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: crystal }
+  spawn: MaterialXenCrystalConcentrate1
+  maxCount: 30
+- type: stack
+  id: XenRedSample
+  name: stack-xen-red-sample
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: red_sample }
+  spawn: MaterialXenRedSample1
+  maxCount: 30

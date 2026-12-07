@@ -9,6 +9,7 @@ using Content.Client.UserInterface.Systems.Gameplay;
 using Content.Client.UserInterface.Systems.Inventory.Controls;
 using Content.Client.UserInterface.Systems.Inventory.Widgets;
 using Content.Client.UserInterface.Systems.Inventory.Windows;
+using Content.Shared._BlackM.Headcrab; // BlackM
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Hands.Components;
 using Content.Shared.Input;
@@ -395,6 +396,18 @@ public sealed partial class InventoryUIController : UIController, IOnStateEntere
     private void LoadSlots(EntityUid clientUid, InventorySlotsComponent clientInv)
     {
         UnloadSlots();
+        // BlackM
+        if (_entities.TryGetComponent<HeadcrabCapturedComponent>(clientUid, out var captured) &&
+            captured.LifeStage < ComponentLifeStage.Stopping)
+        {
+            if (_strippingWindow != null)
+            {
+                _strippingWindow.InventoryButtons.ClearButtons();
+                _strippingWindow.Close();
+            }
+            return;
+        }
+
         _playerUid = clientUid;
         _playerInventory = clientInv;
         foreach (var slotData in clientInv.SlotData.Values)

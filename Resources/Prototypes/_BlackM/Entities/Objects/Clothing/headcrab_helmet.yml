@@ -1,0 +1,20 @@
+- type: entity
+  parent: ClothingHeadBase
+  id: ClothingHeadHeadcrab
+  name: хедкраб
+  description: Паразит сидит у вас на голове.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Mobs/headcrab_helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Mobs/headcrab_helmet.rsi
+  - type: Unremoveable
+  - type: HideLayerClothing
+    slots:
+    - Hair
+    - HeadTop
+    - HeadSide
+  - type: NightVision
+    relayOverlay: true
+    lightingColor: "#808080FF"

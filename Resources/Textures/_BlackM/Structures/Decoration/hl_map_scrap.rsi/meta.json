@@ -15,6 +15,36 @@
     },
     {
       "name": "barrel_tipped"
+    },
+    {
+      "name": "rubble_pile"
+    },
+    {
+      "name": "bricks"
+    },
+    {
+      "name": "ceiling_tile_broken"
+    },
+    {
+      "name": "planks"
+    },
+    {
+      "name": "pallet_broken"
+    },
+    {
+      "name": "pipes"
+    },
+    {
+      "name": "scrap_metal"
+    },
+    {
+      "name": "cables"
+    },
+    {
+      "name": "bolts_nuts"
+    },
+    {
+      "name": "shell_casings"
     }
   ]
 }

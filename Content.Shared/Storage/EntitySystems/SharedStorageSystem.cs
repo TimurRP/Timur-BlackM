@@ -1857,7 +1857,8 @@ public abstract partial class SharedStorageSystem : EntitySystem
         if (playerSession.AttachedEntity is not { Valid: true } playerEnt || !Exists(playerEnt))
             return;
 
-        if (!_inventory.TryGetSlotEntity(playerEnt, slot, out var storageEnt))
+        if (HasComp<Content.Shared._BlackM.Headcrab.HeadcrabCapturedComponent>(playerEnt) || // BlackM
+            !_inventory.TryGetSlotEntity(playerEnt, slot, out var storageEnt))
             return;
 
         if (!ActionBlocker.CanInteract(playerEnt, storageEnt))

@@ -1,0 +1,17 @@
+- type: entity
+  parent: XenSampleCapsuleGeneric
+  id: XenSampleCapsuleHeadcrab
+  name: headcrab sample capsule
+  description: A capsule of parasitic Xen tissue.
+
+- type: entity
+  parent: XenSampleCapsuleGeneric
+  id: XenSampleCapsuleHoundeye
+  name: houndeye sample capsule
+  description: A capsule of resonant Xen tissue.
+
+- type: entity
+  parent: XenSampleCapsuleGeneric
+  id: XenSampleCapsuleVortigaunt
+  name: vortigaunt sample capsule
+  description: A capsule of highly reactive Xen tissue.

@@ -1,0 +1,95 @@
+- type: entity
+  abstract: true
+  name: Хедкраб
+  id: MobHeadcrabBlackMBase
+  parent: SimpleMobBase
+  description: Паразит из другого измерения. Ищет новый череп.
+  components:
+  - type: Headcrab
+  - type: Actions
+  - type: DoAfter
+  - type: PermanentStatusEffects
+    statusEffects:
+    - StatusEffectMuted
+  - type: MobSpawnZap
+  - type: NightVision
+    lightingColor: "#808080FF"
+  - type: GhostRole
+    name: ghost-role-information-headcrab-name
+    description: ghost-role-information-headcrab-description
+    rules: ghost-role-information-headcrab-rules
+    mindRoles:
+    - MindRoleGhostRoleSoloAntagonist
+    raffle:
+      settings: short
+  - type: GhostTakeoverAvailable
+  - type: Sprite
+    noRot: true
+    drawdepth: Mobs
+    sprite: _BlackM/Mobs/headcrab.rsi
+    layers:
+    - state: idle
+      map: [ "enum.DamageStateVisualLayers.Base", "movement" ]
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: idle
+      Dead:
+        Base: dead
+  - type: SpriteMovement
+    noMovementLayers:
+      movement:
+        state: idle
+    movementLayers:
+      movement:
+        state: walking
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      50: Dead
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: NpcFactionMember
+    factions:
+    - BlackMXen
+  - type: HTN
+    rootTask:
+      task: SimpleHostileCompound
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Effects/bite.ogg
+    angle: 0
+    animation: WeaponArcBite
+    damage:
+      types:
+        Slash: 8
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.5
+    baseSprintSpeed: 3.5
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.25
+        density: 80
+        mask:
+        - SmallMobMask
+        layer:
+        - MobLayer
+
+- type: entity
+  parent: MobHeadcrabBlackMBase
+  id: MobHeadcrabBlackM
+  components:
+  - type: XenSampleDrop
+    sample: XenSampleCapsuleHeadcrab

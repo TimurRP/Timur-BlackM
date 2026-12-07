@@ -3,6 +3,7 @@ using Content.Client.Clothing;
 using Content.Client.Examine;
 using Content.Client.Pointing;
 using Content.Client.Verbs.UI;
+using Content.Shared._BlackM.Headcrab; // BlackM
 using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
@@ -42,6 +43,10 @@ namespace Content.Client.Inventory
 
             SubscribeLocalEvent<InventorySlotsComponent, LocalPlayerAttachedEvent>(OnPlayerAttached);
             SubscribeLocalEvent<InventorySlotsComponent, LocalPlayerDetachedEvent>(OnPlayerDetached);
+
+            // BlackM
+            SubscribeLocalEvent<HeadcrabCapturedComponent, ComponentStartup>(OnHeadcrabCaptureStarted);
+            SubscribeLocalEvent<HeadcrabCapturedComponent, ComponentShutdown>(OnHeadcrabCaptureEnded);
 
             SubscribeLocalEvent<InventoryComponent, ComponentShutdown>(OnShutdown);
 
@@ -114,6 +119,19 @@ namespace Content.Client.Inventory
         private void OnPlayerAttached(EntityUid uid, InventorySlotsComponent component, LocalPlayerAttachedEvent args)
         {
             OnLinkInventorySlots?.Invoke(uid, component);
+        }
+
+        // BlackM
+        private void OnHeadcrabCaptureStarted(Entity<HeadcrabCapturedComponent> ent, ref ComponentStartup args)
+        {
+            if (ent.Owner == _playerManager.LocalEntity)
+                ReloadInventory();
+        }
+
+        private void OnHeadcrabCaptureEnded(Entity<HeadcrabCapturedComponent> ent, ref ComponentShutdown args)
+        {
+            if (ent.Owner == _playerManager.LocalEntity && !TerminatingOrDeleted(ent))
+                ReloadInventory();
         }
 
         protected override void OnInit(Entity<InventoryComponent> ent, ref ComponentInit args)
