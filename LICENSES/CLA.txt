@@ -1,3 +1,5 @@
+CLA License
+
 TimurRP Contributor License Agreement (CLA)
 
 Preamble
@@ -82,7 +84,7 @@ A Reservation About the Types of Licenses
 Individual elements of the Build, including graphics, sounds and source code, may
 be distributed under a license other than this one.
 
-Most assets are licensed under CC BY-SA 3.0 unless otherwise specified.
+Most assets are licensed under MIT or CC BY-SA 3.0 unless otherwise specified.
 
 Assets have their own license and copyright information in the metadata file.
 If the license type is not specified, such files are distributed under the terms
