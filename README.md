@@ -111,8 +111,8 @@ dotnet build
 [launcher]: https://spacestation14.io/about/nightlies/
 [repository]: https://github.com/TimurRP/Timur-BlackM
 [issues]: https://github.com/TimurRP/Timur-BlackM/issues
-[cla]: LICENSES/CLA.txt
-[mit]: LICENSES/MIT.TXT
+[cla]: https://github.com/TimurRP/Timur-BlackM/blob/master/LICENSES/CLA.txt
+[mit]: https://github.com/TimurRP/Timur-BlackM/blob/master/LICENSES/MIT.TXT
 [contributing]: https://github.com/TimurRP/Timur-BlackM/blob/master/CONTRIBUTING.md
 [sdk]: https://github.com/TimurRP/Timur-BlackM/blob/master/global.json
 [engine]: https://github.com/space-wizards/RobustToolbox
