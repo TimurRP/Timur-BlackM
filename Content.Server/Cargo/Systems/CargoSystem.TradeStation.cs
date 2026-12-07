@@ -1,5 +1,7 @@
 using System.Linq;
+using Content.Server._BlackM.Cargo; // BlackM
 using Content.Server.Cargo.Components;
+using Content.Shared._BlackM.Cargo; // BlackM
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
 using Content.Shared.Cargo.Components;
@@ -31,6 +33,14 @@ public sealed partial class CargoSystem
         if (Transform(uid).GridUid is not { } gridUid)
         {
             _uiSystem.SetUiState(uid, CargoPalletConsoleUiKey.Sale, new CargoPalletConsoleInterfaceState(0, 0, false));
+            return;
+        }
+
+        // BlackM
+        if (EntityManager.System<CargoLogisticsSystem>()
+            .GetExportQuote(gridUid, out var value, out var count, out var ready))
+        {
+            _uiSystem.SetUiState(uid, CargoPalletConsoleUiKey.Sale, new CargoPalletConsoleInterfaceState(value, count, ready));
             return;
         }
 
@@ -245,7 +255,7 @@ public sealed partial class CargoSystem
 
         foreach (var ent in GetEntitiesOnCargoPallets(gridUid, pallets: pallets))
         {
-            if (Transform(ent).Anchored || !CanSell(ent))
+            if (Transform(ent).Anchored || HasComp<CargoTransitComponent>(ent) || !CanSell(ent)) // BlackM
                 continue;
 
             var price = _pricing.GetPrice(ent);
@@ -301,6 +311,15 @@ public sealed partial class CargoSystem
                 CargoPalletConsoleUiKey.Sale,
                 new CargoPalletConsoleInterfaceState(0, 0, false)
             );
+            return;
+        }
+
+        // BlackM
+        if (EntityManager.System<CargoLogisticsSystem>()
+            .TryStartExports(gridUid, station, out var status))
+        {
+            _popup.PopupCursor(status, args.Actor);
+            UpdatePalletConsoleInterface(ent.Owner);
             return;
         }
 
