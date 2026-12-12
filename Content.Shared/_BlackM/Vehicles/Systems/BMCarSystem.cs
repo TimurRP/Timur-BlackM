@@ -442,7 +442,7 @@ public sealed partial class BMCarSystem : EntitySystem
             AddAction(ent, who, ent.Comp.EngineAction, list);
             AddAction(ent, who, ent.Comp.HornAction, list);
             AddAction(ent, who, ent.Comp.SirenAction, list);
-            AddAction(ent, who, ent.Comp.LightsAction, list);
+            AddAction(ent, who, ent.Comp.LightsAction, list, ent.Comp.Headlights);
             AddAction(ent, who, ent.Comp.ControlModeAction, list);
         }
 
@@ -450,15 +450,19 @@ public sealed partial class BMCarSystem : EntitySystem
         ent.Comp.OccupantActions[who] = list;
     }
 
-    private void AddAction(Entity<BMCarComponent> ent, EntityUid who, EntProtoId? proto, List<EntityUid> list)
+    private void AddAction(Entity<BMCarComponent> ent, EntityUid who, EntProtoId? proto, List<EntityUid> list, bool toggled = false)
     {
         if (proto == null)
             return;
 
         string protoId = proto.Value;
         var action = _actions.AddAction(who, protoId, ent.Owner);
-        if (action != null)
-            list.Add(action.Value);
+        if (action == null)
+            return;
+
+        list.Add(action.Value);
+        if (toggled)
+            _actions.SetToggled(action, true);
     }
 
     private void RemoveOccupantActions(Entity<BMCarComponent> ent, EntityUid who)
@@ -554,6 +558,7 @@ public sealed partial class BMCarSystem : EntitySystem
 
         args.Handled = true;
         ent.Comp.Headlights = !ent.Comp.Headlights;
+        _actions.SetToggled(args.Action.Owner, ent.Comp.Headlights);
         Dirty(ent);
 
         if (_light.TryGetLight(ent, out var light))

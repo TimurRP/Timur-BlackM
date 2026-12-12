@@ -81,6 +81,8 @@
   suffix: Always powered
   description: "An always powered light."
   components:
+  # BlackM
+  - type: BloomLightMarker
   - type: Construction
     graph: LightFixture
     node: tubeLight

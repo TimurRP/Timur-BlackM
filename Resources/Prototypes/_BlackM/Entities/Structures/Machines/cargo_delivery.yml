@@ -4,18 +4,8 @@
   name: delivery terminal
   description: Dispatches cargo drones that carry crates from the cargo pad to department drop points.
   components:
-  - type: Sprite
-    layers:
-    - map: ["computerLayerBody"]
-      state: computer
-    - map: ["computerLayerKeyboard"]
-      state: generic_keyboard
-    - map: ["computerLayerScreen"]
-      state: request
-    - map: ["computerLayerKeys"]
-      state: generic_keys
-    - map: [ "enum.WiresVisualLayers.MaintenancePanel" ]
-      state: generic_panel_open
+  - type: ComputerVisuals
+    stateScreen: request
   - type: CargoDeliveryTerminal
     crateWhitelist:
       components:

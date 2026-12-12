@@ -17,6 +17,7 @@
   description: Сонный охранник с фонариком. Проверяет документы на въезде.
   categories: [ HideSpawnMenu ]
   components:
+  - type: WalkBob
   - type: Sprite
     sprite: _BlackM/Mobs/arrival_guard.rsi
     state: guard
@@ -38,6 +39,7 @@
   description: Вооружённый охранник. Осматривает машины на въезде.
   categories: [ HideSpawnMenu ]
   components:
+  - type: WalkBob
   - type: Sprite
     sprite: _BlackM/Mobs/arrival_guard.rsi
     state: guard_armed

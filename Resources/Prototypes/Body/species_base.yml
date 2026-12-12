@@ -17,6 +17,7 @@
   id: BaseSpeciesMobNoCrawl
   save: false
   components:
+  - type: DeathSound # BlackM
   - type: DamageVisuals
     thresholds: [ 10, 20, 30, 50, 70, 100 ]
     targetLayers:
@@ -240,4 +241,5 @@
   id: BaseSpeciesMobOrganic
   save: false
   components:
+  - type: CritCrawl # BlackM
   - type: Crawler

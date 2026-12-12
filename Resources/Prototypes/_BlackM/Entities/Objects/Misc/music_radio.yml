@@ -1,0 +1,145 @@
+- type: entity
+  parent: BaseStructure
+  id: MusicRadio
+  name: старое радио
+  description: Старое радио. Играет музыку, пока включено.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/music_radio.rsi
+    layers:
+    - state: icon
+    - state: unlit
+      shader: unshaded
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+    drawdepth: SmallObjects
+  - type: Appearance
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.35,-0.35,0.35,0.35"
+        density: 50
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Transform
+    anchored: true
+  - type: Anchorable
+  - type: Pullable
+  - type: Rotatable
+  - type: Damageable
+    damageContainer: Inorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 1
+            max: 2
+          CableApcStack1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: UserInterface
+    interfaces:
+      enum.MusicRadioUiKey.Key:
+        type: MusicRadioBoundUserInterface
+  - type: MusicRadio
+    volume: 1
+    range: 10
+    tracks:
+    - name: "88.2 FM — Вещание"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track.ogg
+    - name: "94.6 FM — Бобруйск"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track_2.ogg
+    - name: "101.5 FM — Бодрая"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track_3.ogg
+    - name: "107.9 FM — МУЗ-1"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track_4.ogg
+    - name: "104.3 FM — МУЗ-2"
+      sound:
+       path: /Audio/_BlackM/Radiolist/radio_track_5.ogg
+    - name: "102.7 FM — Бодрая-2"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track_6.ogg
+    - name: "103.5 FM — Бодрая-3"
+      sound:
+        path: /Audio/_BlackM/Radiolist/radio_track_7.ogg
+    - name: "Радио Чёрной Мезы — Klaxon Beat"
+      sound:
+        path: /Audio/Lobby/Klaxon_Beat.ogg
+    - name: "Радио Чёрной Мезы — CP Violation"
+      sound:
+        path: /Audio/Lobby/CP_Violation.ogg
+    - name: "Радио Чёрной Мезы — Phosphor"
+      sound:
+        path: /Audio/Lobby/Phosphor.ogg
+    - name: "Радио Чёрной Мезы — Anomalous Materials"
+      sound:
+        path: /Audio/Lobby/Anomalous_Materials.ogg
+    - name: "Радио Чёрной Мезы — Ascension"
+      sound:
+        path: /Audio/Lobby/Ascension_v2.ogg
+    - name: "Радио Чёрной Мезы — Black Mesa Theme"
+      sound:
+        path: /Audio/Lobby/Black_Mesa_Theme.ogg
+    - name: "Радио Чёрной Мезы — Catalyst"
+      sound:
+        path: /Audio/Lobby/Catalyst.ogg
+    - name: "Радио Чёрной Мезы — Forget About Freeman"
+      sound:
+        path: /Audio/Lobby/Forget_About_Freeman.ogg
+    - name: "Радио Чёрной Мезы — Noisecream Spaceboy"
+      sound:
+        path: /Audio/Lobby/Noisecream_Spaceboy.ogg
+    - name: "Радио Чёрной Мезы — Neon Fog"
+      sound:
+        path: /Audio/Lobby/Neon_Fog.ogg
+    - name: "Радио Чёрной Мезы — Office Complex"
+      sound:
+        path: /Audio/Lobby/Office_Complex.ogg
+    - name: "Радио Чёрной Мезы — On a Rail"
+      sound:
+        path: /Audio/Lobby/On_a_Rail_1.ogg
+    - name: "Радио Чёрной Мезы — On Little Cat Feet"
+      sound:
+        path: /Audio/Lobby/On_Little_Cat_Feet.ogg
+    - name: "Радио Чёрной Мезы — Questionable Ethics"
+      sound:
+        path: /Audio/Lobby/Questionable_Ethics_1.ogg
+    - name: "Радио Чёрной Мезы — Rain on Brick"
+      sound:
+        path: /Audio/Lobby/Rain_On_Brick.ogg
+    - name: "Радио Чёрной Мезы — Silverpoint"
+      sound:
+        path: /Audio/Lobby/Silverpoint.ogg
+    - name: "Радио Чёрной Мезы — Snow"
+      sound:
+        path: /Audio/Lobby/Snow.ogg
+    - name: "Радио Чёрной Мезы — We've Got Hostiles"
+      sound:
+        path: /Audio/Lobby/Weve_Got_Hostiles.ogg
+    - name: "Радио Чёрной Мезы — You Will Never Know"
+      sound:
+        path: /Audio/Lobby/You_Will_Never_Know.ogg
+    - name: "Радио Чёрной Мезы — Half-Life 3"
+      sound:
+        path: /Audio/Lobby/halflife3.ogg

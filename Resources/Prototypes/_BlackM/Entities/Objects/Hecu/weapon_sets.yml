@@ -1,0 +1,67 @@
+- type: entity
+  id: HecuUndeterminedWeaponBlacM
+  name: HECU weapon kit
+  description: A personal weapon kit. Use it in your hand to choose one loadout.
+  parent: [BaseItem, BaseCentcommContraband]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Specific/Hecu/weapon_set.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: ActivatableUI
+    key: enum.HecuWeaponSetUiKey.Key
+    inHandsOnly: true
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.HecuWeaponSetUiKey.Key:
+        type: HecuWeaponSetBoundUserInterface
+  - type: HecuWeaponSetSelector
+    sets: [HecuMP5Set, HecuSPAS12SET, HecuM16SET]
+
+- type: hecuWeaponSet
+  id: HecuMP5Set
+  label: hecu-weapon-set-mp5
+  icon: WeaponSubMachineGunBlackMMP5
+  contents:
+  - WeaponSubMachineGunBlackMMP5
+  - MagazinePistolSubMachineGun
+  - MagazinePistolSubMachineGun
+  - MagazinePistolSubMachineGun
+  - MagazinePistolSubMachineGun
+  - ExGrenade
+  - ExGrenade
+  - C4
+  - C4
+
+- type: hecuWeaponSet
+  id: HecuSPAS12SET
+  label: hecu-weapon-set-spas12
+  icon: WeaponShotgunBlackMSpas12
+  contents:
+  - ClothingArmorHecuHigh
+  - WeaponShotgunBlackMSpas12
+  - BoxLethalshot
+  - BoxLethalshot
+  - BoxShotgunIncendiary
+  - ExGrenade
+  - C4
+  - C4
+  - C4
+  - XenInfectionSerumAutoInjector
+  - XenInfectionSerumAutoInjector
+
+- type: hecuWeaponSet
+  id: HecuM16SET
+  label: hecu-weapon-set-m16
+  icon: WeaponRifleBlackMM16
+  contents:
+  - WeaponRifleBlackMM16
+  - MagazineRifle
+  - MagazineRifle
+  - MagazineRifle
+  - MagazineBoxRifle
+  - ExGrenade
+  - C4
+  - C4

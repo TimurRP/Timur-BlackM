@@ -41,7 +41,7 @@ public sealed class BlackMCVars
 
     public static readonly CVarDef<float> BattleMusicVolume =
         CVarDef.Create("audio.battle_music_volume", 0.5f, CVar.CLIENTONLY | CVar.ARCHIVE);
-    
+
     public static readonly CVarDef<bool> BarksEnabled =
         CVarDef.Create("blackm.barks_enabled", true, CVar.SERVER | CVar.REPLICATED);
 
@@ -56,7 +56,7 @@ public sealed class BlackMCVars
 
     public static readonly CVarDef<float> BarksMaxPitch =
         CVarDef.Create("blackm.barks_max_pitch", 2f, CVar.SERVER | CVar.REPLICATED);
-    
+
     public static readonly CVarDef<float> LightBloomStrength =
         CVarDef.Create("blackm.light_bloom_strength", 0.7f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -113,7 +113,7 @@ public sealed class BlackMCVars
 
     public static readonly CVarDef<float> GunCameraStrength =
         CVarDef.Create("blackm.gun_camera_strength", 0.6f, CVar.CLIENTONLY | CVar.ARCHIVE);
-    
+
     public static readonly CVarDef<bool> ShotEffectsEnabled =
         CVarDef.Create("blackm.shot_effects_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
@@ -122,19 +122,4 @@ public sealed class BlackMCVars
 
     public static readonly CVarDef<bool> ShotImpactsEnabled =
         CVarDef.Create("blackm.shot_impacts_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    public static readonly CVarDef<bool> VoidFallEnabled =
-        CVarDef.Create("blackm.void_fall_enabled", true, CVar.SERVERONLY);
-
-    public static readonly CVarDef<string> VoidFallParallaxes =
-        CVarDef.Create("blackm.void_fall_parallaxes", "BlackM", CVar.SERVERONLY);
-
-    public static readonly CVarDef<bool> VoidFallLethal =
-        CVarDef.Create("blackm.void_fall_lethal", false, CVar.SERVERONLY);
-
-    public static readonly CVarDef<float> VoidFallDamage =
-        CVarDef.Create("blackm.void_fall_damage", 10f, CVar.SERVERONLY);
-
-    public static readonly CVarDef<float> VoidFallScreamChance =
-        CVarDef.Create("blackm.void_fall_scream_chance", 0.5f, CVar.SERVERONLY);
 }

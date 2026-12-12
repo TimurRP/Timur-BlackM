@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Content.Shared._BlackM.SpeechBarks;
 using Content.Server.Afk;
 using Content.Server.Database;
+// BlackM
+using Content.Shared._BlackM.CivilianClothing;
 using Content.Shared.Body;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CCVar;
@@ -192,7 +194,8 @@ namespace Content.Server.Preferences.Managers
             // BlackM - Barks
             var bark = new BarkData(barkProto, barkPitch, barkVariation, barkSpeed, barkMode);
 
-            return new HumanoidCharacterProfile(
+            // BlackM
+            var humanoid = new HumanoidCharacterProfile(
                 profile.CharacterName,
                 profile.FlavorText,
                 species,
@@ -213,7 +216,19 @@ namespace Content.Server.Preferences.Managers
                 traits.ToHashSet(),
                 loadouts,
                 bark // BlackM - Barks
-            );
+            )
+            {
+                // BlackM
+                AutomaticAppearance = profile.AutomaticAppearance,
+                GeneralDescription = profile.GeneralDescription,
+            };
+
+            // BlackM
+            ProtoId<CivilianClothingSetPrototype>? clothing = profile.CivilianClothing is { } id
+                ? new ProtoId<CivilianClothingSetPrototype>(id)
+                : (ProtoId<CivilianClothingSetPrototype>?) null;
+            humanoid.SetCivilianClothing(clothing, profile.CivilianClothingSeed);
+            return humanoid;
         }
 
         private async void HandleSelectCharacterMessage(MsgSelectCharacter message)

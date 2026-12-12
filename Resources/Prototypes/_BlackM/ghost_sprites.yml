@@ -1,0 +1,80 @@
+- type: ghostSprite
+  id: GhostDefault
+  name: обычный
+  sprite:
+    sprite: /Textures/Mobs/Ghosts/ghost_human.rsi
+    state: animated
+
+- type: ghostSprite
+  id: GhostCat
+  name: котёнок
+  sprite:
+    sprite: /Textures/Mobs/Pets/cat.rsi
+    state: kitten
+
+- type: ghostSprite
+  id: GhostParadox
+  name: парадокс
+  sprite:
+    sprite: /Textures/Mobs/Aliens/paradox_clone.rsi
+    state: paradox
+
+- type: ghostSprite
+  id: GhostVoidHound
+  name: свинка
+  sprite:
+    sprite: /Textures/_CorvaxGoob/Objects/Fun/toys.rsi
+    state: rubber_pig
+
+- type: ghostSprite
+  id: GhostSkeleton
+  name: скелет
+  sprite:
+    sprite: /Textures/_Goobstation/Wraith/Mobs/skeleton.rsi
+    state: skeletonGoon
+
+- type: ghostSprite
+  id: GhostHeadCrab
+  name: хед краб
+  sprite:
+    sprite: /Textures/_BlackM/Mobs/headcrab.rsi
+    state: walking
+
+- type: ghostSprite
+  id: GhostGman
+  name: гмен
+  sprite:
+    sprite: /Textures/_BlackM/Events/GManWalker/gman_walker.rsi
+    state: gman_idle
+
+- type: ghostSprite
+  id: GhostOrienta
+  name: ориента
+  locked: true
+  sprite:
+    sprite: /Textures/_BlackM/GhostTheme/orienta.rsi
+    state: orienta
+
+- type: ghostSprite
+  id: GhostLain
+  name: лэйн
+  locked: true
+  sprite:
+    sprite: /Textures/_BlackM/GhostTheme/ghost_lain.rsi
+    state: dancing
+
+- type: ghostSprite
+  id: GhostPinkFlop
+  name: хитори гото
+  locked: true
+  sprite:
+    sprite: /Textures/_BlackM/GhostTheme/ghost_hitori_flop.rsi
+    state: flop
+
+- type: ghostSprite
+  id: GhostTetoShield
+  name: тето со щитом
+  locked: true
+  sprite:
+    sprite: /Textures/_BlackM/GhostTheme/ghost_teto_shield.rsi
+    state: guard

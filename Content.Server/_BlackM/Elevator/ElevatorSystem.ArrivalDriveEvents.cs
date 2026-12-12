@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.WalkBob;
 using System.Numerics;
 using Content.Server._BlackM.Passport;
 using Content.Server.Chat.Systems;
@@ -1052,6 +1053,13 @@ public sealed partial class BlackMElevatorSystem
             }
 
             _xform.SetLocalRotation(uid, angle);
+
+            var visualSpeed = walking && dt > 0f ? guard.Speed : 0f;
+            if (TryComp(uid, out WalkBobComponent? bob) && bob.VisualSpeedOverride != visualSpeed)
+            {
+                bob.VisualSpeedOverride = visualSpeed;
+                Dirty(uid, bob);
+            }
 
         }
     }

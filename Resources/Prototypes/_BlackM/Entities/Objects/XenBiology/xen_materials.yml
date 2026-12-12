@@ -1,0 +1,156 @@
+- type: entity
+  parent: BaseXenMaterial
+  id: MaterialXenOrganicSubstrate
+  name: Xen organic substrate
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      XenOrganicSubstrate: 100
+  - type: Stack
+    stackType: XenOrganicSubstrate
+    baseLayer: base
+    layerStates:
+    - substrate
+    - substrate_2
+    - substrate_3
+  - type: Sprite
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    state: substrate_3
+    layers:
+    - state: substrate_3
+      map: ["base"]
+  - type: Item
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    heldPrefix: substrate
+
+- type: entity
+  parent: MaterialXenOrganicSubstrate
+  id: MaterialXenOrganicSubstrate1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+  - type: Sprite
+    state: substrate
+    layers:
+    - state: substrate
+      map: ["base"]
+
+- type: entity
+  parent: BaseXenMaterial
+  id: MaterialXenNeuralMass
+  name: Xen neural mass
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      XenNeuralMass: 100
+  - type: Stack
+    stackType: XenNeuralMass
+    baseLayer: base
+    layerStates:
+    - neural
+    - neural_2
+    - neural_3
+  - type: Sprite
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    state: neural_3
+    layers:
+    - state: neural_3
+      map: ["base"]
+  - type: Item
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    heldPrefix: neural
+
+- type: entity
+  parent: MaterialXenNeuralMass
+  id: MaterialXenNeuralMass1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+  - type: Sprite
+    state: neural
+    layers:
+    - state: neural
+      map: ["base"]
+
+- type: entity
+  parent: BaseXenMaterial
+  id: MaterialXenResonanceGel
+  name: Xen resonance gel
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      XenResonanceGel: 100
+  - type: Stack
+    stackType: XenResonanceGel
+    baseLayer: base
+    layerStates:
+    - gel
+    - gel_2
+    - gel_3
+  - type: Sprite
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    state: gel_3
+    layers:
+    - state: gel_3
+      map: ["base"]
+  - type: Item
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    heldPrefix: gel
+
+- type: entity
+  parent: MaterialXenResonanceGel
+  id: MaterialXenResonanceGel1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+  - type: Sprite
+    state: gel
+    layers:
+    - state: gel
+      map: ["base"]
+
+- type: entity
+  parent: BaseXenMaterial
+  id: MaterialXenCatalyst
+  name: Xen catalyst
+  suffix: Full
+  components:
+  - type: PhysicalComposition
+    materialComposition:
+      XenCatalyst: 100
+  - type: Stack
+    stackType: XenCatalyst
+    baseLayer: base
+    layerStates:
+    - catalyst
+    - catalyst_2
+    - catalyst_3
+  - type: Sprite
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    state: catalyst_3
+    layers:
+    - state: catalyst_3
+      map: ["base"]
+  - type: Item
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    heldPrefix: catalyst
+
+- type: entity
+  parent: MaterialXenCatalyst
+  id: MaterialXenCatalyst1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+  - type: Sprite
+    state: catalyst
+    layers:
+    - state: catalyst
+      map: ["base"]
+

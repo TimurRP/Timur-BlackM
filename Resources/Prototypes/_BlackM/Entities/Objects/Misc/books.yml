@@ -1,0 +1,95 @@
+- type: entity
+  id: BookCaptainGuide
+  parent: BaseGuidebook
+  name: регламент комплекса "Чёрная меза"
+  description: Выдается каждому новому главе комплекса "Чёрная меза". Обязательно к прочтению.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: command
+  - type: GuideHelp
+    guides:
+    - Command
+
+- type: entity
+  id: BookSecurityGuide
+  parent: BaseGuidebook
+  name: регламент комплекса "Чёрная меза"
+  description: Выдается каждому новому члену командования "Чёрная меза". Обязательно к прочтению.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: security
+  - type: GuideHelp
+    guides:
+    - Security
+
+- type: entity
+  id: BookEngineerGuide
+  parent: BaseGuidebook
+  name: регламент комплекса "Чёрная меза"
+  description: Выдается каждому новому члену командования "Чёрная меза". Обязательно к прочтению.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: engineering
+  - type: GuideHelp
+    guides:
+    - Engineering
+
+- type: entity
+  id: BookCargoGuide
+  parent: BaseGuidebook
+  name: регламент комплекса "Чёрная меза"
+  description: Выдается каждому новому члену командования "Чёрная меза". Обязательно к прочтению.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: cargo
+  - type: GuideHelp
+    guides:
+    - Cargo
+
+- type: entity
+  id: BookNewbieGuide
+  parent: BaseGuidebook
+  name: справочник нового сотрудника комплекса "Чёрная меза"
+  description: Выдается каждому новому сотруднику комплекса "Чёрная меза". Обязательно к прочтению.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: newbie
+  - type: GuideHelp
+    guides:
+    - Newbie
+
+- type: entity
+  id: BookCheckpointWorker
+  parent: BookBase
+  name: checkpoint worker's book
+  description: A blank record book for checkpoint personnel.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: checkpoint
+  - type: Paper
+    content: book-text-kpp
+
+- type: entity
+  id: BookZenCrystalGuide
+  parent: BookBase
+  name: R&D crystal cultivation manual
+  description: A laboratory worker's notes on cultivating Xen crystals without losing the sample or the laboratory.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/rule_books.rsi
+    layers:
+    - state: crystal_research
+  - type: Paper
+    content: book-text-zen-crystals

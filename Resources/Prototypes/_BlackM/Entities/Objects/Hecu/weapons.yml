@@ -1,0 +1,116 @@
+- type: entity
+  id: WeaponSubMachineGunBlackMMP5
+  parent: [BaseWeaponSubMachineGun, BaseGunWieldable, BaseSecurityContraband]
+  name: MP5
+  description: Компактный пистолет-пулемет, использующий магазины .35.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Weapons/Guns/SMGs/mp5/big.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Item
+    sprite: _BlackM/Objects/Weapons/Guns/SMGs/mp5/tiny.rsi
+    size: Large
+  - type: Clothing
+    sprite: _BlackM/Objects/Weapons/Guns/SMGs/mp5/tiny.rsi
+  - type: Gun
+    minAngle: 2
+    maxAngle: 16
+    angleIncrease: 3
+    angleDecay: 16
+    fireRate: 8
+    selectedMode: FullAuto
+    availableModes:
+    - SemiAuto
+    - FullAuto
+    soundGunshot:
+      path: /Audio/_BlackM/Guns/Gunshots/mp5.ogg
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance
+  - type: GunWieldBonus
+    minAngle: 0
+    maxAngle: 0
+    angleIncrease: 0
+    angleDecay: 0
+
+- type: entity
+  id: WeaponShotgunBlackMSpas12
+  parent: [BaseWeaponShotgun, BaseGunWieldable]
+  name: SPAS-12
+  description: Полуавтоматический дробовик SPAS-12.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Weapons/Guns/Shotguns/spas_12/big.rsi
+  - type: Item
+    sprite: _BlackM/Objects/Weapons/Guns/Shotguns/spas_12/tiny.rsi
+  - type: Clothing
+    sprite: _BlackM/Objects/Weapons/Guns/Shotguns/spas_12/tiny.rsi
+  - type: BallisticAmmoProvider
+    whitelist:
+      tags:
+      - ShellShotgun
+    capacity: 9
+    proto: ShellShotgun
+    soundRack:
+      path: /Audio/Weapons/Guns/Cock/ltrifle_cock.ogg
+    autoCycle: false
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_BlackM/Guns/Gunshots/spas12.ogg
+
+- type: entity
+  name: M16
+  description: Винтовка для дальнего боя. Использует винтовочные магазины .20.
+  parent: [BaseWeaponRifle, BaseSecurityContraband, BaseGunWieldable]
+  id: WeaponRifleBlackMM16
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Weapons/Guns/Rifles/M16/big.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-0
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: Clothing
+    sprite: _BlackM/Objects/Weapons/Guns/Rifles/M16/tiny.rsi
+  - type: Item
+    sprite: _BlackM/Objects/Weapons/Guns/Rifles/M16/tiny.rsi
+    size: Large
+  - type: Gun
+    minAngle: 1
+    maxAngle: 1
+    fireRate: 5
+    selectedMode: SemiAuto
+    availableModes:
+    - SemiAuto
+    soundGunshot:
+      path: /Audio/_BlackM/Guns/Gunshots/m16.ogg
+  - type: GunRequiresWield
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        startingItem: MagazineRifle
+        insertSound: /Audio/Weapons/Guns/MagIn/batrifle_magin.ogg
+        ejectSound: /Audio/Weapons/Guns/MagOut/batrifle_magout.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - MagazineRifle
+        whitelistFailPopup: gun-magazine-whitelist-fail
+      gun_chamber:
+        startingItem: CartridgeRifle
+        priority: 1
+        whitelist:
+          tags:
+            - CartridgeRifle
+  - type: MagazineVisuals
+    magState: mag
+    steps: 1
+    zeroVisible: true
+  - type: Appearance

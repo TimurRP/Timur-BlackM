@@ -7,10 +7,12 @@
   components:
   - type: Action
     useDelay: 100
-    icon:
-      sprite: _BlackM/Mobs/houndeye.rsi
-      state: walking
     itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Mobs/houndeye.rsi
+    layers:
+    - state: walking
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:HoundeyeScreamEvent {}
 
@@ -23,10 +25,12 @@
   components:
   - type: Action
     useDelay: 60
-    icon:
-      sprite: _BlackM/Mobs/houndeye.rsi
-      state: walking
     itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Mobs/houndeye.rsi
+    layers:
+    - state: walking
+      map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
     checkCanAccess: false
     range: 0

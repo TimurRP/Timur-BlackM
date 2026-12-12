@@ -366,7 +366,8 @@ public sealed partial class StationSpawningSystem : EntitySystem
             _humanoidProfile.ApplyProfileTo(entity.Value, profile);
             _metadata.SetEntityName(entity.Value, profile.Name);
 
-            if (profile.FlavorText != "" && _configurationManager.GetCVar(CCVars.FlavorText))
+            // BlackM
+            if (profile.FlavorText != "" && _configurationManager.GetCVar(CCVars.FlavorText) && !HasComp<Content.Shared._BlackM.CharacterDescription.CharacterDescriptionComponent>(entity.Value))
             {
                 AddComp<DetailExaminableComponent>(entity.Value).Content = profile.FlavorText;
             }
@@ -382,6 +383,8 @@ public sealed partial class StationSpawningSystem : EntitySystem
             var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
             EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
         }
+
+        ApplyCivilianClothingIfApplicable(entity.Value, profile, prototype); // BlackM
 
         var gearEquippedEv = new StartingGearEquippedEvent(entity.Value);
         RaiseLocalEvent(entity.Value, ref gearEquippedEv);

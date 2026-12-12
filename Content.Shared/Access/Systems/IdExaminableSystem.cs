@@ -20,6 +20,9 @@ public sealed partial class IdExaminableSystem : EntitySystem
 
     private void OnGetExamineVerbs(EntityUid uid, IdExaminableComponent component, GetVerbsEvent<ExamineVerb> args)
     {
+        // BlackM
+        if (HasComp<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(uid))
+            return;
         var detailsRange = _examineSystem.IsInDetailsRange(args.User, uid);
         var info = GetMessage(uid);
 

@@ -1,4 +1,3 @@
-using Content.Shared.CCVar;
 using Content.Shared.Chat;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
@@ -57,7 +56,7 @@ namespace Content.Client.Chat.UI
                     return new FancyTextSpeechBubble(message, senderEntity, "whisperBox");
 
                 case SpeechType.Looc:
-                    return new TextSpeechBubble(message, senderEntity, "emoteBox", Color.FromHex("#48d1cc"));
+                    return new TextSpeechBubble(message, senderEntity, "loocBox"); // BlackM: dedicated LOOC text style
 
                 default:
                     throw new ArgumentOutOfRangeException();
@@ -71,15 +70,45 @@ namespace Content.Client.Chat.UI
 
             var bubble = BuildBubble(message, speechStyleClass, fontColor);
 
-            AddChild(bubble);
-
+            // BlackM
+            var container = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var icon = new TextureRect
+            {
+                MinSize = new(20, 20), MaxSize = new(20, 20), Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                VerticalAlignment = VAlignment.Center, Visible = false
+            };
+            container.AddChild(icon);
+            container.AddChild(bubble);
+            AddChild(container);
+            void SetIcon(Texture texture)
+            {
+                if (Disposed) return;
+                icon.Texture = texture;
+                icon.Visible = true;
+                container.Measure(Vector2Helpers.Infinity);
+                ContentSize = container.DesiredSize;
+            }
+            var texture = Content.Client._BlackM.PhraseWheel.PhraseWheelIconRegistry.TryTake(senderEntity, _timing.CurTime, SetIcon);
+            if (texture != null) SetIcon(texture);
             ForceRunStyleUpdate();
-
-            bubble.Measure(Vector2Helpers.Infinity);
-            ContentSize = bubble.DesiredSize;
+            container.Measure(Vector2Helpers.Infinity);
+            ContentSize = container.DesiredSize;
             VerticalOffsetAchieved = -ContentSize.Y;
 
-            _deathTime = _timing.RealTime + TotalTime;
+            // BlackM start: measure the animated text and let it finish before the normal dwell time.
+            _blackMBubbleRoot = container;
+            _blackMScale = UIScale;
+            _blackMSpawnTime = _timing.RealTime;
+            _deathTime = _blackMSpawnTime + TotalTime + TimeSpan.FromSeconds(_blackMTyping?.Duration ?? 0f);
+            // BlackM end
+            // BlackM
+            void Hold(TimeSpan duration)
+            {
+                if (!Disposed && !_blackMFadingNow && _timing.RealTime + duration + FadeTime > _deathTime) // BlackM: do not revive a fading bubble
+                    _deathTime = _timing.RealTime + duration + FadeTime;
+            }
+            if (Content.Client._BlackM.PhraseWheel.PhraseWheelIconRegistry.TryTakeSoundDuration(senderEntity, _timing.CurTime, Hold) is { } duration)
+                Hold(duration);
         }
 
         protected abstract Control BuildBubble(ChatMessage message, string speechStyleClass, Color? fontColor = null);
@@ -96,17 +125,27 @@ namespace Content.Client.Chat.UI
                 return;
             }
 
+            UpdateBlackMText(args); // BlackM
             UpdateBubblePosition(args);
+
+            // BlackM start: respect BaseBubble's hidden state and layer animation over its layout.
+            if (!EntityManager.TryGetComponent<TransformComponent>(SenderEntity, out var transform) ||
+                transform.MapID != EyeManager.CurrentEye.Position.MapId)
+                return;
+
+            ApplyBlackMShake(args.DeltaSeconds);
+            var fadeIn = BlackMFadeIn();
+            // BlackM end
 
             if (timeLeft <= FadeTime.TotalSeconds)
             {
                 // Update alpha if we're fading.
-                Modulate = Color.White.WithAlpha(timeLeft / (float)FadeTime.TotalSeconds);
+                Modulate = Color.White.WithAlpha(fadeIn * timeLeft / (float)FadeTime.TotalSeconds); // BlackM
             }
             else
             {
                 // Make opaque otherwise, because it might have been hidden before
-                Modulate = Color.White;
+                Modulate = Color.White.WithAlpha(fadeIn); // BlackM
             }
         }
 
@@ -125,26 +164,18 @@ namespace Content.Client.Chat.UI
         /// </summary>
         public void FadeNow()
         {
+            // BlackM start: complete the reveal and prevent delayed phrase-wheel audio from extending the fade.
+            _blackMFadingNow = true;
+            if (_blackMTyping != null && _blackMText is { } text)
+                text.SetRevealed(text.TotalLength);
+            _blackMTyping = null;
+            // BlackM end
+
             if (_deathTime > _timing.RealTime)
             {
                 _deathTime = _timing.RealTime + FadeTime;
             }
         }
-
-        protected FormattedMessage FormatSpeech(string message, Color? fontColor = null)
-        {
-            var msg = new FormattedMessage();
-            if (fontColor != null)
-                msg.PushColor(fontColor.Value);
-            msg.AddMarkupOrThrow(message);
-            return msg;
-        }
-
-        protected FormattedMessage ExtractAndFormatSpeechSubstring(ChatMessage message, string tag, Color? fontColor = null)
-        {
-            return FormatSpeech(SharedChatSystem.GetStringInsideTag(message, tag), fontColor);
-        }
-
     }
 
     public sealed class TextSpeechBubble : SpeechBubble
@@ -156,22 +187,7 @@ namespace Content.Client.Chat.UI
 
         protected override Control BuildBubble(ChatMessage message, string speechStyleClass, Color? fontColor = null)
         {
-            var label = new RichTextLabel
-            {
-                MaxWidth = SpeechMaxWidth,
-                OutlineColorOverride = TextOutline.Default.Color,
-            };
-
-            label.SetMessage(FormatSpeech(message.WrappedMessage, fontColor), tagsAllowed: null);
-
-            var panel = new PanelContainer
-            {
-                StyleClasses = { "speechBox", speechStyleClass },
-                Children = { label },
-                ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleBackgroundOpacity))
-            };
-
-            return panel;
+            return BuildBlackMText(message, speechStyleClass, fontColor, spoken: false); // BlackM: no background panel
         }
     }
 
@@ -185,71 +201,7 @@ namespace Content.Client.Chat.UI
 
         protected override Control BuildBubble(ChatMessage message, string speechStyleClass, Color? fontColor = null)
         {
-            if (!ConfigManager.GetCVar(CCVars.ChatEnableFancyBubbles))
-            {
-                var label = new RichTextLabel
-                {
-                    MaxWidth = SpeechMaxWidth,
-                    OutlineColorOverride = TextOutline.Default.Color,
-                };
-
-                label.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleContent", fontColor), tagsAllowed: null);
-
-                var unfanciedPanel = new PanelContainer
-                {
-                    StyleClasses = { "speechBox", speechStyleClass },
-                    Children = { label },
-                    ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleBackgroundOpacity)),
-                };
-                return unfanciedPanel;
-            }
-
-            var bubbleHeader = new RichTextLabel
-            {
-                ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleSpeakerOpacity)),
-                Margin = new Thickness(2, 0, 2, 0),
-                OutlineColorOverride = TextOutline.Default.Color,
-            };
-
-            var bubbleContent = new RichTextLabel
-            {
-                ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleTextOpacity)),
-                MaxWidth = SpeechMaxWidth,
-                Margin = new Thickness(2, 0, 2, 0),
-                StyleClasses = { "bubbleContent" },
-                OutlineColorOverride = TextOutline.Default.Color,
-            };
-
-            //We'll be honest. *Yes* this is hacky. Doing this in a cleaner way would require a bottom-up refactor of how saycode handles sending chat messages. -Myr
-            bubbleHeader.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleHeader", fontColor), tagsAllowed:null);
-            bubbleContent.SetMessage(ExtractAndFormatSpeechSubstring(message, "BubbleContent", fontColor), tagsAllowed:null);
-
-            //As for below: Some day this could probably be converted to xaml. But that is not today. -Myr
-            var mainPanel = new PanelContainer
-            {
-                StyleClasses = { "speechBox", speechStyleClass },
-                Children = { bubbleContent },
-                ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.SpeechBubbleBackgroundOpacity)),
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Bottom,
-                Margin = new Thickness(4, 20, 4, 2)
-            };
-
-            var headerPanel = new PanelContainer
-            {
-                StyleClasses = { "speechBox", speechStyleClass },
-                Children = { bubbleHeader },
-                ModulateSelfOverride = Color.White.WithAlpha(ConfigManager.GetCVar(CCVars.ChatFancyNameBackground) ? ConfigManager.GetCVar(CCVars.SpeechBubbleBackgroundOpacity) : 0f),
-                HorizontalAlignment = HAlignment.Center,
-                VerticalAlignment = VAlignment.Top
-            };
-
-            var panel = new PanelContainer
-            {
-                Children = { mainPanel, headerPanel }
-            };
-
-            return panel;
+            return BuildBlackMText(message, speechStyleClass, fontColor, spoken: true); // BlackM: no header or background panel
         }
     }
 }

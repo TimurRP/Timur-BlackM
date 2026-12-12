@@ -279,6 +279,8 @@ public sealed partial class HeadcrabSystem : EntitySystem
 
     private void OnCapturedStartup(EntityUid uid, HeadcrabCapturedComponent comp, ComponentStartup args)
     {
+        RemComp<Content.Shared._BlackM.SecurityCommand.SecurityCommanderComponent>(uid);
+        RemComp<Content.Shared._BlackM.SecurityCommand.SecurityOrderReceiverComponent>(uid);
 
 
         LimitCapturedHands((uid, comp));

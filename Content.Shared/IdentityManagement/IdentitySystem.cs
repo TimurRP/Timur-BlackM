@@ -280,6 +280,13 @@ public sealed partial class IdentitySystem : EntitySystem
         }
 
         // If it didn't find a job, that's fine.
+        // BlackM
+        if (HasComp<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(target))
+        {
+            presumedName = null;
+            presumedJob = null;
+        }
+
         return new(trueName, gender, ageString, presumedName, presumedJob);
     }
 
