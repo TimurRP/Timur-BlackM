@@ -48,6 +48,9 @@
     - CentralCommand
   - type: UserInterface
     interfaces:
+      enum.GhostCustomizationUiKey.Key: # BlackM
+        type: GhostCustomizationBoundUserInterface
+        requireInputValidation: false # Cosmetics only; the server enforces ownership and whitelist.
       enum.SolarControlConsoleUiKey.Key:
         type: SolarControlConsoleBoundUserInterface
       enum.CommunicationsConsoleUiKey.Key:

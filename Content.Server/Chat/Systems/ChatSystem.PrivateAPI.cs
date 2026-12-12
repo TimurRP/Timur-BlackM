@@ -18,7 +18,8 @@ public sealed partial class ChatSystem
         ChatTransmitRange range,
         string? nameOverride,
         bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        Robust.Shared.Maths.Color? phraseColor = null // BlackM
         )
     {
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
@@ -54,7 +55,7 @@ public sealed partial class ChatSystem
             ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
             ("fontType", speech.FontId),
             ("fontSize", speech.FontSize),
-            ("message", FormattedMessage.EscapeText(message)));
+            ("message", ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor))); // BlackM
 
         SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
 
@@ -91,7 +92,8 @@ public sealed partial class ChatSystem
         RadioChannelPrototype? channel,
         string? nameOverride,
         bool hideLog = false,
-        bool ignoreActionBlocker = false
+        bool ignoreActionBlocker = false,
+        Robust.Shared.Maths.Color? phraseColor = null // BlackM
         )
     {
         if (!_actionBlocker.CanSpeak(source) && !ignoreActionBlocker)
@@ -120,13 +122,13 @@ public sealed partial class ChatSystem
         name = FormattedMessage.EscapeText(name);
 
         var wrappedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", name), ("message", FormattedMessage.EscapeText(message)));
+            ("entityName", name), ("message", ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor))); // BlackM
 
         var wrappedobfuscatedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
-            ("entityName", nameIdentity), ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+            ("entityName", nameIdentity), ("message", ApplyPhraseColor(FormattedMessage.EscapeText(obfuscatedMessage), phraseColor))); // BlackM
 
         var wrappedUnknownMessage = Loc.GetString("chat-manager-entity-whisper-unknown-wrap-message",
-            ("message", FormattedMessage.EscapeText(obfuscatedMessage)));
+            ("message", ApplyPhraseColor(FormattedMessage.EscapeText(obfuscatedMessage), phraseColor))); // BlackM
 
 
         foreach (var (session, data) in GetRecipients(source, WhisperMuffledRange))
@@ -182,7 +184,15 @@ public sealed partial class ChatSystem
         bool checkEmote = true,
         bool ignoreActionBlocker = false,
         NetUserId? author = null
-        )
+        ) => SendEntityEmoteWithColor(source, action, range, nameOverride, hideLog, checkEmote, ignoreActionBlocker, author, null); // BlackM
+
+    // BlackM
+    private static string ApplyPhraseColor(string sanitizedText, Robust.Shared.Maths.Color? color) =>
+        color is { } c ? $"[color={c.ToHex()}]{sanitizedText}[/color]" : sanitizedText;
+
+    // BlackM
+    private void SendEntityEmoteWithColor(EntityUid source, string action, ChatTransmitRange range, string? nameOverride,
+        bool hideLog, bool checkEmote, bool ignoreActionBlocker, NetUserId? author, Robust.Shared.Maths.Color? phraseColor)
     {
         if (!_actionBlocker.CanEmote(source) && !ignoreActionBlocker)
             return;
@@ -195,7 +205,7 @@ public sealed partial class ChatSystem
         var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
             ("entityName", name),
             ("entity", ent),
-            ("message", FormattedMessage.RemoveMarkupOrThrow(action)));
+            ("message", ApplyPhraseColor(FormattedMessage.RemoveMarkupOrThrow(action), phraseColor))); // BlackM
 
         if (checkEmote &&
             !TryEmoteChatInput(source, action))

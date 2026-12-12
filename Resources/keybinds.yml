@@ -191,6 +191,9 @@ binds:
 - function: OpenCharacterMenu
   type: State
   key: U
+- function: OpenPhraseWheel # BlackM
+  type: State
+  key: J
 - function: OpenEmotesMenu
   type: State
   key: Y

@@ -1,0 +1,76 @@
+- type: entity
+  save: false
+  name: HECU Soldier
+  parent: MobHuman
+  id: MobHumanHECU
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+    - HECU
+  - type: RandomHumanoidAppearance
+    randomizeName: false
+  - type: RandomMetadata
+    nameSegments: [NamesDeathCommandoFirst, NamesDeathCommandoLast]
+    nameFormat: name-format-standard
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Speech
+    speechSounds: HecuRadio
+  - type: PhraseWheel
+    allowedCategories: [HECU]
+
+- type: entity
+  id: RandomHumanoidHECUSoldierSpawner
+  name: HECU Soldier
+  suffix: BlackMesa
+  components:
+  - type: Sprite
+    sprite: Mobs/Species/Human/parts.rsi
+    state: full
+  - type: RandomMetadata
+    nameSegments:
+    - NamesMilitaryFirst
+    - NamesMilitaryLast
+    nameFormat: name-format-standard
+  - type: RandomHumanoidSpawner
+    settings: HECUSoldierSettings
+
+- type: randomHumanoidSettings
+  id: HECUSoldierSettings
+  parent: EventHumanoidMindShielded
+  components:
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+    - HECU
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Speech
+    speechSounds: HecuRadio
+  - type: PhraseWheel
+    allowedCategories: [HECU]
+  - type: GhostRole
+    name: ghost-role-name-hecu
+    description: ghost-role-description-hecu
+    rules: ghost-role-rules-hecu
+    mindRoles: [MindRoleGhostRoleTeamAntagonist]
+    raffle:
+      settings: short
+  - type: GhostTakeoverAvailable
+  - type: Loadout
+    prototypes: [ HECUGhostLoadout ]
+  - type: RandomMetadata
+    nameSegments:
+    - NamesMilitaryFirst
+    - NamesMilitaryLast
+    nameFormat: name-format-standard

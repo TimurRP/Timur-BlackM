@@ -1,0 +1,36 @@
+- type: ghostRole
+  id: HECUSoldier
+  name: ghost-role-name-hecu
+  description: ghost-role-description-hecu
+  rules: ghost-role-rules-hecu
+  entityPrototype: MobHumanHECUGhostRole
+
+- type: entity
+  save: false
+  name: HECU Soldier
+  parent: MobHumanHECU
+  id: MobHumanHECUGhostRole
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GhostTakeoverAvailable
+  - type: Loadout
+    prototypes: [ HECUGhostLoadout ]
+
+- type: startingGear
+  id: HECUGhostLoadout
+  equipment:
+    outerClothing: ClothingArmorHecuUnit
+    head: ClothingHeadHelmetBasicHecu
+    jumpsuit: ClothingUniformJumpsuitHecuRandom
+    mask: ClothingMaskGasHECU
+    shoes: ClothingShoesBootsHecu
+    back: ClothingBackpackHecuBlackM
+    id: AccessCardHolderHecu
+    ears: ClothingHeadsetAltCentCom
+    gloves: ClothingHandsGlovesMercFingerless
+  storage:
+    back:
+    - MedkitCombatFilled
+    - KukriKnife
+    - WeaponPistolViper
+    - HecuUndeterminedWeaponBlacM

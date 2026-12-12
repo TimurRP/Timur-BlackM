@@ -1,0 +1,237 @@
+- type: entity
+  parent: BaseComputer
+  id: ComputerAmsPartsOrders
+  name: AMS components console
+  description: Acquisition records for all six anti-mass spectrometer components. Components cannot be purchased.
+  components:
+  - type: Computer
+    board: AmsPartsOrderComputerCircuitboard
+  - type: ActivatableUI
+    key: enum.AmsGuideUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.AmsGuideUiKey.Key:
+        type: AmsGuideBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+
+- type: entity
+  parent: CargoRequestComputerCircuitboard
+  id: AmsPartsOrderComputerCircuitboard
+  name: AMS components console board
+  description: A computer circuitboard for an AMS components console.
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsPartsOrders
+
+- type: entity
+  abstract: true
+  parent: BaseComputer
+  id: BaseAmsPartFabricator
+  name: AMS part fabricator
+  description: A specialized fabricator that manufactures one type of AMS part from its required inputs.
+  components:
+  - type: CargoSellBlacklist
+  - type: Construction
+    graph: AmsPartFabricator
+    node: assembled
+    deconstructionTarget: null
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: Sprite
+    sprite: _BlackM/Structures/Machines/ams_part_fabricator.rsi
+    offset: 0,0.5
+    noRot: true
+    layers:
+    - &amsFabricatorBody
+      state: base
+      map: ["enum.ComputerVisualLayers.Frame"]
+    - &amsFabricatorPanel
+      state: service-panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+      visible: false
+  - type: ComputerVisuals
+    stateFrame: base
+    stateKeyboard: null
+    stateScreen: null
+    stateKeys: null
+    statePanel: service-panel
+  - type: ApcPowerReceiver
+    powerLoad: 1500
+  - type: Lathe
+  - type: MaterialStorage
+    whitelist:
+      tags: [Sheet, RawMaterial, Ingot]
+  - type: ActivatableUI
+    key: enum.LatheUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.LatheUiKey.Key:
+        type: LatheBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: GenericVisualizer
+    visuals:
+      enum.ComputerVisuals.Powered:
+        computerLayerScreen:
+          True: { visible: true }
+          False: { visible: false }
+      enum.WiresVisuals.MaintenancePanelState:
+        enum.WiresVisualLayers.MaintenancePanel:
+          True: { visible: true }
+          False: { visible: false }
+      enum.LatheVisuals.IsRunning:
+        computerLayerScreen:
+          True: { color: "#FFFFFF" }
+          False: { color: "#B0B0B0" }
+
+- type: entity
+  parent: BaseAmsPartFabricator
+  id: ComputerAmsCoilFabricator
+  name: AMS part fabricator - coil
+  components:
+  - type: Sprite
+    layers:
+    - *amsFabricatorBody
+    - state: coil
+      map: &amsFabricatorAnimationLayer ["computerLayerScreen"]
+      shader: unshaded
+      color: "#B0B0B0"
+      visible: false
+    - *amsFabricatorPanel
+  - type: Lathe
+    staticPacks: [AmsCoilConsolePack]
+  - type: Computer
+    board: AmsCoilFabricatorCircuitboard
+
+- type: entity
+  parent: BaseAmsPartFabricator
+  id: ComputerAmsLensFabricator
+  name: AMS part fabricator - focusing lens
+  components:
+  - type: Sprite
+    layers:
+    - *amsFabricatorBody
+    - state: lens
+      map: *amsFabricatorAnimationLayer
+      shader: unshaded
+      color: "#B0B0B0"
+      visible: false
+    - *amsFabricatorPanel
+  - type: Lathe
+    staticPacks: [AmsLensConsolePack]
+  - type: Computer
+    board: AmsLensFabricatorCircuitboard
+
+- type: entity
+  parent: BaseAmsPartFabricator
+  id: ComputerAmsCellFabricator
+  name: AMS part fabricator - power cell
+  components:
+  - type: Sprite
+    layers:
+    - *amsFabricatorBody
+    - state: cell
+      map: *amsFabricatorAnimationLayer
+      shader: unshaded
+      color: "#B0B0B0"
+      visible: false
+    - *amsFabricatorPanel
+  - type: Lathe
+    staticPacks: [AmsCellConsolePack]
+  - type: Computer
+    board: AmsCellFabricatorCircuitboard
+
+- type: entity
+  parent: BaseAmsPartFabricator
+  id: ComputerAmsStabilizerFabricator
+  name: AMS part fabricator - stabilizer
+  components:
+  - type: Sprite
+    layers:
+    - *amsFabricatorBody
+    - state: stabilizer
+      map: *amsFabricatorAnimationLayer
+      shader: unshaded
+      color: "#B0B0B0"
+      visible: false
+    - *amsFabricatorPanel
+  - type: Lathe
+    staticPacks: [AmsStabilizerConsolePack]
+  - type: Computer
+    board: AmsStabilizerFabricatorCircuitboard
+
+- type: entity
+  parent: BaseAmsPartFabricator
+  id: ComputerAmsCasingFabricator
+  name: AMS part fabricator - casing
+  components:
+  - type: Sprite
+    layers:
+    - *amsFabricatorBody
+    - state: casing
+      map: *amsFabricatorAnimationLayer
+      shader: unshaded
+      color: "#B0B0B0"
+      visible: false
+    - *amsFabricatorPanel
+  - type: Lathe
+    staticPacks: [AmsCasingConsolePack]
+  - type: Computer
+    board: AmsCasingFabricatorCircuitboard
+
+- type: entity
+  abstract: true
+  parent: BaseComputerCircuitboard
+  id: BaseAmsPartFabricatorCircuitboard
+  components:
+  - type: Sprite
+    state: science
+
+- type: entity
+  parent: BaseAmsPartFabricatorCircuitboard
+  id: AmsCoilFabricatorCircuitboard
+  name: AMS coil fabricator board
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsCoilFabricator
+
+- type: entity
+  parent: BaseAmsPartFabricatorCircuitboard
+  id: AmsLensFabricatorCircuitboard
+  name: AMS focusing lens fabricator board
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsLensFabricator
+
+- type: entity
+  parent: BaseAmsPartFabricatorCircuitboard
+  id: AmsCellFabricatorCircuitboard
+  name: AMS power cell fabricator board
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsCellFabricator
+
+- type: entity
+  parent: BaseAmsPartFabricatorCircuitboard
+  id: AmsStabilizerFabricatorCircuitboard
+  name: AMS stabilizer fabricator board
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsStabilizerFabricator
+
+- type: entity
+  parent: BaseAmsPartFabricatorCircuitboard
+  id: AmsCasingFabricatorCircuitboard
+  name: AMS casing fabricator board
+  components:
+  - type: ComputerBoard
+    prototype: ComputerAmsCasingFabricator

@@ -38,6 +38,7 @@
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
+      - type: SecurityCommander # BlackM
 
 - type: startingGear
   id: HoSGear

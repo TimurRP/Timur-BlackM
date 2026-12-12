@@ -38,7 +38,7 @@ public partial class MobStateSystem
         SubscribeLocalEvent<MobStateComponent, DropAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, PickupAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, StartPullAttemptEvent>(CheckAct);
-        SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(CheckAct);
+        SubscribeLocalEvent<MobStateComponent, UpdateCanMoveEvent>(CheckCrawlMovement); // BlackM
         SubscribeLocalEvent<MobStateComponent, StandAttemptEvent>(CheckAct);
         SubscribeLocalEvent<MobStateComponent, PointAttemptEvent>(OnPointAttempt);
     }
@@ -169,6 +169,20 @@ public partial class MobStateSystem
         {
             RemCompDeferred<AllowNextCritSpeechComponent>(uid);
             return;
+        }
+
+        CheckAct(uid, component, args);
+    }
+
+    // BlackM
+    private void CheckCrawlMovement(EntityUid uid, MobStateComponent component, UpdateCanMoveEvent args)
+    {
+        if (component.CurrentState == MobState.Critical)
+        {
+            var crawl = new Content.Shared._BlackM.CritCrawl.CritCrawlAttemptEvent();
+            RaiseLocalEvent(uid, ref crawl);
+            if (crawl.Allowed)
+                return;
         }
 
         CheckAct(uid, component, args);

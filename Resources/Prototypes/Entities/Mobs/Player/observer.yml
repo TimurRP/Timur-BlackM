@@ -83,6 +83,7 @@
   - type: Examiner
     skipChecks: true
   - type: Ghost
+  - type: GhostCustomization # BlackM
   - type: GhostSpriteState
     damageMap:
       Blunt: 3
@@ -117,6 +118,11 @@
   parent: MobObserverBase
   id: MobObserver
   components:
+  - type: UserInterface
+    interfaces:
+      enum.GhostCustomizationUiKey.Key: # BlackM
+        type: GhostCustomizationBoundUserInterface
+        requireInputValidation: false # Cosmetics only; the server enforces ownership and whitelist.
   - type: Spectral
   - type: Tag
     tags:

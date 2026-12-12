@@ -1,0 +1,13 @@
+- type: entity
+  parent: BaseMentalAction
+  id: ActionGhostCustomization
+  name: Customize ghost
+  description: Choose an appearance for your ghost.
+  components:
+  - type: Action
+    checkCanInteract: false
+  - type: Sprite
+    sprite: _BlackM/Interface/Misc/custom.rsi
+    state: icon
+  - type: InstantAction
+    event: !type:GhostCustomizationActionEvent

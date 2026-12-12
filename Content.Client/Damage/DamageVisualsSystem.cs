@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client.Body; // BlackM
 using Content.Client.DisplacementMap;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
@@ -42,6 +43,12 @@ public sealed partial class DamageVisualsSystem : VisualizerSystem<DamageVisuals
 
     private void InitializeEntity(EntityUid entity, DamageVisualsComponent comp, ComponentInit args)
     {
+        if (HasComp<StaticBodyVisualsComponent>(entity)) // BlackM
+        {
+            comp.Valid = false;
+            return;
+        }
+
         VerifyVisualizerSetup(entity, comp);
 
         if (!comp.Valid)

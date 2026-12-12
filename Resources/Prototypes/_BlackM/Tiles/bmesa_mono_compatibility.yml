@@ -1,0 +1,23 @@
+- type: tileAlias
+  id: FloorPoolsi
+  target: FloorWhiteMini
+
+- type: tileAlias
+  id: LatticeDiagonalNE
+  target: Lattice
+
+- type: tileAlias
+  id: LatticeDiagonalNW
+  target: Lattice
+
+- type: tileAlias
+  id: LatticeDiagonalSE
+  target: Lattice
+
+- type: tileAlias
+  id: LatticeDiagonalSW
+  target: Lattice
+
+- type: tileAlias
+  id: PlatingRust
+  target: PlatingDamaged

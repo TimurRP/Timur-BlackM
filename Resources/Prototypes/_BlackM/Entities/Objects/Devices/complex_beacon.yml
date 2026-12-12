@@ -1,0 +1,359 @@
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakCheckpoint
+  suffix: Kovak Checkpoint
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-checkpoint
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakInterrogation
+  suffix: Kovak Interrogation
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-interrogation
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovak
+  suffix: Kovak
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakPrison
+  suffix: Kovak Prison
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-prison
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakOperator
+  suffix: Kovak Operator
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-operator
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakHead
+  suffix: Kovak Head
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-head
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakLocker
+  suffix: Kovak Locker Room
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-locker
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconKovakHoldingCell
+  suffix: Kovak Holding Cell
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-kovak-holding
+    color: "#54327d"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedMorgue
+  suffix: Medical Morgue
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-morgue
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedWards
+  suffix: Medical Wards
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-wards
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedStorage
+  suffix: Medical Storage
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-storage
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedReception
+  suffix: Medical Reception
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-reception
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedSurgery
+  suffix: Medical Surgery
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-surgery
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconMedChief
+  suffix: Chief Medical Officer
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-med-chief
+    color: "#b0beff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciReception
+  suffix: Science Reception
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-reception
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciRobotics
+  suffix: Robotics
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-robotics
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciArtifacts
+  suffix: Artifacts Lab
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-artifacts
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciZenResearch
+  suffix: Zen Research
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-zen-research
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciStorage
+  suffix: Science Storage
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-storage
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconSciDirector
+  suffix: Research Director
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-sci-director
+    color: "#ff9100"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconEngAme
+  suffix: AME
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-eng-ame
+    color: "#ffff00"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconEngDam
+  suffix: DAM
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-eng-dam
+    color: "#ffff00"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconEngChief
+  suffix: Chief Engineer
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-eng-chief
+    color: "#ffff00"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconEngSmes
+  suffix: SMES
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-eng-smes
+    color: "#ffff00"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultComplexBeaconCargoReception
+  suffix: Cargo Reception
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-cargo-reception
+    color: "#a17b4a"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCargoQuartermaster
+  suffix: Quartermaster
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-cargo-quartermaster
+    color: "#a17b4a"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCargoMainHall
+  suffix: Cargo Main Hall
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-cargo-main-hall
+    color: "#a17b4a"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCargoSale
+  suffix: Cargo Sale
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-cargo-sale
+    color: "#a17b4a"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCargoOrders
+  suffix: Cargo Order Receiving
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-cargo-orders
+    color: "#a17b4a"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCommandDirector
+  suffix: Complex Director
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-command-director
+    color: "#ffffff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCommandBridge
+  suffix: Bridge Command
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-command-bridge
+    color: "#ffffff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCommandBureaucracy
+  suffix: Bureaucracy
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-command-bureaucracy
+    color: "#ffffff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconCommandAssemblyHall
+  suffix: Assembly Hall
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-command-assembly-hall
+    color: "#ffffff"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconElevatorArrival
+  suffix: Elevator Arrival
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-elevator-arrival
+    color: "#9e9e9e"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconElevatorDeparture
+  suffix: Elevator Departure
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-elevator-departure
+    color: "#9e9e9e"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconElevatorStaff
+  suffix: Elevator Staff
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-elevator-staff
+    color: "#9e9e9e"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconAmsRoom
+  suffix: AMS Room
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-ams-room
+    color: "#ff3b3b"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconZenExpedition
+  suffix: Zen Expedition
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-zen-expedition
+    color: "#7cff6b"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconZenPortal
+  suffix: Zen Portal
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-zen-portal
+    color: "#7cff6b"
+
+- type: entity
+  parent: DefaultStationBeacon
+  id: DefaultStationBeaconZenExpeditionStorage
+  suffix: Zen Expedition Storage
+  components:
+  - type: NavMapBeacon
+    defaultText: default-station-beacon-zen-expedition-storage
+    color: "#7cff6b"

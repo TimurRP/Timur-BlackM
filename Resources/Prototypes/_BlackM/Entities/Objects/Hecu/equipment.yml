@@ -1,0 +1,155 @@
+- type: entity
+  parent: [ClothingOuterBaseMedium, AllowSuitStorageClothing, BaseSecurityContraband]
+  id: ClothingArmorHecuUnit
+  name: Бронированный Жилет HECU
+  description: Стандартный бронированный жилет HECU, обеспечивающий надёжную защиту от большинства видов урона.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Armor/hecuarmor.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Armor/hecuarmor.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.64
+        Slash: 0.64
+        Piercing: 0.64
+        Heat: 0.76
+  - type: ExplosionResistance
+    damageCoefficient: 0.92
+  - type: StaminaResistance
+    damageCoefficient: 0.76
+
+- type: entity
+  parent: [ClothingHeadHelmetArmoredBase, BaseSecurityContraband]
+  id: ClothingHeadHelmetBasicHecu
+  name: Шлем бойца HECU
+  description: Стандартный шлем бойца.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Head/Helmets/hecuhelmet.rsi
+    layers:
+    - state: icon
+    - state: icon-glow
+      shader: unshaded
+  - type: Clothing
+    sprite: _BlackM/Clothing/Head/Helmets/hecuhelmet.rsi
+    clothingVisuals:
+      head:
+      - state: equipped-HELMET
+      - state: equipped-HELMET-glow
+        shader: unshaded
+  - type: Appearance
+  - type: UnpoweredFlashlight
+  - type: PointLight
+    enabled: false
+    color: "#ff2a2a"
+    radius: 4
+    energy: 1.5
+    mask: /Textures/Effects/LightMasks/cone.png
+    autoRot: true
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.76
+        Slash: 0.76
+        Piercing: 0.76
+        Heat: 0.84
+
+- type: entity
+  parent: [ClothingMaskGas, BaseSecurityContraband]
+  id: ClothingMaskGasHECU
+  name: Противогаз HECU
+  description: Стандартный противогаз бойца.
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _BlackM/Clothing/Mask/hecugasmask.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/Mask/hecugasmask.rsi
+  - type: FlashImmunity
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.9
+        Slash: 0.9
+        Piercing: 0.9
+        Heat: 0.9
+
+- type: entity
+  parent: ClothingShoesBootsJack
+  id: ClothingShoesBootsHecu
+  name: ботинки HECU
+  description: Армейские ботинки бойца HECU.
+  components:
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: FootstepSpurs
+      params:
+        variation: 0.09
+        volume: -6
+
+- type: entity
+  parent: ClothingBackpack
+  id: ClothingBackpackHecuBlackM
+  name: Рюкзак HECU
+  description: Походный рюкзак HECU, идеально подходит для боевых условий.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Back/Backpacks/hecu_backpack.rsi
+  - type: Item
+    size: Huge
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - back
+  - type: Storage
+    grid:
+    - 0,0,7,0
+    - 0,2,7,3
+    - 0,5,7,5
+    - 0,0,0,5
+    - 7,0,7,5
+  - type: ExplosionResistance
+    damageCoefficient: 0.8
+  - type: Tag
+    tags:
+    - Backpack
+
+- type: entity
+  parent: ClothingUniformBase
+  id: ClothingUniformJumpsuitHecu
+  name: HECU uniform
+  description: Hunt down the Freeman.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Uniforms/Jumpsuit/hecu.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/Uniforms/Jumpsuit/hecu.rsi
+
+- type: entity
+  parent: ClothingUniformJumpsuitHecu
+  id: ClothingUniformJumpsuitHecuSleeveless
+  name: HECU sleeveless uniform
+  description: Hunt down the Freeman. Sleeves are for the weak.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Uniforms/Jumpsuit/hecu_sleeveless.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/Uniforms/Jumpsuit/hecu_sleeveless.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/Uniforms/Jumpsuit/hecu.rsi
+
+- type: entity
+  parent: ClothingUniformJumpsuitHecu
+  id: ClothingUniformJumpsuitHecuRandom
+  suffix: Random
+  components:
+  - type: RandomVariant
+    variants:
+    - ClothingUniformJumpsuitHecu
+    - ClothingUniformJumpsuitHecuSleeveless

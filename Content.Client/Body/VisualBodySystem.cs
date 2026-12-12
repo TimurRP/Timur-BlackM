@@ -72,7 +72,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void ApplyVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
-        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
+        if (HasComp<StaticBodyVisualsComponent>(target) // BlackM
+            || !_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
         _sprite.LayerSetData(target, index, ent.Comp.Data);
@@ -95,7 +96,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
     {
-        if (!_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
+        if (HasComp<StaticBodyVisualsComponent>(target) // BlackM
+            || !_sprite.LayerMapTryGet(target, ent.Comp.Layer, out var index, true))
             return;
 
         _sprite.LayerSetRsiState(target, index, RSI.StateId.Invalid);
@@ -194,7 +196,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     /// <param name="target">The visual body entity containing this organ.</param>
     private void ApplyMarkings(Entity<VisualOrganMarkingsComponent> ent, Entity<SpriteComponent?> target)
     {
-        if (!Resolve(target, ref target.Comp))
+        if (HasComp<StaticBodyVisualsComponent>(target) || !Resolve(target, ref target.Comp)) // BlackM
             return;
 
         var applied = new List<Marking>();

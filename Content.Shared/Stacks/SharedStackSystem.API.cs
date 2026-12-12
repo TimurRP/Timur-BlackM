@@ -134,6 +134,13 @@ public abstract partial class SharedStackSystem
             || recipient.Comp.StackTypeId != donor.Comp.StackTypeId)
             return false;
 
+        // BlackM
+        var attempt = new StackMergeAttemptEvent(donor, recipient);
+        RaiseLocalEvent(donor, ref attempt);
+        RaiseLocalEvent(recipient, ref attempt);
+        if (attempt.Cancelled)
+            return false;
+
         // The most we can transfer
         transferred = Math.Min(donor.Comp.Count, GetAvailableSpace(recipient.Comp));
         if (transferred <= 0)

@@ -1,0 +1,61 @@
+- type: entity
+  parent: BaseItem
+  id: XenFossil
+  name: Xen fossil
+  description: A mineralized remnant of an organism from Xen.
+  components:
+  - type: Sprite
+    sprite: Objects/Materials/ore.rsi
+    layers:
+    - state: spacequartz
+      map: ["xen_sample_fill"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.XenExperimentResultVisuals.Quality:
+        xen_sample_fill:
+          Analyzed: { color: "#64d98a" }
+          Unstable: { color: "#e0c958" }
+          Spoiled: { color: "#7d8580" }
+  - type: Item
+    size: Small
+    sprite: Objects/Materials/ore.rsi
+  - type: ScientificCrusherInput
+    points: 125
+    incidentChance: 0.03
+    materialStack: XenCrystalConcentrate
+
+- type: entity
+  parent: XenFossil
+  id: XenFossil1
+  suffix: Single
+
+- type: entity
+  parent: BaseItem
+  id: XenSampleExtractor
+  name: Xen sample extractor
+  description: A handheld extractor that seals Xen biological samples inside sterile capsules.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/XenBiology/xen_sample_extractor.rsi
+    state: icon
+  - type: Item
+    size: Small
+    storedRotation: -90
+  - type: XenSampleExtractor
+  - type: ContainerContainer
+    containers:
+      xen_sample_capsule: !type:ContainerSlot { }
+  - type: ItemSlots
+    slots:
+      xen_sample_capsule:
+        name: xen-sample-extractor-slot-capsule
+        whitelist:
+          tags:
+          - CentrifugeCompatible
+        insertVerbText: xen-sample-extractor-insert-capsule
+        ejectVerbText: xen-sample-extractor-eject-capsule
+        whitelistFailPopup: xen-sample-extractor-insert-fail
+        insertSuccessPopup: xen-sample-extractor-insert-success
+        ejectOnUse: true
+        swap: false

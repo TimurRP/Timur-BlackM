@@ -71,15 +71,40 @@ namespace Content.Client.Chat.UI
 
             var bubble = BuildBubble(message, speechStyleClass, fontColor);
 
-            AddChild(bubble);
-
+            // BlackM
+            var container = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+            var icon = new TextureRect
+            {
+                MinSize = new(20, 20), MaxSize = new(20, 20), Stretch = TextureRect.StretchMode.KeepAspectCentered,
+                VerticalAlignment = VAlignment.Center, Visible = false
+            };
+            container.AddChild(icon);
+            container.AddChild(bubble);
+            AddChild(container);
+            void SetIcon(Texture texture)
+            {
+                if (Disposed) return;
+                icon.Texture = texture;
+                icon.Visible = true;
+                container.Measure(Vector2Helpers.Infinity);
+                ContentSize = container.DesiredSize;
+            }
+            var texture = Content.Client._BlackM.PhraseWheel.PhraseWheelIconRegistry.TryTake(senderEntity, _timing.CurTime, SetIcon);
+            if (texture != null) SetIcon(texture);
             ForceRunStyleUpdate();
-
-            bubble.Measure(Vector2Helpers.Infinity);
-            ContentSize = bubble.DesiredSize;
+            container.Measure(Vector2Helpers.Infinity);
+            ContentSize = container.DesiredSize;
             VerticalOffsetAchieved = -ContentSize.Y;
 
             _deathTime = _timing.RealTime + TotalTime;
+            // BlackM
+            void Hold(TimeSpan duration)
+            {
+                if (!Disposed && _timing.RealTime + duration + FadeTime > _deathTime)
+                    _deathTime = _timing.RealTime + duration + FadeTime;
+            }
+            if (Content.Client._BlackM.PhraseWheel.PhraseWheelIconRegistry.TryTakeSoundDuration(senderEntity, _timing.CurTime, Hold) is { } duration)
+                Hold(duration);
         }
 
         protected abstract Control BuildBubble(ChatMessage message, string speechStyleClass, Color? fontColor = null);

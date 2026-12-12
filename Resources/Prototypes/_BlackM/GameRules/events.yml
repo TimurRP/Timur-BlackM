@@ -1,0 +1,21 @@
+- type: entityTable
+  id: BlackMBasicEventsTable
+  table: !type:AllSelector
+    children:
+    - id: AnomalySpawn
+    - id: BluespaceLocker
+    - id: BreakerFlip
+    - id: BureaucraticError
+    - id: ClericalError
+    - id: CockroachMigration
+    - id: ComplexFog
+    - id: EngineeringBreakdownMinor
+    - id: EngineeringBreakdownPower
+    - id: EngineeringBreakdownCascade
+    - id: ZenRiftMinor
+    - id: ZenRiftMajor
+    - id: MassHallucinations
+    - id: PowerGridCheck
+    - id: RandomSentience
+    - id: SolarFlare
+    - id: VentClog

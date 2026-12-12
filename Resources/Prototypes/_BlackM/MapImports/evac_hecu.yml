@@ -1,0 +1,1661 @@
+# Imported map dependencies. Original source notices: /Licenses/blackm-map-imports.txt.
+
+# From Resources/Prototypes/_Lavaland/Recipes/Crafting/Graphs/Storage/ore_box.yml
+- type: constructionGraph
+  id: OreBoxAshwood
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: crate
+      steps:
+      - material: AshwoodPlank
+        amount: 6
+        doAfter: 3
+      - material: Plasteel
+        amount: 4
+        doAfter: 3
+  - node: crate
+    entity: OreBoxAshwood
+    edges:
+    - to: start
+      steps:
+      - tool: Screwing
+        doAfter: 4
+      - tool: Prying
+        doAfter: 3
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialAshwoodPlank1
+        amount: 6
+      - !type:SpawnPrototype
+        prototype: SheetPlasteel1
+        amount: 4
+      - !type:EmptyAllContainers
+      - !type:DeleteEntity
+
+# From Resources/Prototypes/_Lavaland/Damage/modifier_sets.yml
+- type: damageModifierSet
+  id: Ashwood
+  coefficients:
+    Blunt: 0.5
+    Slash: 2.0
+    Piercing: 1.0
+    Heat: 0.5
+    Structural: 0.5
+  flatReductions:
+    Blunt: 6
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Decoration/flora.yml
+- type: entity
+  name: dusty bush
+  id: AshBush
+  description: A bush that is covered in ash. It may look like it's dead, but it's actually alive!
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Decoration/Flora/bush.rsi
+    layers:
+    - state: bush1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        bush1: ""
+        bush2: ""
+        bush3: ""
+  - type: Clickable
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+  - type: InteractionOutline
+  - type: Damageable
+    damageModifierSet: WoodMod
+
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Consumable/Food/produce.yml
+- type: entity
+  name: tower-cap ashwood log
+  description: It's better than bad, it's good!
+  id: AshwoodLog
+  parent: [ProduceBase, BaseSlicingRefinable]
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Specific/Hydroponics/ashlog.rsi
+    state: produce
+  - type: Item
+    heldPrefix: produce
+  - type: MeleeWeapon
+    damage:
+      types:
+        Blunt: 10
+  - type: Produce
+    plantId: TowercapPlants
+  - type: ToolRefinable
+    qualityNeeded: Slicing
+    refineResult:
+      - id: MaterialAshwoodPlank1
+        amount: 1
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Medical/medical_patch.yml
+- type: entity
+  parent: BaseHealingItem
+  id: BaseMedicalPatch
+  name: base patch
+  description: A patch for applying medicine over time to patients.
+  abstract: true
+  components:
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _Goobstation/Objects/Medical/medical_patch.rsi
+    state: GenericPatch
+  - type: Solution
+    id: drink
+    solution:
+      maxVol: 20
+  - type: ExaminableSolution
+    solution: drink
+  - type: Sticky
+    stickDelay: 3
+    unstickDelay: 2
+    stickPopupStart: goobstation-medicalpatch-sticy-trystick
+    stickPopupSuccess: goobstation-medicalpatch-sticy-trystick-success
+    unstickPopupStart: goobstation-medicalpatch-sticy-tryremove
+    unstickPopupSuccess: goobstation-medicalpatch-sticy-tryremove-success
+    whitelist:
+      components:
+      - Bloodstream
+  - type: StickyVisualizer
+  - type: Appearance
+  - type: MixableSolution
+    solution: drink
+  - type: Tag
+    tags:
+    - MedicalPatch
+
+# From Resources/Prototypes/_CorvaxGoob/Admeme/weather.yml
+- type: entity
+  id: BaseWeatherAdmeme
+  suffix: Admeme, Weather
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: SpriteFade
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Sprite
+    noRot: true
+    sprite: /Textures/_BlackM/MapImports/Effects/weather.rsi
+    state: rain
+    drawdepth: Overdoors
+
+# From Resources/Prototypes/_SimpleStation/Entities/Furniture/benches.yml
+- type: entity
+  id: BenchSteelLeft
+  suffix: Left
+  parent: BenchSteelMiddle
+  components:
+  - type: Sprite
+    state: left
+
+
+# From Resources/Prototypes/_SimpleStation/Entities/Furniture/benches.yml
+- type: entity
+  name: steel bench
+  id: BenchSteelMiddle
+  parent: SteelBench
+  components:
+  - type: Sprite
+    sprite: _SimpleStation/Structures/Furniture/Benches/steel_bench.rsi
+    state: middle
+
+
+# From Resources/Prototypes/_SimpleStation/Entities/Furniture/benches.yml
+- type: entity
+  id: BenchSteelRight
+  suffix: Right
+  parent: BenchSteelMiddle
+  components:
+  - type: Sprite
+    state: right
+
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  id: BlackMDecorBrokenOfficeChair
+  parent: BaseBlackMMapDecorSolid
+  name: broken office chair
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Structures/Decoration/hl_map_decor.rsi
+    state: decor_17
+  - type: Icon
+    sprite: _BlackM/MapImports/_BlackM/Structures/Decoration/hl_map_decor.rsi
+    state: decor_17
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  id: BlackMDecorLabGlassBroken
+  parent: BaseBlackMMapDecor
+  name: broken lab glassware
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Structures/Decoration/hl_map_trash.rsi
+    state: lab_glass_broken
+  - type: Icon
+    sprite: _BlackM/MapImports/_BlackM/Structures/Decoration/hl_map_trash.rsi
+    state: lab_glass_broken
+
+# From Resources/Prototypes/_BlackM/gib.yml
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat2
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Effects/Gib/splat.rsi
+    state: splat2
+
+# From Resources/Prototypes/_BlackM/gib.yml
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat4
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Effects/Gib/splat.rsi
+    state: splat4
+
+# From Resources/Prototypes/_BlackM/gib.yml
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat7
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Effects/Gib/splat.rsi
+    state: splat7
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleLoaderTruckTeal
+  id: BlackMHECULoader
+  name: грузовик HECU
+  suffix: HECU, тягач
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: armored_truck_teal
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleLoaderTruckTealFilledF
+  id: BlackMHECULoaderCargoF
+  name: грузовик HECU
+  suffix: HECU, тягач с грузом, в другую сторону
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: armored_truck_teal_loaded_f
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleLongTruckBrown
+  id: BlackMHECULongTruck
+  name: грузовик HECU
+  suffix: HECU, длинный
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: longtruck_brown
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleLongTruckBrownF
+  id: BlackMHECULongTruckF
+  name: грузовик HECU
+  suffix: HECU, длинный, в другую сторону
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: longtruck_brown_f
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleSmallTruckBrownCargoAltF
+  id: BlackMHECUSmallTruckBarrelsF
+  name: грузовик HECU
+  suffix: HECU, малый с бочками, в другую сторону
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: small_truck_brown_cargobarrels_f
+
+# From Resources/Prototypes/_BlackM/Entities/Structures/Decoration/hl_map_decor.yml
+- type: entity
+  parent: RMCPropVehicleSmallTruckBrownCargo
+  id: BlackMHECUSmallTruckCargo
+  name: грузовик HECU
+  suffix: HECU, малый с грузом
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/hecu_trucks_large.rsi
+    state: small_truck_brown_cargo
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Misc/emergencybox.yml
+- type: entity
+  id: BoxSurvivalSlots
+  parent: BaseItem
+  name: survival box
+  description: It's a box with basic internals inside.
+  suffix: Standard
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Misc/emergencybox.rsi
+    state: box
+  - type: Appearance
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,1
+  - type: PhysicalComposition
+    materialComposition:
+      Cardboard: 100
+  - type: StaticPrice
+    price: 10
+  - type: Tag
+    tags:
+    - BoxCardboard
+  - type: ContainerContainer
+    containers:
+      water: !type:ContainerSlot
+      nutriblock: !type:ContainerSlot
+      flare: !type:ContainerSlot
+      tank: !type:ContainerSlot
+      mask: !type:ContainerSlot
+      emergencypen: !type:ContainerSlot
+      spacepen: !type:ContainerSlot
+  - type: ItemSlots
+    slots:
+      water:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - DrinkBottle
+      nutriblock:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - FoodSnack
+          - BreadEmergency
+          - FoodTinMRE
+      flare:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - Flare
+      tank:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - EmergencyOxygenTank
+          - ExtendedEmergencyOxygenTank
+          - ClownEmergencyOxygenTank
+          - EmergencyNitrogenTank
+          - ExtendedEmergencyNitrogenTank
+          - EmergencyPlasmaTank
+          - ExtendedEmergencyPlasmaTank
+          - EmergencyWaterVaporTank
+      mask:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - BreathMask
+          - SecurityBreathMask
+          - SyndicateBreathMask
+      emergencypen:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - EmergencyMedipen
+      spacepen:
+        ejectOnInteract: false
+        whitelist:
+          tags:
+          - SpaceMedipen
+  - type: ContainerFill
+    containers:
+      water:
+      - DrinkWaterBottleFull
+      nutriblock:
+      - FoodSnackNutribrick
+      flare:
+      - Flare
+      tank:
+      - EmergencyOxygenTankFilled
+      mask:
+      - ClothingMaskBreath
+      emergencypen:
+      - EmergencyMedipen
+      spacepen:
+      - SpaceMedipen
+  - type: ItemMapper
+    mapLayers:
+      nutriblock:
+        whitelist:
+          tags:
+          - FoodSnack
+          - BreadEmergency
+          - FoodTinMRE
+      flare:
+        whitelist:
+          tags:
+          - Flare
+      emergencypen:
+        whitelist:
+          tags:
+          - EmergencyMedipen
+      spacepen:
+        whitelist:
+          tags:
+          - SpaceMedipen
+      water:
+        whitelist:
+          tags:
+          - DrinkBottle
+      mask:
+        whitelist:
+          tags:
+          - BreathMask
+      secmask:
+        whitelist:
+          tags:
+          - SecurityBreathMask
+      syndiemask:
+        whitelist:
+          tags:
+          - SyndicateBreathMask
+      oxy:
+        whitelist:
+          tags:
+          - EmergencyOxygenTank
+      oxyextend:
+        whitelist:
+          tags:
+          - ExtendedEmergencyOxygenTank
+      oxyclown:
+        whitelist:
+          tags:
+          - ClownEmergencyOxygenTank
+      nit:
+        whitelist:
+          tags:
+          - EmergencyNitrogenTank
+      vapor:
+        whitelist:
+          tags:
+          - EmergencyWaterVaporTank
+      battery:
+        whitelist:
+          tags:
+          - DisposableBattery
+      welder:
+        whitelist:
+          tags:
+          - WeldingTool
+      cable:
+        whitelist:
+          tags:
+          - CableCoil
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Misc/emergencybox.yml
+- type: entity
+  parent: BoxSurvivalSlots
+  id: BoxSurvivalSlotsMedical
+  name: survival box
+  description: It's a box with basic internals inside.
+  suffix: Medical
+  components:
+  - type: ContainerFill
+    containers:
+      water:
+      - DrinkWaterBottleFull
+      nutriblock:
+      - FoodSnackNutribrick
+      flare:
+      - Flare
+      tank:
+      - EmergencyOxygenTankFilled
+      mask:
+      - ClothingMaskBreathMedical
+      emergencypen:
+      - EmergencyMedipen
+      spacepen:
+      - SpaceMedipen
+  - type: Sprite
+    state: box_med
+
+# From Resources/Prototypes/_Goobstation/Entities/Clothing/Eyes/glasses.yml
+- type: entity
+  parent: ClothingEyesBase
+  id: ClothingEyesGlassesBroken
+  name: broken glasses
+  description: My glasses! I can't see without my glasses!
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Clothing/Eyes/Glasses/brokenglasses.rsi
+  - type: Clothing
+    sprite: _Goobstation/Clothing/Eyes/Glasses/brokenglasses.rsi
+  - type: Tag
+    tags:
+    - Trash
+  - type: PhysicalComposition
+    materialComposition:
+      Glass: 125
+      Steel: 125
+  - type: StaticPrice
+    price: 38
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: entity
+  parent: FloorTileItemBase
+  id: FloorTileItemInfected1
+  name: ent-FloorTileItemInfected1
+  description: ent-FloorTileItemInfected1-desc
+  components:
+    - type: Sprite
+      sprite: _BlackM/Tiles/floorinfected1.rsi
+      state: floorinfected1
+    - type: FloorTile
+      outputs:
+        - Plating
+        - FloorInfected1
+    - type: Stack
+      stackType: FloorTileItemInfected1
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: entity
+  parent: FloorTileItemBase
+  id: FloorTileItemInfected2
+  name: ent-FloorTileItemInfected2
+  description: ent-FloorTileItemInfected2-desc
+  components:
+    - type: Sprite
+      sprite: _BlackM/Tiles/floorinfected2.rsi
+      state: floorinfected2
+    - type: FloorTile
+      outputs:
+        - Plating
+        - FloorInfected2
+    - type: Stack
+      stackType: FloorTileItemInfected2
+
+# From Resources/Prototypes/_Corvax/Entities/Objects/Misc/tiles.yml
+- type: entity
+  name: large light wood floor
+  parent: FloorTileItemBase
+  id: FloorTileItemWoodLargeLight
+  components:
+  - type: Sprite
+    sprite: _Corvax/Objects/Tiles/wood.rsi
+    state: wood_large_light
+  - type: Item
+    sprite: _Corvax/Objects/Tiles/wood.rsi
+    heldPrefix: wood-light
+  - type: FloorTile
+    outputs:
+      - Plating
+      - FloorWoodLargeLight
+  - type: Stack
+    stackType: FloorTileItemWoodLargeLight
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Decoration/trees.yml
+- type: entity
+  parent: BaseTree
+  id: FloraAshtree
+  name: ash tree
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Decoration/Flora/ashtree.rsi
+    offset: 0,0.5
+    layers:
+    - state: ashtree01
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        ashtree01: ""
+        ashtree02: ""
+        ashtree03: ""
+        ashtree04: ""
+        ashtree05: ""
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.3,0.25,0.3"
+        density: 1000
+        layer:
+        - WallLayer
+  - type: Damageable
+    damageModifierSet: Ashwood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 400
+      behaviors:
+        - !type:DoActsBehavior
+          acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/tree_fell.ogg
+          params:
+            volume: 5
+            variation: 0.05
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          AshwoodLog:
+            min: 2
+            max: 4
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Consumable/cactus_fruit.yml
+- type: entity
+  name: fruiting cacti
+  parent: FoodProduceBase
+  id: FoodMealCactusFruit
+  description: A cactus fruit covered in a thick, reddish skin. And some ash.
+  components:
+  - type: Edible
+  - type: FlavorProfile
+    flavors:
+      - berry
+  - type: Sprite
+    sprite: _Lavaland/Objects/Consomable/flora.rsi
+    state: fruiting_cactus
+  - type: Solution
+    id: food
+    solution:
+      maxVol: 18
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 5
+      - ReagentId: Water
+        Quantity: 5
+      - ReagentId: VitriumFroth
+        Quantity: 8
+
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Consumable/Food/Containers/tin.yml
+- type: entity
+  parent: FoodTinBase
+  id: FoodRedCaviar
+  name: red caviar
+  description: A tin of red caviar with a convenient pull tab. 
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Consumable/Food/red_caviar.rsi
+  - type: Openable
+    openableByHand: true
+  - type: FlavorProfile
+    flavors:
+    - fishy
+    - salty
+  - type: Edible
+    trash:
+    - FoodRedCaviarTrash
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Consumable/Food/Containers/tin.yml
+- type: entity
+  parent: FoodTinBaseTrash
+  id: FoodRedCaviarTrash
+  name: red caviar
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Consumable/Food/red_caviar.rsi
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Decoration/cactus.yml
+- type: entity
+  name: fruiting cacti
+  parent: BaseStructure
+  id: FruitCactus
+  description: Several prickly cacti, brimming with ripe fruit and covered in a thin layer of ash.
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Objects/Decoration/Flora/fruiting_cactus.rsi
+    layers:
+    - state: cactus1
+      map: ["random"]
+  - type: RandomSprite
+    available:
+    - random:
+        cactus1: ""
+        cactus2: ""
+        cactus3: ""
+        cactus4: ""
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+  - type: InteractionOutline
+  - type: Gatherable
+    toolWhitelist:
+      components: [Hands]
+    loot:
+      All: !type:GroupSelector
+        children:
+        - id: FoodMealCactusFruit
+  - type: Damageable
+    damageModifierSet: WoodMod
+
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Materials/ashwood.yml
+- type: entity
+  parent: MaterialBase
+  id: MaterialAshwoodPlank
+  name: ashwood
+  suffix: Full
+  components:
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      Ashwood: 100
+  - type: Stack
+    stackType: AshwoodPlank
+    baseLayer: base
+    layerStates:
+    - wood
+    - wood_2
+    - wood_3
+  - type: Sprite
+    sprite: _Lavaland/Objects/Materials/ashwood.rsi
+    state: wood
+    layers:
+    - state: wood
+      map: ["base"]
+  - type: Appearance
+  - type: Item
+    heldPrefix: wood
+  - type: Tag
+    tags:
+    - Wooden
+    - RawMaterial
+    - DroneUsable # Goobstation
+  - type: Extractable
+    grindableSolutionName: wood
+  - type: Solution
+    id: wood
+    solution:
+      reagents:
+      - ReagentId: Cellulose
+        Quantity: 5
+      - ReagentId: Ash
+        Quantity: 5
+
+
+# From Resources/Prototypes/_Lavaland/Entities/Objects/Materials/ashwood.yml
+- type: entity
+  parent: MaterialAshwoodPlank
+  id: MaterialAshwoodPlank1
+  suffix: Single
+  components:
+  - type: Stack
+    count: 1
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Medical/medical_patch_prefilled.yml
+- type: entity
+  parent: BaseMedicalPatch
+  id: MedicalPatchPrefilledBase
+  name: prefilled medical patch
+  description: Medical patch filled with chemicals
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Goobstation/Objects/Medical/medical_patch.rsi
+    layers:
+      - state: GenericPatchSmall
+      - state: GenericPatchSmall-1
+        map: ["enum.SolutionContainerLayers.Fill"]
+        visible: false
+  - type: SolutionContainerVisuals
+    maxFillLevels: 5
+    fillBaseName: GenericPatchSmall-
+  - type: Solution
+    id: drink
+    solution:
+      maxVol: 30
+
+
+# From Resources/Prototypes/_Goobstation/Entities/Objects/Specific/Medical/medical_patch_prefilled.yml
+- type: entity
+  parent: MedicalPatchPrefilledBase
+  id: MedicalPatchPrefilledBicaridine
+  name: brute patch
+  suffix: Bicaridine
+  components:
+  - type: Label
+    currentLabel: Bicaridine 30u
+  - type: Solution
+    id: drink
+    solution:
+      maxVol: 30
+      reagents:
+        - ReagentId: Bicaridine
+          Quantity: 30
+
+
+# From Resources/Prototypes/_Lavaland/Entities/Structures/Storage/ore_box.yml
+- type: entity
+  id: OreBoxAshwood
+  name: ashwood ore box
+  description: An even larger storage container for holding unprocessed ores.
+  parent: OreBox
+  components:
+  - type: Sprite
+    sprite: _Lavaland/Structures/Storage/orebox.rsi
+    layers:
+    - state: orebox
+    - state: orebox-top
+      map: [ top ]
+      visible: true
+  - type: Damageable
+    damageModifierSet: Ashwood
+
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialAshwoodPlank1:
+            min: 3
+            max: 5
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: StaticPrice
+    price: 750
+  - type: Storage
+    grid:
+    - 0,0,15,9
+  - type: Construction
+    graph: OreBoxAshwood
+    node: crate
+    containers:
+    - entity_storage
+
+# From Resources/Prototypes/_NF/Entities/Structures/Storage/plant_box.yml
+- type: entity
+  id: PlantBox
+  name: plant box
+  description: A large storage container for holding plants and seeds.
+  parent: BaseStructureDynamic
+  components:
+  - type: StaticPrice
+    price: 500
+  - type: Anchorable
+  - type: InteractionOutline
+  - type: Damageable
+    damageModifierSet: WoodMod
+
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 150
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 3
+            max: 5
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Climbable
+
+  - type: Sprite
+    noRot: true
+    sprite: _NF/Structures/Storage/plantbox.rsi
+    layers:
+    - state: plantbox
+    - state: plantbox-top
+      map: [ top ]
+      visible: true
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.StorageVisuals.Open:
+        top:
+          True: { visible: false }
+          False: { visible: true }
+  - type: Storage
+    grid:
+    - 0,0,19,9
+    maxItemSize: Normal
+    storageOpenSound: /Audio/Effects/closetopen.ogg
+    storageCloseSound: /Audio/Effects/closetclose.ogg
+    whitelist:
+      components:
+      - Produce
+      - Seed
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: [ ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 20
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: MagnetPickup
+  - type: ItemToggle
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  abstract: true
+  id: RMCContainerBase
+  name: cargo container
+  description: A huge industrial shipping container.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,1.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Sprite
+    sprite: _RMC14/Structures/containers.rsi
+    offset: 0, 0.5
+  - type: Clickable
+  - type: Occluder
+    polygon: ["-0.5,1.5", "0.5,1.5", "0.5,-0.5", "-0.5,-0.5"]
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  parent: RMCContainerTartarusLeft
+  id: RMCContainerShortSPP10Left
+  suffix: SPP, 10, Left
+  components:
+  - type: Sprite
+    state: spp10left
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  parent: RMCContainerTartarusLeft
+  id: RMCContainerShortSPP10Right
+  suffix: SPP, 10, Right
+  components:
+  - type: Sprite
+    state: spp10right
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  parent: RMCContainerTartarusLeft
+  id: RMCContainerShortSPPLeft
+  suffix: SPP, 1, Left
+  components:
+  - type: Sprite
+    state: spp1left
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  parent: RMCContainerTartarusLeft
+  id: RMCContainerShortSPPRight
+  suffix: SPP, 1, Right
+  components:
+  - type: Sprite
+    state: spp1right
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/containers.yml
+- type: entity
+  parent: RMCContainerBase
+  id: RMCContainerTartarusLeft
+  suffix: Tartarus, Left
+  components:
+  - type: Sprite
+    state: tartarus_l
+  - type: Occluder
+    polygon: ["-0.5,0.5", "0.5,0.5", "0.5,-0.5", "-0.5,-0.5"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+
+# From Resources/Prototypes/_RMC14/Entities/Objects/Misc/floodlights.yml
+- type: entity
+  parent: BaseStructure
+  id: RMCLZFloodlight
+  name: landing light
+  description: A powerful light usually stationed near landing zones to provide better visibility. This one seems to have been bolted down and is unable to be moved.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/floodlight.rsi
+    state: magical
+  - type: InteractionOutline
+  - type: PointLight
+    enabled: true
+    radius: 6
+    energy: 2
+    netsync: false
+    color: "#ECFFFF"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 50
+        mask:
+        - HighImpassable
+  - type: Appearance
+
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles.yml
+- type: entity
+  abstract: true
+  id: RMCPropVehicleBase
+  components:
+  - type: Transform
+    noRot: true
+  - type: Physics
+    bodyType: Static
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.4,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/vehicles.rsi
+    offset: 0.5, 0.5
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 3000
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Clickable
+  - type: InteractionOutline
+
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleBase
+  id: RMCPropVehicleLargeBase
+  abstract: true
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.6,0.5"
+        density: 190
+        layer:
+        - MobMask
+  - type: Sprite
+    sprite: _RMC14/Structures/Vehicles/vehicles3.rsi
+    offset: 1.5, 0.5
+
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLargeBase
+  id: RMCPropVehicleLoaderTruckTeal
+  name: heavy-loader truck
+  description: It's locked and seems to be broken down, forget driving this.
+  components:
+  - type: Sprite
+    state: armored_truck_teal
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLargeBase
+  id: RMCPropVehicleLoaderTruckTealFilledF
+  name: heavy-loader truck
+  description: It's locked and seems to be broken down, forget driving this.
+  suffix: Loaded, Flipped
+  components:
+  - type: Sprite
+    state: armored_truck_teal_loaded_f
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLargeBase
+  id: RMCPropVehicleLongTruckBlue
+  name: long-hauler truck
+  description: It's locked and seems to be broken down, forget driving this.
+  components:
+  - type: Sprite
+    state: longtruck_blue
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,3.3,0.75"
+        density: 190
+        layer:
+        - MobMask
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLongTruckBlue
+  id: RMCPropVehicleLongTruckBrown
+  name: long-hauler truck
+  description: It's locked and seems to be broken down, forget driving this.
+  components:
+  - type: Sprite
+    state: longtruck_brown
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLongTruckBlue
+  id: RMCPropVehicleLongTruckBrownF
+  name: long-hauler truck
+  description: It's locked and seems to be broken down, forget driving this.
+  suffix: Flipped
+  components:
+  - type: Sprite
+    state: longtruck_brown_f
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleLargeBase
+  id: RMCPropVehicleSmallTruckBlue
+  name: small truck
+  description: It's locked and seems to be broken down, forget driving this.
+  components:
+  - type: Sprite
+    state: small_truck_blue
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,1.5,0.5"
+        density: 190
+        layer:
+        - MobMask
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleSmallTruckBlue
+  id: RMCPropVehicleSmallTruckBrownCargo
+  name: small truck
+  description: It's locked and seems to be broken down, forget driving this.
+  suffix: Loaded
+  components:
+  - type: Sprite
+    state: small_truck_brown_cargo
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/prop_vehicles3.yml
+- type: entity
+  parent: RMCPropVehicleSmallTruckBlue
+  id: RMCPropVehicleSmallTruckBrownCargoAltF
+  name: small truck
+  description: It's locked and seems to be broken down, forget driving this.
+  suffix: Loaded Alt, Flipped
+  components:
+  - type: Sprite
+    state: small_truck_brown_cargobarrels_f
+
+# From Resources/Prototypes/_RMC14/Entities/Objects/Misc/floodlights.yml
+- type: entity
+  parent: RMCTallFloodlight
+  id: RMCStreetlight
+  name: colony streetlight
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.1,-0.1,0.1,0.1"
+        density: 50
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/streetlight.rsi
+    offset: 0.0,0.8
+    layers:
+      - state: street_off
+        visible: false
+      - state: street_on
+        visible: true
+        map: [ "light" ]
+    drawdepth: Mobs
+  - type: PointLight
+    enabled: true
+
+# From Resources/Prototypes/_RMC14/Entities/Objects/Misc/floodlights.yml
+- type: entity
+  parent: BaseStructure
+  id: RMCTallFloodlight
+  name: tall floodlight
+  description: A pillar of light in the darkness.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: Sprite
+    noRot: true
+    sprite: _RMC14/Objects/Misc/Lights/floodlightbig.rsi
+    layers:
+      - state: bigflood
+      - state: bigfloodon
+        visible: false
+        map: [ "light" ]
+    offset: "0.0,0.5"
+    drawdepth: Mobs
+  - type: InteractionOutline
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: PointLight
+    enabled: false
+    radius: 7
+    netsync: false
+    offset: "0,0.5"
+    color: "#ECFFFF"
+    lightMask: BlackMMapImportQuadCone
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:ChangeConstructionNodeBehavior
+        node: start
+  - type: Repairable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 50
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+  - type: Appearance
+  - type: ToggleableVisuals
+    spriteLayer: light
+
+# From Resources/Prototypes/_CorvaxGoob/Entities/Objects/Fun/toys.yml
+- type: entity
+  parent: BasePlushie
+  id: RubberPig
+  name: toy pig
+  description: Squeeze Me, Babe
+  components:
+  - type: Sprite
+    sprite: _CorvaxGoob/Objects/Fun/toys.rsi
+    state: rubber_pig
+  - type: EmitSoundOnUse
+    sound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: EmitSoundOnLand
+    sound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: EmitSoundOnActivate
+    sound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: EmitSoundOnCollide
+    sound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: EmitSoundOnTrigger
+    sound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: Edible
+    requiresSpecialDigestion: true
+    useSound:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: MeleeWeapon
+    wideAnimationRotation: 110
+    soundHit:
+      collection: RubberPig
+      params:
+        variation: 0.125
+  - type: PhysicalComposition
+    materialComposition:
+      Plastic: 25
+
+# From Resources/Prototypes/_Goobstation/Entities/Markers/Spawners/vehicles.yml
+- type: entity
+  name: dark office chair spawner
+  id: SpawnVehicleChairOfficeDark
+  parent: MarkerBase
+  components:
+  - type: Sprite
+    layers:
+      - state: green
+      - sprite: Objects/Vehicles/chairs.rsi
+        state: dark-icon
+  - type: ConditionalSpawner
+    prototypes:
+      - ChairOfficeDark # CorvaxGoob-OfficeChairsMappingFix
+
+# From Resources/Prototypes/_CorvaxGoob/Admeme/weather.yml
+- type: entity
+  name: Sandstorm Heavy
+  description: Heavy sand fall from the sky
+  id: WeatherSandstormHeavyAdmeme
+  parent: BaseWeatherAdmeme
+  components:
+  - type: Sprite
+    state: sandstorm_heavy
+
+# From Resources/Prototypes/_RMC14/Entities/Structures/Xeno/xeno_tunnel.yml
+- type: entity
+  parent: XenoTunnelMaintNoXenoDesc
+  id: XenoTunnelMaintHybrisaNoXenoDesc
+  name: Sewer Manhole
+  components:
+  - type: Sprite
+    sprite: _RMC14/Structures/Xenos/xeno_tunnel.rsi
+    state: wymanhole
+
+# From Resources/Prototypes/_Lavaland/Reagents/Materials/materials.yml
+- type: material
+  id: Ashwood
+  stackEntity: MaterialWoodPlank1
+  name: materials-ashwood
+  unit: materials-unit-plank
+  icon: { sprite: _Lavaland/Objects/Materials/ashwood.rsi, state: wood }
+  color: "#6d6b68"
+  price: 0.15
+
+# From Resources/Prototypes/_Lavaland/Reagents/medicine.yml
+- type: reagent
+  id: VitriumFroth
+  name: reagent-name-vitrium-froth
+  group: Medicine
+  desc: reagent-desc-vitrium-froth
+  physicalDesc: reagent-physical-desc-exotic-smelling
+  flavor: sweet
+  color: "#d3a308"
+  metabolisms:
+    Bloodstream:
+      effects:
+      - !type:EvenHealthChange
+        damage:
+          Brute: -2
+      - !type:HealthChange
+        damage:
+          types:
+            Heat: -1
+            Shock: -1
+            Cold: -1
+
+# From Resources/Prototypes/_CorvaxGoob/SoundCollections/rubber_pig.yml
+- type: soundCollection
+  id: RubberPig
+  files:
+  - /Audio/_CorvaxGoob/Items/Toys/rubber_pig_1.ogg
+  - /Audio/_CorvaxGoob/Items/Toys/rubber_pig_2.ogg
+  - /Audio/_CorvaxGoob/Items/Toys/rubber_pig_3.ogg
+  - /Audio/_CorvaxGoob/Items/Toys/rubber_pig_4.ogg
+  - /Audio/_CorvaxGoob/Items/Toys/rubber_pig_5.ogg
+
+# From Resources/Prototypes/_Lavaland/Stacks/Materials/materials.yml
+- type: stack
+  id: AshwoodPlank
+  name: stack-ashwood-plank
+  icon: { sprite: _Lavaland/Objects/Materials/ashwood.rsi, state: wood }
+  spawn: MaterialAshwoodPlank1
+  maxCount: 30
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: stack
+  id: FloorTileItemInfected1
+  name: ent-FloorTileItemInfected1
+  icon:
+    sprite: _BlackM/Tiles/floorinfected1.rsi
+    state: floorinfected1
+  maxCount: 30
+  spawn: FloorTileItemInfected1
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: stack
+  id: FloorTileItemInfected2
+  name: ent-FloorTileItemInfected2
+  icon:
+    sprite: _BlackM/Tiles/floorinfected2.rsi
+    state: floorinfected2
+  maxCount: 30
+  spawn: FloorTileItemInfected2
+
+# From Resources/Prototypes/_Corvax/Stack/floor_tile_stack.yml
+- type: stack
+  id: FloorTileItemWoodLargeLight
+  name: stack-light-large-wood-tile
+  spawn: FloorTileItemWoodLargeLight
+  maxCount: 30
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: BreadEmergency
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: BreathMask
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: ClownEmergencyOxygenTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: DisposableBattery
+
+# From Resources/Prototypes/_Imp/Tags.yml
+- type: Tag
+  id: DroneUsable
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: EmergencyMedipen
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: EmergencyNitrogenTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: EmergencyOxygenTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: EmergencyPlasmaTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: EmergencyWaterVaporTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: ExtendedEmergencyNitrogenTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: ExtendedEmergencyOxygenTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: ExtendedEmergencyPlasmaTank
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: FoodTinMRE
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: MedicalPatch
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: SecurityBreathMask
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: SpaceMedipen
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: SyndicateBreathMask
+
+# From Resources/Prototypes/_Goobstation/tags.yml
+- type: Tag
+  id: WeldingTool
+
+# From Resources/Prototypes/_RMC14/Tiles/base.yml
+- type: tile
+  abstract: true
+  id: CMPlanetBase
+  isSubfloor: true
+  deconstructTools: [ ]
+  footstepSounds:
+    collection: FootstepGrass
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: tile
+  id: FloorInfected1
+  name: tiles-blackm-map-infected-a
+  sprite: /Textures/_BlackM/Tiles/floorinfected1.png
+  variants: 1
+  placementVariants:
+    - 1.0
+  baseTurf: Plating
+  isSubfloor: false
+  deconstructTools: [Prying]
+  footstepSounds:
+    collection: FootstepFloor
+  itemDrop: FloorTileItemInfected1
+  heatCapacity: 10000
+
+
+# From Resources/Prototypes/_BlackM/tiles.yml
+- type: tile
+  id: FloorInfected2
+  name: tiles-infected2
+  sprite: /Textures/_BlackM/Tiles/floorinfected2.png
+  variants: 1
+  placementVariants:
+    - 1.0
+  baseTurf: Plating
+  isSubfloor: false
+  deconstructTools: [Prying]
+  footstepSounds:
+    collection: FootstepFloor
+  itemDrop: FloorTileItemInfected2
+  heatCapacity: 10000
+
+
+# From Resources/Prototypes/_Corvax/Tiles/floors.yml
+- type: tile
+  id: FloorWoodLargeLight
+  name: tiles-wood-large-light
+  sprite: /Textures/_Corvax/Tiles/wood_large_light.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  baseTurf: Plating
+  isSubfloor: false
+  deconstructTools: [ Prying ]
+  footstepSounds:
+    collection: FootstepWood
+  barestepSounds:
+    collection: BarestepWood
+  itemDrop: FloorTileItemWoodLargeLight
+  heatCapacity: 10000
+
+# From Resources/Prototypes/_RMC14/Tiles/Hybrisa/basic_tiles.yml
+- type: tile
+  parent: CMPlanetBase
+  id: RMCPlanetHybrisaAsphalt
+  name: tiles-blackm-map-hybrisa-asphalt
+  sprite: /Textures/_RMC14/Tiles/hybrisa/asphalt_old.png

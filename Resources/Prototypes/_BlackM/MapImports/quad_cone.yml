@@ -1,0 +1,9 @@
+# Original visual from RMC14; the new engine refers to masks by prototype ID.
+- type: lightMask
+  id: BlackMMapImportQuadCone
+  maskPath: /Textures/_RMC14/Effects/LightMasks/quad_cone.png
+  lightCones:
+  - { direction: 0, innerWidth: 44, outerWidth: 90 }
+  - { direction: 90, innerWidth: 44, outerWidth: 90 }
+  - { direction: 180, innerWidth: 44, outerWidth: 90 }
+  - { direction: 270, innerWidth: 44, outerWidth: 90 }

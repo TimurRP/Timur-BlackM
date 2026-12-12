@@ -138,6 +138,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.RequestWarpsPressed += RequestWarps;
         Gui.ReturnToBodyPressed += ReturnToBody;
         Gui.GhostRolesPressed += GhostRolesPressed;
+        Gui.CustomizationPressed += OnCustomization; // BlackM
         Gui.TargetWindow.WarpClicked += OnWarpClicked;
         Gui.TargetWindow.OnGhostnadoClicked += OnGhostnadoClicked;
         Gui.TargetWindow.OnWarpToRandomFollowedClicked += OnWarpToRandomFollowedClicked;
@@ -154,6 +155,7 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui.RequestWarpsPressed -= RequestWarps;
         Gui.ReturnToBodyPressed -= ReturnToBody;
         Gui.GhostRolesPressed -= GhostRolesPressed;
+        Gui.CustomizationPressed -= OnCustomization; // BlackM
         Gui.TargetWindow.WarpClicked -= OnWarpClicked;
 
         Gui.Hide();
@@ -170,6 +172,10 @@ public sealed partial class GhostUIController : UIController, IOnSystemChanged<G
         Gui?.TargetWindow.Populate();
         Gui?.TargetWindow.OpenCentered();
     }
+
+    // BlackM
+    private void OnCustomization() =>
+        _net.SendSystemNetworkMessage(new Content.Shared._BlackM.Ghost.Customization.GhostCustomizationRequestEvent());
 
     private void GhostRolesPressed()
     {

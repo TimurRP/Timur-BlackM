@@ -1,0 +1,12 @@
+ent-XenInfectionSerumAutoInjector = автоинъектор Зен-сыворотки
+    .desc = Одноразовый инъектор. Одна доза останавливает Зен-заражение до необратимого превращения.
+ent-MobXenInfected = Зен-заражённый
+    .desc = Человеческий организм, необратимо изменённый Зен-заражением.
+ent-MobXenInfectedHEV = Зен-заражённый в HEV
+    .desc = Зен-заражённый человек, сросшийся с повреждённым защитным костюмом HEV.
+ent-MobXenInfectedHEV1 = { ent-MobXenInfectedHEV }
+    .desc = { ent-MobXenInfectedHEV.desc }
+ent-MobXenInfectedHEV2 = { ent-MobXenInfectedHEV }
+    .desc = { ent-MobXenInfectedHEV.desc }
+ent-XenInfectedSpawner = спавнер Зен-заражённого
+    .desc = Создаёт Зен-заражённого, иногда сросшегося с повреждённым защитным костюмом HEV.
