@@ -335,6 +335,11 @@ namespace Content.Server.Database
         public string? Voice { get; set; } = null!; // If null, the voice gets defaulted to the sex associated value
         public string Gender { get; set; } = null!;
         public string Species { get; set; } = null!;
+        public string BarkProto { get; set; } = null!; // BlackM - Barks
+        public float BarkPitch { get; set; } = 1f; // BlackM - Barks
+        public float BarkVariation { get; set; } = 0.1f; // BlackM - Barks
+        public float BarkSpeed { get; set; } = 1f; // BlackM - Barks
+        public int BarkMode { get; set; } = 1; // BlackM - Barks
         [Column(TypeName = "jsonb")] public JsonDocument? OrganMarkings { get; set; } = null!;
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         public string HairName { get; set; } = null!;

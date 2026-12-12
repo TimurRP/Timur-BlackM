@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Content.Server.Administration.Logs;
+using Content.Shared._BlackM.SpeechBarks; // BlackM Bark
 using Content.Shared.Administration.Logs;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Database;
@@ -220,6 +221,13 @@ namespace Content.Server.Database
             profile.SkinColor = appearance.SkinColor.ToHex();
             profile.SpawnPriority = (int) humanoid.SpawnPriority;
             profile.OrganMarkings = JsonSerializer.SerializeToDocument(dataNode.ToJsonNode());
+
+            // BlackM - Barks
+            profile.BarkProto = humanoid.Bark.Proto.Id;
+            profile.BarkPitch = humanoid.Bark.Pitch;
+            profile.BarkVariation = humanoid.Bark.Variation;
+            profile.BarkSpeed = humanoid.Bark.Speed;
+            profile.BarkMode = (int) humanoid.Bark.Mode;
 
             // support for downgrades - at some point this should be removed
             var legacyMarkings = appearance.Markings

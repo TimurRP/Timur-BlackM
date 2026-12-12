@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Server.Afk;
 using Content.Server.Database;
 using Content.Shared.Body;
@@ -177,6 +178,20 @@ namespace Content.Server.Preferences.Managers
                 loadouts[role.RoleName] = loadout;
             }
 
+            // BlackM - Barks
+            var barkProto = string.IsNullOrEmpty(profile.BarkProto)
+                ? BarkData.DefaultProto
+                : profile.BarkProto;
+            var barkPitch = profile.BarkPitch <= 0f ? BarkData.DefaultPitch : profile.BarkPitch;
+            var barkVariation = profile.BarkVariation;
+            var barkSpeed = profile.BarkSpeed <= 0f ? BarkData.DefaultSpeed : profile.BarkSpeed;
+            var barkMode = profile.BarkMode is >= 0 and <= (int) BarkMode.Words
+                ? (BarkMode) profile.BarkMode
+                : BarkData.DefaultMode;
+
+            // BlackM - Barks
+            var bark = new BarkData(barkProto, barkPitch, barkVariation, barkSpeed, barkMode);
+
             return new HumanoidCharacterProfile(
                 profile.CharacterName,
                 profile.FlavorText,
@@ -196,7 +211,8 @@ namespace Content.Server.Preferences.Managers
                 (PreferenceUnavailableMode) profile.PreferenceUnavailable,
                 antags.ToHashSet(),
                 traits.ToHashSet(),
-                loadouts
+                loadouts,
+                bark // BlackM - Barks
             );
         }
 

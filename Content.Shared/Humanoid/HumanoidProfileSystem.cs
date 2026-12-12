@@ -1,4 +1,5 @@
 using Content.Shared.Examine;
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Preferences;
@@ -29,6 +30,11 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
         ent.Comp.Voice = profile.Voice;
         ent.Comp.Sex = profile.Sex;
         Dirty(ent);
+
+        // BlackM - Barks
+        var barks = EnsureComp<SpeechBarksComponent>(ent);
+        barks.Data = profile.Bark.Clone();
+        Dirty(ent, barks);
 
         var voiceChanged = new VoiceChangedEvent(ent.Comp.Voice, profile.Voice);
         RaiseLocalEvent(ent, ref voiceChanged);

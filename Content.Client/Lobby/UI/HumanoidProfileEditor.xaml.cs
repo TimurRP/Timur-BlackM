@@ -296,6 +296,7 @@ namespace Content.Client.Lobby.UI
             #endregion Markings
 
             RefreshFlavorText();
+            InitializeBarks(); // BlackM bark
 
             #region Dummy
 
@@ -386,6 +387,8 @@ namespace Content.Client.Lobby.UI
             UpdateEyePickers();
             UpdateSaveButton();
             UpdateMarkings();
+
+            UpdateBarkVoiceControls(); // BlackM bark
 
             RefreshAntags();
             RefreshJobs();

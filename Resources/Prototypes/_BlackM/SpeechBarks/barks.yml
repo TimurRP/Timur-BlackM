@@ -1,0 +1,223 @@
+- type: speechBark
+  id: DefaultBark
+  name: bark-variant-defaultbark
+  category: Standard_barks
+  sound:
+    path: /Audio/Voice/Talk/speak_1.ogg
+
+- type: speechBark
+  id: UndertaleSans
+  name: undertale-bark-sans
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-sans.ogg
+
+- type: speechBark
+  id: Undertalebark2
+  name: undertale-bark-2
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-stats.ogg
+
+- type: speechBark
+  id: Undertalebark3
+  name: undertale-bark-3
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-alphy.ogg
+
+- type: speechBark
+  id: oneshottext
+  name: oneshot-bark-1
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/oneshot-text.ogg
+
+- type: speechBark
+  id: oneshottextrobot
+  name: oneshot-bark-2
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/oneshot-robot.ogg
+
+- type: speechBark
+  id: CitadelBloop
+  name: citadel-bark-bloop
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/bloop.ogg
+
+- type: speechBark
+  id: BarkDeltaruneRalsei
+  name: bark-deltarune-ralsei
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/deltarune-ralsei.ogg
+
+- type: speechBark
+  id: BarkMinecraftBit
+  name: bark-minecraft-bit
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/minecraft_bit.ogg
+
+- type: speechBark
+  id: BarkTsUnderswapAlphys
+  name: bark-ts-underswap-alphys
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/ts_underswap_alphys.ogg
+
+- type: speechBark
+  id: BarkUndertaleYellowAce
+  name: bark-undertale-yellow-ace
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-yellow-ace.ogg
+
+- type: speechBark
+  id: BarkUnderverseFatalErrorSans1
+  name: bark-underverse-fatal-error-sans-1
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/underverse_fatal_error_sans_1.ogg
+
+- type: speechBark
+  id: DeltaruneRewrittenCharkis
+  name: bark-deltarunerewritten-charkis
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/deltarunerewritten_charkis.ogg
+
+- type: speechBark
+  id: UndertalePapyrus
+  name: bark-undertale-papyrus
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-papyrus.ogg
+
+- type: speechBark
+  id: UndertaleYellowCeroba
+  name: bark-undertale-yellow-ceroba
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/undertale-yellow-ceroba.ogg
+
+- type: speechBark
+  id: BarkDstWilson
+  name: bark-dst-wilson
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wilson.ogg
+
+- type: speechBark
+  id: BarkDstWillow
+  name: bark-dst-willow
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_willow.ogg
+
+- type: speechBark
+  id: BarkDstWolfgang
+  name: bark-dst-wolfgang
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wolfgang.ogg
+
+- type: speechBark
+  id: BarkDstWendy
+  name: bark-dst-wendy
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wendy.ogg
+
+- type: speechBark
+  id: BarkDstWX78
+  name: bark-dst-wx78
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wx78.ogg
+
+- type: speechBark
+  id: BarkDstWickerbottom
+  name: bark-dst-wickerbottom
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wickerbottom.ogg
+
+- type: speechBark
+  id: BarkDstWoodie
+  name: bark-dst-woodie
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_woodie.ogg
+
+- type: speechBark
+  id: BarkDstMaxwell
+  name: bark-dst-maxwell
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_maxwell.ogg
+
+- type: speechBark
+  id: BarkDstWigfrid
+  name: bark-dst-wigfrid
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wigfrid.ogg
+
+- type: speechBark
+  id: BarkDstWebber
+  name: bark-dst-webber
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_webber.ogg
+
+- type: speechBark
+  id: BarkDstWinona
+  name: bark-dst-winona
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_winona.ogg
+
+- type: speechBark
+  id: BarkDstWarly
+  name: bark-dst-warly
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_warly.ogg
+
+- type: speechBark
+  id: BarkDstWortox
+  name: bark-dst-wortox
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wortox.ogg
+
+- type: speechBark
+  id: BarkDstWormwood
+  name: bark-dst-wormwood
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wormwood.ogg
+
+- type: speechBark
+  id: BarkDstWurt
+  name: bark-dst-wurt
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wurt.ogg
+
+- type: speechBark
+  id: BarkDstWalter
+  name: bark-dst-walter
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_walter.ogg
+
+- type: speechBark
+  id: BarkDstWanda
+  name: bark-dst-wanda
+  category: Standard_barks
+  sound:
+    path: /Audio/_BlackM/Barks/dst_wanda.ogg
