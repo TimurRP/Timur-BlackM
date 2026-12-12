@@ -8,6 +8,8 @@
     checkCanInteract: false
   - type: Sprite
     sprite: _BlackM/Interface/Misc/custom.rsi
-    state: icon
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:GhostCustomizationActionEvent

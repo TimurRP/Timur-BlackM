@@ -37,6 +37,11 @@
   description: Send an announcement to the complex.
   components:
   - type: Action
-    icon: { sprite: _BlackM/Objects/Devices/portable_broadcaster.rsi, state: icon }
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Objects/Devices/portable_broadcaster.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:OpenPortableBroadcasterEvent

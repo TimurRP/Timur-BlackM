@@ -7,7 +7,11 @@
   - type: Action
     useDelay: 1
     itemIconStyle: NoItem
-    icon: { sprite: Clothing/Head/Hats/beret_hos.rsi, state: icon }
+  - type: Sprite
+    sprite: Clothing/Head/Hats/beret_hos.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:OpenSecurityCommandActionEvent
 
@@ -20,6 +24,10 @@
   - type: Action
     useDelay: 1
     itemIconStyle: NoItem
-    icon: { sprite: Interface/Actions/pai-map.rsi, state: icon }
+  - type: Sprite
+    sprite: Interface/Actions/pai-map.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:OpenSecurityMapActionEvent

@@ -7,7 +7,11 @@
   - type: Action
     useDelay: 1.5
     itemIconStyle: NoItem
-    icon: { sprite: Objects/Vehicles/atv.rsi, state: keys }
+  - type: Sprite
+    sprite: Objects/Vehicles/atv.rsi
+    layers:
+    - state: keys
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BMCarEngineActionEvent
 
@@ -20,7 +24,11 @@
   - type: Action
     useDelay: 1
     itemIconStyle: NoItem
-    icon: { sprite: Objects/Fun/bikehorn.rsi, state: icon }
+  - type: Sprite
+    sprite: Objects/Fun/bikehorn.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BMCarHornActionEvent
 
@@ -33,7 +41,11 @@
   - type: Action
     useDelay: 0.5
     itemIconStyle: NoItem
-    icon: { sprite: _BlackM/Interface/Actions/vehicle_siren.rsi, state: beacon }
+  - type: Sprite
+    sprite: _BlackM/Interface/Actions/vehicle_siren.rsi
+    layers:
+    - state: beacon
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BMCarSirenActionEvent
 
@@ -46,8 +58,14 @@
   - type: Action
     useDelay: 0.5
     itemIconStyle: NoItem
-    icon: { sprite: Objects/Tools/flashlight.rsi, state: flashlight }
-    iconOn: { sprite: Objects/Tools/flashlight.rsi, state: flashlight-on }
+  - type: Sprite
+    sprite: Objects/Tools/flashlight.rsi
+    layers:
+    - state: flashlight
+      map: ["enum.ActionVisuals.Icon"]
+    - state: flashlight-on
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
   - type: InstantAction
     event: !type:BMCarLightsActionEvent
 
@@ -60,7 +78,10 @@
   - type: Action
     useDelay: 0.5
     itemIconStyle: NoItem
-    icon: Interface/VerbIcons/rotate_ccw.svg.192dpi.png
+  - type: Sprite
+    layers:
+    - texture: Interface/VerbIcons/rotate_ccw.svg.192dpi.png
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BMCarControlModeActionEvent
 
@@ -73,6 +94,10 @@
   - type: Action
     useDelay: 1
     itemIconStyle: NoItem
-    icon: { sprite: Interface/Actions/actions_mecha.rsi, state: mech_eject }
+  - type: Sprite
+    sprite: Interface/Actions/actions_mecha.rsi
+    layers:
+    - state: mech_eject
+      map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
     event: !type:BMCarExitActionEvent
