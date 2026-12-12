@@ -44403,7 +44403,7 @@ entities:
     - type: Transform
       pos: 51.5,-136.5
       parent: 2
-- proto: ComputerAnalysisConsole
+- proto: ComputerZenResearchConsole
   entities:
   - uid: 13330
     components:
@@ -53656,7 +53656,7 @@ entities:
     - type: Transform
       pos: 7.766189,-1.4569466
       parent: 2
-- proto: MachineArtifactAnalyzer
+- proto: MachineZenCrystalChamber
   entities:
   - uid: 14584
     components:

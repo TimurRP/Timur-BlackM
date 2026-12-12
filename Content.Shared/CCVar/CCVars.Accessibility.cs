@@ -38,26 +38,7 @@ public sealed partial class CCVars
     public static readonly CVarDef<float> SpeechBubbleTextOpacity =
         CVarDef.Create("accessibility.speech_bubble_text_opacity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
-    /// <summary>
-    ///     Speech bubble speaker opacity slider, controlling the alpha of the speaker's name in a speech bubble.
-    ///     Goes from to 0 (completely transparent) to 1 (completely opaque)
-    /// </summary>
-    public static readonly CVarDef<float> SpeechBubbleSpeakerOpacity =
-        CVarDef.Create("accessibility.speech_bubble_speaker_opacity", 1f, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
-    ///     Speech bubble background opacity slider, controlling the alpha of the speech bubble's background.
-    ///     Goes from to 0 (completely transparent) to 1 (completely opaque)
-    /// </summary>
-    public static readonly CVarDef<float> SpeechBubbleBackgroundOpacity =
-        CVarDef.Create("accessibility.speech_bubble_background_opacity", 0.75f, CVar.CLIENTONLY | CVar.ARCHIVE);
-
-    /// <summary>
-    ///     Preview bubble background opacity slider, controlling the alpha of the preview bubble's background.
-    ///     Goes from to 0 (completely transparent) to 1 (completely opaque)
-    /// </summary>
-    public static readonly CVarDef<float> PreviewBubbleBackgroundOpacity =
-        CVarDef.Create("accessibility.preview_bubble_background_opacity", 0.5f, CVar.CLIENTONLY | CVar.ARCHIVE);
+    // BlackM: no speaker, background or draft-preview opacity settings.
 
     /// <summary>
     /// If enabled, censors character nudity by forcing clothes markings on characters, selected by the client.

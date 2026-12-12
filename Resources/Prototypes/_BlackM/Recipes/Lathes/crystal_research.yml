@@ -1,5 +1,15 @@
 - type: latheRecipe
   parent: [BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory]
+  id: ZenCrystalChamberMachineCircuitboard
+  result: ZenCrystalChamberMachineCircuitboard
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseResearchComputerRecipeCategory]
+  id: ZenResearchConsoleCircuitboard
+  result: ZenResearchConsoleCircuitboard
+
+- type: latheRecipe
+  parent: [BaseGoldCircuitboardRecipe, BaseResearchMachineRecipeCategory]
   id: ZenCrystalResonatorMachineCircuitboard
   result: ZenCrystalResonatorMachineCircuitboard
 
@@ -26,7 +36,7 @@
   id: ZenCrystalResearchEquipment
   recipes:
   - ZenCrystalResonatorMachineCircuitboard
-  - ArtifactAnalyzerMachineCircuitboard
-  - AnalysisComputerCircuitboard
+  - ZenCrystalChamberMachineCircuitboard
+  - ZenResearchConsoleCircuitboard
   - ZenMineralGrowthMedium
   - ZenOrganicGrowthMedium

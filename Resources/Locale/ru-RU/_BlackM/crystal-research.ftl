@@ -1,4 +1,8 @@
-﻿ent-MachineZenCrystalResonator = резонатор зен-кристаллов
+﻿ent-MachineZenCrystalChamber = камера исследований зен-кристаллов
+    .desc = Камера для контролируемого воздействия и выращивания зен-кристаллов.
+ent-ZenCrystalChamberMachineCircuitboard = камера исследований зен-кристаллов (машинная плата)
+    .desc = Печатная плата камеры исследований зен-кристаллов.
+ent-MachineZenCrystalResonator = резонатор зен-кристаллов
     .desc = Извлекает научные данные из исследованного кристалла, постепенно истощая его.
 ent-ZenCrystalResonatorMachineCircuitboard = резонатор зен-кристаллов (машинная плата)
     .desc = Печатная плата резонатора зен-кристаллов.
