@@ -10,6 +10,14 @@ namespace Content.Client.Lobby.UI
     [GenerateTypedNameReferences]
     public sealed partial class LobbyGui : UIScreen
     {
+        // BlackM
+        private Content.Client._BlackM.Achievements.UI.AchievementsWindow? achievements;
+        protected override void ExitedTree()
+        {
+            achievements?.Close();
+            achievements = null;
+            base.ExitedTree();
+        }
         [Dependency] private IClientConsoleHost _consoleHost = default!;
 
         public LobbyGui()
@@ -22,6 +30,15 @@ namespace Content.Client.Lobby.UI
             LobbySong.SetMarkup(Loc.GetString("lobby-state-song-no-song-text"));
 
             LeaveButton.OnPressed += _ => _consoleHost.ExecuteCommand("disconnect");
+            // BlackM
+
+            AchievementsButton.OnPressed += _ =>
+            {
+                if (achievements is { IsOpen: true }) { achievements.Close(); return; }
+                achievements = new();
+                achievements.OpenCentered();
+            };
+
             OptionsButton.OnPressed += _ => UserInterfaceManager.GetUIController<OptionsUIController>().ToggleWindow();
 
             CollapseButton.OnPressed += _ => TogglePanel(false);

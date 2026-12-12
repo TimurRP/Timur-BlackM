@@ -14,6 +14,8 @@
   - type: Reflective
   - type: FlyBySound
   - type: Clickable
+  - type: Shot # BlackM
+    smoke: true
   - type: Physics
     bodyType: Dynamic
   - type: TileFrictionModifier

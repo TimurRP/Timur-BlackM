@@ -1,9 +1,19 @@
 <ui:PassportFramelessWindow xmlns="https://spacestation14.io"
                             xmlns:ui="clr-namespace:Content.Client._BlackM.Passport.UI"
-                            MinSize="640 430">
-    <PanelContainer Name="WindowLayout" MinSize="640 430" MaxSize="640 430">
+                            MinSize="800 430">
+    <PanelContainer Name="WindowLayout" MinSize="800 430" MaxSize="800 430">
+        <PanelContainer Name="LeftBoard" Visible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="0 0 0 0" MinSize="96 430" MaxSize="96 430">
+            <TextureRect Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Top"
+                         TexturePath="/Textures/_BlackM/Interface/Passport/passport_badge_board.png"/>
+        </PanelContainer>
+        <PanelContainer Name="RightBoard" Visible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
+                        Margin="704 0 0 0" MinSize="96 430" MaxSize="96 430">
+            <TextureRect Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Top"
+                         TexturePath="/Textures/_BlackM/Interface/Passport/passport_badge_board.png"/>
+        </PanelContainer>
         <PanelContainer Name="Book" HorizontalAlignment="Left" VerticalAlignment="Top"
-                        MinSize="640 430" MaxSize="640 430">
+                        Margin="80 0 0 0" MinSize="640 430" MaxSize="640 430">
         <PanelContainer Name="PageCover" MinSize="640 430">
             <TextureRect Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Top"
                          TexturePath="/Textures/_BlackM/Interface/Passport/passport_cover.png"/>

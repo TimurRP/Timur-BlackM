@@ -20,3 +20,6 @@
     damageCoefficient: 0.92
   - type: StaminaResistance
     damageCoefficient: 0.76
+  - type: StaminaRicochetArmor
+    maxRicochetChance: 0.30
+    minRicochetChance: 0.05

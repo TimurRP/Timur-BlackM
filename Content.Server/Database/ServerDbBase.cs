@@ -211,6 +211,12 @@ namespace Content.Server.Database
 
             profile.CharacterName = humanoid.Name;
             profile.FlavorText = humanoid.FlavorText;
+            // BlackM
+            profile.AutomaticAppearance = humanoid.AutomaticAppearance;
+            profile.GeneralDescription = humanoid.GeneralDescription;
+            // BlackM
+            profile.CivilianClothing = humanoid.CivilianClothing?.Id;
+            profile.CivilianClothingSeed = humanoid.CivilianClothingSeed;
             profile.Species = humanoid.Species;
             profile.Age = humanoid.Age;
             profile.Sex = humanoid.Sex.ToString();

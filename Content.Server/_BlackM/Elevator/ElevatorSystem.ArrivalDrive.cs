@@ -689,6 +689,8 @@ public sealed partial class BlackMElevatorSystem
             RaiseToRider(rider, new BlackMArrivalDriveEvent(false, GetNetEntity(car), 0f));
             RaiseToRider(rider, new BlackMElevatorRideEvent(false, 0f));
             RemComp<BlackMArrivalDriveRiderComponent>(rider);
+            var finished = new Content.Server._BlackM.StartingLoot.StartingLootArrivalFinishedEvent();
+            RaiseLocalEvent(rider, ref finished);
 
             if (_container.TryGetContainer(car, DrivePassengerContainer, out var passengers) && passengers.Contains(rider))
                 _container.Remove(rider, passengers, force: true);

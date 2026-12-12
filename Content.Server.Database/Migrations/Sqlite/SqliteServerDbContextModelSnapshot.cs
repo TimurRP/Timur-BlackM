@@ -1067,6 +1067,25 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("facial_hair_name");
 
+                    // BlackM
+                    b.Property<bool>("AutomaticAppearance")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("automatic_appearance");
+
+                    b.Property<string>("GeneralDescription")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("general_description");
+
+                    // BlackM
+                    b.Property<string>("CivilianClothing")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("civilian_clothing");
+
+                    b.Property<int>("CivilianClothingSeed")
+                        .HasColumnType("INTEGER")
+                        .HasColumnName("civilian_clothing_seed");
+
                     b.Property<string>("FlavorText")
                         .IsRequired()
                         .HasColumnType("TEXT")

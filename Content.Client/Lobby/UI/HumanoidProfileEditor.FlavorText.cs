@@ -7,7 +7,8 @@ public sealed partial class HumanoidProfileEditor
 {
     private bool _allowFlavorText;
 
-    private FlavorText.FlavorText? _flavorText;
+    // BlackM
+    private Content.Client._BlackM.CharacterDescription.AppearanceEditor? _flavorText;
     private TextEdit? _flavorTextEdit;
 
     /// <summary>
@@ -20,12 +21,17 @@ public sealed partial class HumanoidProfileEditor
             if (_flavorText != null)
                 return;
 
-            _flavorText = new FlavorText.FlavorText();
+            // BlackM
+            _flavorText = new();
             TabContainer.AddChild(_flavorText);
             TabContainer.SetTabTitle(TabContainer.ChildCount - 1, Loc.GetString("humanoid-profile-editor-flavortext-tab"));
             _flavorTextEdit = _flavorText.CFlavorTextInput;
 
             _flavorText.OnFlavorTextChanged += OnFlavorTextChange;
+            // BlackM
+            _flavorText.OnGeneralDescriptionChanged += OnGeneralDescriptionChange;
+            _flavorText.OnAutomaticAppearanceChanged += OnAutomaticAppearanceChange;
+            _flavorText.UpdateProfile(Profile);
         }
         else
         {
@@ -34,6 +40,9 @@ public sealed partial class HumanoidProfileEditor
 
             TabContainer.RemoveChild(_flavorText);
             _flavorText.OnFlavorTextChanged -= OnFlavorTextChange;
+            // BlackM
+            _flavorText.OnGeneralDescriptionChanged -= OnGeneralDescriptionChange;
+            _flavorText.OnAutomaticAppearanceChanged -= OnAutomaticAppearanceChange;
             _flavorText.Dispose();
             _flavorTextEdit?.Dispose();
             _flavorTextEdit = null;
@@ -47,14 +56,32 @@ public sealed partial class HumanoidProfileEditor
             return;
 
         Profile = Profile.WithFlavorText(content);
+        // BlackM
+        _flavorText?.UpdateProfile(Profile, updateInput: false);
+        SetDirty();
+    }
+
+    // BlackM
+    private void OnGeneralDescriptionChange(string content)
+    {
+        if (Profile == null) return;
+        Profile = Profile.WithGeneralDescription(content);
+        _flavorText?.UpdateProfile(Profile, updateInput: false);
+        SetDirty();
+    }
+
+    // BlackM
+    private void OnAutomaticAppearanceChange(bool automatic)
+    {
+        if (Profile == null) return;
+        Profile = Profile.WithAutomaticAppearance(automatic);
+        _flavorText?.UpdateProfile(Profile, updateInput: false);
         SetDirty();
     }
 
     private void UpdateFlavorTextEdit()
     {
-        if (_flavorTextEdit != null)
-        {
-            _flavorTextEdit.TextRope = new Rope.Leaf(Profile?.FlavorText ?? "");
-        }
+        // BlackM
+        _flavorText?.UpdateProfile(Profile);
     }
 }

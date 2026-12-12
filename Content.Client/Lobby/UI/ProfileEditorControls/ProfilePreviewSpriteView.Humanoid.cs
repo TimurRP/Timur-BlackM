@@ -67,6 +67,8 @@ public sealed partial class ProfilePreviewSpriteView
                 var loadout = humanoid.GetLoadoutOrDefault(LoadoutSystem.GetJobPrototype(job.ID), _playerManager.LocalSession, humanoid.Species, EntMan, _prototypeManager);
                 GiveDummyLoadout(loadout);
             }
+            if (previewEntity == null) // BlackM
+                EntMan.System<StationSpawningSystem>().ApplyCivilianClothingIfApplicable(PreviewDummy, humanoid, job); // BlackM
         }
     }
 

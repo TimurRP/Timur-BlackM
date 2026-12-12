@@ -2,7 +2,7 @@
   id: XenCapacitorSupplyMk1
   name: research-technology-xen-capacitor-mk1
   icon:
-    sprite: Objects/Misc/stock_parts.rsi
+    sprite: _BlackM/Objects/Materials/xen_capacitors.rsi
     state: capacitor
   discipline: Xen
   tier: 2
@@ -19,7 +19,7 @@
   id: XenCapacitorSupplyMk2
   name: research-technology-xen-capacitor-mk2
   icon:
-    sprite: Objects/Misc/stock_parts.rsi
+    sprite: _BlackM/Objects/Materials/xen_capacitors.rsi
     state: adv_capacitor
   discipline: Xen
   tier: 2
@@ -36,7 +36,7 @@
   id: XenCapacitorSupplyMk3
   name: research-technology-xen-capacitor-mk3
   icon:
-    sprite: Objects/Misc/stock_parts.rsi
+    sprite: _BlackM/Objects/Materials/xen_capacitors.rsi
     state: super_capacitor
   discipline: Xen
   tier: 2

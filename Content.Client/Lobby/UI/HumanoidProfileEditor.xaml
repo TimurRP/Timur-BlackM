@@ -119,6 +119,12 @@
                                 <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
                                 <BoxContainer Name="RgbSkinColorContainer" Visible="False" Orientation="Vertical" HorizontalExpand="True"></BoxContainer>
                             </BoxContainer>
+                            <!-- BlackM -->
+                            <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical" Name="CivilianClothingContainer">
+                                <Label Text="{Loc 'blackm-civilian-clothing-label'}" StyleClasses="LabelTerminalBlackM"/>
+                                <RichTextLabel Text="{Loc 'blackm-civilian-clothing-description'}" Margin="0 2 0 6" HorizontalExpand="True"/>
+                                <GridContainer Name="CivilianClothingGrid" Columns="2" HSeparationOverride="8" VSeparationOverride="8"/>
+                            </BoxContainer>
                             <!-- Eyes -->
                             <BoxContainer Margin="10" Orientation="Vertical">
                                 <Label Text="{Loc 'humanoid-profile-editor-eyes-label'}" />

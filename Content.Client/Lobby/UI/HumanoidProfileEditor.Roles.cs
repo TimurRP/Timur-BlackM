@@ -181,6 +181,8 @@ public sealed partial class HumanoidProfileEditor
                 JobList.AddChild(category);
             }
 
+            AddBlackOpsRolePreviews(category, department); // BlackM
+
             var jobs = department.Roles.Select(jobId => _prototypeManager.Index(jobId))
                 .Where(job => job.SetPreference)
                 .ToArray();

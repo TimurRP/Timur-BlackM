@@ -122,6 +122,8 @@ public sealed partial class AmsSystem : EntitySystem
         SubscribeLocalEvent<AmsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AmsComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<AmsComponent, EntInsertedIntoContainerMessage>(OnPartInserted);
+        SubscribeLocalEvent<AmsComponent, ItemSlotInsertAttemptEvent>(OnPartInsertAttempt);
+        SubscribeLocalEvent<AmsComponent, EntRemovedFromContainerMessage>(OnPartRemoved);
         SubscribeLocalEvent<AmsComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<AmsComponent, AmsLaunchButtonMessage>(OnLaunchButton);
         SubscribeLocalEvent<AmsComponent, AmsLeverMessage>(OnLever);
@@ -357,6 +359,22 @@ public sealed partial class AmsSystem : EntitySystem
         return count;
     }
 
+    private readonly Dictionary<(EntityUid Machine, EntityUid Part), EntityUid> _partInsertActors = new();
+
+    private void OnPartInsertAttempt(EntityUid uid, AmsComponent ams, ref ItemSlotInsertAttemptEvent args)
+    {
+        if (ams.Status != AmsStatus.Inactive || args.Slot.ID is not { } slotId ||
+            !ams.PartSlots.Contains(slotId) || args.User is not { } actor)
+            return;
+
+        _partInsertActors[(uid, args.Item)] = actor;
+    }
+
+    private void OnPartRemoved(EntityUid uid, AmsComponent ams, EntRemovedFromContainerMessage args)
+    {
+        _partInsertActors.Remove((uid, args.Entity));
+    }
+
     private void OnPartInserted(EntityUid uid, AmsComponent ams, EntInsertedIntoContainerMessage args)
     {
         var slotId = args.Container.ID;
@@ -367,6 +385,12 @@ public sealed partial class AmsSystem : EntitySystem
             _itemSlots.SetLock(uid, slot, true);
 
         ams.Reinforced[slotId] = 0;
+
+        if (_partInsertActors.Remove((uid, args.Entity), out var actor) &&
+            HasComp<AmsPartComponent>(args.Entity))
+        {
+            EntityManager.System<Content.Server._BlackM.Achievements.AmsAchievementsSystem>().OnPartInstalled(actor, args.Entity);
+        }
 
         _zenIntervention.AdjustLevel(-ams.ZenReductionPerPart);
         OpenRandomPoolDoor();

@@ -1132,6 +1132,25 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("text")
                         .HasColumnName("facial_hair_name");
 
+                    // BlackM
+                    b.Property<bool>("AutomaticAppearance")
+                        .HasColumnType("boolean")
+                        .HasColumnName("automatic_appearance");
+
+                    b.Property<string>("GeneralDescription")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("general_description");
+
+                    // BlackM
+                    b.Property<string>("CivilianClothing")
+                        .HasColumnType("text")
+                        .HasColumnName("civilian_clothing");
+
+                    b.Property<int>("CivilianClothingSeed")
+                        .HasColumnType("integer")
+                        .HasColumnName("civilian_clothing_seed");
+
                     b.Property<string>("FlavorText")
                         .IsRequired()
                         .HasColumnType("text")

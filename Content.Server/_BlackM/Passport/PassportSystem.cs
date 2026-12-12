@@ -211,8 +211,21 @@ public sealed partial class PassportSystem : EntitySystem
             displayNumber, displayDate,
             signature, mrz1, mrz2, comp.OwnerEntity,
             comp.HasBureaucraticError, comp.ErrorField, comp.Stamp,
-            comp.AdditionalJob);
+            comp.AdditionalJob, new(comp.Badges));
     }
+    public void RefreshBadges(EntityUid mob)
+    {
+        if (!_inv.TryGetSlotEntity(mob, "passport", out var slot) || slot == null)
+            return;
+
+        if (!TryComp<PassportComponent>(slot.Value, out var comp) || !comp.IsBound)
+            return;
+
+        comp.Badges = EntityManager.System<Content.Server._BlackM.Achievements.AchievementsSystem>().GetBadgesFor(mob);
+        Dirty(slot.Value, comp);
+        UpdateUiState(slot.Value, comp);
+    }
+
     public void SetStamp(EntityUid passportUid, PassportStampState stamp, PassportComponent? comp = null)
     {
         if (!Resolve(passportUid, ref comp)) return;
@@ -229,6 +242,7 @@ public sealed partial class PassportSystem : EntitySystem
         if (!Resolve(passportUid, ref comp)) return;
         if (comp.IsBound) return;
 
+        comp.Badges = EntityManager.System<Content.Server._BlackM.Achievements.AchievementsSystem>().GetBadgesFor(characterUid);
         comp.OwnerName      = firstName;
         comp.Surname        = string.IsNullOrWhiteSpace(surname)
             ? _loc.GetString("passport-surname-absent")

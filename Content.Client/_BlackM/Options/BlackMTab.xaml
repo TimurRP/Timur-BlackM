@@ -1,0 +1,27 @@
+<Control xmlns="https://spacestation14.io"
+         xmlns:ui="clr-namespace:Content.Client.Options.UI">
+    <BoxContainer Orientation="Vertical">
+        <ScrollContainer VerticalExpand="True">
+            <BoxContainer Orientation="Vertical" Margin="8 8 8 8">
+                <Label Text="{Loc 'ui-options-blackm-audio-label'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionSlider Name="SliderVolumeMusicRadio" Title="{Loc 'ui-options-radio-music-volume'}" />
+
+                <Label Text="{Loc 'ui-options-blackm-graphics-label'}" StyleClasses="LabelKeyText"/>
+                <CheckBox Name="DefaultAtmosphereShaderCheckBox" Text="{Loc 'ui-options-default-atmosphere-shader'}" />
+                <ui:OptionSlider Name="AtmosphereStrengthSlider" Title="{Loc 'ui-options-atmosphere-strength'}" />
+                <ui:OptionSlider Name="AtmosphereGrainSlider" Title="{Loc 'ui-options-atmosphere-grain'}" />
+                <ui:OptionSlider Name="AtmosphereVignetteSlider" Title="{Loc 'ui-options-atmosphere-vignette'}" />
+                <ui:OptionSlider Name="BloomStrengthSlider" Title="{Loc 'blackm-wave-bloom-strength'}" />
+                <CheckBox Name="ShotEffectsCheckBox" Text="{Loc 'ui-options-shot-effects'}" />
+                <CheckBox Name="ShotTrailsCheckBox" Text="{Loc 'ui-options-shot-trails'}" />
+                <CheckBox Name="ShotImpactsCheckBox" Text="{Loc 'ui-options-shot-impacts'}" />
+
+                <Label Text="{Loc 'ui-options-blackm-combat-label'}" StyleClasses="LabelKeyText"/>
+                <CheckBox Name="GunCrosshairCheckBox" Text="{Loc 'ui-options-gun-crosshair'}" />
+                <CheckBox Name="GunCameraFollowCheckBox" Text="{Loc 'ui-options-gun-camera-follow'}" />
+                <ui:OptionSlider Name="GunCameraStrengthSlider" Title="{Loc 'ui-options-gun-camera-strength'}" />
+            </BoxContainer>
+        </ScrollContainer>
+        <ui:OptionsTabControlRow Name="Control" Access="Public" />
+    </BoxContainer>
+</Control>

@@ -1,5 +1,6 @@
 - type: department
   id: HECU
+  allowsCivilianClothing: false
   name: department-hecu
   description: department-hecu-description
   editorHidden: true

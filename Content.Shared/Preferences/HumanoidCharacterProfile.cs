@@ -77,6 +77,9 @@ namespace Content.Shared.Preferences
         /// </summary>
         [DataField]
         public string FlavorText { get; set; } = string.Empty;
+        // BlackM
+        [DataField] public bool AutomaticAppearance { get; set; } = true;
+        [DataField] public string GeneralDescription { get; set; } = string.Empty;
 
         /// <summary>
         /// Associated <see cref="SpeciesPrototype"/> for this profile.
@@ -193,6 +196,10 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts))
         {
+            // BlackM
+            AutomaticAppearance = other.AutomaticAppearance;
+            GeneralDescription = other.GeneralDescription;
+            SetCivilianClothing(other.CivilianClothing, other.CivilianClothingSeed); // BlackM
         }
 
         /// <summary>
@@ -349,6 +356,7 @@ namespace Content.Shared.Preferences
             var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
 
             var profile = new HumanoidCharacterProfile();
+            profile.SetCivilianClothing(baseProfile.CivilianClothing, baseProfile.CivilianClothingSeed); // BlackM
             if ((randomizeCfg & RandomizeCfg.Species) != 0)
             {
                 profile.Species = RandomSpecies();
@@ -398,6 +406,10 @@ namespace Content.Shared.Preferences
         {
             return new(this) { FlavorText = flavorText };
         }
+
+        // BlackM
+        public HumanoidCharacterProfile WithAutomaticAppearance(bool automatic) => new(this) { AutomaticAppearance = automatic };
+        public HumanoidCharacterProfile WithGeneralDescription(string text) => new(this) { GeneralDescription = text };
 
         public HumanoidCharacterProfile WithAge(int age)
         {
@@ -626,6 +638,9 @@ namespace Content.Shared.Preferences
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
             if (FlavorText != other.FlavorText) return false;
+            // BlackM
+            if (AutomaticAppearance != other.AutomaticAppearance || GeneralDescription != other.GeneralDescription) return false;
+            if (CivilianClothing != other.CivilianClothing || CivilianClothingSeed != other.CivilianClothingSeed) return false; // BlackM
             return Appearance.Equals(other.Appearance);
         }
 
@@ -633,6 +648,7 @@ namespace Content.Shared.Preferences
         {
             var configManager = collection.Resolve<IConfigurationManager>();
             var prototypeManager = collection.Resolve<IPrototypeManager>();
+            ValidateCivilianClothing(prototypeManager); // BlackM
 
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
             {
@@ -700,16 +716,10 @@ namespace Content.Shared.Preferences
                 name = GetName(Species, gender);
             }
 
-            string flavortext;
-            var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);
-            if (FlavorText.Length > maxFlavorTextLength)
-            {
-                flavortext = FormattedMessage.RemoveMarkupOrThrow(FlavorText)[..maxFlavorTextLength];
-            }
-            else
-            {
-                flavortext = FormattedMessage.RemoveMarkupOrThrow(FlavorText);
-            }
+            // BlackM
+            var maxFlavorTextLength = Math.Clamp(configManager.GetCVar(CCVars.MaxFlavorTextLength), 0,
+                Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.MaximumTextLength);
+            var flavortext = Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.SanitizeText(FlavorText, maxFlavorTextLength);
 
             var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex);
 
@@ -759,6 +769,8 @@ namespace Content.Shared.Preferences
 
             Name = name;
             FlavorText = flavortext;
+            // BlackM
+            GeneralDescription = Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.SanitizeText(GeneralDescription, maxFlavorTextLength);
             Age = age;
             Sex = sex;
             Voice = voice;
@@ -879,6 +891,11 @@ namespace Content.Shared.Preferences
             hashCode.Add(_loadouts);
             hashCode.Add(Name);
             hashCode.Add(FlavorText);
+            // BlackM
+            hashCode.Add(AutomaticAppearance);
+            hashCode.Add(GeneralDescription);
+            hashCode.Add(CivilianClothing); // BlackM
+            hashCode.Add(CivilianClothingSeed); // BlackM
             hashCode.Add(Species);
             hashCode.Add(Age);
             hashCode.Add((int)Sex);

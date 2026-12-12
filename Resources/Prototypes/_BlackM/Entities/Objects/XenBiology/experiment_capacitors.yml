@@ -6,7 +6,7 @@
   description: A protective capacitor that suppresses unstable resonance during Xen experiments.
   components:
   - type: Sprite
-    sprite: Objects/Misc/stock_parts.rsi
+    sprite: _BlackM/Objects/Materials/xen_capacitors.rsi
   - type: Item
     size: Tiny
   - type: XenExperimentCapacitor

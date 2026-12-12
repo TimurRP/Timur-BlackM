@@ -31,6 +31,7 @@
 
 - type: department
   id: Command
+  allowsCivilianClothing: false # BlackM
   name: department-Command
   description: department-Command-description
   color: "#334E6D"
@@ -81,6 +82,7 @@
 
 - type: department
   id: Security
+  allowsCivilianClothing: false # BlackM
   name: department-Security
   description: department-Security-description
   color: "#DE3A3A"

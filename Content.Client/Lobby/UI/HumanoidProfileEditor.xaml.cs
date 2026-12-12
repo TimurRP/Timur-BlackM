@@ -346,6 +346,7 @@ namespace Content.Client.Lobby.UI
         /// </remarks>
         private void ReloadPreview()
         {
+            RebuildCivilianClothingOptions(); // BlackM
             if (Profile == null)
                 return;
 
@@ -410,6 +411,7 @@ namespace Content.Client.Lobby.UI
                 return;
 
             SpriteView.ReloadProfilePreview(Profile);
+            RefreshCivilianDummyAppearances(); // BlackM
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -421,6 +423,7 @@ namespace Content.Client.Lobby.UI
             if (!disposing)
                 return;
 
+            ClearCivilianClothingDummies(); // BlackM
             _loadoutWindow?.Dispose();
             _loadoutWindow = null;
         }

@@ -136,7 +136,7 @@
   description: Recovered conductive contacts for industrial assembly.
   components:
   - type: Sprite
-    sprite: Objects/Misc/module.rsi
+    sprite: _BlackM/Objects/Materials/cargo_contact_block.rsi
     state: cart_connector
   - type: Stack
     stackType: CargoWorkshopContactBlock
