@@ -7,7 +7,7 @@ using Content.Shared.Movement.Systems;
 
 namespace Content.Shared._BlackM.CrystalResearch;
 
-public sealed class ZenResearchBonusSystem : EntitySystem
+public sealed partial class ZenResearchBonusSystem : EntitySystem
 {
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
 

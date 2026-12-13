@@ -28,7 +28,7 @@ public sealed partial class OutlinedSprite : Control
         IoCManager.InjectDependencies(this);
         MouseFilter = MouseFilterMode.Ignore;
 
-        if (_proto.TryIndex<ShaderPrototype>("BlackMLootOutline", out var shaderProto))
+        if (_proto.TryIndex(new ProtoId<ShaderPrototype>("BlackMLootOutline"), out var shaderProto))
         {
             _shader = shaderProto.InstanceUnique();
         }

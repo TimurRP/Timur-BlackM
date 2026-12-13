@@ -12,11 +12,11 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._BlackM.HireTerminal.UI;
 
-public sealed class HireTerminalWindow : FancyWindow
+public sealed partial class HireTerminalWindow : FancyWindow
 {
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private const int CommentLimit = 120;
     private static readonly Color Warning = Color.FromHex("#F19389");
@@ -76,7 +76,7 @@ public sealed class HireTerminalWindow : FancyWindow
         _ejectButton.Text = Loc.GetString("hire-ui-eject");
         _ejectButton.OnPressed += _ => OnEject?.Invoke();
         var passport = Icon(32);
-        passport.Texture = _entMan.System<SpriteSystem>().GetPrototypeIcon(_prototypes.Index<EntityPrototype>("PassportBM")).Default;
+        passport.Texture = _entMan.System<SpriteSystem>().GetPrototypeIcon(_prototypes.Index(new ProtoId<EntityPrototype>("PassportBM"))).Default;
         root.AddChild(Card(new BoxContainer { SeparationOverride = 10, Children = { passport, _holder, _ejectButton } }));
 
         var tabs = new BoxContainer { SeparationOverride = 4 };

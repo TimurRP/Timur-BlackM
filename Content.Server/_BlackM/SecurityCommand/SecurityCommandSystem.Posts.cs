@@ -18,7 +18,7 @@ namespace Content.Server._BlackM.SecurityCommand;
 
 public sealed partial class SecurityCommandSystem
 {
-    [Dependency] private readonly IChatManager _chat = default!;
+    [Dependency] private IChatManager _chat = default!;
 
     private static readonly ProtoId<JobPrototype> HeadOfSecurity = "HeadOfSecurity";
     private static readonly TimeSpan PostCheckInterval = TimeSpan.FromSeconds(0.25);

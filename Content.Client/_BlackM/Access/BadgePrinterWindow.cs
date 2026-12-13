@@ -14,10 +14,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Access;
 
-public sealed class BadgePrinterWindow : FancyWindow
+public sealed partial class BadgePrinterWindow : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     public event Action<List<string>>? OnPrintPressed;
     public event Action? OnEjectPressed;
@@ -183,7 +183,7 @@ public sealed class BadgePrinterWindow : FancyWindow
             if (_prototypes.TryIndex(job.Icon, out var jobIcon))
                 icon = _sprites.Frame0(jobIcon.Icon);
         }
-        if (option.ProtoId == "BadgeSecurity" && _prototypes.TryIndex<JobPrototype>("SecurityCadet", out var cadet))
+        if (option.ProtoId == "BadgeSecurity" && _prototypes.TryIndex(new ProtoId<JobPrototype>("SecurityCadet"), out var cadet))
             roles.Add(Capitalize(cadet.LocalizedName));
         if (option.ProtoId == "BadgeWarden")
             roles.Add(Loc.GetString("badge-printer-iso-operator"));

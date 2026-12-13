@@ -12,7 +12,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._BlackM.CharacterDescription;
 
-public sealed class BlackMCharacterDescriptionSystem : EntitySystem
+public sealed partial class BlackMCharacterDescriptionSystem : EntitySystem
 {
     [Dependency] private AppearanceDescriptionSystem _description = default!;
     [Dependency] private BodySystem _body = default!;

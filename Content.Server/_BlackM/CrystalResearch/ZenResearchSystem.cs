@@ -11,7 +11,6 @@ using Content.Shared._BlackM.Headcrab;
 using Content.Shared.Access.Systems;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
-using Content.Shared.Humanoid;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Movement.Systems;
@@ -25,7 +24,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Server._BlackM.CrystalResearch;
 
-public sealed class ZenResearchSystem : EntitySystem
+public sealed partial class ZenResearchSystem : EntitySystem
 {
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -219,7 +218,7 @@ public sealed class ZenResearchSystem : EntitySystem
                 !_jobs.MindTryGetJobId(mind, out var job) || job == null ||
                 !_stationJobs.GetJobs(membership.Station).ContainsKey(job.Value) ||
                 HasComp<GhostComponent>(uid) || HasComp<ZombieComponent>(uid) ||
-                HasComp<HeadcrabCapturedComponent>(uid) || _tags.HasTag(uid, "HECU"))
+                HasComp<HeadcrabCapturedComponent>(uid) || _tags.HasTag(uid, new ProtoId<TagPrototype>("HECU")))
             {
                 RemCompDeferred<ZenResearchCrewBonusComponent>(uid);
                 continue;

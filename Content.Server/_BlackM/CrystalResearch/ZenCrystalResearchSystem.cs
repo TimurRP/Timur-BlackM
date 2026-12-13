@@ -412,7 +412,7 @@ public sealed partial class ZenCrystalResearchSystem : EntitySystem
         }
     }
 
-    private void Log(ZenCrystalResearchComponent crystal, string message, string? author = null)
+    private new void Log(ZenCrystalResearchComponent crystal, string message, string? author = null)
     {
         crystal.Journal.Add(string.IsNullOrEmpty(author)
             ? message

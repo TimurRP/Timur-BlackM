@@ -9,7 +9,7 @@ public sealed partial class ZenResearchConsoleComponent : Component
     public const int MaximumPendingOrders = 10;
 }
 
-[Prototype("zenResearchPerk")]
+[Prototype]
 public sealed partial class ZenResearchPerkPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;
@@ -25,7 +25,7 @@ public sealed partial class ZenResearchPerkPrototype : IPrototype
     [DataField] public float PoisonResistancePerLevel;
 }
 
-[Prototype("zenResearchSupply")]
+[Prototype]
 public sealed partial class ZenResearchSupplyPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

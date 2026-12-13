@@ -9,7 +9,7 @@ namespace Content.Shared._BlackM.CharacterDescription;
 
 public readonly record struct AppearanceDescriptionText(string Face, string General, string Additional);
 
-public sealed class AppearanceDescriptionSystem : EntitySystem
+public sealed partial class AppearanceDescriptionSystem : EntitySystem
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
 

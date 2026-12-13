@@ -13,10 +13,10 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Underground;
 
-public sealed class UndergroundConsoleWindow : FancyWindow
+public sealed partial class UndergroundConsoleWindow : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     public event Action? StartRequested;
     public event Action<UndergroundMission>? MissionSelected;

@@ -47,7 +47,7 @@ public sealed partial class GManWalkerSystem : EntitySystem
 
     public bool SpawnEncounterForPlayer(EntityUid playerUid, ICommonSession session, float eventDuration)
     {
-        if (!TryComp<TransformComponent>(playerUid, out var xform) || xform.MapUid is not { } mapUid)
+        if (!TryComp(playerUid, out TransformComponent? xform) || xform.MapUid is not { } mapUid)
             return false;
 
         var exitStart = Math.Max(1f, eventDuration - ExitWalkDuration - DoorFadeTime - EndSafetyBuffer);

@@ -93,7 +93,7 @@ public sealed partial class GhostCustomizationSystem : EntitySystem
             var session = _playerManager.TryGetSessionByEntity(uid, out var playerSession) ? playerSession : null;
             var isWhitelisted = session is not null && await GetWhitelistCachedAsync(session.UserId);
 
-            if (!EntityManager.EntityExists(uid) || session?.AttachedEntity != uid)
+            if (!Exists(uid) || session?.AttachedEntity != uid)
                 return;
 
             var options = _proto.EnumeratePrototypes<GhostSpritePrototype>()
@@ -144,7 +144,7 @@ public sealed partial class GhostCustomizationSystem : EntitySystem
         if (proto.Locked && !isWhitelisted)
             return;
 
-        if (!EntityManager.EntityExists(uid) || session?.AttachedEntity != uid)
+        if (!Exists(uid) || session?.AttachedEntity != uid)
             return;
 
         var component = EnsureComp<GhostCustomizationComponent>(uid);

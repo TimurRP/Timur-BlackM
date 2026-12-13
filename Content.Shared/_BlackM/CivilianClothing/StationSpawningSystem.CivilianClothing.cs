@@ -70,7 +70,7 @@ public sealed partial class StationSpawningSystem
             attachments.Sort((a, b) => a.Depth.CompareTo(b.Depth));
             foreach (var (_, savedSlot, item) in attachments)
             {
-                if (EntityManager.EntityExists(item) && !_inventory.TryGetSlotEntity(wearer, savedSlot, out _))
+                if (Exists(item) && !_inventory.TryGetSlotEntity(wearer, savedSlot, out _))
                     _inventory.TryEquip(wearer, item, savedSlot, silent: true, force: true);
             }
         }

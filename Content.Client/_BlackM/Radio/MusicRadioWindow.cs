@@ -55,7 +55,7 @@ public sealed class MusicRadioWindow : FancyWindow
         };
 
         var sprites = IoCManager.Resolve<IEntityManager>().System<SpriteSystem>();
-        var radio = IoCManager.Resolve<IPrototypeManager>().Index<EntityPrototype>("MusicRadio");
+        var radio = IoCManager.Resolve<IPrototypeManager>().Index(new ProtoId<EntityPrototype>("MusicRadio"));
         var header = Column(3);
         header.VerticalAlignment = VAlignment.Center;
         header.HorizontalExpand = true;

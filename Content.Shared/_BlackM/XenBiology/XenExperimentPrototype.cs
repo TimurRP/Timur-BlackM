@@ -2,7 +2,7 @@
 
 namespace Content.Shared._BlackM.XenBiology;
 
-[Prototype("xenExperiment")]
+[Prototype]
 public sealed partial class XenExperimentPrototype : IPrototype
 {
     [IdDataField]

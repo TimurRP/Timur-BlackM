@@ -20,8 +20,8 @@ namespace Content.Client._BlackM.Ams;
 [GenerateTypedNameReferences]
 public sealed partial class AmsFabricatorWindow : FancyWindow
 {
-    [Dependency] private readonly IEntityManager _entities = default!;
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
 
     private static readonly Color Accent = Color.FromHex("#E2E2E6");
     private static readonly Color Missing = Color.FromHex("#F19389");

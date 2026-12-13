@@ -5,7 +5,7 @@ namespace Content.Shared._BlackM.CharacterDescription;
 
 public enum AppearanceHairLength : byte { Shaved, Short, Medium, Long, VeryLong, Tied }
 
-[Prototype("appearanceDescription")]
+[Prototype]
 public sealed partial class AppearanceDescriptionPrototype : IPrototype
 {
     [IdDataField] public string ID { get; private set; } = default!;

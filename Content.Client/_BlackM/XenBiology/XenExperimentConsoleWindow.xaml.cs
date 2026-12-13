@@ -15,8 +15,8 @@ namespace Content.Client._BlackM.XenBiology;
 [GenerateTypedNameReferences]
 public sealed partial class XenExperimentConsoleWindow : FancyWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototype = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private readonly List<XenExperimentPrototype> _experiments = [];
     private readonly List<ExperimentButton> _buttons = [];

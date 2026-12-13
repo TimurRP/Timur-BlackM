@@ -20,13 +20,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._BlackM.SecurityCommand;
 
-public sealed class SecurityCommandOverlay : Overlay
+public sealed partial class SecurityCommandOverlay : Overlay
 {
-    [Dependency] private readonly IEntityManager _entMan = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly IInputManager _input = default!;
-    [Dependency] private readonly IPlayerManager _player = default!;
-    [Dependency] private readonly IResourceCache _cache = default!;
+    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private IInputManager _input = default!;
+    [Dependency] private IPlayerManager _player = default!;
+    [Dependency] private IResourceCache _cache = default!;
 
     private const string FontPath = "/Fonts/_BlackM/Tektur-Regular.ttf";
     private const float EdgeMargin = 46f;

@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._BlackM.PhraseWheel;
 
-[Prototype("phraseWheelCategory")]
+[Prototype]
 public sealed partial class PhraseWheelCategoryPrototype : IPrototype
 {
     [IdDataField]

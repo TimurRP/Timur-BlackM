@@ -72,7 +72,7 @@ public sealed partial class ZenCrystalChamberComponent : Component
     [ViewVariables] public float OperationRemaining;
     [ViewVariables] public ZenCrystalExposure Exposure;
     [ViewVariables] public string Operator = string.Empty;
-    [ViewVariables] public bool Running;
+    [ViewVariables] public new bool Running;
     [ViewVariables] public bool Forced;
     [ViewVariables] public float GenerationAccumulator;
     [ViewVariables] public string Status = string.Empty;

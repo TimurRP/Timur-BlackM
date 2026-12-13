@@ -325,7 +325,7 @@ public sealed partial class UndergroundMapSystem : EntitySystem
             while (sampleWalls.MoveNext(out var sample))
             {
                 var uid = sample.Value;
-                if (!HasComp<WallComponent>(uid) || !TryComp<MetaDataComponent>(uid, out var meta) ||
+                if (!HasComp<WallComponent>(uid) || !TryComp(uid, out MetaDataComponent? meta) ||
                     meta.EntityPrototype?.ID is not { } id)
                     continue;
                 if (wallPrototype != null)
@@ -367,7 +367,7 @@ public sealed partial class UndergroundMapSystem : EntitySystem
                 while (entities.MoveNext(out var entity))
                 {
                     var uid = entity.Value;
-                    if (TryComp<MetaDataComponent>(uid, out var meta) && meta.EntityPrototype?.ID == "WallSolid")
+                    if (TryComp(uid, out MetaDataComponent? meta) && meta.EntityPrototype?.ID == "WallSolid")
                         replaceWalls.TryAdd(uid, (tile, replacement));
                 }
             }

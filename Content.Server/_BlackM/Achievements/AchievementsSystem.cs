@@ -342,7 +342,7 @@ public sealed partial class AchievementsSystem : EntitySystem
 
             Log.Info($"Achiv load: {_data.Count}");
         }
-        catch (Exception e)
+        catch (Exception)
         {
             _saveDisabled = true;
         }

@@ -4,7 +4,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._BlackM.Ghost.Customization;
 
-[Prototype("ghostSprite")]
+[Prototype]
 public sealed partial class GhostSpritePrototype : IPrototype
 {
     [IdDataField]

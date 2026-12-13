@@ -96,7 +96,7 @@ public sealed partial class RappelConsoleWindow : DefaultWindow
             StretchMode = ScalingViewportStretchMode.Bilinear,
             Visible = false,
         };
-        _viewport.PostProcessShader = _prototypes.Index<ShaderPrototype>("Greyscale").InstanceUnique();
+        _viewport.PostProcessShader = _prototypes.Index(new ProtoId<ShaderPrototype>("Greyscale")).InstanceUnique();
         _viewport.OnResized += ResizeViewport;
         ResizeViewport();
         _noSignal = new Label

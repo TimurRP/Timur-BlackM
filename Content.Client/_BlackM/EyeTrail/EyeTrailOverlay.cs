@@ -31,7 +31,7 @@ public sealed partial class EyeTrailOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _system = system;
         _transform = _entMan.System<SharedTransformSystem>();
-        _shader = _proto.Index<ShaderPrototype>("unshaded").Instance();
+        _shader = _proto.Index(new ProtoId<ShaderPrototype>("unshaded")).Instance();
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)

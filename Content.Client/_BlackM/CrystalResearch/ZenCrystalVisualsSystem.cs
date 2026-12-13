@@ -3,7 +3,7 @@ using Robust.Client.GameObjects;
 
 namespace Content.Client._BlackM.CrystalResearch;
 
-public sealed class ZenCrystalVisualsSystem : EntitySystem
+public sealed partial class ZenCrystalVisualsSystem : EntitySystem
 {
     [Dependency] private SpriteSystem _sprites = default!;
     private float _elapsed;

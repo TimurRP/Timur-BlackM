@@ -5,7 +5,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Shared._BlackM.Announcement;
 
-[Prototype("announcementChannel")]
+[Prototype]
 public sealed partial class AnnouncementChannelPrototype : IPrototype
 {
     [IdDataField]

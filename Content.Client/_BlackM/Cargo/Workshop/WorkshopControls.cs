@@ -13,18 +13,18 @@ using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Cargo.Workshop;
 
-public abstract class WorkshopWindow : FancyWindow
+public abstract partial class WorkshopWindow : FancyWindow
 {
-    [Dependency] private readonly IResourceCache _resources = default!;
-    [Dependency] protected readonly IPrototypeManager Prototypes = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IResourceCache _resources = default!;
+    [Dependency] protected IPrototypeManager Prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private static readonly Color Border = Color.FromHex("#3E3E44");
     internal static readonly Color Accent = Color.FromHex("#E2E2E6");
     internal static readonly Color TextMain = Color.FromHex("#D6D6DA");
     internal static readonly Color Muted = Color.FromHex("#A8A8B0");
     internal static readonly Color Warning = Color.FromHex("#F19389");
-    protected readonly BoxContainer Root = VBox(10);
+    protected new readonly BoxContainer Root = VBox(10);
     private readonly Dictionary<string, Texture?> _icons = new();
     public event Action<WorkshopRequestMessage>? Request;
 

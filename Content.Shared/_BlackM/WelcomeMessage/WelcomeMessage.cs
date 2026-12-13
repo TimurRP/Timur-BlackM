@@ -6,7 +6,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Shared._BlackM.WelcomeMessage;
 
-[Prototype("welcomeMessageSet")]
+[Prototype]
 public sealed partial class WelcomeMessageSetPrototype : IPrototype
 {
     [IdDataField]

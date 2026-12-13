@@ -11,10 +11,10 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client._BlackM.Ams;
 
-public sealed class AmsGuideWindow : FancyWindow
+public sealed partial class AmsGuideWindow : FancyWindow
 {
-    [Dependency] private readonly IPrototypeManager _prototypes = default!;
-    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IEntityManager _entities = default!;
 
     private static readonly ProtoId<TechnologyPrototype> Research = "AmsPartsResearch";
     private static readonly (EntProtoId Part, string Name, string Source, EntProtoId? Machine)[] Parts =
