@@ -21,7 +21,6 @@ public sealed partial class ZenCrystalChamberInteractionSystem : EntitySystem
             after: new[] { typeof(ItemSlotsSystem) });
     }
 
-    // BlackM: replace the old Goob drag target with this chamber's normal slot rules.
     private void OnCanDrop(Entity<ZenCrystalChamberComponent> ent, ref CanDropTargetEvent args)
     {
         if (GetDragSlot(ent, args.Dragged) is { } slot)

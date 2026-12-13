@@ -39,3 +39,22 @@ badge-printer-passport-inserted = Паспорт: { $name }
 badge-printer-passport-not-checked = Вы уверены что делаете всё правильно?
 badge-printer-passport-slot = Слот паспорта
 badge-printer-permit-slot = Слот чипа разрешения
+
+badge-printer-access-keys = Ключи доступа
+badge-printer-permit-inserted = Чип разрешения в приёмнике
+badge-printer-clear-selection = Снять выбор
+badge-printer-selected = Выбрано: { $count }
+badge-printer-empty = Нет доступных ключей.
+badge-printer-key-name = { CAPITALIZE($name) }
+
+badge-printer-search = Поиск по должности, отделу или ключу
+badge-printer-iso-operator = Оператор изосектора Ковак
+badge-printer-job = Должность: { $job }
+badge-printer-jobs = Должность: { $job } · Доп.: { $extra }
+badge-printer-extra-access = Дополнительный доступ, не должность
+badge-printer-roles = Должности
+badge-printer-access-areas = Зоны доступа
+badge-printer-no-match = По запросу не найдено ни одного ключа.
+badge-printer-check-hint = Отметьте нужные ключи галочками.
+badge-printer-capacity = Выбрано: { $count } / { $max }
+badge-printer-not-enough-space = На карте недостаточно свободных мест.

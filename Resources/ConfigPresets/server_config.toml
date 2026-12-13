@@ -65,7 +65,9 @@ enabled = true
 # Should the emergency shuttle be allowed to launch early by command staff?
 emergency_early_launch_allowed = false
 # Time in minutes after round start to auto-call the emergency shuttle. Set to zero to disable.
-auto_call_time = 90
+# BlackM: disable both the initial timer and the timer after a recall.
+auto_call_time = 0
+auto_call_extension_time = 0
 
 [console]
 # If this is true, people connecting from this computer will automatically be elevated to full admin privileges.

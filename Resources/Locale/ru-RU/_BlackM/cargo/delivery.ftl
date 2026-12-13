@@ -90,3 +90,8 @@ cargo-delivery-drone-reboot = Дрон перезагружается и взл�
 
 cargo-delivery-lock-denied = Ящик заперт для отдела: {$name}.
 cargo-delivery-lock-examine = На замке горит адрес: [color=yellow]{$name}[/color].
+
+cargo-delivery-ui-print = Напечатать ящик
+cargo-delivery-ui-balance = Баланс: { $balance } кр. · Цена ящика: { $price } кр.
+cargo-delivery-ui-free = Свободно: { $count } из { $total }
+cargo-delivery-ui-distance = { $status } · { $distance } м

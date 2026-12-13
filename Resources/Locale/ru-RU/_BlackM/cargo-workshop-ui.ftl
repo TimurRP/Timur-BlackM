@@ -1,10 +1,11 @@
-﻿workshop-ui-terminal-title = Грузовая мастерская
+workshop-ui-terminal-title = Грузовая мастерская
 workshop-ui-machine-title = Станок мастерской
 workshop-ui-heading = ПРОМЫШЛЕННАЯ ЛОГИСТИКА
 workshop-ui-machine-heading = УПРАВЛЕНИЕ ПРОИЗВОДСТВОМ
 workshop-ui-contracts = Контракты
 workshop-ui-supplies = Снабжение
 workshop-ui-workshop = Рецепты
+workshop-ui-overview = Сводка
 workshop-ui-balance = Баланс: { $amount }
 workshop-ui-refresh = Обновление рынка: { $seconds } с
 workshop-ui-search = Поиск

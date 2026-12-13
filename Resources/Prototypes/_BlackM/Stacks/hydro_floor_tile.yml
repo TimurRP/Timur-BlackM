@@ -1,0 +1,6 @@
+- type: stack
+  parent: BaseTileStack
+  id: FloorTileHydro
+  name: stack-hydro-tile
+  icon: { sprite: /Textures/Objects/Tiles/tile.rsi, state: hydro }
+  spawn: FloorTileItemHydro

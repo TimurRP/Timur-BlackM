@@ -1,0 +1,14 @@
+zen-lab-ui-growth-progress = Рост кристалла: { $progress }%
+zen-lab-ui-resonator-empty = Установите исследованный кристалл, чтобы запустить генерацию очков.
+zen-lab-ui-no-samples = Отсканируйте зен-кристалл спектрометром. Здесь появятся текущая задача и журнал образца.
+zen-lab-ui-empty-journal = В журнале пока нет записей.
+zen-lab-ui-change-filter = Измените запрос или сбросьте фильтр.
+zen-lab-ui-need-breakthroughs = Недостаточно научных прорывов
+zen-lab-ui-need-points = Недостаточно очков исследования
+zen-lab-ui-out-of-stock = Нет в наличии
+zen-lab-ui-orders-full = Очередь заказов заполнена
+zen-lab-ui-sample = Образец
+zen-lab-ui-empty = Не установлен
+zen-lab-ui-target = Камера воздействия
+zen-lab-ui-active = Идёт воздействие
+zen-lab-ui-idle = Прибор выключен

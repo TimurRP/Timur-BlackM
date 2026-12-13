@@ -102,7 +102,6 @@ public abstract partial class SpeechBubble
         foreach (var character in name)
             hash = unchecked((hash ^ character) * 16777619u);
 
-        // Mix the name hash before selecting hue, saturation and lightness.
         unchecked
         {
             hash = (hash ^ (hash >> 16)) * 0x85ebca6bu;

@@ -43,6 +43,12 @@ passport-surname-absent = ...
 passport-examine-additional-job = Дополнительная должность: { $job }.
 passport-checker-window-title = Терминал проверки паспортов
 passport-checker-slot = слот для паспорта
+passport-checker-field-header = ПОЛЕ
+passport-checker-ui-review = Сверьте данные. Если нашли ошибку, выберите поле в паспорте.
+passport-checker-ui-selected = Поле выбрано. Подтвердите нарушение или выберите другое поле.
+passport-checker-ui-compare =
+    База данных: { $stored }
+    Паспорт: { $printed }
 passport-checker-database-header = БАЗА ДАННЫХ
 passport-checker-document-header = ПАСПОРТ
 passport-checker-city-label = Город

@@ -692,8 +692,8 @@ public sealed partial class ZenCrystalResearchSystem
         state.Consumable = GetConsumable(ent);
         if (ent.Comp.Exposure == ZenCrystalExposure.Cold)
             state.ConsumableCapacity = 120f;
-        else if (_slots.TryGetSlot(ent.Owner, CapacitorSlot, out var slot) &&
-                 TryComp<Content.Shared.Power.Components.BatteryComponent>(slot.Item, out var battery))
+        else if (ent.Comp.Exposure == ZenCrystalExposure.Electricity &&
+                 TryComp<Content.Shared.Power.Components.BatteryComponent>(_slots.GetItemOrNull(ent.Owner, CapacitorSlot), out var battery))
             state.ConsumableCapacity = battery.MaxCharge;
         _ui.SetUiState(ent.Owner, ZenCrystalUiKey.Emitter, state);
     }

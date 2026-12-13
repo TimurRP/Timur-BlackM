@@ -75,7 +75,7 @@
   - type: UserInterface
     interfaces:
       enum.LatheUiKey.Key:
-        type: LatheBoundUserInterface
+        type: AmsFabricatorBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
   - type: GenericVisualizer

@@ -1,313 +1,365 @@
 using System.Numerics;
+using Content.Client.Stylesheets;
+using Content.Client.UserInterface.Controls;
 using Content.Shared._BlackM.Underground;
+using Content.Shared.Materials;
+using Content.Shared.Research.Prototypes;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
-using Robust.Shared.GameObjects;
-using Robust.Shared.IoC;
-using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Underground;
 
-public sealed partial class UndergroundConsoleWindow : DefaultWindow
+public sealed class UndergroundConsoleWindow : FancyWindow
 {
-    [Dependency] private IEntityManager _entities = default!;
-    [Dependency] private IPrototypeManager _prototypes = default!;
-    [Dependency] private IResourceCache _resources = default!;
+    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+
     public event Action? StartRequested;
     public event Action<UndergroundMission>? MissionSelected;
     public event Action? ClaimRequested;
 
-    private readonly Label _status;
-    private readonly Label _time;
-    private readonly RichTextLabel _missionName;
-    private readonly Label _missionType;
-    private readonly RichTextLabel _missionDescription;
-    private readonly RichTextLabel _instructions;
-    private readonly Label _progress;
-    private readonly Label _reward;
-    private readonly BoxContainer _amsRewardRow;
-    private readonly TextureRect _amsRewardIcon;
-    private readonly RichTextLabel _amsRewardName;
-    private readonly TextureRect _targetIcon;
-    private readonly ContainerButton _start;
-    private readonly Label _startText;
-    private readonly ContainerButton _claim;
-    private readonly Label _claimText;
-    private readonly Dictionary<UndergroundMission, (ContainerButton Button, Label Marker)> _missionCards = new();
-    private readonly Texture? _headcrab;
-    private readonly Texture? _houndeye;
-    private readonly Texture? _disk;
-    private readonly Texture? _multitool;
-    private readonly Texture? _scannerFrame;
-    private readonly Texture? _pulseRifle;
+    private readonly Dictionary<UndergroundMission, (ContractButton Button, Texture Icon)> _contracts = new();
+    private readonly Label _status = new() { StyleClasses = { StyleClass.LabelKeyText }, HorizontalExpand = true };
+    private readonly Label _time = new() { StyleClasses = { StyleClass.LabelSubText } };
+    private readonly Label _name = new() { StyleClasses = { StyleClass.LabelHeading }, ClipText = true };
+    private readonly Label _type = new() { StyleClasses = { StyleClass.LabelWeak } };
+    private readonly Label _progress = new() { StyleClasses = { StyleClass.LabelKeyText } };
+    private readonly RichTextLabel _description = new();
+    private readonly RichTextLabel _instructions = new();
+    private readonly RichTextLabel _reward = new();
+    private readonly TextureRect _target = Icon(null, 64);
+    private readonly BoxContainer _amsReward = Column(4);
+    private readonly RichTextLabel _noReward = new() { Name = "AmsNoReward" };
+    private readonly TextureRect _componentIcon = Icon(null, 32);
+    private readonly TextureRect _partIcon = Icon(null, 32);
+    private readonly Label _component = StepTitle();
+    private readonly Label _part = StepTitle();
+    private readonly RichTextLabel _materials = new() { Name = "AmsMaterials" };
+    private UndergroundMission? _selected;
+    private readonly Button _start = new() { Name = "StartButton", Disabled = true, HorizontalExpand = true, MinHeight = 34 };
+    private readonly Button _claim = new() { Name = "ClaimButton", Disabled = true, HorizontalExpand = true, MinHeight = 34 };
+    private readonly ScrollContainer _details;
+    private readonly Label _offline = new()
+    {
+        HorizontalAlignment = HAlignment.Center,
+        VerticalAlignment = VAlignment.Center,
+        StyleClasses = { StyleClass.LabelWeak },
+    };
 
     public UndergroundConsoleWindow()
     {
         IoCManager.InjectDependencies(this);
         Title = Loc.GetString("underground-console-title");
-        MinSize = new Vector2(660, 480);
-        SetSize = new Vector2(850, 650);
-        _headcrab = LoadIcon("_BlackM/Mobs/headcrab.rsi", "idle");
-        _houndeye = LoadIcon("_BlackM/Mobs/houndeye.rsi", "walking");
-        _disk = LoadIcon("Objects/Specific/Research/researchdisk.rsi", "icon");
-        _multitool = LoadIcon("_BlackM/Objects/Specific/Underground/lost_items.rsi", "multitool");
-        _scannerFrame = LoadIcon("_BlackM/Objects/Specific/Underground/lost_items.rsi", "scanner_frame");
-        _pulseRifle = LoadIcon("_BlackM/Objects/Specific/Underground/lost_items.rsi", "pulse_rifle");
+        MinSize = new Vector2(620, 370);
+        SetSize = new Vector2(760, 530);
 
-        var root = new BoxContainer
+        var root = Column(8);
+        root.Margin = new Thickness(10, 8, 10, 10);
+        ContentsContainer.AddChild(root);
+        root.AddChild(new BoxContainer { SeparationOverride = 10, Children = { _status, _time } });
+
+        var list = Column(5);
+        list.Name = "Contracts";
+        var group = new ButtonGroup(isNoneSetAllowed: false);
+        var sprites = _entities.System<SpriteSystem>();
+        var document = sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("_BlackM/Interface/Misc/underground_contracts.rsi"), "document"));
+        var headcrab = sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("_BlackM/Mobs/headcrab.rsi"), "idle"));
+        var houndeye = sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("_BlackM/Mobs/houndeye.rsi"), "walking"));
+        foreach (var mission in Enum.GetValues<UndergroundMission>())
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            HorizontalExpand = true,
+            var icon = UndergroundMissions.IsItem(mission)
+                ? sprites.GetPrototypeIcon(_prototypes.Index<EntityPrototype>(UndergroundMissions.ItemPrototype(mission))).Default
+                : UndergroundMissions.IsHoundeye(mission) ? houndeye : headcrab;
+            var title = Loc.GetString(NameKey(mission));
+            var shortTitle = mission switch
+            {
+                UndergroundMission.LostMultitool => Loc.GetString("underground-terminal-card-tool"),
+                UndergroundMission.LostPulseRifle => Loc.GetString("underground-terminal-card-rifle"),
+                _ => title,
+            };
+
+            var labels = Column(2);
+            labels.AddChild(new Label { Text = shortTitle, ClipText = true, StyleClasses = { StyleClass.LabelKeyText } });
+            var duration = UndergroundMissions.DurationSeconds(mission);
+            labels.AddChild(new Label
+            {
+                Text = Loc.GetString("underground-terminal-card-info",
+                    ("type", Loc.GetString(TypeKey(mission))), ("time", FormatTime(duration))),
+                StyleClasses = { StyleClass.LabelSubText },
+                ClipText = true,
+            });
+            if (AmsRecipe(mission) is { } recipe)
+            {
+                labels.AddChild(new Label
+                {
+                    Text = Loc.GetString($"underground-terminal-ams-card-{recipe.Part.Id}"),
+                    StyleClasses = { StyleClass.LabelKeyText },
+                    ClipText = true,
+                });
+            }
+
+            var contract = Icon(document, 32);
+            contract.Name = "ContractDocument";
+            var entry = WithIcon(contract, labels);
+            entry.Margin = new Thickness(9, 4);
+            var button = new ContractButton
+            {
+                Name = $"Contract{mission}",
+                Group = group,
+                Disabled = true,
+                ToolTip = title,
+                MinHeight = 56,
+                Children = { entry },
+            };
+            button.OnPressed += _ => MissionSelected?.Invoke(mission);
+            _contracts.Add(mission, (button, icon));
+            list.AddChild(button);
+        }
+
+        var page = Column(8);
+        page.Margin = new Thickness(12, 10);
+        var header = Column(3);
+        header.AddChild(_name);
+        header.AddChild(_type);
+        header.AddChild(_progress);
+        page.AddChild(WithIcon(_target, header));
+        page.AddChild(Divider());
+        page.AddChild(_description);
+        page.AddChild(_instructions);
+
+        _componentIcon.Name = "AmsComponentIcon";
+        _partIcon.Name = "AmsPartIcon";
+        _amsReward.Name = "AmsReward";
+        var pickup = Column(2);
+        pickup.AddChild(_component);
+        var location = new RichTextLabel();
+        location.SetMessage(Loc.GetString("underground-terminal-ams-pickup"));
+        pickup.AddChild(location);
+        _amsReward.AddChild(Row(_componentIcon, pickup));
+        var assembly = Column(2);
+        assembly.AddChild(_part);
+        assembly.AddChild(_materials);
+        _amsReward.AddChild(Row(_partIcon, assembly));
+        page.AddChild(_amsReward);
+        _noReward.SetMessage(Loc.GetString("underground-terminal-ams-none"));
+        page.AddChild(_noReward);
+        page.AddChild(Divider());
+
+        var rows = Column(4);
+        rows.AddChild(Row(Icon(sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("Objects/Economy/cash.rsi"), "cash_1000")), 32), _reward));
+        var loot = new RichTextLabel();
+        loot.SetMessage(Loc.GetString("underground-mission-loot"));
+        rows.AddChild(Row(Icon(sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("Objects/Specific/Chemistry/vial.rsi"), "vial")), 32), loot));
+        page.AddChild(rows);
+        page.AddChild(new BoxContainer
+        {
+            SeparationOverride = 8,
+            Children =
+            {
+                new Label { Text = Loc.GetString("underground-terminal-threats"), StyleClasses = { StyleClass.LabelWeak }, VerticalAlignment = VAlignment.Center },
+                Threat(headcrab, "underground-mission-threat-headcrab"),
+                Threat(houndeye, "underground-mission-threat-houndeye"),
+                Threat(sprites.Frame0(new SpriteSpecifier.Rsi(new ResPath("_BlackM/Mobs/vortigaunt.rsi"), "walking")),
+                    "underground-mission-threat-vortigaunt"),
+            },
+        });
+
+        page.AddChild(Divider());
+        page.AddChild(new Label
+        {
+            Text = Loc.GetString("underground-terminal-ams-other"),
+            StyleClasses = { StyleClass.LabelKeyText },
+        });
+        var sources = new RichTextLabel();
+        sources.SetMessage(Loc.GetString("underground-terminal-ams-sources"));
+        page.AddChild(sources);
+
+        _offline.Text = Loc.GetString("underground-terminal-phase-offline");
+        _details = new ScrollContainer { HScrollEnabled = false, Visible = false, Children = { page } };
+        root.AddChild(new BoxContainer
+        {
+            SeparationOverride = 10,
             VerticalExpand = true,
-            SeparationOverride = 8,
-            Margin = new Thickness(10),
-            Stylesheet = UndergroundConsoleStylesheet.Create(_resources),
-        };
-        Contents.AddChild(root);
+            Children =
+            {
+                new ScrollContainer { HScrollEnabled = false, SetWidth = 255, Children = { list } },
+                new PanelContainer
+                {
+                    StyleClasses = { StyleClass.PanelDark },
+                    HorizontalExpand = true,
+                    Children = { _details, _offline },
+                },
+            },
+        });
 
-        var header = Panel("#292929", "#595959", 10);
-        root.AddChild(header);
-        var headerRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 12 };
-        header.AddChild(headerRow);
-        var headerText = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 3 };
-        headerRow.AddChild(headerText);
-        headerText.AddChild(Heading(Loc.GetString("underground-terminal-heading"), UndergroundConsoleStylesheet.Amber));
-        headerText.AddChild(Text(Loc.GetString("underground-terminal-subheading"), UndergroundConsoleStylesheet.Muted));
-        var headerStatus = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 3 };
-        headerRow.AddChild(headerStatus);
-        _status = Text("", UndergroundConsoleStylesheet.Blue); headerStatus.AddChild(_status);
-        _time = Text("", UndergroundConsoleStylesheet.Ink); headerStatus.AddChild(_time);
-
-        var main = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, HorizontalExpand = true, VerticalExpand = true, SeparationOverride = 10 };
-        root.AddChild(main);
-        var listColumn = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SetWidth = 260, VerticalExpand = true, SeparationOverride = 6 };
-        main.AddChild(listColumn);
-        listColumn.AddChild(Wrapped(Loc.GetString("underground-terminal-contracts"), UndergroundConsoleStylesheet.Muted));
-        var listScroll = new ScrollContainer { HorizontalExpand = true, VerticalExpand = true, HScrollEnabled = false };
-        listColumn.AddChild(listScroll);
-        var list = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 6 };
-        listScroll.AddChild(list);
-        var contractIcon = LoadIcon("_BlackM/Interface/Misc/underground_contracts.rsi", "document");
-        AddCard(list, UndergroundMission.HeadcrabHunt, contractIcon);
-        AddCard(list, UndergroundMission.HoundeyeHunt, contractIcon);
-        AddCard(list, UndergroundMission.HeadcrabSample, contractIcon);
-        AddCard(list, UndergroundMission.HoundeyeSample, contractIcon);
-        AddCard(list, UndergroundMission.FastHeadcrabHunt, contractIcon);
-        AddCard(list, UndergroundMission.FastHeadcrabSample, contractIcon);
-        AddCard(list, UndergroundMission.LostResearchDisk, contractIcon);
-        AddCard(list, UndergroundMission.LostMultitool, contractIcon);
-        AddCard(list, UndergroundMission.LostScannerFrame, contractIcon);
-        AddCard(list, UndergroundMission.LostPulseRifle, contractIcon);
-
-        var details = Panel("#222222", "#494949", 12);
-        details.HorizontalExpand = true;
-        details.VerticalExpand = true;
-        main.AddChild(details);
-        var column = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 8 };
-        var detailScroll = new ScrollContainer { HorizontalExpand = true, VerticalExpand = true, HScrollEnabled = false };
-        details.AddChild(detailScroll);
-        detailScroll.AddChild(column);
-        column.AddChild(Text(Loc.GetString("underground-terminal-selected"), UndergroundConsoleStylesheet.Muted));
-        var top = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 10 };
-        column.AddChild(top);
-        var iconPanel = Panel("#171717", "#424242", 6);
-        top.AddChild(iconPanel);
-        _targetIcon = Icon(null, 86);
-        iconPanel.AddChild(_targetIcon);
-        var topText = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 5 };
-        top.AddChild(topText);
-        _missionType = Text("", UndergroundConsoleStylesheet.Blue); topText.AddChild(_missionType);
-        _missionName = Wrapped(); _missionName.StyleClasses.Add("UndergroundHeading"); topText.AddChild(_missionName);
-        _missionDescription = Wrapped(); topText.AddChild(_missionDescription);
-        column.AddChild(Rule());
-        _progress = Text("", UndergroundConsoleStylesheet.Ink); column.AddChild(_progress);
-        _instructions = Wrapped(); column.AddChild(_instructions);
-        column.AddChild(Rule());
-
-        var rewardRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        column.AddChild(rewardRow);
-        rewardRow.AddChild(Icon(LoadIcon("Objects/Economy/cash.rsi", "cash_1000"), 44));
-        var rewardText = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, VerticalAlignment = VAlignment.Center, SeparationOverride = 3 };
-        rewardRow.AddChild(rewardText);
-        rewardText.AddChild(Text(Loc.GetString("underground-terminal-team-reward"), UndergroundConsoleStylesheet.Muted));
-        _reward = Text("", UndergroundConsoleStylesheet.Amber); rewardText.AddChild(_reward);
-
-        _amsRewardRow = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
-            Visible = false,
-        };
-        column.AddChild(_amsRewardRow);
-        _amsRewardIcon = Icon(null, 44);
-        _amsRewardRow.AddChild(_amsRewardIcon);
-        _amsRewardName = Wrapped(color: UndergroundConsoleStylesheet.Amber);
-        _amsRewardName.VerticalAlignment = VAlignment.Center;
-        _amsRewardRow.AddChild(_amsRewardName);
-
-        var loot = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        column.AddChild(loot);
-        loot.AddChild(Icon(LoadIcon("Objects/Specific/Chemistry/vial.rsi", "vial"), 44));
-        var lootText = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, VerticalAlignment = VAlignment.Center, SeparationOverride = 3 };
-        loot.AddChild(lootText);
-        lootText.AddChild(Text(Loc.GetString("underground-terminal-loot-label"), UndergroundConsoleStylesheet.Muted));
-        lootText.AddChild(Text(Loc.GetString("underground-terminal-loot-value"), UndergroundConsoleStylesheet.Ink));
-        column.AddChild(Rule());
-        column.AddChild(Text(Loc.GetString("underground-terminal-threats"), UndergroundConsoleStylesheet.Muted));
-        var threats = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        column.AddChild(threats);
-        threats.AddChild(Threat(_headcrab, "underground-mission-threat-headcrab"));
-        threats.AddChild(Threat(_houndeye, "underground-mission-threat-houndeye"));
-        threats.AddChild(Threat(LoadIcon("_BlackM/Mobs/vortigaunt.rsi", "walking"), "underground-mission-threat-vortigaunt"));
-
-        var footer = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        root.AddChild(footer);
-        _start = ActionButton("PrimaryAction", out var startText);
-        _startText = startText;
+        _start.Text = Loc.GetString("underground-console-start");
+        _claim.Text = Loc.GetString("underground-mission-claim");
         _start.OnPressed += _ => StartRequested?.Invoke();
-        footer.AddChild(_start);
-        _claim = ActionButton("SecondaryAction", out var claimText);
-        _claimText = claimText;
-        _claimText.Text = Loc.GetString("underground-mission-claim");
         _claim.OnPressed += _ => ClaimRequested?.Invoke();
-        footer.AddChild(_claim);
-        root.AddChild(Wrapped(Loc.GetString("underground-console-warning"), UndergroundConsoleStylesheet.Muted));
-
-        OnOpen += FitToScreen;
-        FitToScreen();
-    }
-
-    private void AddCard(BoxContainer list, UndergroundMission mission, Texture? texture)
-    {
-        var card = new ContainerButton { ToggleMode = true, MinHeight = 72, HorizontalExpand = true };
-        card.StyleClasses.Add("ContractCard");
-        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        card.AddChild(row);
-        row.AddChild(Icon(texture, 46));
-        var text = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, VerticalAlignment = VAlignment.Center, SeparationOverride = 2 };
-        row.AddChild(text);
-        text.AddChild(Wrapped(Loc.GetString(NameKey(mission))));
-        text.AddChild(Wrapped(Loc.GetString(TypeKey(mission)), UndergroundConsoleStylesheet.Muted));
-        var marker = Text("", UndergroundConsoleStylesheet.Amber);
-        text.AddChild(marker);
-        card.OnPressed += _ => MissionSelected?.Invoke(mission);
-        _missionCards.Add(mission, (card, marker));
-        list.AddChild(card);
-    }
-
-    private static ContainerButton ActionButton(string style, out Label text)
-    {
-        var button = new ContainerButton { HorizontalExpand = true, MinHeight = 42 };
-        button.StyleClasses.Add(style);
-        text = Text("", UndergroundConsoleStylesheet.Ink);
-        text.HorizontalAlignment = HAlignment.Center;
-        text.VerticalAlignment = VAlignment.Center;
-        button.AddChild(text);
-        return button;
-    }
-
-    private static PanelContainer Panel(string background, string border, int padding) => new()
-    {
-        PanelOverride = new StyleBoxFlat
-        {
-            BackgroundColor = Color.FromHex(background), BorderColor = Color.FromHex(border),
-            BorderThickness = new Thickness(1),
-            ContentMarginLeftOverride = padding, ContentMarginRightOverride = padding,
-            ContentMarginTopOverride = padding, ContentMarginBottomOverride = padding,
-        },
-    };
-
-    private static PanelContainer Rule() => new() { SetHeight = 1, PanelOverride = new StyleBoxFlat(Color.FromHex("#454545")) };
-    private static Label Text(string text, Color color) => new() { Text = text, FontColorOverride = color };
-    private static Label Heading(string text, Color color)
-    {
-        var label = Text(text, color);
-        label.StyleClasses.Add("UndergroundHeading");
-        return label;
-    }
-    private static RichTextLabel Wrapped(string text = "", Color? color = null)
-    {
-        var label = new RichTextLabel { HorizontalExpand = true };
-        label.SetMessage(text, defaultColor: color ?? UndergroundConsoleStylesheet.Ink);
-        return label;
-    }
-    private static TextureRect Icon(Texture? texture, int size) => new()
-    {
-        Texture = texture, SetSize = new Vector2(size, size), CanShrink = true,
-        Stretch = TextureRect.StretchMode.Scale, VerticalAlignment = VAlignment.Center,
-    };
-    private static Control Threat(Texture? texture, string tooltip)
-    {
-        var icon = Icon(texture, 40);
-        icon.ToolTip = Robust.Shared.Localization.Loc.GetString(tooltip);
-        return icon;
-    }
-    private Texture? LoadIcon(string path, string state)
-    {
-        try { return _entities.System<SpriteSystem>().Frame0(new SpriteSpecifier.Rsi(new ResPath(path), state)); }
-        catch { return null; }
-    }
-
-    private void FitToScreen()
-    {
-        var available = UserInterfaceManager.WindowRoot.Size - new Vector2(24, 24);
-        if (available.X <= 0 || available.Y <= 0)
-            return;
-        MinSize = Vector2.Min(new Vector2(660, 480), available);
-        SetSize = Vector2.Min(new Vector2(950, 700), available);
-        Measure(available);
+        root.AddChild(new BoxContainer { SeparationOverride = 10, Children = { _start, _claim } });
+        var warning = new RichTextLabel();
+        warning.SetMessage(Loc.GetString("underground-console-warning"));
+        root.AddChild(warning);
     }
 
     public void UpdateState(UndergroundConsoleState state)
     {
+        var online = state.Phase != UndergroundConsolePhase.Offline;
         _status.Text = Loc.GetString(GetStatusKey(state.Phase));
-        var seconds = Math.Max(0, state.RemainingSeconds);
+        _time.Visible = online;
         _time.Text = state.Phase is UndergroundConsolePhase.Exploring or UndergroundConsolePhase.Boarding
-            ? Loc.GetString("underground-console-time", ("time", $"{seconds / 60:00}:{seconds % 60:00}"))
-            : Loc.GetString("underground-terminal-duration", ("time", $"{state.DurationSeconds / 60:00}:{state.DurationSeconds % 60:00}"));
-        _startText.Text = Loc.GetString(state.Phase == UndergroundConsolePhase.Ready ? "underground-console-depart" : "underground-console-start");
+            ? Loc.GetString("underground-console-time", ("time", FormatTime(state.RemainingSeconds)))
+            : Loc.GetString("underground-terminal-duration", ("time", FormatTime(state.DurationSeconds)));
+
+        _start.Text = Loc.GetString(state.Phase == UndergroundConsolePhase.Ready ? "underground-console-depart" : "underground-console-start");
         _start.Disabled = !state.CanStart || state.CanClaim;
         _claim.Disabled = !state.CanClaim;
-        _startText.FontColorOverride = _start.Disabled ? UndergroundConsoleStylesheet.Muted : UndergroundConsoleStylesheet.Ink;
-        _claimText.FontColorOverride = _claim.Disabled ? UndergroundConsoleStylesheet.Muted : UndergroundConsoleStylesheet.Ink;
-        foreach (var (mission, entry) in _missionCards)
-        {
+        _offline.Visible = !online;
+        _details.Visible = online;
+
+        foreach (var entry in _contracts.Values)
             entry.Button.Disabled = !state.CanSelect;
-            entry.Button.Pressed = mission == state.Mission;
-            entry.Marker.Text = mission == state.Mission ? Loc.GetString("underground-terminal-active") : "";
-        }
-        _missionType.Text = Loc.GetString(TypeKey(state.Mission));
-        _missionName.SetMessage(Loc.GetString(NameKey(state.Mission)), defaultColor: UndergroundConsoleStylesheet.Amber);
-        _missionDescription.SetMessage(Loc.GetString(DescriptionKey(state.Mission)), defaultColor: UndergroundConsoleStylesheet.Ink);
-        _instructions.SetMessage(Loc.GetString(UndergroundMissions.IsItem(state.Mission) ? "underground-terminal-item-instructions" : UndergroundMissions.IsSample(state.Mission) ? "underground-terminal-sample-instructions" : "underground-terminal-hunt-instructions"), defaultColor: UndergroundConsoleStylesheet.Muted);
+
+        if (!online)
+            return;
+
         _progress.Text = Loc.GetString("underground-mission-progress", ("current", state.Progress), ("goal", UndergroundMissions.Goal(state.Mission)));
-        _reward.Text = Loc.GetString("underground-terminal-amount", ("amount", UndergroundMissions.RewardAmount(state.Mission)));
-        if (state.Phase != UndergroundConsolePhase.Offline && UndergroundMissions.AmsReward(state.Mission) is { } amsReward)
+        _reward.SetMessage(Loc.GetString(state.CanClaim ? "underground-terminal-amount" : "underground-mission-reward",
+            ("amount", UndergroundMissions.RewardAmount(state.Mission))));
+
+        var selected = _contracts[state.Mission];
+        selected.Button.Pressed = true;
+        if (_selected == state.Mission)
+            return;
+
+        _selected = state.Mission;
+        _details.SetScrollValue(Vector2.Zero);
+        _target.Texture = selected.Icon;
+        _name.Text = _name.ToolTip = Loc.GetString(NameKey(state.Mission));
+        _type.Text = Loc.GetString(TypeKey(state.Mission));
+        _description.SetMessage(Loc.GetString(DescriptionKey(state.Mission)));
+        _instructions.SetMessage(Loc.GetString(UndergroundMissions.IsItem(state.Mission) ? "underground-terminal-item-instructions"
+            : UndergroundMissions.IsSample(state.Mission) ? "underground-terminal-sample-instructions" : "underground-terminal-hunt-instructions"));
+        ShowAmsReward(state.Mission);
+    }
+
+    private static (EntProtoId Component, EntProtoId Part)? AmsRecipe(UndergroundMission mission)
+    {
+        if (UndergroundMissions.AmsReward(mission) is not { } component)
+            return null;
+
+        return component.Id switch
         {
-            var prototype = _prototypes.Index(amsReward);
-            _amsRewardIcon.Texture = _entities.System<SpriteSystem>().GetPrototypeIcon(prototype).Default;
-            _amsRewardName.SetMessage(prototype.Name, defaultColor: UndergroundConsoleStylesheet.Amber);
-            _amsRewardRow.Visible = true;
-        }
-        else
+            "AmsCoilComponent" => (component, "AmsPartCoil"),
+            "AmsLensComponent" => (component, "AmsPartLens"),
+            _ => null,
+        };
+    }
+
+    private void ShowAmsReward(UndergroundMission mission)
+    {
+        var reward = AmsRecipe(mission);
+        _amsReward.Visible = reward != null;
+        _noReward.Visible = reward == null;
+        if (reward is not { } route)
+            return;
+
+        var sprites = _entities.System<SpriteSystem>();
+        var component = _prototypes.Index(route.Component);
+        var part = _prototypes.Index(route.Part);
+        _componentIcon.Texture = sprites.GetPrototypeIcon(component).Default;
+        _partIcon.Texture = sprites.GetPrototypeIcon(part).Default;
+        _component.Text = _component.ToolTip = Loc.GetString("underground-terminal-ams-component", ("name", component.Name));
+        _part.Text = _part.ToolTip = Loc.GetString("underground-terminal-ams-result", ("name", part.Name));
+
+        if (!_prototypes.TryIndex<LatheRecipePrototype>(route.Part.Id, out var recipe))
         {
-            _amsRewardRow.Visible = false;
+            _materials.SetMessage(Loc.GetString("ams-fabricator-no-recipe"));
+            return;
         }
 
-        _targetIcon.Texture = state.Mission switch
+        var storage = _entities.System<SharedMaterialStorageSystem>();
+        var supplies = new List<string>();
+        foreach (var (id, amount) in recipe.Materials)
         {
-            UndergroundMission.LostResearchDisk => _disk,
-            UndergroundMission.LostMultitool => _multitool,
-            UndergroundMission.LostScannerFrame => _scannerFrame,
-            UndergroundMission.LostPulseRifle => _pulseRifle,
-            _ => UndergroundMissions.IsHoundeye(state.Mission) ? _houndeye : _headcrab,
+            if (id.Id == route.Component.Id)
+                continue;
+
+            var material = _prototypes.Index(id);
+            var count = (double) amount / Math.Max(1, storage.GetSheetVolume(material));
+            supplies.Add(Loc.GetString("underground-terminal-ams-material",
+                ("material", Loc.GetString(material.Name)), ("count", count)));
+        }
+
+        _materials.SetMessage(Loc.GetString("underground-terminal-ams-build", ("materials", string.Join(", ", supplies))));
+    }
+
+    private static Label StepTitle() => new() { StyleClasses = { StyleClass.LabelKeyText }, ClipText = true };
+
+    private static string FormatTime(int seconds)
+    {
+        seconds = Math.Max(0, seconds);
+        return $"{seconds / 60:00}:{seconds % 60:00}";
+    }
+
+    private static BoxContainer Column(int gap) => new()
+    {
+        Orientation = BoxContainer.LayoutOrientation.Vertical,
+        SeparationOverride = gap,
+    };
+
+    private static Separator Divider() => new() { StyleClasses = { StyleClass.LowDivider } };
+
+    private static TextureRect Icon(Texture? icon, int size) => new()
+    {
+        Texture = icon,
+        Stretch = TextureRect.StretchMode.KeepAspectCentered,
+        SetSize = new Vector2(size),
+        VerticalAlignment = VAlignment.Center,
+    };
+
+    private static TextureRect Threat(Texture icon, string tooltip)
+    {
+        var texture = Icon(icon, 32);
+        texture.ToolTip = Loc.GetString(tooltip);
+        texture.MouseFilter = MouseFilterMode.Pass;
+        return texture;
+    }
+
+    private static BoxContainer WithIcon(TextureRect icon, Control text)
+    {
+        text.HorizontalExpand = true;
+        text.VerticalAlignment = VAlignment.Center;
+        return new BoxContainer { SeparationOverride = 10, Children = { icon, text } };
+    }
+
+    private static PanelContainer Row(TextureRect icon, Control text)
+    {
+        var row = WithIcon(icon, text);
+        row.Margin = new Thickness(8, 3);
+        return new PanelContainer { StyleClasses = { StyleClass.PanelDark }, Children = { row } };
+    }
+
+    private sealed class ContractButton : ContainerButton
+    {
+        private static readonly StyleBoxFlat Normal = new(Color.FromHex("#232328"));
+        private static readonly StyleBoxFlat Hover = new(Color.FromHex("#303036"));
+        private static readonly StyleBoxFlat Selected = new(Color.FromHex("#3A3A42"))
+        {
+            BorderColor = Color.FromHex("#CACAD0"),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            ContentMarginLeftOverride = 0,
         };
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+            StyleBoxOverride = Pressed ? Selected : DrawMode == DrawModeEnum.Hover ? Hover : Normal;
+        }
     }
 
     private static string TypeKey(UndergroundMission mission) => UndergroundMissions.IsItem(mission) ? "underground-terminal-type-item" : UndergroundMissions.IsSample(mission) ? "underground-terminal-type-sample" : "underground-terminal-type-hunt";

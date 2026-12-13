@@ -1,0 +1,84 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'ams-fabricator-title'}" MinSize="620 385" SetSize="690 455">
+    <BoxContainer Margin="10 8 10 10" SeparationOverride="10">
+        <ScrollContainer HScrollEnabled="False" MinWidth="210" SetWidth="210">
+            <BoxContainer Orientation="Vertical" SeparationOverride="10">
+                <BoxContainer Name="Sections" Orientation="Vertical" SeparationOverride="5"/>
+                <controls:Separator StyleClasses="LowDivider"/>
+                <BoxContainer Orientation="Vertical" SeparationOverride="5">
+                    <Label Text="{Loc 'lathe-menu-amount'}" StyleClasses="LabelKeyText"/>
+                    <SpinBox Name="Amount" HorizontalExpand="True"/>
+                    <Button Name="Fabricate" MinHeight="36" Text="{Loc 'ams-fabricator-fabricate'}" Disabled="True"/>
+                    <RichTextLabel Name="Hint"/>
+                </BoxContainer>
+            </BoxContainer>
+        </ScrollContainer>
+
+        <TabContainer Name="Pages" TabsVisible="False" HorizontalExpand="True">
+            <ScrollContainer HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="10">
+                    <BoxContainer SeparationOverride="10">
+                        <TextureRect Name="PartIcon" SetSize="64 64" Stretch="KeepAspectCentered" VerticalAlignment="Center"/>
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="3">
+                            <Label Name="PartName" Text="{Loc 'ams-fabricator-no-recipe'}" StyleClasses="LabelHeading" ClipText="True"/>
+                            <Label Name="Duration" StyleClasses="LabelWeak"/>
+                        </BoxContainer>
+                    </BoxContainer>
+                    <controls:Separator StyleClasses="LowDivider"/>
+                    <RichTextLabel Name="Acquisition" Visible="False"/>
+                    <controls:Separator Name="AcquisitionDivider" StyleClasses="LowDivider" Visible="False"/>
+                    <BoxContainer SeparationOverride="10" Margin="8 0">
+                        <Label Text="{Loc 'ams-fabricator-material'}" StyleClasses="LabelKeyText" HorizontalExpand="True"/>
+                        <Label Text="{Loc 'ams-fabricator-required'}" StyleClasses="LabelWeak" SetWidth="78" Align="Right"/>
+                        <Label Text="{Loc 'ams-fabricator-stored'}" StyleClasses="LabelWeak" SetWidth="84" Align="Right"/>
+                    </BoxContainer>
+                    <BoxContainer Name="Materials" Orientation="Vertical" SeparationOverride="4"/>
+                </BoxContainer>
+            </ScrollContainer>
+
+            <ScrollContainer HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="10">
+                    <BoxContainer SeparationOverride="10">
+                        <TextureRect Name="StockIcon" SetSize="64 64" Stretch="KeepAspectCentered" VerticalAlignment="Center"/>
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="3">
+                            <Label Text="{Loc 'ams-fabricator-stock-page'}" StyleClasses="LabelHeading"/>
+                            <RichTextLabel Name="StockHelp"/>
+                        </BoxContainer>
+                    </BoxContainer>
+                    <controls:Separator StyleClasses="LowDivider"/>
+                    <BoxContainer SeparationOverride="10" Margin="8 0">
+                        <Label Text="{Loc 'ams-fabricator-material'}" StyleClasses="LabelKeyText" HorizontalExpand="True"/>
+                        <Label Text="{Loc 'ams-fabricator-stored'}" StyleClasses="LabelWeak" SetWidth="84" Align="Right"/>
+                        <Label Text="{Loc 'ams-fabricator-unload'}" StyleClasses="LabelWeak" SetWidth="108" Align="Center"/>
+                    </BoxContainer>
+                    <BoxContainer Name="Stock" Orientation="Vertical" SeparationOverride="4"/>
+                </BoxContainer>
+            </ScrollContainer>
+
+            <ScrollContainer HScrollEnabled="False">
+                <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="10">
+                    <BoxContainer SeparationOverride="10">
+                        <TextureRect Name="QueueIcon" TexturePath="/Textures/Interface/VerbIcons/clock.svg.192dpi.png"
+                                     SetSize="64 64" Stretch="KeepAspectCentered" VerticalAlignment="Center"/>
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center" SeparationOverride="3">
+                            <Label Text="{Loc 'ams-fabricator-queue-page'}" StyleClasses="LabelHeading"/>
+                            <Label Name="QueueCount" StyleClasses="LabelWeak"/>
+                        </BoxContainer>
+                    </BoxContainer>
+                    <controls:Separator StyleClasses="LowDivider"/>
+                    <PanelContainer Name="Running" StyleClasses="PanelDark" Visible="False">
+                        <BoxContainer Margin="8 3" SeparationOverride="10">
+                            <TextureRect Name="RunningIcon" SetSize="32 32" Stretch="KeepAspectCentered" VerticalAlignment="Center"/>
+                            <RichTextLabel Name="RunningTitle" VerticalAlignment="Center" HorizontalExpand="True"/>
+                            <Button Name="Abort" Text="{Loc 'ams-fabricator-abort'}" VerticalAlignment="Center"
+                                    ToolTip="{Loc 'lathe-menu-delete-fabricating-tooltip'}"/>
+                        </BoxContainer>
+                    </PanelContainer>
+                    <Label Name="EmptyQueue" Text="{Loc 'ams-fabricator-empty'}" StyleClasses="LabelWeak" HorizontalAlignment="Center"/>
+                    <BoxContainer Name="QueueList" Orientation="Vertical" SeparationOverride="4"/>
+                </BoxContainer>
+            </ScrollContainer>
+        </TabContainer>
+    </BoxContainer>
+</controls:FancyWindow>

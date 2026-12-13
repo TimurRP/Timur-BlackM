@@ -1,6 +1,7 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using Content.Client.Stylesheets;
 using Content.Shared._BlackM.Cargo.Workshop;
 using Robust.Client.UserInterface.Controls;
 
@@ -8,20 +9,21 @@ namespace Content.Client._BlackM.Cargo.Workshop;
 
 public sealed class CargoWorkshopMachineWindow : WorkshopWindow
 {
-    private readonly Label _power = new() { ClipText = true };
+    private readonly Label _power = new();
     private readonly Label _status = new() { HorizontalExpand = true, ClipText = true };
     private readonly Label _percent = new() { SetWidth = 56, Align = Label.AlignMode.Right };
     private readonly ProgressBar _progress = Progress();
-    private readonly BoxContainer _body = new() { HorizontalExpand = true, SeparationOverride = 20 };
-    private readonly BoxContainer _result = VBox(10);
-    private readonly BoxContainer _operations = VBox(8);
+    private readonly BoxContainer _details = VBox(10);
+    private readonly BoxContainer _selector = VBox(5);
+    private readonly WorkshopRows _stock;
     private readonly BoxContainer _recipeSection = VBox(6);
     private readonly BoxContainer _contractSection = VBox(6);
     private readonly BoxContainer _filterSection = VBox(6);
     private readonly BoxContainer _requirementsSection = VBox(6);
     private readonly BoxContainer _yieldSection = VBox(6);
     private readonly TextureRect _image = Preview();
-    private readonly RichTextLabel _name = new() { HorizontalExpand = true };
+    private readonly Label _name = DetailTitle();
+    private readonly Label _kind = new() { HorizontalExpand = true, ClipText = true, StyleClasses = { StyleClass.LabelSubText } };
     private readonly WorkshopTextList _facts = new();
     private readonly Label _packingMode = new() { HorizontalExpand = true, ClipText = true, Visible = false };
     private readonly WorkshopRows _recipes;
@@ -29,6 +31,8 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
     private readonly WorkshopRows _filters;
     private readonly WorkshopRows _requirements;
     private readonly WorkshopRows _yield;
+    private readonly BoxContainer _inputSection = VBox(5);
+    private readonly BoxContainer _outputSection = VBox(5);
     private readonly WorkshopRows _inputs;
     private readonly WorkshopRows _outputs;
     private readonly Label _inputCount = new() { ClipText = true, HorizontalExpand = true };
@@ -38,14 +42,15 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
     private readonly Button _pack = Command("workshop-ui-pack");
     private readonly Button _ejectInput;
     private readonly Button _ejectOutput;
-    private readonly RichTextLabel _routing = new() { HorizontalExpand = true };
     private WorkshopMachineState? _state;
     private string? _selectedContract;
+    private string _bufferView = "input";
 
     public CargoWorkshopMachineWindow()
     {
         Title = Loc.GetString("workshop-ui-machine-title");
-        SetSize = new Vector2(820, 730);
+        SetSize = new Vector2(770, 530);
+        _stock = new WorkshopRows(this);
         _recipes = new WorkshopRows(this);
         _contracts = new WorkshopRows(this);
         _filters = new WorkshopRows(this);
@@ -55,33 +60,38 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
         _outputs = new WorkshopRows(this);
         _ejectInput = EjectButton("workshop-ui-eject-input");
         _ejectOutput = EjectButton("workshop-ui-eject-output");
-        AddHeading("workshop-ui-machine-heading", _power);
-        var telemetry = new BoxContainer { SeparationOverride = 8 };
-        telemetry.AddChild(_status);
-        telemetry.AddChild(_percent);
-        Root.AddChild(telemetry);
+        Root.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _status, _power, _percent } });
         Root.AddChild(_progress);
-        _result.AddChild(_image);
-        _result.AddChild(_name);
-        _result.AddChild(_facts);
-        _result.AddChild(_packingMode);
-        _result.AddChild(_pack);
-        _body.AddChild(_result);
-        AddSection(_recipeSection, "workshop-ui-recipes", Scroll(_recipes, 150));
-        AddSection(_contractSection, "workshop-ui-active-orders", Scroll(_contracts, 190));
-        AddSection(_filterSection, "workshop-ui-filter", Scroll(_filters, 190));
-        _filterSection.AddChild(_routing);
-        AddSection(_requirementsSection, "workshop-ui-requirements", _requirements);
-        AddSection(_yieldSection, "workshop-ui-yield", _yield);
-        AddInventory(_inputCount, _ejectInput, _inputs);
-        AddInventory(_outputCount, _ejectOutput, _outputs);
-        _body.AddChild(_operations);
-        Root.AddChild(Scroll(_body));
-        Root.AddChild(Rule());
-        var controls = new BoxContainer { SeparationOverride = 8 };
-        controls.AddChild(_run);
-        controls.AddChild(_cancel);
-        Root.AddChild(controls);
+
+        AddSection(_selector, _recipeSection, "workshop-ui-recipes", _recipes);
+        AddSection(_selector, _contractSection, "workshop-ui-active-orders", _contracts);
+        AddSection(_selector, _filterSection, "workshop-ui-filter", _filters);
+        _selector.AddChild(_stock);
+        var rail = Scroll(_selector);
+        rail.HorizontalExpand = false;
+        rail.SetWidth = 260;
+
+        _details.AddChild(DetailHeader(_image, _name, _kind));
+        _details.AddChild(Rule());
+        _details.AddChild(_facts);
+        _details.AddChild(_packingMode);
+        _details.AddChild(_pack);
+        AddSection(_details, _requirementsSection, "workshop-ui-requirements", _requirements);
+        AddSection(_details, _yieldSection, "workshop-ui-yield", _yield);
+        AddInventory(_inputSection, _inputCount, _ejectInput, _inputs);
+        AddInventory(_outputSection, _outputCount, _ejectOutput, _outputs);
+        Root.AddChild(new BoxContainer
+        {
+            VerticalExpand = true,
+            SeparationOverride = 10,
+            Children = { rail, DetailPage(_details) },
+        });
+        Root.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _run, _cancel } });
+        _stock.Selected += id =>
+        {
+            _bufferView = id;
+            RefreshSelection();
+        };
         _recipes.Selected += id =>
         {
             if (_state is { Powered: true, Working: false } && _state.Recipes.Any(r => r.Id == id))
@@ -111,51 +121,49 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
                 Send(WorkshopCommand.Pack, contract.Number.ToString(CultureInfo.InvariantCulture));
         };
         _pack.Visible = false;
-        OnOpen += UpdateLayout;
     }
 
-    private void AddSection(BoxContainer section, string key, Robust.Client.UserInterface.Control content)
+    private static void AddSection(BoxContainer parent, BoxContainer section, string key, WorkshopRows rows)
     {
         section.AddChild(Caption(key));
-        section.AddChild(content);
-        _operations.AddChild(section);
+        section.AddChild(rows);
+        parent.AddChild(section);
     }
 
-    private void AddInventory(Label count, Button eject, WorkshopRows rows)
+    private void AddInventory(BoxContainer section, Label count, Button eject, WorkshopRows rows)
     {
-        _operations.AddChild(Rule());
-        var heading = new BoxContainer { SeparationOverride = 8 };
-        heading.AddChild(count);
-        heading.AddChild(eject);
-        _operations.AddChild(heading);
-        _operations.AddChild(Scroll(rows, 114));
+        section.AddChild(Rule());
+        section.AddChild(new BoxContainer { SeparationOverride = 8, Children = { count, eject } });
+        section.AddChild(rows);
+        _details.AddChild(section);
     }
 
     public void UpdateState(WorkshopMachineState state)
     {
         _state = state;
         Title = state.Name;
+        _kind.Text = state.Kind == 0 ? "" : Loc.GetString("workshop-ui-kind-" + state.Kind.ToString().ToLowerInvariant());
         _power.Text = Loc.GetString(state.Powered ? "workshop-ui-powered" : "workshop-ui-no-power");
-        _power.FontColorOverride = state.Powered ? Green : Red;
+        _power.FontColorOverride = state.Powered ? Accent : Warning;
         _status.Text = state.Status;
         _status.ToolTip = state.Status;
-        _status.FontColorOverride = !state.Powered ? Red : state.Working ? Amber : Green;
+        _status.FontColorOverride = !state.Powered ? Warning : state.Working ? Accent : TextMain;
         _progress.Value = Math.Clamp(state.Progress, 0, 1);
         _percent.Text = Loc.GetString("workshop-ui-progress", ("percent", (int) (_progress.Value * 100)));
+        _stock.Visible = state.Kind == WorkshopMachineKind.Buffer;
         _recipeSection.Visible = state.Kind is not (WorkshopMachineKind.Packer or WorkshopMachineKind.Sorter or WorkshopMachineKind.Buffer);
         _contractSection.Visible = state.Kind == WorkshopMachineKind.Packer;
         _filterSection.Visible = state.Kind == WorkshopMachineKind.Sorter;
         _pack.Visible = _contractSection.Visible;
         _packingMode.Visible = _contractSection.Visible;
         _packingMode.Text = Loc.GetString(state.Enabled ? "workshop-ui-packer-auto-on" : "workshop-ui-packer-auto-off");
-        _packingMode.FontColorOverride = state.Enabled ? Green : Muted;
+        _packingMode.FontColorOverride = state.Enabled ? Accent : Muted;
         _packingMode.ToolTip = Loc.GetString("workshop-ui-packer-toggle-tooltip", ("batch", CargoWorkshopLimits.AutomaticShipmentBatch));
         _recipes.Update(state.Recipes.Select(r => new WorkshopRowData(r.Id, r.Name,
             Loc.GetString("workshop-ui-process-summary", ("machine", r.Machine), ("seconds", r.Seconds)),
             r.Outputs.FirstOrDefault()?.ProtoId ?? "", state.Powered && !state.Working)), state.RecipeId);
         _filters.Update(new[] { new WorkshopRowData("", Loc.GetString("workshop-ui-no-filter"), Enabled: state.Powered) }.Concat(
             state.Commodities.Select(c => new WorkshopRowData(c.Id, c.Name, Proto: c.ProtoId, Enabled: state.Powered))), state.FilterId);
-        Message(_routing, Loc.GetString("workshop-ui-routing"));
         _inputCount.Text = Loc.GetString("workshop-ui-input-capacity", ("count", state.Inputs.Count), ("capacity", state.InputCapacity));
         _outputCount.Text = Loc.GetString("workshop-ui-output-capacity", ("count", state.Outputs.Count), ("capacity", state.OutputCapacity));
         _inputs.Update(state.Inputs.Select((item, index) => InventoryRow(item, index)));
@@ -187,6 +195,8 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
         if (_state == null)
             return;
         var state = _state;
+        _inputSection.Visible = state.Kind != WorkshopMachineKind.Buffer || _bufferView == "input";
+        _outputSection.Visible = state.Kind != WorkshopMachineKind.Buffer || _bufferView == "output";
         _requirementsSection.Visible = _yieldSection.Visible = false;
         _pack.Disabled = true;
         if (state.Kind == WorkshopMachineKind.Packer)
@@ -198,8 +208,8 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
             var contract = SelectedContract();
             var stored = contract == null ? 0 : state.Inputs.Where(item => item.ProtoId == contract.ProductProtoId &&
                 item.Consignment == (contract.Consigned ? contract.Number : 0)).Sum(item => item.Amount);
-            _image.Texture = contract == null ? null : Icon(contract.ProductProtoId);
-            Message(_name, contract?.ProductName ?? Loc.GetString("workshop-ui-no-contract"));
+            SetHeader(contract?.ProductProtoId ?? "CargoWorkshopPackingStation",
+                contract?.ProductName ?? Loc.GetString("workshop-ui-no-contract"));
             _facts.Update(contract == null ? Array.Empty<string>() : new[]
             {
                 contract.Name, ContractSummary(contract),
@@ -215,25 +225,26 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
         if (state.Kind == WorkshopMachineKind.Sorter)
         {
             var filter = state.Commodities.Find(c => c.Id == state.FilterId);
-            _image.Texture = filter == null ? null : Icon(filter.ProtoId);
-            Message(_name, filter?.Name ?? Loc.GetString("workshop-ui-no-filter"));
+            SetHeader(filter?.ProtoId ?? "CargoWorkshopSorter", filter?.Name ?? Loc.GetString("workshop-ui-no-filter"));
             _facts.Update(new[] { Loc.GetString("workshop-ui-routing") });
             return;
         }
         if (state.Kind == WorkshopMachineKind.Buffer)
         {
-            var item = state.Outputs.FirstOrDefault() ?? state.Inputs.FirstOrDefault();
-            _image.Texture = item == null ? null : Icon(item.ProtoId);
-            Message(_name, item?.Name ?? Loc.GetString("workshop-ui-buffer-empty"));
-            _facts.Update(new[] { _inputCount.Text ?? "", _outputCount.Text ?? "" });
+            _stock.Update(new[]
+            {
+                new WorkshopRowData("input", _inputCount.Text ?? "", Proto: state.Inputs.FirstOrDefault()?.ProtoId ?? "CargoWorkshopBuffer"),
+                new WorkshopRowData("output", _outputCount.Text ?? "", Proto: state.Outputs.FirstOrDefault()?.ProtoId ?? "CargoWorkshopBuffer"),
+            }, _bufferView);
+            var item = (_bufferView == "input" ? state.Inputs : state.Outputs).FirstOrDefault();
+            SetHeader(item?.ProtoId ?? "CargoWorkshopBuffer", item?.Name ?? Loc.GetString("workshop-ui-empty"));
+            _facts.Visible = false;
             return;
         }
         var recipe = state.Recipes.Find(r => r.Id == state.RecipeId);
-        _image.Texture = Icon(recipe?.Outputs.FirstOrDefault()?.ProtoId ?? "");
-        Message(_name, recipe?.Name ?? Loc.GetString("workshop-ui-no-recipe"));
+        SetHeader(recipe?.Outputs.FirstOrDefault()?.ProtoId ?? "", recipe?.Name ?? Loc.GetString("workshop-ui-no-recipe"));
         _facts.Update(recipe == null ? Array.Empty<string>() : new[]
         {
-            recipe.Machine,
             Loc.GetString("workshop-ui-seconds", ("seconds", recipe.Seconds)),
             Loc.GetString(recipe.Available ? "workshop-ui-recipe-ready" : "workshop-ui-recipe-unavailable"),
         });
@@ -246,18 +257,11 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
             Loc.GetString("workshop-ui-amount", ("amount", item.Amount)), item.ProtoId, false)));
     }
 
-    protected override void Resized()
+    private void SetHeader(string prototype, string title)
     {
-        base.Resized();
-        UpdateLayout();
-    }
-
-    private void UpdateLayout()
-    {
-        if (_body == null)
-            return;
-        var wide = Size.X >= 640;
-        _body.Orientation = wide ? BoxContainer.LayoutOrientation.Horizontal : BoxContainer.LayoutOrientation.Vertical;
-        _result.SetWidth = wide ? 208 : float.NaN;
+        _image.Texture = Icon(prototype);
+        _image.Visible = _image.Texture != null;
+        _name.Text = _name.ToolTip = title;
+        _facts.Visible = true;
     }
 }

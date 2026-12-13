@@ -149,10 +149,13 @@ public sealed partial class BadgePrinterSystem : EntitySystem
         var card = slot?.Item;
 
         var hasCard = false;
+        var printLimit = component.MaxBadgesPerPrint;
 
-        if (card is { } cardUid && HasComp<AccessCardHolderComponent>(cardUid))
+        if (card is { } cardUid && TryComp<AccessCardHolderComponent>(cardUid, out var holder))
         {
             hasCard = true;
+            if (_container.TryGetContainer(cardUid, holder.BadgeContainerId, out var contents))
+                printLimit = Math.Clamp(holder.MaxBadges - contents.ContainedEntities.Count, 0, printLimit);
         }
 
         var options = new List<BadgePrinterOptionData>();
@@ -185,14 +188,20 @@ public sealed partial class BadgePrinterSystem : EntitySystem
         var passportSlot = GetPassportSlot(uid, component);
         var hasPassport = false;
         string? passportOwnerName = null;
+        string? passportJob = null;
+        string? additionalJob = null;
 
         if (passportSlot?.Item is { } passportUid && TryComp<PassportComponent>(passportUid, out var passport))
         {
             hasPassport = true;
-            passportOwnerName = $"{passport.Surname} {passport.OwnerName}".Trim();
+            var document = _passport.BuildState(passport);
+            passportOwnerName = $"{document.Surname} {document.OwnerName}".Trim();
+            passportJob = document.JobTitle;
+            additionalJob = document.AdditionalJob;
         }
 
-        var state = new BadgePrinterBuiState(hasCard, hasPermit, hasPassport, passportOwnerName, options);
+        var state = new BadgePrinterBuiState(hasCard, hasPermit, hasPassport, passportOwnerName, options,
+            passportJob, additionalJob, printLimit);
         _ui.SetUiState(uid, BadgePrinterUiKey.Key, state);
     }
 

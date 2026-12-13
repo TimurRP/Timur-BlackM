@@ -17,6 +17,9 @@ public sealed class BadgePrinterBuiState : BoundUserInterfaceState
     public bool HasPermit;
     public bool HasPassport;
     public string? PassportOwnerName;
+    public string? PassportJobTitle;
+    public string? PassportAdditionalJob;
+    public int? PrintLimit;
     public List<BadgePrinterOptionData> Options;
 
     public BadgePrinterBuiState(
@@ -24,13 +27,19 @@ public sealed class BadgePrinterBuiState : BoundUserInterfaceState
         bool hasPermit,
         bool hasPassport,
         string? passportOwnerName,
-        List<BadgePrinterOptionData> options)
+        List<BadgePrinterOptionData> options,
+        string? passportJobTitle = null,
+        string? passportAdditionalJob = null,
+        int? printLimit = null)
     {
         HasCard = hasCard;
         HasPermit = hasPermit;
         HasPassport = hasPassport;
         PassportOwnerName = passportOwnerName;
         Options = options;
+        PassportJobTitle = passportJobTitle;
+        PassportAdditionalJob = passportAdditionalJob;
+        PrintLimit = printLimit;
     }
 }
 

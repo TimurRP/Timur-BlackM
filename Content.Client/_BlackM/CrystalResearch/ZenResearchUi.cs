@@ -1,71 +1,146 @@
-﻿using Robust.Client.Graphics;
+using System.Numerics;
+using Content.Client.Stylesheets;
+using Content.Client.UserInterface.Controls;
+using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._BlackM.CrystalResearch;
 
 internal static class ZenResearchUi
 {
-    public static readonly Color Amber = Color.FromHex("#D7AE66");
-    public static readonly Color Green = Color.FromHex("#81B79A");
-    public static readonly Color Muted = Color.FromHex("#A1A4A6");
-    public static readonly Color Red = Color.FromHex("#DB7165");
+    public static readonly Color Ink = Color.FromHex("#E2E2E6");
+    public static readonly Color Muted = Color.FromHex("#A8A8B0");
+    public static readonly Color Warning = Color.FromHex("#F19389");
+    private static readonly StyleBoxFlat NormalFill = new(Color.FromHex("#CACAD0"));
+    private static readonly StyleBoxFlat WarningFill = new(Warning);
 
-    public static BoxContainer Column(int separation = 8) => new()
+    public static BoxContainer Column(int separation = 10) => new()
     {
         Orientation = BoxContainer.LayoutOrientation.Vertical,
         HorizontalExpand = true,
         SeparationOverride = separation,
     };
 
-    public static RichTextLabel Text(string value = "")
+    public static Label Label(string text = "", string style = StyleClass.LabelKeyText) => new()
     {
-        var label = new RichTextLabel { HorizontalExpand = true };
-        label.SetMessage(value);
+        Text = text,
+        StyleClasses = { style },
+        HorizontalExpand = true,
+        ClipText = true,
+    };
+
+    public static RichTextLabel Text(string text = "")
+    {
+        var label = new RichTextLabel { HorizontalExpand = true, VerticalAlignment = Control.VAlignment.Center };
+        label.SetMessage(text);
         return label;
     }
 
-    public static PanelContainer Screen(Control child)
+    public static Separator Divider() => new() { StyleClasses = { StyleClass.LowDivider } };
+
+    public static Texture? Icon(string id)
     {
-        var panel = new PanelContainer
+        if (!IoCManager.Resolve<IPrototypeManager>().TryIndex<EntityPrototype>(id, out var prototype))
+            return null;
+        return IoCManager.Resolve<IEntityManager>().System<SpriteSystem>().GetPrototypeIcon(prototype).Default;
+    }
+
+    public static TextureRect Image(int size, string? id = null) => new()
+    {
+        Texture = id == null ? null : Icon(id),
+        Stretch = TextureRect.StretchMode.KeepAspectCentered,
+        SetSize = new Vector2(size),
+        VerticalAlignment = Control.VAlignment.Center,
+    };
+
+    public static BoxContainer WithIcon(TextureRect icon, Control text)
+    {
+        text.VerticalAlignment = Control.VAlignment.Center;
+        text.HorizontalExpand = true;
+        return new BoxContainer { SeparationOverride = 10, Children = { icon, text } };
+    }
+
+    public static PanelContainer Row(Control child)
+    {
+        child.Margin = new Thickness(8, 5);
+        return new PanelContainer { StyleClasses = { StyleClass.PanelDark }, Children = { child } };
+    }
+
+    public static ScrollContainer Scroll(Control child) => new()
+    {
+        HScrollEnabled = false,
+        HorizontalExpand = true,
+        VerticalExpand = true,
+        Children = { child },
+    };
+
+    public static BoxContainer Columns(Control sidebar, Control page, int width = 210)
+    {
+        sidebar.HorizontalExpand = false;
+        sidebar.SetWidth = width;
+        page.HorizontalExpand = true;
+        return new BoxContainer
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#171A1B"))
-            {
-                ContentMarginLeftOverride = 12,
-                ContentMarginRightOverride = 12,
-                ContentMarginTopOverride = 10,
-                ContentMarginBottomOverride = 10,
-            },
+            SeparationOverride = 10,
+            Children = { sidebar, page },
         };
-        panel.AddChild(child);
-        return panel;
     }
 
-    public static ScrollContainer Scroll(Control child)
+    public static BoxContainer Body()
     {
-        var scroll = new ScrollContainer { HScrollEnabled = false, HorizontalExpand = true, VerticalExpand = true };
-        scroll.AddChild(child);
-        return scroll;
+        var root = Column();
+        root.Margin = new Thickness(10, 8, 10, 10);
+        return root;
     }
 
-    public static PanelContainer Rule() => new()
+    public static BoxContainer Page()
     {
-        MinHeight = 1,
-        MaxHeight = 1,
-        HorizontalExpand = true,
-        PanelOverride = new StyleBoxFlat(Color.FromHex("#3B3E3E")),
-    };
+        var page = Column();
+        page.Margin = new Thickness(12, 10);
+        return page;
+    }
 
-    public static ProgressBar Gauge(Color color) => new()
+    public static ProgressBar Gauge() => new()
     {
         MinValue = 0,
         MaxValue = 1,
-        MinHeight = 8,
-        MaxHeight = 8,
+        SetHeight = 8,
         HorizontalExpand = true,
-        BackgroundStyleBoxOverride = new StyleBoxFlat(Color.FromHex("#303436")),
-        ForegroundStyleBoxOverride = new StyleBoxFlat(color),
+        BackgroundStyleBoxOverride = new StyleBoxFlat(Color.FromHex("#3A3A42")),
+        ForegroundStyleBoxOverride = NormalFill,
     };
+
+    public static void SetInstability(ProgressBar bar, float instability)
+    {
+        bar.Value = Math.Clamp(instability / 100f, 0f, 1f);
+        bar.ForegroundStyleBoxOverride = instability >= 75f ? WarningFill : NormalFill;
+    }
+
+    public sealed class EntryButton : ContainerButton
+    {
+        private static readonly StyleBoxFlat Normal = new(Color.FromHex("#232328"));
+        private static readonly StyleBoxFlat Hover = new(Color.FromHex("#303036"));
+        private static readonly StyleBoxFlat Selected = new(Color.FromHex("#3A3A42"))
+        {
+            BorderColor = Color.FromHex("#CACAD0"),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            ContentMarginLeftOverride = 0,
+        };
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+            StyleBoxOverride = DrawMode switch
+            {
+                DrawModeEnum.Pressed => Selected,
+                DrawModeEnum.Hover => Hover,
+                _ => Normal,
+            };
+        }
+    }
 }

@@ -42,38 +42,40 @@ hire-terminal-note-approved-by = Одобрил: { $name }
 hire-terminal-note-rejected-by = Отклонил: { $name }.
 hire-terminal-note-no-leader = Руководителя комплекса нет — ключ выдаётся без проверки.
 
+hire-ui-application-tab = Заявка
+hire-ui-queue-tab = Очередь ({ $count })
 hire-ui-log-title = Журнал выдачи
-hire-ui-log-subtitle = Кто и какую доп. должность уже получил
+hire-ui-log-subtitle = Выданные ключи доступа, начиная с последних
 hire-ui-log-empty = Пока никто не получал дополнительных должностей.
 hire-ui-log-position = { $position } · { $department }
 hire-ui-log-meta = { $time } · { $by }
 
-hire-ui-mode-self = Самообслуживание: руководителя комплекса нет, ключ выдаётся сразу после заявки
-hire-ui-mode-review = Требуется подтверждение: каждую заявку проверяет руководитель комплекса
+hire-ui-mode-self = Самообслуживание. Ключ выдаётся сразу после подачи заявки.
+hire-ui-mode-review = Заявку проверит руководитель комплекса.
 
-hire-ui-holder-caption = Паспорт в приёмнике
 hire-ui-holder-job = Должность: { $job }
 hire-ui-holder-extra = Доп. должность: { $job }
-hire-ui-holder-number = № { $number }
-hire-ui-no-passport-hint = Вставьте свой паспорт в приёмник терминала, чтобы подать заявку на дополнительную должность.
+hire-ui-holder-number = Паспорт № { $number }
+hire-ui-no-passport-hint = В приёмнике нет паспорта
 hire-ui-eject = Извлечь паспорт
 
-hire-ui-step-position = 1. Выберите дополнительную должность
-hire-ui-step-comment = 2. Комментарий к заявке (необязательно)
-hire-ui-comment-placeholder = Почему вы хотите получить эту должность?
-hire-ui-selected-none = Должность не выбрана
-hire-ui-selected = Выбрано: { $position }
+hire-ui-step-position = Дополнительные должности
+hire-ui-positions-empty = Нет доступных должностей.
+hire-ui-step-comment = Комментарий (необязательно)
+hire-ui-comment-placeholder = Почему вы выбрали эту должность?
+hire-ui-selected-none = Выберите должность в списке
+hire-ui-issued-key = При выдаче: { $key }
 hire-ui-rejected-hint = Заявка на «{ $position }» отклонена. { $note } Можно подать новую.
 hire-ui-submit-self = Подать заявку и получить ключ
 hire-ui-submit-review = Отправить заявку руководителю
 hire-ui-claim = Получить ключ доступа
 
-hire-ui-status-none-title = Ожидание паспорта
-hire-ui-status-none-text = Вставьте паспорт в приёмник. Подавать заявку может только его владелец.
+hire-ui-status-none-title = Как подать заявку
+hire-ui-status-none-text = Вставьте свой паспорт в приёмник и выберите дополнительную должность. Подать заявку может только владелец паспорта.
 hire-ui-status-invalid-title = Паспорт не подходит
 hire-ui-status-pending-title = Заявка отправлена
 hire-ui-status-pending-text = Должность: { $position }
-    Ожидайте решения руководителя комплекса. Паспорт можно забрать: вернитесь после одобрения и получите ключ.
+    Дождитесь решения руководителя. Паспорт можно забрать. После одобрения вставьте его снова, чтобы получить ключ.
 hire-ui-status-approved-title = Заявка одобрена
 hire-ui-status-approved-text = Должность: { $position }
     { $note }
@@ -85,7 +87,7 @@ hire-ui-queue-title = Заявки на рассмотрении ({ $count })
 hire-ui-queue-title-reviewer = Заявки на рассмотрении ({ $count }): решение за вами
 hire-ui-queue-empty = Очередь пуста
 hire-ui-queue-applicant = { $name } · { $time }
-hire-ui-queue-line = { $job } → { $position }
-hire-ui-queue-waiting = Ждёт руководителя
+hire-ui-queue-line = { $job } → { $position } · { $department }
+hire-ui-queue-waiting = Ожидает решения руководителя
 hire-ui-approve = Одобрить
 hire-ui-reject = Отклонить

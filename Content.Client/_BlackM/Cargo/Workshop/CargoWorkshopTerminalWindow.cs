@@ -1,6 +1,7 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Linq;
 using System.Numerics;
+using Content.Client.Stylesheets;
 using Content.Shared._BlackM.Cargo.Workshop;
 using Robust.Client.UserInterface.Controls;
 
@@ -8,17 +9,13 @@ namespace Content.Client._BlackM.Cargo.Workshop;
 
 public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
 {
-    private readonly Label _balance = new() { FontColorOverride = Amber };
-    private readonly Label _refresh = new() { ClipText = true, HorizontalExpand = true, FontColorOverride = Muted };
-    private readonly BoxContainer _body = new() { SeparationOverride = 16, HorizontalExpand = true };
-    private readonly BoxContainer _main = VBox(10);
-    private readonly BoxContainer _catalog = new() { SeparationOverride = 16, HorizontalExpand = true };
-    private readonly BoxContainer _sidebar = VBox(8);
-    private readonly BoxContainer _catalogList = VBox(6);
-    private readonly BoxContainer _details = VBox(8);
-    private readonly BoxContainer _workshop = VBox(8);
+    private readonly Label _balance = new() { StyleClasses = { StyleClass.LabelKeyText } };
+    private readonly Label _refresh = new() { ClipText = true, HorizontalExpand = true, StyleClasses = { StyleClass.LabelWeak } };
+    private readonly BoxContainer _catalog = new() { SeparationOverride = 10, VerticalExpand = true };
+    private readonly BoxContainer _overview = new() { SeparationOverride = 10, VerticalExpand = true };
     private readonly TextureRect _image = Preview();
-    private readonly RichTextLabel _name = new() { HorizontalExpand = true };
+    private readonly Label _name = DetailTitle();
+    private readonly RichTextLabel _subtitle = new() { HorizontalExpand = true };
     private readonly WorkshopTextList _facts = new();
     private readonly WorkshopRows _entries;
     private readonly WorkshopRows _orders;
@@ -32,8 +29,7 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
     private readonly RichTextLabel _purchaseTotal = new() { HorizontalExpand = true };
     private int _purchaseMaximum;
     private readonly LineEdit _search = new() { HorizontalExpand = true, PlaceHolder = Loc.GetString("workshop-ui-search") };
-    private readonly Button[] _tabs = new Button[3];
-    private readonly GridContainer _tabGrid = new() { Columns = 3, HSeparationOverride = 4, VSeparationOverride = 4, HorizontalExpand = true };
+    private readonly Button[] _tabs = new Button[4];
     private WorkshopTerminalState? _state;
     private string? _selectedContract;
     private string? _selectedSupply;
@@ -44,39 +40,44 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
     public CargoWorkshopTerminalWindow()
     {
         Title = Loc.GetString("workshop-ui-terminal-title");
-        SetSize = new Vector2(1080, 700);
+        SetSize = new Vector2(780, 500);
         _recipeCatalog = Prototypes.EnumeratePrototypes<CargoWorkshopRecipePrototype>()
             .OrderBy(recipe => Loc.GetString(recipe.Name), StringComparer.CurrentCultureIgnoreCase).ToList();
         _entries = new WorkshopRows(this);
         _orders = new WorkshopRows(this);
         _machines = new WorkshopRows(this);
-        AddHeading("workshop-ui-heading", _balance);
-        var keys = new[] { "contracts", "supplies", "workshop" };
+        var tabs = new BoxContainer { SeparationOverride = 4 };
+        var keys = new[] { "contracts", "supplies", "workshop", "overview" };
         for (var i = 0; i < _tabs.Length; i++)
         {
             var view = i;
             var tab = new Button { Text = Loc.GetString("workshop-ui-" + keys[i]), ToggleMode = true, HorizontalExpand = true };
             tab.OnPressed += _ => ShowView(view);
-            _tabGrid.AddChild(tab);
+            tabs.AddChild(tab);
             _tabs[i] = tab;
         }
-        Root.AddChild(_tabGrid);
-        _catalogList.AddChild(_search);
-        _catalogList.AddChild(Scroll(_entries, 300));
-        _catalog.AddChild(_catalogList);
-        _details.AddChild(_image);
-        _details.AddChild(_name);
-        _details.AddChild(Rule());
-        _details.AddChild(_facts);
-        _details.AddChild(_accept);
-        _details.AddChild(_cancel);
+        Root.AddChild(tabs);
+
+        var catalogList = VBox(5);
+        catalogList.SetWidth = 260;
+        catalogList.HorizontalExpand = false;
+        catalogList.AddChild(_search);
+        catalogList.AddChild(Scroll(_entries));
+        _catalog.AddChild(catalogList);
+        var details = VBox(10);
+        details.AddChild(DetailHeader(_image, _name, _subtitle));
+        details.AddChild(Rule());
+        details.AddChild(_facts);
+        details.AddChild(_accept);
+        details.AddChild(_cancel);
         var quantityRow = new BoxContainer { SeparationOverride = 8 };
         quantityRow.AddChild(Caption("workshop-ui-quantity"));
         quantityRow.AddChild(_quantity);
+        _purchaseControls.AddChild(Rule());
         _purchaseControls.AddChild(quantityRow);
         _purchaseControls.AddChild(_purchaseTotal);
         _purchaseControls.AddChild(_purchase);
-        _details.AddChild(_purchaseControls);
+        details.AddChild(_purchaseControls);
         _quantity.InitDefaultButtons();
         _quantity.IsValid = amount => amount >= 0 && amount <= Math.Max(1, _purchaseMaximum);
         _quantity.Value = 1;
@@ -84,21 +85,25 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
         _quantity.LineEditControl.IsValid = text => text.Length == 0 || int.TryParse(text, out var amount) && amount >= 0;
         _quantity.ValueChanged += _ => RefreshPurchase();
         _quantity.LineEditControl.OnTextChanged += _ => RefreshPurchase();
-        _catalog.AddChild(_details);
-        _main.AddChild(_catalog);
-        _workshop.AddChild(Caption("workshop-ui-machines"));
-        _workshop.AddChild(_machines);
-        _main.AddChild(_workshop);
-        _body.AddChild(_main);
-        _sidebar.AddChild(Caption("workshop-ui-active-orders"));
-        _sidebar.AddChild(Scroll(_orders, 240));
-        _sidebar.AddChild(Rule());
-        _sidebar.AddChild(Caption("workshop-ui-deliveries"));
-        _sidebar.AddChild(_deliveries);
-        _body.AddChild(_sidebar);
-        Root.AddChild(Scroll(_body));
+        _catalog.AddChild(DetailPage(details));
+        Root.AddChild(_catalog);
+
+        var orders = VBox(5);
+        orders.SetWidth = 260;
+        orders.HorizontalExpand = false;
+        orders.AddChild(Caption("workshop-ui-active-orders"));
+        orders.AddChild(Scroll(_orders));
+        _overview.AddChild(orders);
+        var summary = VBox(10);
+        summary.AddChild(Caption("workshop-ui-deliveries"));
+        summary.AddChild(_deliveries);
+        summary.AddChild(Rule());
+        summary.AddChild(Caption("workshop-ui-machines"));
+        summary.AddChild(_machines);
+        _overview.AddChild(DetailPage(summary));
+        Root.AddChild(_overview);
         Root.AddChild(Rule());
-        Root.AddChild(_refresh);
+        Root.AddChild(new BoxContainer { SeparationOverride = 10, Children = { _refresh, _balance } });
         _entries.Selected += key =>
         {
             if (_view == 0)
@@ -133,7 +138,6 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
                 Send(WorkshopCommand.Purchase, _selectedSupply, int.Parse(_quantity.LineEditControl.Text, CultureInfo.InvariantCulture));
         };
         ShowView(0);
-        OnOpen += UpdateLayout;
     }
 
     public void UpdateState(WorkshopTerminalState state)
@@ -155,7 +159,8 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
         _view = view;
         for (var i = 0; i < _tabs.Length; i++)
             _tabs[i].Pressed = i == view;
-        _workshop.Visible = view == 2;
+        _catalog.Visible = view != 3;
+        _overview.Visible = view == 3;
         RefreshCatalog();
     }
 
@@ -165,7 +170,7 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
 
     private void RefreshCatalog()
     {
-        if (_state == null)
+        if (_state == null || _view == 3)
             return;
         _accept.Visible = _view == 0;
         _cancel.Visible = _view == 0;
@@ -174,22 +179,21 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
         _accept.Disabled = _cancel.Disabled = _purchase.Disabled = true;
         if (_view == 2)
         {
-            if (!_recipeCatalog.Any(r => r.ID == _selectedRecipe))
-                _selectedRecipe = _recipeCatalog.FirstOrDefault()?.ID;
-            _entries.Update(_recipeCatalog.Where(r => Matches(Loc.GetString(r.Name))).Select(r => new WorkshopRowData(
+            var recipes = _recipeCatalog.FindAll(r => Matches(Loc.GetString(r.Name)));
+            var recipe = recipes.Find(r => r.ID == _selectedRecipe) ?? recipes.FirstOrDefault();
+            _selectedRecipe = recipe?.ID;
+            _entries.Update(recipes.Select(r => new WorkshopRowData(
                 r.ID, Loc.GetString(r.Name), MachineName(r.Machine),
                 r.Outputs.Count > 0 ? Prototypes.Index(r.Outputs.First().Key).Entity.Id : "")), _selectedRecipe);
-            var recipe = _recipeCatalog.Find(r => r.ID == _selectedRecipe);
             if (recipe == null)
             {
                 ClearSelection();
                 return;
             }
-            _image.Texture = Icon(recipe.Outputs.Count > 0 ? Prototypes.Index(recipe.Outputs.First().Key).Entity.Id : "");
-            Message(_name, Loc.GetString(recipe.Name));
+            SetHeader(recipe.Outputs.Count > 0 ? Prototypes.Index(recipe.Outputs.First().Key).Entity.Id : "",
+                Loc.GetString(recipe.Name), MachineName(recipe.Machine));
             var facts = new List<string>
             {
-                MachineName(recipe.Machine),
                 Loc.GetString("workshop-ui-seconds", ("seconds", recipe.Duration.TotalSeconds)),
                 Loc.GetString("workshop-ui-recipe-inputs"),
             };
@@ -205,22 +209,23 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
         }
         if (_view == 0)
         {
-            if (SelectedContract() == null)
-                _selectedContract = _state.Contracts.Count > 0 ? ContractKey(_state.Contracts[0]) : null;
-            _entries.Update(_state.Contracts.Where(c => Matches(c.Name)).Select(c => new WorkshopRowData(
+            var contracts = _state.Contracts.FindAll(c => Matches(c.Name));
+            var contract = contracts.Find(c => ContractKey(c) == _selectedContract) ?? contracts.FirstOrDefault();
+            _selectedContract = contract == null ? null : ContractKey(contract);
+            _entries.Update(contracts.Select(c => new WorkshopRowData(
                 ContractKey(c), c.Name, c.Active ? ContractSummary(c) : Loc.GetString("workshop-ui-offer-summary",
                     ("quantity", c.Requested), ("price", c.UnitPrice)), c.ProductProtoId)), _selectedContract);
-            var contract = SelectedContract();
+            _orders.Update(_state.Contracts.Where(c => c.Active).Select(c => new WorkshopRowData(
+                ContractKey(c), c.Name, ContractSummary(c), c.ProductProtoId)), _selectedContract);
             if (contract == null)
             {
                 ClearSelection();
                 return;
             }
-            _image.Texture = Icon(contract.ProductProtoId);
-            Message(_name, contract.Name);
+            SetHeader(contract.ProductProtoId, contract.Name,
+                Loc.GetString("workshop-ui-required-product", ("name", contract.ProductName), ("amount", contract.Requested)));
             var facts = new List<string>
             {
-                Loc.GetString("workshop-ui-required-product", ("name", contract.ProductName), ("amount", contract.Requested)),
                 Loc.GetString("workshop-ui-contract-price", ("unit", contract.UnitPrice), ("total", (long) contract.UnitPrice * contract.Requested)),
                 Loc.GetString(contract.Consigned ? "workshop-ui-consigned" : "workshop-ui-owned"),
             };
@@ -237,27 +242,28 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
                 }
             }
             _facts.Update(facts);
+            _accept.Visible = !contract.Active;
+            _cancel.Visible = contract.Active;
             _accept.Disabled = contract.Active || !contract.CanAccept;
             _cancel.Disabled = !contract.Active;
-            _orders.Update(_state.Contracts.Where(c => c.Active).Select(c => new WorkshopRowData(
-                ContractKey(c), c.Name, ContractSummary(c), c.ProductProtoId)), _selectedContract);
         }
         else
         {
-            if (!_state.Supplies.Any(s => s.Id == _selectedSupply))
-                _selectedSupply = _state.Supplies.FirstOrDefault()?.Id;
-            _entries.Update(_state.Supplies.Where(s => Matches(s.Name)).Select(s => new WorkshopRowData(s.Id, s.Name,
+            var supplies = _state.Supplies.FindAll(s => Matches(s.Name));
+            var supply = supplies.Find(s => s.Id == _selectedSupply) ?? supplies.FirstOrDefault();
+            _selectedSupply = supply?.Id;
+            _entries.Update(supplies.Select(s => new WorkshopRowData(s.Id, s.Name,
                 Loc.GetString("workshop-ui-stock-price", ("stock", s.Stock), ("price", s.Price)), s.ProtoId)), _selectedSupply);
-            var supply = _state.Supplies.Find(s => s.Id == _selectedSupply);
             if (supply == null)
             {
                 RefreshPurchase();
                 ClearSelection();
                 return;
             }
-            _image.Texture = Icon(supply.ProtoId);
-            Message(_name, supply.Name);
-            var facts = new List<string> { Loc.GetString("workshop-ui-stock-price", ("stock", supply.Stock), ("price", supply.Price)) };
+            SetHeader(supply.ProtoId, supply.Name,
+                Loc.GetString("workshop-ui-stock-price", ("stock", supply.Stock), ("price", supply.Price)));
+            var facts = new List<string>();
+            _facts.Visible = supply.Yield.Count > 0;
             if (supply.Yield.Count > 0)
             {
                 facts.Add(Loc.GetString("workshop-ui-yield"));
@@ -288,11 +294,19 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
             : Loc.GetString("workshop-ui-purchase-total-unavailable"));
     }
 
+    private void SetHeader(string prototype, string title, string subtitle)
+    {
+        _image.Texture = Icon(prototype);
+        _image.Visible = _image.Texture != null;
+        _name.Text = _name.ToolTip = title;
+        Message(_subtitle, subtitle);
+        _facts.Visible = true;
+    }
+
     private void ClearSelection()
     {
-        _image.Texture = null;
-        Message(_name, Loc.GetString("workshop-ui-no-selection"));
-        _facts.Update(Array.Empty<string>());
+        SetHeader("", Loc.GetString("workshop-ui-no-selection"), "");
+        _accept.Visible = _cancel.Visible = _purchaseControls.Visible = _facts.Visible = false;
     }
 
     private static string MachineName(WorkshopMachineKind kind) => Loc.GetString("workshop-ui-kind-" + kind.ToString().ToLowerInvariant());
@@ -301,24 +315,5 @@ public sealed class CargoWorkshopTerminalWindow : WorkshopWindow
     {
         var commodity = Prototypes.Index<CargoWorkshopCommodityPrototype>(id);
         return Loc.GetString("workshop-ui-item-amount", ("name", Prototypes.Index(commodity.Entity).Name), ("amount", amount));
-    }
-
-    protected override void Resized()
-    {
-        base.Resized();
-        UpdateLayout();
-    }
-
-    private void UpdateLayout()
-    {
-        if (_body == null)
-            return;
-        _tabGrid.Columns = 3;
-        var wide = Size.X >= 940;
-        _body.Orientation = wide ? BoxContainer.LayoutOrientation.Horizontal : BoxContainer.LayoutOrientation.Vertical;
-        _sidebar.SetWidth = wide ? 260 : float.NaN;
-        var split = Size.X >= 720;
-        _catalog.Orientation = split ? BoxContainer.LayoutOrientation.Horizontal : BoxContainer.LayoutOrientation.Vertical;
-        _catalogList.SetWidth = split ? 230 : float.NaN;
     }
 }

@@ -9,13 +9,11 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.Chat.UI;
 
-// BlackM: keep all glyph layout and rendering out of the upstream chat controls.
 internal sealed class BlackMSpeechBubbleText : BoxContainer
 {
     private const string PixelFont = "/Fonts/_BlackM/Bubble/Grand9KPixelCyrillic.ttf";
     private readonly List<GlyphLine> _rows = new();
 
-    // The typewriter counts UTF-16 positions in the displayed rows, not the omitted wrap spaces.
     public string Text { get; }
     public int TotalLength => Text.Length;
 
@@ -60,8 +58,6 @@ internal sealed class BlackMSpeechBubbleText : BoxContainer
         InvalidateMeasure();
     }
 
-    // Wrap once, at logical scale, so revealing letters or changing UI scale never moves
-    // the typewriter cursor to a different character.
     private static List<string> Wrap(string text, Font font, float maxWidth)
     {
         var normalized = string.Join(' ', text.Split((char[]?) null, StringSplitOptions.RemoveEmptyEntries));
@@ -81,7 +77,6 @@ internal sealed class BlackMSpeechBubbleText : BoxContainer
             bounds.Append(font, rune, 1f);
             if (next > start && bounds.Width > maxWidth)
             {
-                // A word longer than one row can break only at a complete rune.
                 var end = space >= start ? space : next;
                 rows.Add(normalized[start..end]);
                 start = space >= start ? end + 1 : end;
@@ -146,7 +141,6 @@ internal sealed class BlackMSpeechBubbleText : BoxContainer
             _color = color;
             _outline = outline;
             _timing = timing;
-            // One pixel of the eight-pixel font design at 96 DPI.
             _strokeWidth = fontSize * (96f / 72f / 8f);
             if (revealAll)
                 _visible = value.Length;
@@ -188,7 +182,6 @@ internal sealed class BlackMSpeechBubbleText : BoxContainer
 
             var scale = UIScale;
             var now = _timing.RealTime.TotalSeconds;
-            // Render all outlines first so adjacent strokes never paint over a glyph.
             DrawRow(handle, scale, now, true);
             DrawRow(handle, scale, now, false);
         }
@@ -197,7 +190,6 @@ internal sealed class BlackMSpeechBubbleText : BoxContainer
         {
             var position = _baseline;
             var index = 0;
-            // Use the string rune enumerator supported by Robust content assemblies.
             foreach (var rune in _value.EnumerateRunes())
             {
                 if (index >= _visible)

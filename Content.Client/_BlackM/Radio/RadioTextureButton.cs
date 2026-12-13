@@ -1,56 +1,36 @@
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client._BlackM.Radio;
 
-public sealed class RadioTextureButton : ContainerButton
+public sealed class RadioTextureButton : TextureButton
 {
-    private readonly TextureRect _icon;
+    private string? _iconPath;
+    private Texture? _normal;
+    private Texture? _hover;
+    private Texture? _pressed;
 
-    public Texture? BaseTexture;
-    public Texture? HoverTexture;
-    public Texture? PressedTexture;
-
-    public RadioTextureButton()
+    public void SetIcon(IResourceCache resources, string path)
     {
-        _icon = new TextureRect
-        {
-            Stretch = TextureRect.StretchMode.Scale,
-            HorizontalAlignment = HAlignment.Center,
-            VerticalAlignment = VAlignment.Center,
-        };
-        AddChild(_icon);
+        if (_iconPath == path)
+            return;
 
-        OnMouseEntered += _ =>
-        {
-            if (HoverTexture != null)
-                _icon.Texture = HoverTexture;
-        };
-
-        OnMouseExited += _ =>
-        {
-            if (BaseTexture != null)
-                _icon.Texture = BaseTexture;
-        };
-
-        OnButtonDown += _ =>
-        {
-            if (PressedTexture != null)
-                _icon.Texture = PressedTexture;
-        };
-
-        OnButtonUp += _ =>
-        {
-            if (HoverTexture != null)
-                _icon.Texture = HoverTexture;
-            else if (BaseTexture != null)
-                _icon.Texture = BaseTexture;
-        };
+        _normal = resources.GetResource<TextureResource>(path + ".png").Texture;
+        _hover = resources.GetResource<TextureResource>(path + "_hover.png").Texture;
+        _pressed = resources.GetResource<TextureResource>(path + "_pressed.png").Texture;
+        _iconPath = path;
+        DrawModeChanged();
     }
 
-    public void ShowBase()
+    protected override void DrawModeChanged()
     {
-        if (BaseTexture != null)
-            _icon.Texture = BaseTexture;
+        base.DrawModeChanged();
+        TextureNormal = DrawMode switch
+        {
+            DrawModeEnum.Pressed => _pressed,
+            DrawModeEnum.Hover => _hover,
+            _ => _normal,
+        };
     }
 }

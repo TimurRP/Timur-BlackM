@@ -1,4 +1,3 @@
-// BlackM: reproduce the old speech bubble cadence without depending on the voice system.
 using System.Text;
 
 namespace Content.Client.Chat.UI;
@@ -30,7 +29,6 @@ internal sealed class BlackMSpeechBubbleTyping
         var elapsed = 0f;
         foreach (var rune in text.EnumerateRunes())
         {
-            // The renderer consumes UTF-16 offsets. Reveal both halves of a surrogate pair together.
             _times[index++] = elapsed;
             if (rune.Utf16SequenceLength == 2)
                 _times[index++] = elapsed;
@@ -43,7 +41,6 @@ internal sealed class BlackMSpeechBubbleTyping
                 continue;
             }
 
-            // Only the last mark in an interior punctuation run adds a pause.
             if (started && lettersRemaining > 0 && Pause(text[index]) == 0f)
                 elapsed += Pause(rune.Value);
         }

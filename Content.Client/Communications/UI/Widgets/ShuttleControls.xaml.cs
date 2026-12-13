@@ -6,7 +6,7 @@ using Robust.Shared.Timing;
 namespace Content.Client.Communications.UI.Widgets;
 
 /// <summary>
-/// A set of controls to request or return the emergency (evac) shuttle.
+/// BlackM: display the emergency shuttle countdown and allow recall only.
 /// </summary>
 [GenerateTypedNameReferences]
 public sealed partial class ShuttleControls : Control
@@ -17,7 +17,6 @@ public sealed partial class ShuttleControls : Control
     private bool _countdownStarted;
     private TimeSpan? _countdownEnd;
 
-    public event Action? OnShuttleCalled;
     public event Action? OnShuttleRecalled;
 
     public ShuttleControls()
@@ -25,7 +24,6 @@ public sealed partial class ShuttleControls : Control
         IoCManager.InjectDependencies(this);
         RobustXamlLoader.Load(this);
 
-        EmergencyShuttleCallButton.OnPressed += _ => OnShuttleCalled?.Invoke();
         EmergencyShuttleRecallButton.OnPressed += _ => OnShuttleRecalled?.Invoke();
         SyncButtonState();
     }
@@ -58,11 +56,10 @@ public sealed partial class ShuttleControls : Control
     }
 
     /// <summary>
-    /// Configure the shuttle call/recall buttons to have a consistent state
+    /// Enable recall only while a countdown is active and the server permits it.
     /// </summary>
     private void SyncButtonState()
     {
-        EmergencyShuttleCallButton.Disabled = !(_canCall && !_countdownStarted);
         EmergencyShuttleRecallButton.Disabled = !(_canCall && _countdownStarted);
     }
 }

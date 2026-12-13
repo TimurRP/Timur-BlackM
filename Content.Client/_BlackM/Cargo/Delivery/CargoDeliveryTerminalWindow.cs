@@ -1,45 +1,53 @@
 using System.Numerics;
+using Content.Client.Stylesheets;
+using Content.Client.UserInterface.Controls;
 using Content.Shared._BlackM.Cargo.Delivery;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Cargo.Delivery;
 
-public sealed partial class CargoDeliveryTerminalWindow : DefaultWindow
+public sealed class CargoDeliveryTerminalWindow : FancyWindow
 {
-    [Dependency] private IEntityManager _entMan = default!;
-    [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private readonly IEntityManager _entities = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
+    private readonly SpriteSystem _sprites;
 
     public event Action<NetEntity>? OnSend;
     public event Action? OnPrintCrate;
     public event Action<NetEntity>? OnRecall;
 
-    private static readonly Color PanelColor = Color.FromHex("#1B1E24");
-    private static readonly Color CardColor = Color.FromHex("#252A33");
-    private static readonly Color CardSelected = Color.FromHex("#33405A");
-    private static readonly Color Muted = Color.FromHex("#8C93A0");
-    private static readonly Color Good = Color.FromHex("#6FCF6F");
-    private static readonly Color Bad = Color.FromHex("#E86A5F");
-    private static readonly Color Warn = Color.FromHex("#E8C25F");
-
-    private readonly BoxContainer _pointList;
-    private readonly BoxContainer _droneList;
-
-    private readonly EntityPrototypeView _crateView;
-    private readonly Label _padLabel;
-    private readonly GridContainer _contentsGrid;
-    private readonly Label _contentsEmpty;
-
-    private readonly EntityPrototypeView _routeFrom;
-    private readonly EntityPrototypeView _routeTo;
-    private readonly Label _routeLabel;
-
-    private readonly Button _sendButton;
-    private readonly Button _printButton;
+    private readonly BoxContainer _points = Column(5);
+    private readonly BoxContainer _contents = Column(4);
+    private readonly BoxContainer _fleet = Column(4);
+    private readonly TextureRect _destination = Icon(64);
+    private readonly TextureRect _crate = Icon(32);
+    private readonly Label _department = Caption(StyleClass.LabelHeading);
+    private readonly RichTextLabel _location = new();
+    private readonly RichTextLabel _route = new();
+    private readonly RichTextLabel _padStatus = new() { HorizontalExpand = true, VerticalAlignment = VAlignment.Center };
+    private readonly Label _balance = Caption(StyleClass.LabelWeak);
+    private readonly Label _free = Caption(StyleClass.LabelWeak);
+    private readonly Button _send = new()
+    {
+        Name = "Send",
+        Text = Loc.GetString("cargo-delivery-terminal-send"),
+        MinHeight = 34,
+        HorizontalExpand = true,
+        Disabled = true,
+    };
+    private readonly Button _print = new()
+    {
+        Name = "PrintCrate",
+        MinHeight = 34,
+        HorizontalExpand = true,
+        Disabled = true,
+        Text = Loc.GetString("cargo-delivery-ui-print"),
+    };
 
     private CargoDeliveryTerminalState? _state;
     private NetEntity? _selected;
@@ -47,449 +55,350 @@ public sealed partial class CargoDeliveryTerminalWindow : DefaultWindow
     public CargoDeliveryTerminalWindow()
     {
         IoCManager.InjectDependencies(this);
-
+        _sprites = _entities.System<SpriteSystem>();
         Title = Loc.GetString("cargo-delivery-terminal-title");
-        MinSize = new Vector2(760, 680);
-        SetSize = new Vector2(760, 700);
+        MinSize = new Vector2(670, 475);
+        SetSize = new Vector2(745, 550);
 
-        var root = new BoxContainer
+        _points.Name = "Points";
+        _contents.Name = "Contents";
+        _fleet.Name = "Fleet";
+        var root = Column(8);
+        root.Margin = new Thickness(10, 8, 10, 10);
+        var delivery = new BoxContainer { VerticalExpand = true, SizeFlagsStretchRatio = 3, SeparationOverride = 10 };
+        root.AddChild(delivery);
+        var selector = Column(5);
+        selector.SetWidth = 245;
+        selector.AddChild(Heading("cargo-delivery-ui-points"));
+        selector.AddChild(Scroll(_points));
+        delivery.AddChild(selector);
+
+        var page = Column(10);
+        page.Margin = new Thickness(12, 10);
+        var header = Column(3);
+        header.HorizontalExpand = true;
+        header.VerticalAlignment = VAlignment.Center;
+        header.AddChild(_department);
+        header.AddChild(_location);
+        header.AddChild(_route);
+        var preview = Column(8);
+        preview.AddChild(new BoxContainer { SeparationOverride = 10, Children = { _destination, header } });
+        preview.AddChild(Divider());
+        preview.AddChild(new BoxContainer { SeparationOverride = 10, Children = { _crate, _padStatus } });
+        preview.AddChild(Heading("cargo-delivery-ui-contents"));
+        preview.AddChild(_contents);
+        page.AddChild(Scroll(preview));
+        page.AddChild(Divider());
+        page.AddChild(_balance);
+        page.AddChild(new BoxContainer { SeparationOverride = 8, Children = { _print, _send } });
+        delivery.AddChild(new PanelContainer { StyleClasses = { StyleClass.PanelDark }, HorizontalExpand = true, Children = { page } });
+
+        root.AddChild(Divider());
+        root.AddChild(new BoxContainer
         {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 8,
-            VerticalExpand = true,
-            HorizontalExpand = true,
-        };
-        Contents.AddChild(root);
+            SeparationOverride = 10,
+            Children = { Heading("cargo-delivery-ui-fleet"), _free },
+        });
+        var fleetScroll = Scroll(_fleet);
+        fleetScroll.MinHeight = 70;
+        root.AddChild(fleetScroll);
+        ContentsContainer.AddChild(root);
 
-        var middle = new BoxContainer
+        _send.OnPressed += _ =>
         {
-            Orientation = BoxContainer.LayoutOrientation.Horizontal,
-            SeparationOverride = 8,
-            HorizontalExpand = true,
-            VerticalExpand = true,
-        };
-        root.AddChild(middle);
-
-        var pointsPanel = Panel(PanelColor);
-        pointsPanel.HorizontalExpand = true;
-        pointsPanel.SizeFlagsStretchRatio = 1.1f;
-        middle.AddChild(pointsPanel);
-
-        var pointsBox = VBox(6);
-        pointsPanel.AddChild(pointsBox);
-        pointsBox.AddChild(Header("cargo-delivery-ui-points"));
-
-        var pointScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
-        _pointList = VBox(6);
-        _pointList.HorizontalExpand = true;
-        pointScroll.AddChild(_pointList);
-        pointsBox.AddChild(pointScroll);
-
-        var previewPanel = Panel(PanelColor);
-        previewPanel.HorizontalExpand = true;
-        middle.AddChild(previewPanel);
-
-        var previewBox = VBox(6);
-        previewPanel.AddChild(previewBox);
-
-        var crateRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        _crateView = new EntityPrototypeView
-        {
-            SetSize = new Vector2(64, 64),
-            Scale = new Vector2(2, 2),
-            Stretch = SpriteView.StretchMode.Fill,
-        };
-        crateRow.AddChild(_crateView);
-        _padLabel = new Label { VerticalAlignment = VAlignment.Center, HorizontalExpand = true, ClipText = true };
-        crateRow.AddChild(_padLabel);
-        previewBox.AddChild(crateRow);
-
-        previewBox.AddChild(new Label { Text = Loc.GetString("cargo-delivery-ui-contents"), FontColorOverride = Muted });
-        var contentsScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, MinSize = new Vector2(0, 110) };
-        var contentsBox = VBox(2);
-        _contentsGrid = new GridContainer { Columns = 6, HSeparationOverride = 4, VSeparationOverride = 4 };
-        _contentsEmpty = new Label { Text = Loc.GetString("cargo-delivery-ui-contents-empty"), FontColorOverride = Muted };
-        contentsBox.AddChild(_contentsGrid);
-        contentsBox.AddChild(_contentsEmpty);
-        contentsScroll.AddChild(contentsBox);
-        previewBox.AddChild(contentsScroll);
-
-        previewBox.AddChild(new Label { Text = Loc.GetString("cargo-delivery-ui-route"), FontColorOverride = Muted });
-        var routeRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-        _routeFrom = new EntityPrototypeView { SetSize = new Vector2(32, 32), Stretch = SpriteView.StretchMode.Fill };
-        _routeTo = new EntityPrototypeView { SetSize = new Vector2(32, 32), Stretch = SpriteView.StretchMode.Fill };
-        routeRow.AddChild(_routeFrom);
-        routeRow.AddChild(new Label { Text = "→", VerticalAlignment = VAlignment.Center, FontColorOverride = Muted });
-        routeRow.AddChild(_routeTo);
-        _routeLabel = new Label { VerticalAlignment = VAlignment.Center, HorizontalExpand = true, ClipText = true };
-        routeRow.AddChild(_routeLabel);
-        previewBox.AddChild(routeRow);
-
-        var buttons = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-        _sendButton = new Button { Text = Loc.GetString("cargo-delivery-terminal-send"), HorizontalExpand = true, MinHeight = 32 };
-        _sendButton.OnPressed += _ =>
-        {
-            if (_selected is { } point)
+            if (!_send.Disabled && _selected is { } point)
                 OnSend?.Invoke(point);
         };
-        _printButton = new Button { HorizontalExpand = true, MinHeight = 32 };
-        _printButton.OnPressed += _ => OnPrintCrate?.Invoke();
-        buttons.AddChild(_sendButton);
-        buttons.AddChild(_printButton);
-        previewBox.AddChild(buttons);
-
-        var fleetPanel = Panel(PanelColor);
-        fleetPanel.MinHeight = 190;
-        root.AddChild(fleetPanel);
-        var fleetBox = VBox(4);
-        fleetPanel.AddChild(fleetBox);
-        fleetBox.AddChild(Header("cargo-delivery-ui-fleet"));
-
-        var fleetScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, MinSize = new Vector2(0, 150) };
-        _droneList = VBox(4);
-        _droneList.HorizontalExpand = true;
-        fleetScroll.AddChild(_droneList);
-        fleetBox.AddChild(fleetScroll);
+        _print.OnPressed += _ =>
+        {
+            if (!_print.Disabled)
+                OnPrintCrate?.Invoke();
+        };
     }
 
     public void UpdateState(CargoDeliveryTerminalState state)
     {
         _state = state;
-
-        if (_selected is { } sel && state.Points.Find(p => p.Point == sel) == null)
+        if (_selected is { } selected && !state.Points.Exists(p => p.Point == selected && p.Available))
             _selected = null;
 
-        RebuildPoints();
-        RebuildPreview();
-        RebuildFleet();
+        UpdatePoints(state);
+        UpdateRoute();
+        UpdateCrate(state);
+        UpdateFleet(state);
     }
 
-    #region Points
-
-    private void RebuildPoints()
+    private void UpdatePoints(CargoDeliveryTerminalState state)
     {
-        _pointList.RemoveAllChildren();
-        if (_state == null)
-            return;
-
-        if (_state.Points.Count == 0)
+        if (state.Points.Count == 0)
         {
-            _pointList.AddChild(new Label { Text = Loc.GetString("cargo-delivery-ui-no-points"), FontColorOverride = Muted });
+            _points.RemoveAllChildren();
+            _points.AddChild(Message(Loc.GetString("cargo-delivery-ui-no-points")));
             return;
         }
 
-        foreach (var point in _state.Points)
-            _pointList.AddChild(PointCard(point));
-    }
+        var rebuild = _points.ChildCount != state.Points.Count;
+        for (var i = 0; !rebuild && i < state.Points.Count; i++)
+            rebuild = _points.GetChild(i) is not PointButton existing || existing.Point != state.Points[i].Point;
 
-    private Control PointCard(CargoDeliveryPointEntry point)
-    {
-        var selected = _selected == point.Point;
-        var button = new ContainerButton { HorizontalExpand = true };
-        var panel = new PanelContainer
+        if (rebuild)
         {
-            PanelOverride = new StyleBoxFlat
+            _points.RemoveAllChildren();
+            var group = new ButtonGroup(isNoneSetAllowed: true);
+            foreach (var point in state.Points)
             {
-                BackgroundColor = selected ? CardSelected : CardColor,
-                BorderColor = point.Color.WithAlpha(selected ? 1f : 0.45f),
-                BorderThickness = new Thickness(4, 1, 1, 1),
-                ContentMarginLeftOverride = 8,
-                ContentMarginRightOverride = 6,
-                ContentMarginTopOverride = 4,
-                ContentMarginBottomOverride = 4,
-            },
-        };
-        button.AddChild(panel);
-
-        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        panel.AddChild(row);
-
-        var icon = new EntityPrototypeView
-        {
-            SetSize = new Vector2(48, 48),
-            Scale = new Vector2(1.5f, 1.5f),
-            Stretch = SpriteView.StretchMode.Fill,
-        };
-        if (_proto.HasIndex<EntityPrototype>(point.ProtoId))
-            icon.SetPrototype(point.ProtoId);
-        row.AddChild(icon);
-
-        var text = VBox(0);
-        text.HorizontalExpand = true;
-        text.AddChild(new Label { Text = point.DepartmentName, FontColorOverride = point.Color });
-        var location = new RichTextLabel { RectClipContent = true };
-        location.SetMessage(FormattedMessage.FromMarkupPermissive(point.Location), defaultColor: Muted);
-        text.AddChild(location);
-
-        string status;
-        Color statusColor;
-        if (!point.Available)
-        {
-            status = Loc.GetString("cargo-delivery-ui-point-unavailable");
-            statusColor = Bad;
-        }
-        else if (point.CooldownSeconds > 0)
-        {
-            status = Loc.GetString("cargo-delivery-ui-point-cooldown", ("seconds", point.CooldownSeconds));
-            statusColor = Warn;
-        }
-        else
-        {
-            status = Loc.GetString("cargo-delivery-ui-point-ready", ("distance", point.Distance));
-            statusColor = Good;
+                var card = new PointButton(point.Point) { Group = group };
+                card.OnPressed += _ =>
+                {
+                    _selected = card.Point;
+                    card.Pressed = true;
+                    UpdateRoute();
+                };
+                _points.AddChild(card);
+            }
         }
 
-        if (point.Incoming > 0)
-            status += "  •  " + Loc.GetString("cargo-delivery-ui-point-incoming", ("count", point.Incoming));
-
-        text.AddChild(new Label { Text = status, FontColorOverride = statusColor });
-        row.AddChild(text);
-
-        button.Disabled = !point.Available;
-        button.OnPressed += _ =>
+        for (var i = 0; i < state.Points.Count; i++)
         {
-            _selected = point.Point;
-            RebuildPoints();
-            RebuildPreview();
-        };
-
-        return button;
+            var point = state.Points[i];
+            var card = (PointButton) _points.GetChild(i);
+            card.Update(point, GetIcon(point.ProtoId), Status(point), point.Point == _selected);
+        }
     }
 
-    #endregion
-
-    #region Preview
-
-    private void RebuildPreview()
+    private void UpdateRoute()
     {
         if (_state == null)
             return;
 
-        var crateProto = _state.CrateProto;
-        var hasCrate = crateProto != null && _proto.HasIndex<EntityPrototype>(crateProto);
-        _crateView.Visible = hasCrate;
-        _routeFrom.Visible = hasCrate;
-        if (hasCrate)
-        {
-            _crateView.SetPrototype(crateProto);
-            _routeFrom.SetPrototype(crateProto);
-        }
+        var point = _selected is { } selected ? _state.Points.Find(p => p.Point == selected) : null;
+        _department.Text = _department.ToolTip = point?.DepartmentName ?? Loc.GetString("cargo-delivery-ui-points");
+        _destination.Texture = GetIcon(point?.ProtoId ?? "CargoDeliveryPad");
+        _location.SetMessage(point == null ? Loc.GetString("cargo-delivery-ui-route-select") : Status(point));
+        _route.Visible = point != null;
+        if (point != null)
+            _route.SetMessage(FormattedMessage.FromMarkupPermissive(point.Location));
 
-        var ready = _state.PadStatus == CargoDeliveryPadStatus.Ready;
-        _padLabel.Text = Loc.GetString(GetPadStatusLoc(_state.PadStatus));
-        _padLabel.FontColorOverride = ready ? Good : Warn;
-
-        _contentsGrid.RemoveAllChildren();
-        foreach (var item in _state.Contents)
-            _contentsGrid.AddChild(ItemSlot(item));
-        _contentsEmpty.Visible = _state.Contents.Count == 0;
-
-        var point = _selected is { } sel ? _state.Points.Find(p => p.Point == sel) : null;
-        _routeTo.Visible = point != null && _proto.HasIndex<EntityPrototype>(point.ProtoId);
-        if (point != null && _routeTo.Visible)
-            _routeTo.SetPrototype(point.ProtoId);
-
-        if (point == null)
-        {
-            _routeLabel.Text = Loc.GetString("cargo-delivery-ui-route-select");
-            _routeLabel.FontColorOverride = Muted;
-        }
-        else
-        {
-            _routeLabel.Text = Loc.GetString("cargo-delivery-ui-route-value",
-                ("point", point.DepartmentName), ("distance", point.Distance));
-            _routeLabel.FontColorOverride = point.Color;
-        }
-
-        _sendButton.Disabled = point == null || !point.Available || point.CooldownSeconds > 0 || !ready || _state.IdleDrones == 0;
-
-        _printButton.Text = _state.CratePrintCooldown > 0
-            ? Loc.GetString("cargo-delivery-terminal-print-cooldown", ("seconds", _state.CratePrintCooldown))
-            : Loc.GetString("cargo-delivery-terminal-print", ("price", _state.CratePrice));
-        _printButton.Disabled = _state.CratePrintCooldown > 0 || _state.PadStatus != CargoDeliveryPadStatus.NoCrate;
+        var reason = point == null ? Loc.GetString("cargo-delivery-ui-route-select") :
+            !point.Available || point.CooldownSeconds > 0 ? Status(point) :
+            _state.PadStatus != CargoDeliveryPadStatus.Ready ? Loc.GetString(PadStatusKey(_state.PadStatus)) :
+            _state.IdleDrones == 0 ? Loc.GetString("cargo-delivery-error-no-drones") : null;
+        _send.Disabled = reason != null;
+        _send.ToolTip = reason;
     }
 
-    private Control ItemSlot(CargoDeliveryContentEntry item)
+    private void UpdateCrate(CargoDeliveryTerminalState state)
     {
-        var panel = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat { BackgroundColor = CardColor },
-            ToolTip = item.Count > 1 ? $"{item.Name} ×{item.Count}" : item.Name,
-            MinSize = new Vector2(40, 40),
-        };
+        _crate.Texture = GetIcon(state.CrateProto ?? "CrateCargoDelivery");
+        _crate.Modulate = state.CrateProto == null ? Color.White.WithAlpha(0.5f) : Color.White;
+        _padStatus.SetMessage(Loc.GetString(PadStatusKey(state.PadStatus)));
+        _contents.RemoveAllChildren();
+        if (state.Contents.Count == 0)
+            _contents.AddChild(Message(Loc.GetString("cargo-delivery-ui-contents-empty")));
 
-        if (_proto.HasIndex<EntityPrototype>(item.ProtoId))
+        foreach (var item in state.Contents)
         {
-            var view = new EntityPrototypeView { SetSize = new Vector2(32, 32), Stretch = SpriteView.StretchMode.Fill };
-            view.SetPrototype(item.ProtoId);
-            panel.AddChild(view);
-        }
-
-        if (item.Count > 1)
-        {
-            panel.AddChild(new Label
+            var icon = Icon(32);
+            icon.Texture = GetIcon(item.ProtoId);
+            var name = Message(item.Name);
+            name.HorizontalExpand = true;
+            _contents.AddChild(Row(icon, name, new Label
             {
-                Text = item.Count.ToString(),
-                HorizontalAlignment = HAlignment.Right,
-                VerticalAlignment = VAlignment.Bottom,
-                FontColorOverride = Color.White,
-            });
+                Text = $"×{item.Count}",
+                StyleClasses = { StyleClass.LabelKeyText },
+                VerticalAlignment = VAlignment.Center,
+            }));
         }
 
-        return panel;
+        _balance.Text = _balance.ToolTip = Loc.GetString("cargo-delivery-ui-balance",
+            ("balance", state.Balance), ("price", state.CratePrice));
+        _print.Text = state.CratePrintCooldown > 0
+            ? Loc.GetString("cargo-delivery-terminal-print-cooldown", ("seconds", state.CratePrintCooldown))
+            : Loc.GetString("cargo-delivery-ui-print");
+        _print.ToolTip = state.PadStatus != CargoDeliveryPadStatus.NoCrate
+            ? Loc.GetString(PadStatusKey(state.PadStatus))
+            : state.Balance < state.CratePrice ? Loc.GetString("cargo-delivery-error-no-money") :
+                Loc.GetString("cargo-delivery-terminal-print", ("price", state.CratePrice));
+        _print.Disabled = state.PadStatus != CargoDeliveryPadStatus.NoCrate ||
+            state.CratePrintCooldown > 0 || state.Balance < state.CratePrice;
     }
 
-    #endregion
-
-    #region Fleet
-
-    private void RebuildFleet()
+    private void UpdateFleet(CargoDeliveryTerminalState state)
     {
-        _droneList.RemoveAllChildren();
-        if (_state == null)
-            return;
+        _free.Text = Loc.GetString("cargo-delivery-ui-free", ("count", state.IdleDrones), ("total", state.Drones.Count));
+        _fleet.RemoveAllChildren();
+        if (state.Drones.Count == 0)
+            _fleet.AddChild(Message(Loc.GetString("cargo-delivery-terminal-no-drones")));
 
-        if (_state.Drones.Count == 0)
+        foreach (var drone in state.Drones)
         {
-            _droneList.AddChild(new Label { Text = Loc.GetString("cargo-delivery-terminal-no-drones"), FontColorOverride = Muted });
-            return;
-        }
-
-        foreach (var drone in _state.Drones)
-            _droneList.AddChild(DroneRow(drone));
-    }
-
-    private Control DroneRow(CargoDeliveryDroneEntry drone)
-    {
-        var panel = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat
+            Control icon;
+            if (_entities.TryGetEntity(drone.Drone, out var uid) && _entities.EntityExists(uid))
             {
-                BackgroundColor = CardColor,
-                ContentMarginLeftOverride = 6,
-                ContentMarginRightOverride = 6,
-                ContentMarginTopOverride = 2,
-                ContentMarginBottomOverride = 2,
-            },
-        };
+                var view = new SpriteView { SetSize = new Vector2(32), Stretch = SpriteView.StretchMode.Fill, OverrideDirection = Direction.South, VerticalAlignment = VAlignment.Center };
+                view.SetEntity(uid);
+                icon = view;
+            }
+            else
+            {
+                var fallback = Icon(32);
+                fallback.Texture = GetIcon(drone.ProtoId);
+                icon = fallback;
+            }
 
-        var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-        panel.AddChild(row);
-
-        if (_entMan.TryGetEntity(drone.Drone, out var uid) && _entMan.EntityExists(uid))
-        {
-            var view = new SpriteView { SetSize = new Vector2(40, 40), Stretch = SpriteView.StretchMode.Fill, OverrideDirection = Direction.South };
-            view.SetEntity(uid);
-            row.AddChild(view);
-        }
-        else if (_proto.HasIndex<EntityPrototype>(drone.ProtoId))
-        {
-            var view = new EntityPrototypeView { SetSize = new Vector2(40, 40), Stretch = SpriteView.StretchMode.Fill };
-            view.SetPrototype(drone.ProtoId);
-            row.AddChild(view);
-        }
-
-        var text = VBox(0);
-        text.HorizontalExpand = true;
-        text.AddChild(new Label { Text = drone.Name, ClipText = true });
-        text.AddChild(new Label { Text = DroneStatus(drone), FontColorOverride = DroneColor(drone.State), ClipText = true });
-        row.AddChild(text);
-
-        var integrity = new ProgressBar
-        {
-            MinValue = 0,
-            MaxValue = 100,
-            Value = drone.Integrity,
-            MinSize = new Vector2(90, 12),
-            VerticalAlignment = VAlignment.Center,
-            ToolTip = Loc.GetString("cargo-delivery-ui-integrity", ("value", drone.Integrity)),
-        };
-        integrity.ForegroundStyleBoxOverride = new StyleBoxFlat
-        {
-            BackgroundColor = drone.Integrity > 60 ? Good : drone.Integrity > 25 ? Warn : Bad,
-        };
-        row.AddChild(integrity);
-
-        if (drone.Own && drone.State is CargoDeliveryDroneState.ToPad or CargoDeliveryDroneState.Loading or CargoDeliveryDroneState.Delivering)
-        {
-            var recall = new Button { Text = Loc.GetString("cargo-delivery-terminal-recall"), VerticalAlignment = VAlignment.Center };
+            var labels = Column(2);
+            labels.HorizontalExpand = true;
+            labels.AddChild(new Label { Text = drone.Name, ClipText = true, ToolTip = drone.Name, StyleClasses = { StyleClass.LabelKeyText } });
+            labels.AddChild(Message(DroneStatus(drone)));
+            var integrity = new ProgressBar
+            {
+                MaxValue = 100,
+                Value = drone.Integrity,
+                SetSize = new Vector2(80, 10),
+                VerticalAlignment = VAlignment.Center,
+                ToolTip = Loc.GetString("cargo-delivery-ui-integrity", ("value", drone.Integrity)),
+                ForegroundStyleBoxOverride = new StyleBoxFlat(Color.FromHex(drone.Integrity <= 25 ? "#F19389" : "#CACAD0")),
+            };
+            var recall = new Button
+            {
+                Text = Loc.GetString("cargo-delivery-terminal-recall"),
+                VerticalAlignment = VAlignment.Center,
+                Visible = drone.Own && drone.State is CargoDeliveryDroneState.ToPad or CargoDeliveryDroneState.Loading or CargoDeliveryDroneState.Delivering,
+            };
             recall.OnPressed += _ => OnRecall?.Invoke(drone.Drone);
-            row.AddChild(recall);
+            _fleet.AddChild(Row(icon, labels, integrity, recall));
         }
+    }
 
-        return panel;
+    private static string Status(CargoDeliveryPointEntry point)
+    {
+        var status = !point.Available ? Loc.GetString("cargo-delivery-ui-point-unavailable") :
+            point.CooldownSeconds > 0 ? Loc.GetString("cargo-delivery-ui-point-cooldown", ("seconds", point.CooldownSeconds)) :
+            Loc.GetString("cargo-delivery-ui-point-ready", ("distance", point.Distance));
+        return point.Incoming > 0
+            ? status + " · " + Loc.GetString("cargo-delivery-ui-point-incoming", ("count", point.Incoming))
+            : status;
     }
 
     private static string DroneStatus(CargoDeliveryDroneEntry drone)
     {
-        var dist = drone.Distance >= 0 ? $" • {drone.Distance} м" : string.Empty;
-        return drone.State switch
+        var status = drone.State switch
         {
             CargoDeliveryDroneState.Idle => Loc.GetString("cargo-delivery-drone-state-idle"),
-            CargoDeliveryDroneState.ToPad => Loc.GetString("cargo-delivery-drone-state-to-pad", ("point", drone.Destination)) + dist,
+            CargoDeliveryDroneState.ToPad => Loc.GetString("cargo-delivery-drone-state-to-pad", ("point", drone.Destination)),
             CargoDeliveryDroneState.Loading => Loc.GetString("cargo-delivery-drone-state-loading", ("point", drone.Destination)),
-            CargoDeliveryDroneState.Delivering => Loc.GetString("cargo-delivery-drone-state-delivering", ("point", drone.Destination)) + dist,
+            CargoDeliveryDroneState.Delivering => Loc.GetString("cargo-delivery-drone-state-delivering", ("point", drone.Destination)),
             CargoDeliveryDroneState.Downed => Loc.GetString("cargo-delivery-drone-state-downed", ("seconds", drone.Seconds)),
-            CargoDeliveryDroneState.Returning => Loc.GetString("cargo-delivery-drone-state-returning") + dist,
+            CargoDeliveryDroneState.Returning => Loc.GetString("cargo-delivery-drone-state-returning"),
             _ => string.Empty,
         };
+        return drone.Distance >= 0 && drone.State is CargoDeliveryDroneState.ToPad or CargoDeliveryDroneState.Delivering or CargoDeliveryDroneState.Returning
+            ? Loc.GetString("cargo-delivery-ui-distance", ("status", status), ("distance", drone.Distance))
+            : status;
     }
 
-    private static Color DroneColor(CargoDeliveryDroneState state)
+    private static string PadStatusKey(CargoDeliveryPadStatus status) => status switch
     {
-        return state switch
+        CargoDeliveryPadStatus.NoPad => "cargo-delivery-pad-status-no-pad",
+        CargoDeliveryPadStatus.NoCrate => "cargo-delivery-pad-status-no-crate",
+        CargoDeliveryPadStatus.CrateOpen => "cargo-delivery-pad-status-open",
+        CargoDeliveryPadStatus.CrateEmpty => "cargo-delivery-pad-status-empty",
+        CargoDeliveryPadStatus.CrateHasMob => "cargo-delivery-pad-status-mob",
+        CargoDeliveryPadStatus.CrateHasForbidden => "cargo-delivery-pad-status-forbidden",
+        CargoDeliveryPadStatus.CrateReserved => "cargo-delivery-pad-status-reserved",
+        _ => "cargo-delivery-pad-status-ready",
+    };
+
+    private Texture? GetIcon(string protoId) => _prototypes.TryIndex<EntityPrototype>(protoId, out var proto)
+        ? _sprites.GetPrototypeIcon(proto).Default : null;
+
+    private static TextureRect Icon(int size) => new()
+    {
+        SetSize = new Vector2(size),
+        Stretch = TextureRect.StretchMode.KeepAspectCentered,
+        VerticalAlignment = VAlignment.Center,
+    };
+
+    private static Label Caption(string style) => new()
+    {
+        StyleClasses = { style },
+        ClipText = true,
+        MouseFilter = MouseFilterMode.Pass,
+    };
+
+    private static Label Heading(string key) => new()
+    {
+        Text = Loc.GetString(key),
+        StyleClasses = { StyleClass.LabelKeyText },
+    };
+
+    private static RichTextLabel Message(string text)
+    {
+        var label = new RichTextLabel { VerticalAlignment = VAlignment.Center };
+        label.SetMessage(text);
+        return label;
+    }
+
+    private static Separator Divider() => new() { StyleClasses = { StyleClass.LowDivider } };
+    private static ScrollContainer Scroll(Control child) => new() { VerticalExpand = true, HScrollEnabled = false, Children = { child } };
+    private static BoxContainer Column(int gap) => new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = gap };
+
+    private static PanelContainer Row(params Control[] contents)
+    {
+        var row = new BoxContainer { Margin = new Thickness(8, 3), SeparationOverride = 10 };
+        foreach (var control in contents)
+            row.AddChild(control);
+        return new PanelContainer { StyleClasses = { StyleClass.PanelDark }, Children = { row } };
+    }
+
+    private sealed class PointButton : ContainerButton
+    {
+        private static readonly StyleBoxFlat Normal = new(Color.FromHex("#232328"));
+        private static readonly StyleBoxFlat Hover = new(Color.FromHex("#303036"));
+        private static readonly StyleBoxFlat Selected = new(Color.FromHex("#3A3A42"))
         {
-            CargoDeliveryDroneState.Idle => Good,
-            CargoDeliveryDroneState.Downed => Bad,
-            CargoDeliveryDroneState.Returning => Muted,
-            _ => Warn,
+            BorderColor = Color.FromHex("#CACAD0"),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            ContentMarginLeftOverride = 0,
         };
-    }
 
-    #endregion
+        private readonly TextureRect _icon = CargoDeliveryTerminalWindow.Icon(32);
+        private readonly Label _title = Caption(StyleClass.LabelKeyText);
+        private readonly Label _summary = Caption(StyleClass.LabelSubText);
+        public readonly NetEntity Point;
 
-    #region Helpers
-
-    private static BoxContainer VBox(int sep)
-    {
-        return new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = sep };
-    }
-
-    private static PanelContainer Panel(Color color)
-    {
-        return new PanelContainer
+        public PointButton(NetEntity point)
         {
-            VerticalExpand = true,
-            PanelOverride = new StyleBoxFlat
+            Point = point;
+            MinHeight = 56;
+            var labels = Column(2);
+            labels.HorizontalExpand = true;
+            labels.VerticalAlignment = VAlignment.Center;
+            labels.AddChild(_title);
+            labels.AddChild(_summary);
+            AddChild(new BoxContainer { Margin = new Thickness(9, 4), SeparationOverride = 10, Children = { _icon, labels } });
+        }
+
+        public void Update(CargoDeliveryPointEntry point, Texture? icon, string status, bool selected)
+        {
+            _icon.Texture = icon;
+            _title.Text = point.DepartmentName;
+            _summary.Text = status;
+            ToolTip = $"{point.Name}\n{status}";
+            Pressed = selected;
+            Disabled = !point.Available;
+            Modulate = Disabled ? Color.White.WithAlpha(.55f) : Color.White;
+        }
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+            StyleBoxOverride = DrawMode switch
             {
-                BackgroundColor = color,
-                ContentMarginLeftOverride = 8,
-                ContentMarginRightOverride = 8,
-                ContentMarginTopOverride = 6,
-                ContentMarginBottomOverride = 6,
-            },
-        };
+                DrawModeEnum.Pressed => Selected,
+                DrawModeEnum.Hover => Hover,
+                _ => Normal,
+            };
+        }
     }
-
-    private static Label Header(string loc)
-    {
-        return new Label { Text = Loc.GetString(loc), StyleClasses = { "LabelHeading" } };
-    }
-
-    private static string GetPadStatusLoc(CargoDeliveryPadStatus status)
-    {
-        return status switch
-        {
-            CargoDeliveryPadStatus.NoPad => "cargo-delivery-pad-status-no-pad",
-            CargoDeliveryPadStatus.NoCrate => "cargo-delivery-pad-status-no-crate",
-            CargoDeliveryPadStatus.CrateOpen => "cargo-delivery-pad-status-open",
-            CargoDeliveryPadStatus.CrateEmpty => "cargo-delivery-pad-status-empty",
-            CargoDeliveryPadStatus.CrateHasMob => "cargo-delivery-pad-status-mob",
-            CargoDeliveryPadStatus.CrateHasForbidden => "cargo-delivery-pad-status-forbidden",
-            CargoDeliveryPadStatus.CrateReserved => "cargo-delivery-pad-status-reserved",
-            _ => "cargo-delivery-pad-status-ready",
-        };
-    }
-
-    #endregion
 }

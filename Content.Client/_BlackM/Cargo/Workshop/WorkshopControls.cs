@@ -1,46 +1,39 @@
-﻿using System.Linq;
+using System.Linq;
 using System.Numerics;
-using Content.Client._BlackM.Cargo.UI;
+using Content.Client.Stylesheets;
+using Content.Client.UserInterface.Controls;
 using Content.Shared._BlackM.Cargo.Workshop;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Cargo.Workshop;
 
-public abstract class WorkshopWindow : DefaultWindow
+public abstract class WorkshopWindow : FancyWindow
 {
     [Dependency] private readonly IResourceCache _resources = default!;
     [Dependency] protected readonly IPrototypeManager Prototypes = default!;
     [Dependency] private readonly IEntityManager _entities = default!;
 
-    protected static readonly Color Amber = Color.FromHex("#D7AE66");
-    protected static readonly Color Green = Color.FromHex("#81B79A");
-    protected static readonly Color Muted = Color.FromHex("#949C97");
-    protected static readonly Color Red = Color.FromHex("#DB7165");
-    protected readonly BoxContainer Root;
+    private static readonly Color Border = Color.FromHex("#3E3E44");
+    internal static readonly Color Accent = Color.FromHex("#E2E2E6");
+    internal static readonly Color TextMain = Color.FromHex("#D6D6DA");
+    internal static readonly Color Muted = Color.FromHex("#A8A8B0");
+    internal static readonly Color Warning = Color.FromHex("#F19389");
+    protected readonly BoxContainer Root = VBox(10);
     private readonly Dictionary<string, Texture?> _icons = new();
     public event Action<WorkshopRequestMessage>? Request;
 
     protected WorkshopWindow()
     {
         IoCManager.InjectDependencies(this);
-        MinSize = new Vector2(560, 380);
-        var screen = new PanelContainer
-        {
-            PanelOverride = new StyleBoxFlat(Color.FromHex("#171C1A")),
-            Stylesheet = CargoTerminalStylesheet.Create(_resources),
-        };
-        Root = VBox(10);
-        Root.Margin = new Thickness(12);
-        screen.AddChild(Root);
-        screen.AddChild(new CargoTerminalGlass());
-        Contents.AddChild(screen);
+        MinSize = new Vector2(620, 380);
+        Root.Margin = new Thickness(10, 8, 10, 10);
+        ContentsContainer.AddChild(Root);
         OnOpen += () =>
         {
             var available = UserInterfaceManager.WindowRoot.Size - new Vector2(24, 24);
@@ -51,18 +44,35 @@ public abstract class WorkshopWindow : DefaultWindow
         };
     }
 
-    protected void Send(WorkshopCommand command, string id = "", int amount = 1) => Request?.Invoke(new WorkshopRequestMessage(command, id, amount));
-
-    protected void AddHeading(string key, Label? trailing = null)
+    protected static BoxContainer DetailHeader(TextureRect image, Label title, Control? subtitle = null)
     {
-        var header = new BoxContainer { SeparationOverride = 10 };
-        header.AddChild(new CargoTerminalLogo { SetSize = new Vector2(30, 30) });
-        header.AddChild(new Label { Text = Loc.GetString(key), FontColorOverride = Amber, HorizontalExpand = true, ClipText = true });
-        if (trailing != null)
-            header.AddChild(trailing);
-        Root.AddChild(header);
-        Root.AddChild(Rule());
+        var labels = VBox(3);
+        labels.VerticalAlignment = VAlignment.Center;
+        labels.AddChild(title);
+        if (subtitle != null)
+            labels.AddChild(subtitle);
+        return new BoxContainer { SeparationOverride = 10, Children = { image, labels } };
     }
+
+    protected static Label DetailTitle() => new()
+    {
+        HorizontalExpand = true, ClipText = true,
+        StyleClasses = { StyleClass.LabelHeading },
+        MouseFilter = MouseFilterMode.Pass,
+    };
+
+    protected static TabContainer DetailPage(BoxContainer content)
+    {
+        content.Margin = new Thickness(12, 10);
+        return new TabContainer
+        {
+            TabsVisible = false,
+            HorizontalExpand = true,
+            Children = { Scroll(content) },
+        };
+    }
+
+    protected void Send(WorkshopCommand command, string id = "", int amount = 1) => Request?.Invoke(new WorkshopRequestMessage(command, id, amount));
 
     internal Texture? Icon(string proto)
     {
@@ -85,32 +95,25 @@ public abstract class WorkshopWindow : DefaultWindow
 
     internal static Label Caption(string key) => new()
     {
-        Text = Loc.GetString(key), FontColorOverride = Amber, ClipText = true,
-        HorizontalExpand = true, Margin = new Thickness(0, 4, 0, 2),
+        Text = Loc.GetString(key), StyleClasses = { StyleClass.LabelKeyText }, ClipText = true,
+        HorizontalExpand = true,
     };
 
-    internal static PanelContainer Rule() => new()
-    {
-        SetHeight = 1, HorizontalExpand = true,
-        PanelOverride = new StyleBoxFlat(Color.FromHex("#3F5148")),
-    };
+    internal static Separator Rule() => new() { StyleClasses = { StyleClass.LowDivider } };
 
-    internal static ScrollContainer Scroll(Control content, float height = float.NaN)
+    internal static ScrollContainer Scroll(Control content) => new()
     {
-        var scroll = new ScrollContainer
-        {
-            HScrollEnabled = false, HorizontalExpand = true,
-            VerticalExpand = float.IsNaN(height), SetHeight = height,
-        };
-        scroll.AddChild(content);
-        return scroll;
-    }
+        HScrollEnabled = false,
+        VerticalExpand = true,
+        HorizontalExpand = true,
+        Children = { content },
+    };
 
     internal static TextureRect Preview() => new()
     {
-        SetSize = new Vector2(192, 192), CanShrink = true,
+        SetSize = new Vector2(64), CanShrink = true,
         Stretch = TextureRect.StretchMode.KeepAspectCentered,
-        HorizontalAlignment = HAlignment.Center, MouseFilter = MouseFilterMode.Ignore,
+        VerticalAlignment = VAlignment.Center, MouseFilter = MouseFilterMode.Ignore,
     };
 
     internal static Button Command(string key) => new()
@@ -127,7 +130,7 @@ public abstract class WorkshopWindow : DefaultWindow
             Texture = _resources.GetResource<TextureResource>("/Textures/Interface/VerbIcons/eject.svg.192dpi.png").Texture,
             SetSize = new Vector2(18, 18), CanShrink = true, Stretch = TextureRect.StretchMode.KeepAspectCentered,
             HorizontalAlignment = HAlignment.Center, VerticalAlignment = VAlignment.Center,
-            MouseFilter = MouseFilterMode.Ignore, ModulateSelfOverride = Green,
+            MouseFilter = MouseFilterMode.Ignore, ModulateSelfOverride = Accent,
         });
         return button;
     }
@@ -135,8 +138,8 @@ public abstract class WorkshopWindow : DefaultWindow
     internal static ProgressBar Progress() => new()
     {
         MinValue = 0, MaxValue = 1, SetHeight = 8, HorizontalExpand = true,
-        BackgroundStyleBoxOverride = new StyleBoxFlat(Color.FromHex("#29332E")),
-        ForegroundStyleBoxOverride = new StyleBoxFlat(Green),
+        BackgroundStyleBoxOverride = new StyleBoxFlat(Border),
+        ForegroundStyleBoxOverride = new StyleBoxFlat(Accent),
     };
 
     internal static string ContractKey(WorkshopContractEntry entry) => entry.Active
@@ -145,7 +148,7 @@ public abstract class WorkshopWindow : DefaultWindow
     internal static string ContractSummary(WorkshopContractEntry entry) => Loc.GetString("workshop-ui-contract-progress",
         ("number", entry.Number), ("delivered", entry.Delivered), ("requested", entry.Requested), ("reserved", entry.Reserved));
 
-    internal static void Message(RichTextLabel label, string text) => label.SetMessage(FormattedMessage.FromUnformatted(text));
+    internal static void Message(RichTextLabel label, string text) => label.SetMessage(FormattedMessage.FromUnformatted(text), TextMain);
 }
 
 internal sealed record WorkshopRowData(string Key, string Name, string Detail = "", string Proto = "", bool Enabled = true, bool Warning = false);
@@ -154,7 +157,7 @@ internal sealed class WorkshopRows : BoxContainer
 {
     private readonly WorkshopWindow _window;
     private readonly List<Row> _rows = new();
-    private readonly Label _empty = new() { Text = Loc.GetString("workshop-ui-empty"), FontColorOverride = Color.Gray };
+    private readonly Label _empty = new() { Text = Loc.GetString("workshop-ui-empty"), FontColorOverride = WorkshopWindow.Muted };
     public event Action<string>? Selected;
 
     public WorkshopRows(WorkshopWindow window)
@@ -162,7 +165,7 @@ internal sealed class WorkshopRows : BoxContainer
         _window = window;
         Orientation = LayoutOrientation.Vertical;
         HorizontalExpand = true;
-        SeparationOverride = 2;
+        SeparationOverride = 5;
         AddChild(_empty);
     }
 
@@ -188,35 +191,58 @@ internal sealed class WorkshopRows : BoxContainer
             var row = _rows[i];
             row.Key = entry.Key;
             row.Name.Text = entry.Name;
-            row.Detail.Text = entry.Detail;
+            var split = entry.Detail.IndexOf('\n');
+            row.Detail.Text = Selected != null && split >= 0 ? entry.Detail.Substring(0, split) : entry.Detail;
             row.Detail.Visible = entry.Detail.Length > 0;
             row.Button.ToolTip = entry.Name + (entry.Detail.Length > 0 ? "\n" + entry.Detail : "");
             row.Button.Disabled = !entry.Enabled;
             row.Button.Pressed = entry.Key == selected;
             row.Icon.Texture = _window.Icon(entry.Proto);
             row.Icon.Visible = row.Icon.Texture != null;
-            var color = row.Button.Pressed ? Color.FromHex("#171C1A") : Color.FromHex("#81B79A");
-            row.Name.FontColorOverride = color;
-            row.Detail.FontColorOverride = row.Button.Pressed ? color : entry.Warning ? Color.FromHex("#DB7165") : Color.FromHex("#949C97");
+            row.Detail.FontColorOverride = entry.Warning ? WorkshopWindow.Warning : null;
+        }
+    }
+
+    private sealed class CardButton : ContainerButton
+    {
+        private static readonly StyleBoxFlat Normal = new(Color.FromHex("#232328"));
+        private static readonly StyleBoxFlat Hover = new(Color.FromHex("#303036"));
+        private static readonly StyleBoxFlat SelectedCard = new(Color.FromHex("#3A3A42"))
+        {
+            BorderColor = Color.FromHex("#CACAD0"),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            ContentMarginLeftOverride = 0,
+        };
+
+        protected override void DrawModeChanged()
+        {
+            base.DrawModeChanged();
+            StyleBoxOverride = Pressed ? SelectedCard : DrawMode switch
+            {
+                DrawModeEnum.Pressed => SelectedCard,
+                DrawModeEnum.Hover => Hover,
+                _ => Normal,
+            };
         }
     }
 
     private sealed class Row
     {
         public string Key = "";
-        public readonly ContainerButton Button = new() { MinHeight = 44, ToggleMode = true, HorizontalExpand = true };
-        public readonly Label Name = new() { HorizontalExpand = true, ClipText = true };
-        public readonly Label Detail = new() { HorizontalExpand = true, ClipText = true };
+        public readonly CardButton Button = new() { MinHeight = 56, HorizontalExpand = true };
+        public readonly Label Name = new() { HorizontalExpand = true, ClipText = true, StyleClasses = { StyleClass.LabelKeyText } };
+        public readonly Label Detail = new() { HorizontalExpand = true, ClipText = true, StyleClasses = { StyleClass.LabelSubText } };
         public readonly TextureRect Icon = new()
         {
-            SetSize = new Vector2(32, 32), CanShrink = true,
+            SetSize = new Vector2(32), CanShrink = true, VerticalAlignment = VAlignment.Center,
             Stretch = TextureRect.StretchMode.KeepAspectCentered, MouseFilter = MouseFilterMode.Ignore,
         };
 
         public Row()
         {
-            var box = new BoxContainer { SeparationOverride = 8 };
-            var text = WorkshopWindow.VBox(0);
+            var box = new BoxContainer { SeparationOverride = 10, Margin = new Thickness(9, 4) };
+            var text = WorkshopWindow.VBox(2);
+            text.VerticalAlignment = VAlignment.Center;
             text.AddChild(Name);
             text.AddChild(Detail);
             box.AddChild(Icon);

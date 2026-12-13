@@ -1,35 +1,25 @@
+using System.Linq;
 using System.Numerics;
+using Content.Client.Stylesheets;
+using Content.Client.UserInterface.Controls;
 using Content.Shared._BlackM.HireTerminal;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Client.UserInterface;
 using Robust.Client.Player;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
-using Robust.Client.UserInterface.CustomControls;
-using Robust.Shared.IoC;
-using Robust.Shared.Maths;
-using Robust.Shared.Utility;
+using Robust.Shared.Prototypes;
 
 namespace Content.Client._BlackM.HireTerminal.UI;
 
-public sealed partial class HireTerminalWindow : DefaultWindow
+public sealed class HireTerminalWindow : FancyWindow
 {
-    [Dependency] private IPlayerManager _player = default!;
-    [Dependency] private IEntityManager _entMan = default!;
+    [Dependency] private readonly IPlayerManager _player = default!;
+    [Dependency] private readonly IEntityManager _entMan = default!;
+    [Dependency] private readonly IPrototypeManager _prototypes = default!;
 
-    private static readonly Color BgDark     = Color.FromHex("#1B1B1E");
-    private static readonly Color BgPanel    = Color.FromHex("#242427");
-    private static readonly Color BgCard     = Color.FromHex("#2C2C30");
-    private static readonly Color Border     = Color.FromHex("#3E3E44");
-    private static readonly Color Accent     = Color.FromHex("#E2E2E6");
-    private static readonly Color TextMain   = Color.FromHex("#D6D6DA");
-    private static readonly Color TextMuted  = Color.FromHex("#8C8C94");
-    private static readonly Color Good       = Color.FromHex("#6FAF7A");
-    private static readonly Color GoodBg     = Color.FromHex("#27342B");
-    private static readonly Color Warn       = Color.FromHex("#C9A646");
-    private static readonly Color WarnBg     = Color.FromHex("#37321F");
-    private static readonly Color Bad        = Color.FromHex("#C46A5E");
-    private static readonly Color BadBg      = Color.FromHex("#382826");
-    private static readonly Color BtnNormal  = Color.FromHex("#34343A");
+    private const int CommentLimit = 120;
+    private static readonly Color Warning = Color.FromHex("#F19389");
 
     public event Action<string, string>? OnSubmit;
     public event Action? OnClaim;
@@ -37,529 +27,477 @@ public sealed partial class HireTerminalWindow : DefaultWindow
     public event Action<int>? OnApprove;
     public event Action<int>? OnReject;
 
-    private readonly PanelContainer _modeBanner = new();
-    private readonly Label _modeLabel = new();
+    private readonly RichTextLabel _holder = new() { HorizontalExpand = true };
+    private readonly Button _ejectButton = new() { Disabled = true, VerticalAlignment = VAlignment.Center };
+    private readonly TabContainer _pages = new() { TabsVisible = false, VerticalExpand = true };
+    private readonly Button _applicationTab = new();
+    private readonly Button _queueTab = new() { Visible = false };
 
-    private readonly Label _holderName = new();
-    private readonly Label _holderJob = new();
-    private readonly Label _holderNumber = new();
-    private readonly Label _holderExtra = new();
-    private readonly RichTextLabel _noPassportHint = new();
-    private readonly BoxContainer _holderInfo = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
-    private readonly Button _ejectButton = new();
-
-    private readonly BoxContainer _formBox = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, VerticalExpand = true, SeparationOverride = 6 };
-    private readonly BoxContainer _positionsBox = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 6 };
-    private readonly RichTextLabel _selectedLabel = new() { HorizontalExpand = true };
+    private readonly BoxContainer _positionsBox = Column(5);
+    private readonly TextureRect _keyIcon = Icon(64);
+    private readonly Label _positionTitle = new() { ClipText = true, StyleClasses = { StyleClass.LabelHeading } };
+    private readonly RichTextLabel _department = new();
+    private readonly BoxContainer _positionDetails = Column(10);
+    private readonly RichTextLabel _description = new();
+    private readonly Label _keyName = new() { ClipText = true, StyleClasses = { StyleClass.LabelKeyText } };
+    private readonly BoxContainer _formBox = Column(8);
+    private readonly RichTextLabel _modeLabel = new();
+    private readonly RichTextLabel _rejectedHint = new();
     private readonly LineEdit _comment = new();
-    private readonly Button _submitButton = new();
+    private readonly Label _counter = new() { StyleClasses = { StyleClass.LabelSubText } };
+    private readonly Button _submitButton = new() { Disabled = true, MinHeight = 36 };
+    private readonly BoxContainer _statusBox = Column(6);
+    private readonly Label _statusTitle = new() { ClipText = true, StyleClasses = { StyleClass.LabelKeyText } };
+    private readonly RichTextLabel _statusText = new();
+    private readonly Button _claimButton = new() { Visible = false, MinHeight = 36 };
+    private readonly RichTextLabel _queueTitle = new();
+    private readonly BoxContainer _queueList = Column(4);
+    private readonly BoxContainer _logList = Column(4);
 
-    private readonly BoxContainer _statusBox = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, VerticalExpand = true, SeparationOverride = 8 };
-    private readonly PanelContainer _statusPanel = new();
-    private readonly Label _statusTitle = new();
-    private readonly RichTextLabel _statusText = new() { HorizontalExpand = true };
-    private readonly Button _claimButton = new();
-
-    private readonly BoxContainer _queueBox = new() { Orientation = BoxContainer.LayoutOrientation.Vertical };
-    private readonly Label _queueTitle = new();
-    private readonly BoxContainer _queueList = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 4 };
-
-    private readonly BoxContainer _logList = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 4 };
-
-    private readonly Dictionary<string, Button> _positionButtons = new();
-    private readonly Dictionary<string, Color> _positionColors = new();
+    private readonly Dictionary<string, PositionButton> _positionButtons = new();
+    private List<(string Id, string Name, string Department, string Description)>? _positions;
+    private List<(int Id, string ApplicantName, string CurrentJob, string PositionName, string Department, string Comment, string Time)>? _queue;
+    private List<(string Time, string Name, string PositionName, string Department, string ApprovedBy)>? _log;
+    private bool _isReviewer;
     private string? _selectedId;
-    private string _positionsSig = string.Empty;
-    private string _queueSig = string.Empty;
-    private string _logSig = string.Empty;
-    private HireTerminalMode _mode;
+    private string? _passportNumber;
 
     public HireTerminalWindow()
     {
         IoCManager.InjectDependencies(this);
-
         Title = Loc.GetString("hire-terminal-title");
-        MinSize = new Vector2(940, 660);
+        MinSize = new Vector2(630, 410);
+        SetSize = new Vector2(740, 510);
 
-        var root = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8, Margin = new Thickness(4) };
-        Contents.AddChild(root);
-
-        root.AddChild(BuildLogColumn());
-        root.AddChild(BuildMainColumn());
-    }
-
-
-    private Control BuildLogColumn()
-    {
-        var panel = new PanelContainer
-        {
-            PanelOverride = Box(BgDark, Border, new Thickness(1)),
-            MinWidth = 250,
-            MaxWidth = 250,
-            VerticalExpand = true,
-        };
-
-        var col = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(8), SeparationOverride = 6 };
-        panel.AddChild(col);
-
-        col.AddChild(Text(Loc.GetString("hire-ui-log-title"), Accent, "LabelHeading"));
-        col.AddChild(Wrap(Loc.GetString("hire-ui-log-subtitle"), TextMuted));
-        col.AddChild(new PanelContainer { PanelOverride = Box(Border), MinHeight = 1 });
-
-        var scroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false };
-        scroll.AddChild(_logList);
-        col.AddChild(scroll);
-
-        return panel;
-    }
-
-    private Control BuildMainColumn()
-    {
-        var col = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true, SeparationOverride = 8 };
-
-        _modeBanner.AddChild(_modeLabel);
-        _modeLabel.Margin = new Thickness(10, 6);
-        col.AddChild(_modeBanner);
-
-        var holderPanel = new PanelContainer { PanelOverride = Box(BgPanel, Border, new Thickness(1)) };
-        var holderRow = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, Margin = new Thickness(10, 8), SeparationOverride = 10 };
-        holderPanel.AddChild(holderRow);
-
-        _holderName.FontColorOverride = TextMain;
-        _holderName.StyleClasses.Add("LabelHeading");
-        _holderJob.FontColorOverride = TextMuted;
-        _holderNumber.FontColorOverride = TextMuted;
-        _holderNumber.StyleClasses.Add("LabelSubText");
-        _holderExtra.FontColorOverride = Warn;
-
-        _holderInfo.AddChild(Text(Loc.GetString("hire-ui-holder-caption"), TextMuted, "LabelSubText"));
-        _holderInfo.AddChild(_holderName);
-        _holderInfo.AddChild(_holderJob);
-        _holderInfo.AddChild(_holderExtra);
-        _holderInfo.AddChild(_holderNumber);
-
-        SetRich(_noPassportHint, Loc.GetString("hire-ui-no-passport-hint"), TextMuted);
-        _noPassportHint.HorizontalExpand = true;
-        _noPassportHint.VerticalAlignment = Control.VAlignment.Center;
+        var root = Column(8);
+        root.Margin = new Thickness(10, 8, 10, 10);
+        ContentsContainer.AddChild(root);
 
         _ejectButton.Text = Loc.GetString("hire-ui-eject");
-        _ejectButton.MinWidth = 140;
-        _ejectButton.VerticalAlignment = Control.VAlignment.Center;
         _ejectButton.OnPressed += _ => OnEject?.Invoke();
+        var passport = Icon(32);
+        passport.Texture = _entMan.System<SpriteSystem>().GetPrototypeIcon(_prototypes.Index<EntityPrototype>("PassportBM")).Default;
+        root.AddChild(Card(new BoxContainer { SeparationOverride = 10, Children = { passport, _holder, _ejectButton } }));
 
-        holderRow.AddChild(_holderInfo);
-        holderRow.AddChild(_noPassportHint);
-        holderRow.AddChild(_ejectButton);
-        col.AddChild(holderPanel);
+        var tabs = new BoxContainer { SeparationOverride = 4 };
+        var group = new ButtonGroup(isNoneSetAllowed: false);
+        _applicationTab.Text = Loc.GetString("hire-ui-application-tab");
+        AddTab(_applicationTab, BuildApplication());
+        AddTab(_queueTab, ColumnWithList(_queueTitle, _queueList));
+        AddTab(new Button { Text = Loc.GetString("hire-ui-log-title") },
+            ColumnWithList(TextBlock(Loc.GetString("hire-ui-log-subtitle")), _logList));
+        root.AddChild(tabs);
+        root.AddChild(_pages);
 
-        _formBox.AddChild(Text(Loc.GetString("hire-ui-step-position"), Accent, "LabelHeading"));
-
-        var posScroll = new ScrollContainer { VerticalExpand = true, HScrollEnabled = false, MinHeight = 150 };
-        var posPanel = new PanelContainer { PanelOverride = Box(BgDark, Border, new Thickness(1)), VerticalExpand = true };
-        _positionsBox.Margin = new Thickness(8);
-        posScroll.AddChild(_positionsBox);
-        posPanel.AddChild(posScroll);
-        _formBox.AddChild(posPanel);
-
-        _formBox.AddChild(_selectedLabel);
-
-        _formBox.AddChild(Text(Loc.GetString("hire-ui-step-comment"), Accent, "LabelHeading"));
-        _comment.PlaceHolder = Loc.GetString("hire-ui-comment-placeholder");
-        _comment.HorizontalExpand = true;
-        _comment.IsValid = s => s.Length <= 120;
-        _formBox.AddChild(_comment);
-
-        _submitButton.MinHeight = 34;
-        _submitButton.HorizontalExpand = true;
-        _submitButton.OnPressed += _ =>
+        void AddTab(Button button, Control page)
         {
-            if (_selectedId != null)
-                OnSubmit?.Invoke(_selectedId, _comment.Text);
+            var index = _pages.ChildCount;
+            button.Group = group;
+            button.HorizontalExpand = true;
+            button.MinHeight = 32;
+            button.TextAlign = Label.AlignMode.Center;
+            button.OnPressed += _ => _pages.CurrentTab = index;
+            tabs.AddChild(button);
+            _pages.AddChild(page);
+        }
+
+        OnOpen += () =>
+        {
+            var available = UserInterfaceManager.WindowRoot.Size - new Vector2(24);
+            if (available.X <= 0 || available.Y <= 0)
+                return;
+            MinSize = Vector2.Min(MinSize, available);
+            SetSize = Vector2.Min(SetSize, available);
         };
-        _formBox.AddChild(_submitButton);
-        col.AddChild(_formBox);
-
-        _statusPanel.PanelOverride = Box(BgCard, Border, new Thickness(1));
-        var statusCol = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, Margin = new Thickness(12), SeparationOverride = 6 };
-        _statusPanel.AddChild(statusCol);
-        _statusTitle.StyleClasses.Add("LabelHeading");
-        statusCol.AddChild(_statusTitle);
-        statusCol.AddChild(_statusText);
-
-        _claimButton.Text = Loc.GetString("hire-ui-claim");
-        _claimButton.MinHeight = 38;
-        _claimButton.StyleBoxOverride = Box(GoodBg, Good, new Thickness(1), 8, 4);
-        _claimButton.Label.FontColorOverride = Color.White;
-        _claimButton.OnPressed += _ => OnClaim?.Invoke();
-        statusCol.AddChild(_claimButton);
-
-        _statusBox.AddChild(_statusPanel);
-        col.AddChild(_statusBox);
-
-        _queueTitle.StyleClasses.Add("LabelHeading");
-        _queueTitle.FontColorOverride = Warn;
-        _queueBox.AddChild(_queueTitle);
-
-        var queueScroll = new ScrollContainer { MinHeight = 130, MaxHeight = 130, HScrollEnabled = false };
-        var queuePanel = new PanelContainer { PanelOverride = Box(BgDark, Border, new Thickness(1)) };
-        _queueList.Margin = new Thickness(6);
-        queueScroll.AddChild(_queueList);
-        queuePanel.AddChild(queueScroll);
-        _queueBox.AddChild(queuePanel);
-        col.AddChild(_queueBox);
-
-        return col;
     }
 
+    private Control BuildApplication()
+    {
+        var selector = Scroll(_positionsBox);
+        selector.MinWidth = 236;
+        var header = Column(3);
+        header.AddChild(_positionTitle);
+        header.AddChild(_department);
+
+        var details = Column(10);
+        details.Margin = new Thickness(12, 10);
+        _keyIcon.Name = "HireKeyPreview";
+        details.AddChild(WithIcon(_keyIcon, header));
+        details.AddChild(new Separator { StyleClasses = { StyleClass.LowDivider } });
+        _positionDetails.AddChild(_description);
+        _positionDetails.AddChild(_keyName);
+        _positionDetails.AddChild(new Separator { StyleClasses = { StyleClass.LowDivider } });
+        details.AddChild(_positionDetails);
+
+        _formBox.Visible = false;
+        _formBox.AddChild(_rejectedHint);
+        _formBox.AddChild(_modeLabel);
+        var commentLabel = new Label
+        {
+            Text = Loc.GetString("hire-ui-step-comment"),
+            StyleClasses = { StyleClass.LabelWeak },
+            HorizontalExpand = true,
+            ClipText = true,
+        };
+        _formBox.AddChild(new BoxContainer { SeparationOverride = 6, Children = { commentLabel, _counter } });
+        _comment.PlaceHolder = Loc.GetString("hire-ui-comment-placeholder");
+        _comment.IsValid = text => text.Length <= CommentLimit;
+        _comment.OnTextChanged += _ => UpdateCounter();
+        UpdateCounter();
+        _formBox.AddChild(_comment);
+        details.AddChild(_formBox);
+
+        _statusBox.AddChild(_statusTitle);
+        _statusBox.AddChild(_statusText);
+        details.AddChild(_statusBox);
+
+        _submitButton.TextAlign = Label.AlignMode.Center;
+        _submitButton.OnPressed += _ =>
+        {
+            if (_selectedId != null && !_submitButton.Disabled)
+                OnSubmit?.Invoke(_selectedId, _comment.Text);
+        };
+        _claimButton.TextAlign = Label.AlignMode.Center;
+        _claimButton.Text = Loc.GetString("hire-ui-claim");
+        _claimButton.OnPressed += _ => OnClaim?.Invoke();
+
+        var side = Column(8);
+        side.HorizontalExpand = true;
+        side.AddChild(Scroll(details));
+        side.AddChild(_submitButton);
+        side.AddChild(_claimButton);
+        return new BoxContainer { SeparationOverride = 10, Children = { selector, side } };
+    }
+
+    private void UpdateCounter() => _counter.Text = $"{_comment.Text.Length}/{CommentLimit}";
 
     public void UpdateState(HireTerminalBoundUserInterfaceState state)
     {
-        _mode = state.Mode;
+        var hasPassport = state.Status != HirePassportStatus.NoPassport;
+        var canApply = state.Status is HirePassportStatus.CanApply or HirePassportStatus.Rejected;
+        var self = state.Mode == HireTerminalMode.SelfService;
 
-        UpdateBanner(state);
-        UpdateHolder(state);
-        RebuildPositionsIfChanged(state);
-        UpdateActionArea(state);
+        if (_passportNumber != state.PassportNumber || _formBox.Visible != canApply)
+        {
+            _passportNumber = state.PassportNumber;
+            _selectedId = null;
+            _comment.SetText(string.Empty, invokeEvent: true);
+        }
+
+        _ejectButton.Disabled = !hasPassport;
+        if (hasPassport)
+        {
+            var passport = Loc.GetString("hire-ui-holder-number", ("number", state.PassportNumber));
+            var job = Loc.GetString("hire-ui-holder-job", ("job", state.HolderJob));
+            if (!string.IsNullOrWhiteSpace(state.AdditionalJob))
+                job += " · " + Loc.GetString("hire-ui-holder-extra", ("job", state.AdditionalJob));
+            _holder.SetMessage($"{state.HolderName} · {passport}\n{job}");
+        }
+        else
+            _holder.SetMessage(Loc.GetString("hire-ui-no-passport-hint"));
+
+        _modeLabel.SetMessage(Loc.GetString(self ? "hire-ui-mode-self" : "hire-ui-mode-review"));
+        _formBox.Visible = canApply;
+        _statusBox.Visible = !canApply;
+        _submitButton.Visible = canApply;
+        _submitButton.Text = Loc.GetString(self ? "hire-ui-submit-self" : "hire-ui-submit-review");
+        _claimButton.Visible = state.Status == HirePassportStatus.ReadyToClaim;
+        _rejectedHint.Visible = state.Status == HirePassportStatus.Rejected;
+        if (_rejectedHint.Visible)
+            _rejectedHint.SetMessage(Loc.GetString("hire-ui-rejected-hint",
+                ("position", state.ApplicationPosition), ("note", state.StatusNote)), Warning);
+
+        switch (state.Status)
+        {
+            case HirePassportStatus.NoPassport:
+                SetStatus("hire-ui-status-none-title", Loc.GetString("hire-ui-status-none-text"));
+                break;
+            case HirePassportStatus.Invalid:
+                SetStatus("hire-ui-status-invalid-title", state.StatusNote, Warning);
+                break;
+            case HirePassportStatus.Pending:
+                SetStatus("hire-ui-status-pending-title", Loc.GetString("hire-ui-status-pending-text",
+                    ("position", state.ApplicationPosition)));
+                break;
+            case HirePassportStatus.ReadyToClaim:
+                SetStatus("hire-ui-status-approved-title", Loc.GetString("hire-ui-status-approved-text",
+                    ("position", state.ApplicationPosition), ("note", state.StatusNote)));
+                break;
+            case HirePassportStatus.AlreadyHas:
+                SetStatus("hire-ui-status-has-title", Loc.GetString("hire-ui-status-has-text",
+                    ("job", state.AdditionalJob)));
+                break;
+        }
+
+        UpdatePositions(state, canApply);
         UpdateQueue(state);
         UpdateLog(state);
     }
 
-    private void UpdateBanner(HireTerminalBoundUserInterfaceState state)
+    private void SetStatus(string titleKey, string text, Color? color = null)
     {
-        if (state.Mode == HireTerminalMode.SelfService)
-        {
-            _modeBanner.PanelOverride = Box(GoodBg, Good, new Thickness(1));
-            _modeLabel.FontColorOverride = Color.White;
-            _modeLabel.Text = Loc.GetString("hire-ui-mode-self");
-        }
-        else
-        {
-            _modeBanner.PanelOverride = Box(WarnBg, Warn, new Thickness(1));
-            _modeLabel.FontColorOverride = Color.White;
-            _modeLabel.Text = Loc.GetString("hire-ui-mode-review");
-        }
+        _statusTitle.Text = _statusTitle.ToolTip = Loc.GetString(titleKey);
+        _statusTitle.FontColorOverride = color;
+        _statusText.SetMessage(text);
     }
 
-    private void UpdateHolder(HireTerminalBoundUserInterfaceState state)
+    private void UpdatePositions(HireTerminalBoundUserInterfaceState state, bool canApply)
     {
-        var has = state.Status != HirePassportStatus.NoPassport;
-
-        _holderInfo.Visible = has;
-        _noPassportHint.Visible = !has;
-        _ejectButton.Disabled = !has;
-
-        _holderName.Text = state.HolderName;
-        _holderJob.Text = Loc.GetString("hire-ui-holder-job", ("job", state.HolderJob));
-        _holderNumber.Text = Loc.GetString("hire-ui-holder-number", ("number", state.PassportNumber));
-
-        var hasExtra = !string.IsNullOrWhiteSpace(state.AdditionalJob);
-        _holderExtra.Visible = hasExtra;
-        _holderExtra.Text = hasExtra ? Loc.GetString("hire-ui-holder-extra", ("job", state.AdditionalJob)) : string.Empty;
-    }
-
-    private void UpdateActionArea(HireTerminalBoundUserInterfaceState state)
-    {
-        var status = state.Status;
-        var showForm = status is HirePassportStatus.CanApply or HirePassportStatus.Rejected;
-
-        _formBox.Visible = showForm;
-        _statusBox.Visible = !showForm;
-
-        RefreshSelectedLabel();
-
-        var self = state.Mode == HireTerminalMode.SelfService;
-        _submitButton.Text = Loc.GetString(self ? "hire-ui-submit-self" : "hire-ui-submit-review");
-        _submitButton.Disabled = _selectedId == null || !showForm;
-        _submitButton.StyleBoxOverride = _submitButton.Disabled
-            ? null
-            : Box(self ? GoodBg : WarnBg, self ? Good : Warn, new Thickness(1), 8, 4);
-        _submitButton.Label.FontColorOverride = Color.White;
-
-        if (status == HirePassportStatus.Rejected)
+        var positions = state.Positions.Select(p => (p.Id, p.Name, p.Department, p.Description)).ToList();
+        if (_positions == null || !_positions.SequenceEqual(positions))
         {
-            SetRich(_selectedLabel, Loc.GetString("hire-ui-rejected-hint",
-                ("position", state.ApplicationPosition), ("note", state.StatusNote)), Bad);
+            _positions = positions;
+            _positionsBox.RemoveAllChildren();
+            _positionButtons.Clear();
+            if (positions.Count == 0)
+                _positionsBox.AddChild(TextBlock(Loc.GetString("hire-ui-positions-empty")));
+
+            var group = new ButtonGroup(isNoneSetAllowed: true);
+            foreach (var pos in positions)
+            {
+                var button = new PositionButton
+                {
+                    Group = group,
+                    MinHeight = 56,
+                    ToolTip = $"{pos.Name}\n{pos.Department}\n{pos.Description}",
+                };
+                if (_prototypes.TryIndex<AdditionalPositionPrototype>(pos.Id, out var job) &&
+                    _prototypes.TryIndex(job.Badge, out var key))
+                {
+                    button.KeyTexture = _entMan.System<SpriteSystem>().GetPrototypeIcon(key).Default;
+                    button.KeyName = key.Name;
+                }
+
+                var icon = Icon(32);
+                icon.Name = $"HireKey_{pos.Id}";
+                icon.Texture = button.KeyTexture;
+                icon.Modulate = KeyTint(pos.Id);
+                var labels = Column(2);
+                labels.AddChild(new Label { Text = pos.Name, ClipText = true, StyleClasses = { StyleClass.LabelKeyText } });
+                labels.AddChild(new Label { Text = pos.Department, ClipText = true, StyleClasses = { StyleClass.LabelSubText } });
+                var row = WithIcon(icon, labels);
+                row.Margin = new Thickness(9, 4);
+                button.AddChild(row);
+                button.OnPressed += _ => SelectPosition(pos.Id);
+                _positionButtons[pos.Id] = button;
+                _positionsBox.AddChild(button);
+            }
         }
 
-        _claimButton.Visible = false;
-        switch (status)
+        var locked = state.Status is HirePassportStatus.Pending or HirePassportStatus.ReadyToClaim or HirePassportStatus.AlreadyHas;
+        foreach (var button in _positionButtons.Values)
+            button.Disabled = locked;
+
+        var selection = _selectedId;
+        if (locked)
         {
-            case HirePassportStatus.NoPassport:
-                SetStatus(BgCard, TextMuted, Loc.GetString("hire-ui-status-none-title"),
-                    Loc.GetString("hire-ui-status-none-text"));
-                break;
-
-            case HirePassportStatus.Invalid:
-                SetStatus(BadBg, Bad, Loc.GetString("hire-ui-status-invalid-title"), state.StatusNote);
-                break;
-
-            case HirePassportStatus.Pending:
-                SetStatus(WarnBg, Warn, Loc.GetString("hire-ui-status-pending-title"),
-                    Loc.GetString("hire-ui-status-pending-text", ("position", state.ApplicationPosition)));
-                break;
-
-            case HirePassportStatus.ReadyToClaim:
-                SetStatus(GoodBg, Good, Loc.GetString("hire-ui-status-approved-title"),
-                    Loc.GetString("hire-ui-status-approved-text",
-                        ("position", state.ApplicationPosition), ("note", state.StatusNote)));
-                _claimButton.Visible = true;
-                break;
-
-            case HirePassportStatus.AlreadyHas:
-                SetStatus(BgCard, Warn, Loc.GetString("hire-ui-status-has-title"),
-                    Loc.GetString("hire-ui-status-has-text", ("job", state.AdditionalJob)));
-                break;
+            var name = state.Status == HirePassportStatus.AlreadyHas ? state.AdditionalJob : state.ApplicationPosition;
+            selection = positions.FirstOrDefault(p => p.Name == name).Id;
         }
+        else if (!canApply && selection == null && positions.Count > 0)
+            selection = positions[0].Id;
+
+        SelectPosition(selection);
     }
 
-    private void RefreshSelectedLabel()
+    private static Color KeyTint(string positionId) => positionId switch
     {
-        if (_selectedId == null || !_positionButtons.TryGetValue(_selectedId, out var btn))
-            SetRich(_selectedLabel, Loc.GetString("hire-ui-selected-none"), TextMuted);
-        else
-            SetRich(_selectedLabel, Loc.GetString("hire-ui-selected", ("position", btn.Text ?? string.Empty)), Accent);
-    }
+        "ExtraStationengineer" => Color.FromHex("#FFD994"),
+        "ExtraRoboticist" => Color.FromHex("#FF9DB9"),
+        "ExtraResearchassistant" => Color.FromHex("#ACFFC9"),
+        "ExtraSurgeon" => Color.FromHex("#D9ABFF"),
+        _ => Color.White,
+    };
 
-    private void SetStatus(Color bg, Color titleColor, string title, string text)
+    private void SelectPosition(string? id)
     {
-        _statusPanel.PanelOverride = Box(bg, titleColor, new Thickness(1));
-        _statusTitle.Text = title;
-        _statusTitle.FontColorOverride = titleColor;
-        SetRich(_statusText, text, TextMain);
-    }
+        _selectedId = id != null && _positionButtons.ContainsKey(id) ? id : null;
+        foreach (var (key, button) in _positionButtons)
+            button.Pressed = key == _selectedId;
 
-
-    private void RebuildPositionsIfChanged(HireTerminalBoundUserInterfaceState state)
-    {
-        var sig = string.Join("|", state.Positions.ConvertAll(p => p.Id));
-        if (sig == _positionsSig)
+        _submitButton.Disabled = !_formBox.Visible || _selectedId == null;
+        if (_selectedId == null)
         {
-            RefreshPositionStyles();
+            _positionTitle.Text = _positionTitle.ToolTip = Loc.GetString("hire-ui-step-position");
+            _department.SetMessage(Loc.GetString(_positionButtons.Count == 0 ? "hire-ui-positions-empty" : "hire-ui-selected-none"));
+            _keyIcon.Visible = _positionDetails.Visible = false;
             return;
         }
 
-        _positionsSig = sig;
-        _positionsBox.RemoveAllChildren();
-        _positionButtons.Clear();
-        _positionColors.Clear();
-
-        if (_selectedId != null && !state.Positions.Exists(p => p.Id == _selectedId))
-            _selectedId = null;
-
-        string? lastDept = null;
-        GridContainer? grid = null;
-
-        foreach (var pos in state.Positions)
-        {
-            if (pos.Department != lastDept)
-            {
-                lastDept = pos.Department;
-
-                var header = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 6 };
-                header.AddChild(new PanelContainer { PanelOverride = Box(pos.Color), MinSize = new Vector2(4, 14), VerticalAlignment = Control.VAlignment.Center });
-                header.AddChild(Text(pos.Department, pos.Color));
-                _positionsBox.AddChild(header);
-
-                grid = new GridContainer { Columns = 3, HorizontalExpand = true, HSeparationOverride = 6, VSeparationOverride = 6 };
-                _positionsBox.AddChild(grid);
-            }
-
-            var btn = new Button
-            {
-                Text = pos.Name,
-                HorizontalExpand = true,
-                ClipText = true,
-                ToolTip = pos.Description,
-            };
-
-            var id = pos.Id;
-            btn.OnPressed += _ =>
-            {
-                _selectedId = id;
-                RefreshPositionStyles();
-                RefreshSubmitState();
-            };
-
-            _positionButtons[pos.Id] = btn;
-            _positionColors[pos.Id] = pos.Color;
-            grid!.AddChild(btn);
-        }
-
-        RefreshPositionStyles();
+        var position = _positions!.First(p => p.Id == _selectedId);
+        var selected = _positionButtons[_selectedId];
+        _positionTitle.Text = _positionTitle.ToolTip = position.Name;
+        _department.SetMessage(position.Department);
+        _positionDetails.Visible = true;
+        _keyIcon.Texture = selected.KeyTexture;
+        _keyIcon.Modulate = KeyTint(position.Id);
+        _keyIcon.Visible = selected.KeyTexture != null;
+        _description.Visible = !string.IsNullOrWhiteSpace(position.Description);
+        _description.SetMessage(position.Description);
+        _keyName.Visible = selected.KeyName != null;
+        _keyName.Text = _keyName.ToolTip = Loc.GetString("hire-ui-issued-key", ("key", selected.KeyName ?? string.Empty));
     }
-
-    private void RefreshPositionStyles()
-    {
-        foreach (var (id, btn) in _positionButtons)
-        {
-            var color = _positionColors[id];
-            if (id == _selectedId)
-            {
-                btn.StyleBoxOverride = Box(color.WithAlpha(0.35f), color, new Thickness(2), 6, 3);
-                btn.Label.FontColorOverride = Color.White;
-            }
-            else
-            {
-                btn.StyleBoxOverride = Box(BtnNormal, Border, new Thickness(1), 6, 3);
-                btn.Label.FontColorOverride = TextMain;
-            }
-        }
-    }
-
-    private void RefreshSubmitState()
-    {
-        var self = _mode == HireTerminalMode.SelfService;
-        _submitButton.Disabled = _selectedId == null;
-        RefreshSelectedLabel();
-        _submitButton.StyleBoxOverride = _submitButton.Disabled
-            ? null
-            : Box(self ? GoodBg : WarnBg, self ? Good : Warn, new Thickness(1), 8, 4);
-    }
-
 
     private void UpdateQueue(HireTerminalBoundUserInterfaceState state)
     {
-        var show = state.Mode == HireTerminalMode.NeedsReview;
-        _queueBox.Visible = show;
-        if (!show)
-            return;
-
-        var isReviewer = false;
-        if (_player.LocalEntity is { } local)
-            isReviewer = state.Reviewers.Contains(_entMan.GetNetEntity(local));
-
-        _queueTitle.Text = Loc.GetString(
-            isReviewer ? "hire-ui-queue-title-reviewer" : "hire-ui-queue-title",
-            ("count", state.Pending.Count));
-
-        var sig = isReviewer + ":" + string.Join("|", state.Pending.ConvertAll(p => p.Id));
-        if (sig == _queueSig)
-            return;
-
-        _queueSig = sig;
-        _queueList.RemoveAllChildren();
-
-        if (state.Pending.Count == 0)
+        _queueTab.Visible = state.Mode == HireTerminalMode.NeedsReview;
+        if (!_queueTab.Visible)
         {
-            _queueList.AddChild(Text(Loc.GetString("hire-ui-queue-empty"), TextMuted));
+            if (_queueTab.Pressed)
+            {
+                _applicationTab.Pressed = true;
+                _pages.CurrentTab = 0;
+            }
             return;
         }
 
-        foreach (var app in state.Pending)
+        var reviewer = _player.LocalEntity is { } local && state.Reviewers.Contains(_entMan.GetNetEntity(local));
+        _queueTab.Text = Loc.GetString("hire-ui-queue-tab", ("count", state.Pending.Count));
+        _queueTitle.SetMessage(Loc.GetString(reviewer ? "hire-ui-queue-title-reviewer" : "hire-ui-queue-title",
+            ("count", state.Pending.Count)));
+
+        var queue = state.Pending.Select(p =>
+            (p.Id, p.ApplicantName, p.CurrentJob, p.PositionName, p.Department, p.Comment, p.Time)).ToList();
+        if (_isReviewer == reviewer && _queue != null && _queue.SequenceEqual(queue))
+            return;
+
+        _queue = queue;
+        _isReviewer = reviewer;
+        _queueList.RemoveAllChildren();
+        if (queue.Count == 0)
+            _queueList.AddChild(TextBlock(Loc.GetString("hire-ui-queue-empty")));
+
+        foreach (var app in queue)
         {
-            var card = new PanelContainer { PanelOverride = Box(BgCard, Border, new Thickness(3, 0, 0, 0), 8, 5) };
-            var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal, SeparationOverride = 8 };
-            card.AddChild(row);
-
-            var info = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical, HorizontalExpand = true };
-            info.AddChild(Text(Loc.GetString("hire-ui-queue-applicant", ("name", app.ApplicantName), ("time", app.Time)), TextMain));
-            info.AddChild(Wrap(Loc.GetString("hire-ui-queue-line", ("job", app.CurrentJob), ("position", app.PositionName)), Accent));
+            var body = Column(4);
+            var name = TextBlock(Loc.GetString("hire-ui-queue-applicant",
+                ("name", app.ApplicantName), ("time", app.Time)));
+            name.StyleClasses.Add(StyleClass.LabelKeyText);
+            body.AddChild(name);
+            body.AddChild(TextBlock(Loc.GetString("hire-ui-queue-line", ("job", app.CurrentJob),
+                ("position", app.PositionName), ("department", app.Department))));
             if (!string.IsNullOrWhiteSpace(app.Comment))
-                info.AddChild(Wrap($"«{app.Comment}»", TextMuted));
-            row.AddChild(info);
+                body.AddChild(TextBlock(app.Comment));
 
-            if (isReviewer)
+            if (reviewer)
             {
-                var id = app.Id;
-
-                var approve = new Button { Text = Loc.GetString("hire-ui-approve"), MinWidth = 96, VerticalAlignment = Control.VAlignment.Center };
-                approve.StyleBoxOverride = Box(GoodBg, Good, new Thickness(1), 8, 4);
-                approve.Label.FontColorOverride = Color.White;
-                approve.OnPressed += _ => OnApprove?.Invoke(id);
-
-                var reject = new Button { Text = Loc.GetString("hire-ui-reject"), MinWidth = 96, VerticalAlignment = Control.VAlignment.Center };
-                reject.StyleBoxOverride = Box(BadBg, Bad, new Thickness(1), 8, 4);
-                reject.Label.FontColorOverride = Color.White;
-                reject.OnPressed += _ => OnReject?.Invoke(id);
-
-                row.AddChild(approve);
-                row.AddChild(reject);
+                var approve = ReviewButton("hire-ui-approve");
+                approve.OnPressed += _ => OnApprove?.Invoke(app.Id);
+                var reject = ReviewButton("hire-ui-reject");
+                reject.Label.FontColorOverride = Warning;
+                reject.OnPressed += _ => OnReject?.Invoke(app.Id);
+                body.AddChild(new BoxContainer { SeparationOverride = 8, Children = { approve, reject } });
             }
             else
-            {
-                var wait = Text(Loc.GetString("hire-ui-queue-waiting"), Warn, "LabelSubText");
-                wait.VerticalAlignment = Control.VAlignment.Center;
-                row.AddChild(wait);
-            }
+                body.AddChild(TextBlock(Loc.GetString("hire-ui-queue-waiting")));
 
-            _queueList.AddChild(card);
+            _queueList.AddChild(Card(body));
         }
     }
 
+    private static Button ReviewButton(string key) => new()
+    {
+        Text = Loc.GetString(key),
+        MinWidth = 110,
+        TextAlign = Label.AlignMode.Center,
+    };
 
     private void UpdateLog(HireTerminalBoundUserInterfaceState state)
     {
-        var sig = string.Join("|", state.Log.ConvertAll(l => l.Time + l.Name + l.PositionName));
-        if (sig == _logSig)
+        var log = state.Log.Select(e => (e.Time, e.Name, e.PositionName, e.Department, e.ApprovedBy)).ToList();
+        if (_log != null && _log.SequenceEqual(log))
             return;
 
-        _logSig = sig;
+        _log = log;
         _logList.RemoveAllChildren();
+        if (log.Count == 0)
+            _logList.AddChild(TextBlock(Loc.GetString("hire-ui-log-empty")));
 
-        if (state.Log.Count == 0)
+        foreach (var entry in log)
         {
-            _logList.AddChild(Wrap(Loc.GetString("hire-ui-log-empty"), TextMuted));
-            return;
-        }
-
-        foreach (var entry in state.Log)
-        {
-            var card = new PanelContainer { PanelOverride = Box(BgPanel, entry.Color, new Thickness(3, 0, 0, 0), 8, 5) };
-            var col = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Vertical };
-            card.AddChild(col);
-
-            col.AddChild(Text(entry.Name, TextMain));
-            col.AddChild(Wrap(Loc.GetString("hire-ui-log-position", ("position", entry.PositionName), ("department", entry.Department)), entry.Color));
-            col.AddChild(Wrap(Loc.GetString("hire-ui-log-meta", ("time", entry.Time), ("by", entry.ApprovedBy)), TextMuted));
-
-            _logList.AddChild(card);
+            var body = Column(3);
+            var name = TextBlock(entry.Name);
+            name.StyleClasses.Add(StyleClass.LabelKeyText);
+            body.AddChild(name);
+            body.AddChild(TextBlock(Loc.GetString("hire-ui-log-position", ("position", entry.PositionName),
+                ("department", entry.Department))));
+            body.AddChild(TextBlock(Loc.GetString("hire-ui-log-meta", ("time", entry.Time), ("by", entry.ApprovedBy))));
+            _logList.AddChild(Card(body));
         }
     }
 
-
-    private static RichTextLabel Wrap(string text, Color color)
+    private static BoxContainer Column(int gap) => new()
     {
-        var label = new RichTextLabel { HorizontalExpand = true };
-        SetRich(label, text, color);
+        Orientation = BoxContainer.LayoutOrientation.Vertical,
+        SeparationOverride = gap,
+    };
+
+    private static BoxContainer ColumnWithList(Control heading, Control list)
+    {
+        var column = Column(6);
+        column.AddChild(heading);
+        column.AddChild(Scroll(list));
+        return column;
+    }
+
+    private static ScrollContainer Scroll(Control child) => new()
+    {
+        VerticalExpand = true,
+        HScrollEnabled = false,
+        Children = { child },
+    };
+
+    private static PanelContainer Card(Control child)
+    {
+        child.Margin = new Thickness(8, 3);
+        return new PanelContainer { StyleClasses = { StyleClass.PanelDark }, Children = { child } };
+    }
+
+    private static RichTextLabel TextBlock(string text)
+    {
+        var label = new RichTextLabel { VerticalAlignment = VAlignment.Center };
+        label.SetMessage(text);
         return label;
     }
 
-    private static void SetRich(RichTextLabel label, string text, Color color)
+    private static TextureRect Icon(int size) => new()
     {
-        var msg = new FormattedMessage();
-        msg.PushColor(color);
-        msg.AddText(text);
-        msg.Pop();
-        label.SetMessage(msg);
+        SetSize = new Vector2(size),
+        Stretch = TextureRect.StretchMode.KeepAspectCentered,
+        VerticalAlignment = VAlignment.Center,
+    };
+
+    private static BoxContainer WithIcon(TextureRect icon, Control text)
+    {
+        text.VerticalAlignment = VAlignment.Center;
+        text.HorizontalExpand = true;
+        return new BoxContainer { SeparationOverride = 10, Children = { icon, text } };
     }
 
-    private static Label Text(string text, Color color, string? styleClass = null)
+    private sealed class PositionButton : ContainerButton
     {
-        var label = new Label { Text = text, FontColorOverride = color };
-        if (styleClass != null)
-            label.StyleClasses.Add(styleClass);
-        return label;
-    }
+        public Texture? KeyTexture;
+        public string? KeyName;
 
-    private static StyleBoxFlat Box(Color bg, Color? border = null, Thickness? borderThickness = null,
-        float marginH = 0, float marginV = 0)
-    {
-        var box = new StyleBoxFlat { BackgroundColor = bg };
-
-        if (border != null)
+        private static readonly StyleBoxFlat Normal = new(Color.FromHex("#232328"));
+        private static readonly StyleBoxFlat Hover = new(Color.FromHex("#303036"));
+        private static readonly StyleBoxFlat Selected = new(Color.FromHex("#3A3A42"))
         {
-            box.BorderColor = border.Value;
-            box.BorderThickness = borderThickness ?? new Thickness(1);
-        }
+            BorderColor = Color.FromHex("#CACAD0"),
+            BorderThickness = new Thickness(3, 0, 0, 0),
+            ContentMarginLeftOverride = 0,
+        };
 
-        if (marginH > 0 || marginV > 0)
+        protected override void DrawModeChanged()
         {
-            box.ContentMarginLeftOverride = marginH;
-            box.ContentMarginRightOverride = marginH;
-            box.ContentMarginTopOverride = marginV;
-            box.ContentMarginBottomOverride = marginV;
+            base.DrawModeChanged();
+            StyleBoxOverride = DrawMode switch
+            {
+                DrawModeEnum.Pressed => Selected,
+                DrawModeEnum.Disabled when Pressed => Selected,
+                DrawModeEnum.Hover => Hover,
+                _ => Normal,
+            };
         }
-
-        return box;
     }
 }
