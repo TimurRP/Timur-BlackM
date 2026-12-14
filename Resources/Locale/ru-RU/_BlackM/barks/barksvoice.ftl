@@ -12,7 +12,7 @@ blackm-bark-mode-letters = По буквам
 blackm-bark-mode-syllables = По слогам
 blackm-bark-mode-words = По словам
 blackm-bark-preview-placeholder = Своя фраза для прослушивания (Enter — проиграть)
-blackm-bark-preview-default = Привет! Как дела на станции? Всё спокойно... пока что.
+blackm-bark-preview-default = Привет! Как дела в комплексе? Всё спокойно... пока что.
 
 bark-variant-defaultbark = Обычный [Default]
 undertale-bark-sans = Санс [Undertale]

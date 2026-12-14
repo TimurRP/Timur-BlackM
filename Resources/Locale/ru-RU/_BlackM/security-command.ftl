@@ -1,5 +1,5 @@
-security-command-window-title = Тактическое командование СБ
-security-command-viewer-title = Карта задач СБ
+security-command-window-title = Тактическое командование Ковак
+security-command-viewer-title = Карта задач Ковак
 security-command-new-order = Новый приказ
 security-command-target = Кому
 security-command-text = Текст:
@@ -67,7 +67,7 @@ security-command-cursor-route = Точка {$count}/{$max} · ПКМ: завер
 security-command-cursor-zone-first = ЛКМ: первый угол зоны
 security-command-cursor-zone-second = ЛКМ: второй угол зоны
 
-security-command-officers-empty = Нет сотрудников СБ на смене.
+security-command-officers-empty = Нет сотрудников Ковак на смене.
 security-command-officer-commander = [КОМ] {$name}
 security-command-officer-order = Приказ
 security-command-officer-order-desc = Выбрать этого сотрудника целью следующего приказа.
@@ -91,7 +91,7 @@ security-command-order-age = {$minutes} мин назад
 security-command-order-issuer = Отдал: {$name}
 security-command-order-remove = Отменить
 
-security-command-hud-title = ПРИКАЗЫ СБ
+security-command-hud-title = ПРИКАЗЫ Ковак
 security-command-hud-squad = Отряд: {$name}
 security-command-hud-more = ...и ещё {$count}
 security-command-dist = {$meters} м

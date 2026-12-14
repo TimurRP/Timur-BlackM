@@ -1,5 +1,5 @@
-ent-BaseHandheldStationMap = карта станции
-    .desc = Отображает схему текущей станции.
+ent-BaseHandheldStationMap = карта комплекса
+    .desc = Отображает схему текущей комплекса.
 ent-HandheldStationMap = { ent-BaseHandheldStationMap }
     .desc = { ent-BaseHandheldStationMap.desc }
     .suffix = Ручной
@@ -12,6 +12,6 @@ ent-HandheldStationMapUnpowered = { ent-BaseHandheldStationMap }
 ent-HandheldStationMapStatic = { ent-HandheldStationMap }
     .desc = { ent-HandheldStationMap.desc }
     .suffix = Handheld, Works Off-Station
-ent-HandheldStationMapNukeops = карта целевой станции
-    .desc = Отображает показания целевой станции.
+ent-HandheldStationMapNukeops = карта целевой комплекса
+    .desc = Отображает показания целевой комплекса.
     .suffix = Ручной, Ядерный оперативник

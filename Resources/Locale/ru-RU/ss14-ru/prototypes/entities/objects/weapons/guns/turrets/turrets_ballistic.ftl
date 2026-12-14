@@ -1,12 +1,12 @@
 ent-WeaponTurretSyndicate = { ent-BaseWeaponBallisticTurret }
     .desc = { ent-BaseWeaponBallisticTurret.desc }
-    .suffix = Синдикат
+    .suffix = Вектрон
 ent-WeaponTurretSyndicateDisposable = баллистическая турель
     .desc = { ent-BaseWeaponBallisticTurretIndestructible.desc }
-    .suffix = Синдикат, Тулбокс, Ящик
+    .suffix = Вектрон, Тулбокс, Ящик
 ent-WeaponTurretNanoTrasen = { ent-BaseWeaponBallisticTurret }
     .desc = { ent-BaseWeaponBallisticTurret.desc }
-    .suffix = Nanotrasen
+    .suffix = «Чёрная Меза»
 ent-WeaponTurretHostile = { ent-BaseWeaponBallisticTurret }
     .desc = { ent-BaseWeaponBallisticTurret.desc }
     .suffix = Враждебная

@@ -12,7 +12,7 @@ blockgame-menu-gameover-info = Глобальный счёт: { $global }
     Локальный счёт: { $local }
     Очки: { $points }
 
-blockgame-menu-title = Блоки Nanotrasen
+blockgame-menu-title = Блоки «Чёрной Мезы»
 blockgame-menu-button-new-game = Новая игра
 blockgame-menu-button-scoreboard = Таблица лидеров
 blockgame-menu-button-pause = Пауза
@@ -22,5 +22,5 @@ blockgame-menu-label-highscores = Рекорды
 blockgame-menu-button-back = Назад
 blockgame-menu-label-next = Следующее
 blockgame-menu-label-hold = Удерживать
-blockgame-menu-text-station = Станция
-blockgame-menu-text-nanotrasen = Nanotrasen
+blockgame-menu-text-station = Комплекс
+blockgame-menu-text-nanotrasen = «Чёрная Меза»

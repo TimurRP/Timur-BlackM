@@ -3,7 +3,7 @@ device-pda-slot-component-slot-name-cartridge = Картридж
 default-program-name = Программа
 notekeeper-program-name = Заметки
 nano-task-program-name = НаноДела
-news-read-program-name = Новости станции
+news-read-program-name = Новости комплекса
 
 crew-manifest-program-name = Манифест персонала
 crew-manifest-cartridge-loading = Загрузка...
@@ -66,7 +66,7 @@ nano-task-ui-new-task = Новая задача
 nano-task-ui-description-label = Описание:
 nano-task-ui-description-placeholder = Взять что-то важное
 nano-task-ui-requester-label = Заявитель:
-nano-task-ui-requester-placeholder = Джон Нанотрейзен
+nano-task-ui-requester-placeholder = Джон Мейсон
 nano-task-ui-item-title = Редактировать задачу
 nano-task-printed-description = [bold]Описание:[/bold] { $description }
 nano-task-printed-requester = [bold]Заявитель:[/bold] { $requester }

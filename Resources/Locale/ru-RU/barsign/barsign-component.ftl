@@ -21,8 +21,8 @@ barsign-prototype-name-officer-beersky = Офицер Пивски
 barsign-prototype-description-officer-beersky = Мужик, эти напитки великолепны.
 
 ## The Outer Spess
-barsign-prototype-name-outer-spess = Открытый космос
-barsign-prototype-description-outer-spess = На самом деле этот бар расположен не в открытом космосе.
+barsign-prototype-name-outer-spess = Зона отчуждения
+barsign-prototype-description-outer-spess = На самом деле этот бар расположен не в вакууме.
 
 ## The Coderbus
 barsign-prototype-name-coderbus = Кодербас
@@ -94,7 +94,7 @@ barsign-prototype-description-emprah = Нравится и фанатикам, �
 
 ## Spacebucks
 barsign-prototype-name-spacebucks = Спейсбакс
-barsign-prototype-description-spacebucks = От них нельзя скрыться, даже в космосе, и даже после того, как некоторые стали называть их "срубли".
+barsign-prototype-description-spacebucks = От них нельзя скрыться, даже в вакууме, и даже после того, как некоторые стали называть их "срубли".
 
 ## Maltroach
 barsign-prototype-name-maltroach = Пивная Моль

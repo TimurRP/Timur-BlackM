@@ -1,1 +1,1 @@
-spray-bottle-label-space-cleaner = космический очиститель
+spray-bottle-label-space-cleaner = промышленный очиститель

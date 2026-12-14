@@ -13,6 +13,6 @@ department-Security = Отдел контроля и подавления (Ко�
 department-Service = Сервисный отдел
 department-Silicon = Синтетики
 department-Task-Force = Департамент специальных операций
-department-Specific = На определённых станциях
+department-Specific = На определённых комплексах
 
 department-Unknown = Неизвестный

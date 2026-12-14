@@ -1,3 +1,3 @@
-ent-StationAiCoreElectronics = микросхема ядра станционного ИИ
-    .desc = Электронная плата, используемая в ядре станционного ИИ.
+ent-StationAiCoreElectronics = микросхема ядра комплексного ИИ
+    .desc = Электронная плата, используемая в ядре комплексного ИИ.
     .suffix = { ent-BaseElectronics.suffix }

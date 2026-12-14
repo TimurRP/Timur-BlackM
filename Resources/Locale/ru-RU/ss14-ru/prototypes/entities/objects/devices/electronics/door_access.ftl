@@ -1,6 +1,6 @@
 ent-DoorElectronicsCaptain = { ent-DoorElectronics }
     .desc = { ent-DoorElectronics.desc }
-    .suffix = Капитан, Доступ
+    .suffix = Руководитель комплекса, Доступ
 ent-DoorElectronicsHeadOfPersonnel = { ent-DoorElectronics }
     .desc = { ent-DoorElectronics.desc }
     .suffix = Глава персонала, Доступ
@@ -111,7 +111,7 @@ ent-DoorElectronicsNukeop = { ent-DoorElectronics }
     .suffix = Ядерные Оперативники, Доступ
 ent-DoorElectronicsSyndicateAgent = { ent-DoorElectronics }
     .desc = { ent-DoorElectronics.desc }
-    .suffix = Агенты Синдиката, Доступ
+    .suffix = Агенты Вектрона, Доступ
 ent-DoorElectronicsCentralCommand = { ent-DoorElectronics }
     .desc = { ent-DoorElectronics.desc }
     .suffix = ЦК, Доступ

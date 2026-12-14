@@ -1,7 +1,7 @@
 stamp-component-stamped-name-default = VIP
 stamp-component-stamped-name-detective = Детектив
 stamp-component-stamped-name-mime = Мим
-stamp-component-stamped-name-captain = Капитан
+stamp-component-stamped-name-captain = Руководитель комплекса
 stamp-component-stamped-name-centcom = Центральное командование
 stamp-component-stamped-name-chaplain = Священник
 stamp-component-stamped-name-lawyer = Адвокат
@@ -15,7 +15,7 @@ stamp-component-stamped-name-qm = Квартирмейстер
 stamp-component-stamped-name-rd = Научный руководитель
 stamp-component-stamped-name-warden = Смотритель
 stamp-component-stamped-name-trader = Торговец
-stamp-component-stamped-name-syndicate = Синдикат
+stamp-component-stamped-name-syndicate = Вектрон
 stamp-component-stamped-name-ce = Старший инженер
 stamp-component-stamped-name-greytide = Грейтайд
 stamp-component-stamped-name-psychologist = Психолог

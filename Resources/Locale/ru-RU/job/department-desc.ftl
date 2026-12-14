@@ -15,4 +15,4 @@ department-Security-description = Поддерживайте порядок в �
 department-Service-description = Удовлетворяйте основные физические и психологические потребности персонала.
 department-Silicon-description = Следуйте установленным вам законам.
 department-Task-Force-description = Проводите специальные операции под руководством Центрального командования.
-department-Specific-description = Должности, которые есть не на всех станциях.
+department-Specific-description = Должности, которые есть не на всех комплексах.

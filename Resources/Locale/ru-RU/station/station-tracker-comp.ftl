@@ -1,1 +1,1 @@
-station-tracker-component-examine = Он подключён к станции [color=lightgray]{ $stationName }[/color].
+station-tracker-component-examine = Он подключён к комплексу [color=lightgray]{ $stationName }[/color].

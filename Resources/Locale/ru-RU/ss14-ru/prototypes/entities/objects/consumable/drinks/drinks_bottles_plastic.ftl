@@ -82,5 +82,5 @@ ent-DrinkWaterMelonJuiceJug = кувшин арбузного сока
     .desc = Может содержать остатки семян.
     .suffix = { ent-CustomDrinkJugFilled.suffix }
 ent-DrinkEnergyDrinkJug = кувшин Ред Булеан
-    .desc = Кувшин Ред Булеан, с количеством кофеина, которого хватит на убийство целой станции.
+    .desc = Кувшин Ред Булеан, с количеством кофеина, которого хватит на убийство целой комплекса.
     .suffix = { ent-CustomDrinkJugFilled.suffix }

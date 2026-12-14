@@ -13,7 +13,7 @@ cargo-lift-state-preparing = [color=#e8b763]Лифт готовится. Сой�
 cargo-lift-state-moving = [color=#ed856d]Лифт в движении, шахта открыта! Не вставайте на площадку.[/color]
 cargo-lift-state-blocked = [color=#ed856d]Лифт стоит. Кто-то или что-то мешает - освободите площадку.[/color]
 cargo-lift-shaft-warning = [color=#ed856d]Осторожно: пока платформа опущена, с площадки можно улететь в шахту.[/color]
-cargo-lift-queue = Оплаченных посылок в очереди станции: { $count }.
+cargo-lift-queue = Оплаченных посылок в очереди комплекса: { $count }.
 cargo-lift-unavailable = Лифт приёма недоступен: проверьте питание и крепление.
 cargo-lift-queue-full = Очередь доставки заполнена. Сортировка не успевает, подождите разгрузки.
 cargo-lift-examine-blocker = [color=#ed856d]Мешает: { $item }.[/color]

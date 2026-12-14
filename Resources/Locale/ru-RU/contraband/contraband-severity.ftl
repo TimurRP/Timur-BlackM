@@ -24,8 +24,8 @@ contraband-examine-text-Major =
 
 contraband-examine-text-GrandTheft =
     { $type ->
-        *[item] [color={ $color }]Этот предмет является очень ценной целью для агентов Синдиката![/color]
-        [reagent] [color={ $color }]Этот реагент является очень ценной целью для агентов Синдиката![/color]
+        *[item] [color={ $color }]Этот предмет является очень ценной целью для агентов Вектрона![/color]
+        [reagent] [color={ $color }]Этот реагент является очень ценной целью для агентов Вектрона![/color]
     }
 
 contraband-examine-text-Highly-Illegal =
@@ -36,8 +36,8 @@ contraband-examine-text-Highly-Illegal =
 
 contraband-examine-text-Syndicate =
     { $type ->
-        *[item] [color={ $color }]Этот предмет является крайне незаконной контрабандой Синдиката![/color]
-        [reagent] [color={ $color }]Этот реагент является крайне незаконной контрабандой Синдиката![/color]
+        *[item] [color={ $color }]Этот предмет является крайне незаконной контрабандой Вектрона![/color]
+        [reagent] [color={ $color }]Этот реагент является крайне незаконной контрабандой Вектрона![/color]
     }
 
 contraband-examine-text-Magical =

@@ -1,6 +1,6 @@
 ghost-role-information-houndeye-name = Хаундай
 ghost-role-information-houndeye-description = Стайное существо из измерения Зен. Воет — замедляет врагов. Таранит — отбрасывает далеко.
-ghost-role-information-houndeye-rules = Вы антагонист. Атакуйте персонал станции. Используйте вой для оглушения и таран для отброса.
+ghost-role-information-houndeye-rules = Вы антагонист. Атакуйте персонал комплекса. Используйте вой для оглушения и таран для отброса.
 
 houndeye-scream = АААААУУУ!
 houndeye-charge = ГРРР!

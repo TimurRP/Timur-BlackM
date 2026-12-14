@@ -19,7 +19,7 @@ research-technology-advanced-tools = Продвинутые инструмент
 research-technology-super-powercells = Супербатареи
 research-technology-bluespace-storage = Блюспейс-хранилище
 research-technology-optimized-microgalvanism = Оптимизированный микрогальванизм
-research-technology-space-scanning = Сканирование космоса
+research-technology-space-scanning = Сканирование аномалий
 research-technology-excavation = Массовые раскопки
 
 research-technology-salvage-weapons = Утилизаторское оружие

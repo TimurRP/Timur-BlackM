@@ -1,7 +1,7 @@
 advertisement-space-villain-1 = Достаточно ли вы круты, чтобы пройти эту игру?
 advertisement-space-villain-2 = Победите плохого парня и получите приз!
 advertisement-space-villain-3 = СРАЗИСЬ СО МНОЙ!
-advertisement-space-villain-4 = Космосу нужен герой!
+advertisement-space-villain-4 = Комплексу нужен герой!
 advertisement-space-villain-5 = Я жду героя!
 advertisement-space-villain-6 = Неужели никто не спасёт нас?
 advertisement-space-villain-7 = Муа-хах-хах-хах!

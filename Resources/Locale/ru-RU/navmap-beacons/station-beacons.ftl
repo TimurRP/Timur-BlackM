@@ -4,20 +4,20 @@ station-beacon-command = Командование
 station-beacon-bridge = Мостик
 station-beacon-vault = Хранилище
 station-beacon-gateway = Врата
-station-beacon-captain = Капитан
+station-beacon-captain = Руководитель комплекса
 station-beacon-hop = Кабинет ГП
 
 station-beacon-security = Служба безопасности
 station-beacon-brig = Бриг
 station-beacon-brig-med = Бригмед
 station-beacon-warden = Смотритель
-station-beacon-hos = Кабинет ГСБ
+station-beacon-hos = Кабинет главы Ковак
 station-beacon-armory = Оружейная
 station-beacon-perma-brig = Пермабриг
 station-beacon-detective = Детектив
 station-beacon-courtroom = Зал суда
 station-beacon-law = Офис АВД
-station-beacon-security-checkpoint = КПП СБ
+station-beacon-security-checkpoint = КПП Ковак
 
 station-beacon-medical = Медицинский отдел
 station-beacon-medbay = Медотсек

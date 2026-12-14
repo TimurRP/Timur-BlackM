@@ -1,6 +1,6 @@
 ent-DresserCaptainFilled = { ent-Dresser }
     .desc = { ent-Dresser.desc }
-    .suffix = Заполненный, Капитан
+    .suffix = Заполненный, Руководитель комплекса
 ent-DresserChiefEngineerFilled = { ent-Dresser }
     .desc = { ent-Dresser.desc }
     .suffix = Заполненный, Старший инженер

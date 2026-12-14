@@ -60,9 +60,9 @@ cargo-delivery-drone-state-downed = СБИТ, перезагрузка чере�
 
 cargo-delivery-error-access = Доступ запрещён.
 cargo-delivery-error-no-drones = Нет свободных дронов.
-cargo-delivery-error-no-station = Терминал не подключён к станции.
+cargo-delivery-error-no-station = Терминал не подключён к комплексу.
 cargo-delivery-error-no-point = Точка доставки не найдена.
-cargo-delivery-error-point-unavailable = Точка доставки недоступна (не закреплена или на другой станции).
+cargo-delivery-error-point-unavailable = Точка доставки недоступна (не закреплена или в другом комплексе).
 cargo-delivery-error-cooldown = На эту точку недавно уже отправляли дрона.
 cargo-delivery-error-too-close = Точка слишком близко — отнесите ящик руками.
 cargo-delivery-error-print-cooldown = Принтер ящиков ещё перезаряжается.
