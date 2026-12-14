@@ -31,6 +31,13 @@
     energy: 2.2
     softness: 1
     color: "#FFF2D0"
+  - type: SpeechBarks
+    data:
+      proto: BarkDstWolfgang
+      pitch: 0.85
+      variation: 0.08
+      speed: 1
+      mode: Syllables
   - type: DoAfter
 
 - type: entity
@@ -50,4 +57,11 @@
     energy: 0.7
     softness: 1
     color: "#FFE2A8"
+  - type: SpeechBarks
+    data:
+      proto: BarkDstWoodie
+      pitch: 0.75
+      variation: 0.08
+      speed: 1
+      mode: Syllables
   - type: DoAfter

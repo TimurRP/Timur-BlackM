@@ -2615,7 +2615,7 @@ entities:
       pos: -5.5496483,4.2853394
       parent: 2
     - type: Paper
-      stampState: paper_stamp-nanorep
+      stampState: paper_stamp-ce
       stampedBy:
       - stampedColor: '#2EC69BFF'
         stampedName: HECU Инженер

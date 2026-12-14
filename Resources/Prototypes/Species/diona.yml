@@ -1,7 +1,9 @@
 - type: species
   id: Diona
   name: species-name-diona
-  roundStart: true
+  # BlackM Start
+  roundStart: false
+  # BlackM End
   prototype: MobDiona
   defaultSkinTone: "#cdb369"
   dollPrototype: AppearanceDiona

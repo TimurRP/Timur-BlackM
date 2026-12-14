@@ -1,5 +1,8 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+// BlackM // Start
+using Content.Shared._BlackM.Movement;
+// BlackM // End
 using Content.Shared.ActionBlocker;
 using Content.Shared.CCVar;
 using Content.Shared.Friction;
@@ -281,6 +284,10 @@ public abstract partial class SharedMoverController : VirtualController
 
             var walkSpeed = moveSpeedComponent?.CurrentWalkSpeed ?? MovementSpeedModifierComponent.DefaultBaseWalkSpeed;
             var sprintSpeed = moveSpeedComponent?.CurrentSprintSpeed ?? MovementSpeedModifierComponent.DefaultBaseSprintSpeed;
+            // BlackM // Start
+            if (mover.SprintOverride == true && TryComp<PacedSprintComponent>(uid, out var sprint))
+                sprintSpeed = PacedSprintSystem.GetSpeed(sprint, Timing.CurTime, walkSpeed, sprintSpeed);
+            // BlackM // End
 
             wishDir = AssertValidWish(mover, walkSpeed, sprintSpeed);
 

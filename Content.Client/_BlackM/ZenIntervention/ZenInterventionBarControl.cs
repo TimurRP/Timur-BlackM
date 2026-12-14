@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Numerics;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.IoC;
 using Robust.Shared.Localization;
 using Robust.Shared.Maths;
@@ -69,37 +67,31 @@ public static class ZenInterventionPalette
     };
 }
 
-public sealed partial class ZenInterventionBarControl : PanelContainer
+public sealed partial class ZenInterventionBarControl : Control
 {
     public const float DesignWidth = 36f;
-    public const float DesignHeight = 62f;
+    public const float DesignHeight = 64f;
 
     internal const float IconSize = 32f;
     internal const float IconLeft = (DesignWidth - IconSize) / 2f;
     internal const float IconTop = 6f;
-    private const int CrystalRows = 31;
 
     internal const float DigitsTop = 46f;
-    private const int DigitCellW = 8;
+    internal const int DigitCellW = 8;
     internal const int DigitCellH = 10;
 
     private const string CrystalPath = "/Textures/_BlackM/Interface/ZenIntervention/zen_crystal.png";
     private const string DigitsPath = "/Textures/_BlackM/Interface/ZenIntervention/zen_digits.png";
 
-    private static readonly Color TileColor = Color.FromHex("#3c4350");
-    private static readonly Color TileHover = Color.FromHex("#4a5266");
-    private static readonly Color TileBorder = Color.FromHex("#242830");
-    private static readonly Color Lavender = Color.FromHex("#7b7e9e");
-    private static readonly Color CrystalEmpty = Color.FromHex("#666b8a");
+    internal static readonly Color IconNormal = Color.FromHex("#99a7b3");
+    internal static readonly Color IconHover = Color.FromHex("#acbac6");
 
     [Dependency] private IResourceCache _resourceCache = default!;
 
-    private readonly StyleBoxFlat _panelStyle;
     private Texture? _crystal;
     private Texture? _digits;
 
     private bool _hasState;
-    private bool _hovered;
     private float _time;
     private float _displayFraction;
     private Color _color = ZenInterventionPalette.Calm;
@@ -110,19 +102,7 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
     {
         IoCManager.InjectDependencies(this);
 
-        MinSize = new Vector2(DesignWidth, DesignHeight);
-
-        MouseFilter = MouseFilterMode.Stop;
-        TooltipDelay = 0.1f;
-        TooltipSupplier = _ => new ZenInterventionTooltip(this);
-
-        _panelStyle = new StyleBoxFlat
-        {
-            BackgroundColor = TileColor,
-            BorderColor = TileBorder,
-            BorderThickness = new Thickness(1),
-        };
-        PanelOverride = _panelStyle;
+        MouseFilter = MouseFilterMode.Ignore;
 
         if (_resourceCache.TryGetResource<TextureResource>(CrystalPath, out var crystal))
             _crystal = crystal.Texture;
@@ -143,18 +123,6 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
         }
     }
 
-    protected override void MouseEntered()
-    {
-        base.MouseEntered();
-        _hovered = true;
-    }
-
-    protected override void MouseExited()
-    {
-        base.MouseExited();
-        _hovered = false;
-    }
-
     protected override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
@@ -168,15 +136,6 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
             _displayFraction = target;
 
         _color = Color.InterpolateBetween(_color, ZenInterventionPalette.ForStage(State.Stage), MathF.Min(1f, dt * 4f));
-
-        var stage = State.Stage;
-        var blink = stage == ZenStage.Cascade && ((int) (_time * 4f)) % 2 == 0;
-
-        var tile = _hovered ? TileHover : TileColor;
-        if (stage == ZenStage.Cascade)
-            tile = Color.InterpolateBetween(tile, ZenInterventionPalette.Cascade, blink ? 0.18f : 0.06f);
-
-        _panelStyle.BackgroundColor = tile;
     }
 
     protected override void Draw(DrawingHandleScreen handle)
@@ -187,9 +146,8 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
         if (px.X <= 0 || px.Y <= 0)
             return;
 
-        var s = MathF.Min(px.X / DesignWidth, px.Y / DesignHeight);
-        UIBox2 B(float l, float t, float r, float b) =>
-            new(MathF.Round(l * s), MathF.Round(t * s), MathF.Round(r * s), MathF.Round(b * s));
+        var layout = new ZenTileLayout(px);
+        var tint = UserInterfaceManager.CurrentlyHovered == Parent ? IconHover : IconNormal;
 
         var stage = State.Stage;
         var blink = stage == ZenStage.Cascade && ((int) (_time * 4f)) % 2 == 0;
@@ -200,13 +158,13 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
 
         if (_crystal != null)
         {
-            var box = B(IconLeft + jitter, IconTop, IconLeft + jitter + IconSize, IconTop + IconSize);
-            handle.DrawTextureRect(_crystal, box, CrystalEmpty);
+            var box = layout.Icon(jitter);
+            handle.DrawTextureRect(_crystal, box, tint);
 
-            var rows = (int) MathF.Round(_displayFraction * CrystalRows);
+            var rows = (int) MathF.Round(_displayFraction * _crystal.Height);
             if (rows > 0)
             {
-                var ps = box.Width / _crystal.Width;
+                var ps = box.Height / _crystal.Height;
                 var fillColor = blink ? Color.InterpolateBetween(_color, Color.White, 0.35f) : _color;
 
                 var dst = new UIBox2(box.Left, MathF.Round(box.Bottom - rows * ps), box.Right, box.Bottom);
@@ -219,28 +177,21 @@ public sealed partial class ZenInterventionBarControl : PanelContainer
             }
         }
 
-        DrawPercent(handle, B, (int) MathF.Floor(State.Fraction * 100f),
-            stage == ZenStage.Calm ? Lavender : ZenInterventionPalette.ForStage(stage));
+        DrawPercent(handle, layout, (int) MathF.Floor(State.Fraction * 100f),
+            stage == ZenStage.Calm ? tint : ZenInterventionPalette.ForStage(stage));
     }
 
-    private void DrawPercent(DrawingHandleScreen handle, Func<float, float, float, float, UIBox2> box, int value, Color color)
+    private void DrawPercent(DrawingHandleScreen handle, ZenTileLayout layout, int value, Color color)
     {
         if (_digits == null)
             return;
 
         var text = value + "%";
-        var x = (DesignWidth - text.Length * DigitCellW) / 2f;
-
-        foreach (var ch in text)
+        for (var i = 0; i < text.Length; i++)
         {
-            var idx = ch == '%' ? 10 : ch - '0';
-            if (idx >= 0 && idx <= 10)
-            {
-                var src = new UIBox2(idx * DigitCellW, 0, (idx + 1) * DigitCellW, DigitCellH);
-                handle.DrawTextureRectRegion(_digits, box(x, DigitsTop, x + DigitCellW, DigitsTop + DigitCellH), src, color);
-            }
-
-            x += DigitCellW;
+            var idx = text[i] == '%' ? 10 : text[i] - '0';
+            var src = new UIBox2(idx * DigitCellW, 0, (idx + 1) * DigitCellW, DigitCellH);
+            handle.DrawTextureRectRegion(_digits, layout.Digit(text.Length, i), src, color);
         }
     }
 }

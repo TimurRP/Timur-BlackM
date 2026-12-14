@@ -20,10 +20,12 @@
   components:
   - type: PointLight
     enabled: true
-    radius: 6.5
-    energy: 1.8
+    radius: 7.5
+    energy: 1.35
+    falloff: 5.8
+    curveFactor: 0.3
     softness: 1
-    color: "#FFC77A"
+    color: "#FFD198"
     offset: 0, 1
     castShadows: false
 

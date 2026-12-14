@@ -3,10 +3,9 @@
   name: job-name-engineer
   description: job-description-engineer
   playTimeTracker: JobStationEngineer
-  requirements:
-    - !type:DepartmentTimeRequirement
-      department: Engineering
-      time: 2.5h
+  # // BlackM // Start
+  requirements: []
+  # // BlackM // End
   startingGear: StationEngineerGear
   icon: "JobIconStationEngineer"
   supervisors: job-supervisors-ce
@@ -20,10 +19,10 @@
 
 - type: startingGear
   id: StationEngineerGear
+  # // BlackM // Start
   equipment:
-    eyes: ClothingEyesGlassesMeson
-    belt: ClothingBeltUtilityEngineering
     ears: ClothingHeadsetEngineering
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

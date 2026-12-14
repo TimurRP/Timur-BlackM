@@ -3,7 +3,7 @@
   allowsCivilianClothing: false
   name: department-blackops
   description: department-blackops-description
-  editorHidden: false
+  editorHidden: true
   weight: -1000000
   color: "#1c1c22"
   roles:

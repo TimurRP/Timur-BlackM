@@ -277,18 +277,17 @@ namespace Content.Client.Lobby.UI
 
             _jobCategories = new Dictionary<string, BoxContainer>();
 
-            RefreshAntags();
+            // BlackM Start
             RefreshJobs();
 
             #endregion Jobs
-
-            TabContainer.SetTabTitle(2, Loc.GetString("humanoid-profile-editor-antags-tab"));
 
             RefreshTraits();
 
             #region Markings
 
-            TabContainer.SetTabTitle(4, Loc.GetString("humanoid-profile-editor-markings-tab"));
+            TabContainer.SetTabTitle(3, Loc.GetString("humanoid-profile-editor-markings-tab"));
+            // BlackM End
 
             _markingsModel.MarkingsChanged += (_, _) => OnMarkingChange();
             _markingsModel.MarkingsReset += OnMarkingChange;
@@ -351,7 +350,9 @@ namespace Content.Client.Lobby.UI
             if (Profile == null)
                 return;
 
-            SpriteView.LoadPreview(Profile, JobOverride, ShowClothes.Pressed);
+            // BlackM Start
+            SpriteView.LoadPreview(Profile, showClothes: ShowClothes.Pressed);
+            // BlackM End
 
             // Check and set the dirty flag to enable the save/reset buttons as appropriate.
             SetDirty();
@@ -372,10 +373,13 @@ namespace Content.Client.Lobby.UI
         /// </summary>
         public void SetProfile(HumanoidCharacterProfile? profile, int? slot)
         {
+            // BlackM Start
             Profile = profile?.Clone();
+            if (Profile != null && slot is { } index)
+                Profile.PreserveLobbyRolePreferences(_preferencesManager.Preferences?.Characters.GetValueOrDefault(index));
+            // BlackM End
             CharacterSlot = slot;
             IsDirty = false;
-            JobOverride = null;
 
             UpdateNameEdit();
             UpdateFlavorTextEdit();
@@ -391,9 +395,9 @@ namespace Content.Client.Lobby.UI
 
             UpdateBarkVoiceControls(); // BlackM bark
 
-            RefreshAntags();
+            // BlackM Start
             RefreshJobs();
-            RefreshLoadouts();
+            // BlackM End
             RefreshSpecies();
             RefreshTraits();
             RefreshFlavorText();
@@ -426,9 +430,9 @@ namespace Content.Client.Lobby.UI
             if (!disposing)
                 return;
 
-            ClearCivilianClothingDummies(); // BlackM
-            _loadoutWindow?.Dispose();
-            _loadoutWindow = null;
+            // BlackM Start
+            ClearCivilianClothingDummies();
+            // BlackM End
         }
 
         protected override void EnteredTree()

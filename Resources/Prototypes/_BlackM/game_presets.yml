@@ -1,0 +1,7 @@
+- type: gamePreset
+  id: BlackM
+  name: blackm-preset-title
+  description: blackm-preset-description
+  supportedMaps: BmesaMapPool
+  showInVote: false
+  rules: []

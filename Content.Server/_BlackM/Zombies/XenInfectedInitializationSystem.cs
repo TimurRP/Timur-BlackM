@@ -1,3 +1,4 @@
+using Content.Server.Body;
 using Content.Server.Ghost.Roles.Components;
 using Content.Server.Humanoid.Systems;
 using Content.Server.Zombies;
@@ -19,7 +20,7 @@ public sealed partial class XenInfectedInitializationSystem : EntitySystem
     {
         SubscribeLocalEvent<XenInfectedComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<XenInfectedComponent, MapInitEvent>(OnMapInit,
-            after: [typeof(InitialBodySystem), typeof(RandomHumanoidAppearanceSystem)]);
+            after: [typeof(InitialBodySystem), typeof(VisualBodySystem), typeof(RandomHumanoidAppearanceSystem)]);
     }
 
     private void OnStartup(Entity<XenInfectedComponent> ent, ref ComponentStartup args)

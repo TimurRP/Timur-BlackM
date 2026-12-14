@@ -33,15 +33,23 @@
 
 - type: startingGear
   id: WardenGear
+  # // BlackM // Start
   equipment:
     eyes: ClothingEyesGlassesSecurity
     id: AccessCardHolderSecWarden # BlackM
-    ears: ClothingHeadsetSecurity
-    pocket1: WeaponPistolMk58
+    ears: ClothingHeadsetAltSecurity
+    head: ClothingHeadHelmetKovakWarden
+    pocket1: WeaponPistolBlackMGlock17
+    jumpsuit: ClothingUniformJumpsuitKovakWarden
+    outerClothing: ClothingOuterCapeKovakWarden
+    shoes: ClothingShoesKovakSoldier
   storage:
     back:
     - Flash
     - MagazinePistol
+    - ClothingMaskGasSecurity
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: WardenChameleonOutfit

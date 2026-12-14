@@ -4,7 +4,6 @@ using Robust.Client.Graphics;
 using Robust.Shared.Configuration;
 using Robust.Shared.Prototypes;
 using DrawDepth = Content.Shared.DrawDepth.DrawDepth;
-using Content.Shared._BlackM.Effects.Bloom;
 
 namespace Content.Client._BlackM.Effects.Bloom;
 
@@ -59,8 +58,6 @@ public sealed partial class BloomGlowSystem : EntitySystem
                 _pointLightQuery,
                 _spriteQuery,
                 (int) DrawDepth.Effects,
-                0.8f,
-                0.05f,
                 strength);
 
             _overlay.AddOverlay(_overlayInstance);

@@ -514,6 +514,17 @@ public sealed partial class BlackMElevatorSystem
         if (!TryComp(car, out BlackMArrivalDriveCarComponent? fake))
             return;
 
+        var braking = state.Phase < 2 && state.LastFakeSpeed < BlackMArrivalDrive.Speed - 0.25f;
+        if (fake.Braking != braking)
+        {
+            fake.Braking = braking;
+            foreach (var (lamp, energy) in state.TailLights)
+            {
+                if (!TerminatingOrDeleted(lamp))
+                    _lights.SetEnergy(lamp, braking ? energy * 2.5f : energy);
+            }
+        }
+
         fake.FakeSpeed = state.LastFakeSpeed;
         Dirty(car, fake);
     }

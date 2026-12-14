@@ -1,4 +1,6 @@
-ui-lobby-title = Лобби: { $serverName }
+# // BlackM // Start
+ui-lobby-title = Добро пожаловать на Тимур РП!
+# // BlackM // End
 ui-lobby-ahelp-button = АХелп
 ui-lobby-options-button = Настройки
 ui-lobby-leave-button = Выйти

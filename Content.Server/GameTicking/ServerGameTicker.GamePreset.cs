@@ -196,8 +196,10 @@ public sealed partial class ServerGameTicker
         if (DummyTicker || Preset == null)
             return false;
 
-        CurrentPreset = Preset;
-        foreach (var rule in Preset.Rules)
+        // BlackM // Start
+        CurrentPreset = ResolveStationPreset(Preset);
+        foreach (var rule in CurrentPreset.Rules)
+        // BlackM // End
         {
             AddGameRule(rule);
         }

@@ -42,15 +42,23 @@
 
 - type: startingGear
   id: HoSGear
+  # // BlackM // Start
   equipment:
     eyes: ClothingEyesGlassesSecurity
     id: AccessCardHolderHoS # BlackM
     ears: ClothingHeadsetAltSecurity
-    pocket1: WeaponPistolMk58
+    head: ClothingHeadHelmetKovakChief
+    pocket1: WeaponPistolBlackMGlock17
+    jumpsuit: ClothingUniformJumpsuitKovakChief
+    outerClothing: ClothingOuterCoatKovakChief
+    shoes: ClothingShoesKovakSoldier
+    gloves: ClothingHandsGlovesCombat
   storage:
     back:
     - Flash
     - MagazinePistol
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: HeadOfSecurityChameleonOutfit

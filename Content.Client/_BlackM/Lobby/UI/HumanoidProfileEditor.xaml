@@ -1,0 +1,178 @@
+<BoxContainer xmlns="https://spacestation14.io"
+         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+         xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
+         xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+         xmlns:ui="clr-namespace:Content.Client.Lobby.UI"
+         xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
+         HorizontalExpand="True">
+        <BoxContainer Orientation="Vertical" Margin="10 10 10 10" HorizontalExpand="True">
+            <BoxContainer Orientation="Horizontal" SeparationOverride="10" HorizontalExpand="True">
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True" MaxWidth="475">
+                    <ui:HighlightedContainer>
+                        <BoxContainer Orientation="Vertical">
+                            <BoxContainer Orientation="Horizontal" VerticalExpand="True">
+                                <Label Text="{Loc 'humanoid-profile-editor-name-label'}" />
+                                <LineEdit Name="NameEdit" HorizontalExpand="True" VerticalAlignment="Center" Margin="5 0 0 0" />
+                                <Button Name="NameRandomize" Text="{Loc 'humanoid-profile-editor-name-random-button'}" />
+                            </BoxContainer>
+                            <Button Name="RandomizeEverythingButton" HorizontalAlignment="Center"
+                                    MaxWidth="256" Text="{Loc 'humanoid-profile-editor-randomize-everything-button'}" />
+                            <RichTextLabel Name="WarningLabel" HorizontalExpand="False"
+                                            VerticalExpand="True" MaxWidth="425"
+                                            HorizontalAlignment="Left" />
+                        </BoxContainer>
+                    </ui:HighlightedContainer>
+                </BoxContainer>
+                <BoxContainer Orientation="Vertical" MinSize="60 0" HorizontalAlignment="Right">
+                    <ui:HighlightedContainer Name="ProfileHighlight">
+                        <BoxContainer Orientation="Vertical">
+                            <Button Name="SaveButton" Text="{Loc 'humanoid-profile-editor-save-button'}"/>
+                            <Button Name="ResetButton" Disabled="True" Text="{Loc 'humanoid-profile-editor-reset-button'}"/>
+                            <Button Name="ImportButton" Text="{Loc 'humanoid-profile-editor-import-button'}"/>
+                            <Button Name="ExportButton" Text="{Loc 'humanoid-profile-editor-export-button'}"/>
+                            <Button Name="ExportImageButton" Text="{Loc 'humanoid-profile-editor-export-image-button'}"/>
+                            <Button Name="OpenImagesButton" Text="{Loc 'humanoid-profile-editor-open-image-button'}"/>
+                        </BoxContainer>
+                    </ui:HighlightedContainer>
+                </BoxContainer>
+            </BoxContainer>
+            <Control MinHeight="10" />
+            <TabContainer Name="TabContainer" Access="Public" TabsVisible="False" VerticalExpand="True"
+                          StyleClasses="TabContainerTerminalBlackM">
+                <BoxContainer Orientation="Vertical">
+                    <ScrollContainer VerticalExpand="True">
+                        <BoxContainer Orientation="Vertical">
+                            <BoxContainer Margin="10" Orientation="Vertical" HorizontalExpand="True">
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-species-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <TextureButton Name="SpeciesInfoButton" Scale="0.3 0.3"
+                                                   VerticalAlignment="Center"
+                                                   ToolTip="{Loc 'humanoid-profile-editor-guidebook-button-tooltip'}"/>
+                                    <OptionButton Name="SpeciesButton" HorizontalAlignment="Right" Disabled="True" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-age-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <LineEdit Name="AgeEdit" MinSize="40 0" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-sex-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="SexButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-voice-label'}" />
+                                    <Control HorizontalExpand="True" />
+                                    <OptionButton Name="VoiceButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-pronouns-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="PronounsButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-clothing'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <Button Name="ShowClothes" Pressed="True" ToggleMode="True" Text="{Loc 'humanoid-profile-editor-clothing-show'}" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer HorizontalExpand="True">
+                                    <Label Text="{Loc 'humanoid-profile-editor-spawn-priority-label'}" />
+                                    <Control HorizontalExpand="True"/>
+                                    <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <BoxContainer Name="BarksSection" Orientation="Vertical" HorizontalExpand="True" Visible="False" Margin="0 5 0 0">
+                                    <BoxContainer HorizontalExpand="True">
+                                        <Label Text="{Loc 'blackm-bark-label'}" MinWidth="110" />
+                                        <OptionButton Name="BarkSelectButton" HorizontalExpand="True" />
+                                        <Button Name="BarkVoicePlayButton" Text="{Loc 'blackm-bark-play'}" Margin="5 0 0 0" />
+                                        <Button Name="BarkAdvancedButton" Text="{Loc 'blackm-bark-advanced'}" ToggleMode="True" Margin="5 0 0 0" />
+                                    </BoxContainer>
+                                    <BoxContainer Name="BarkAdvancedContainer" Orientation="Vertical" HorizontalExpand="True" Visible="False">
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-pitch-label'}" MinWidth="110" />
+                                            <Slider Name="BarkPitchSlider" MinValue="0.5" MaxValue="2" Value="1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkPitchLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-variation-label'}" MinWidth="110" />
+                                            <Slider Name="BarkVariationSlider" MinValue="0" MaxValue="0.5" Value="0.1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkVariationLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-speed-label'}" MinWidth="110" />
+                                            <Slider Name="BarkSpeedSlider" MinValue="0.5" MaxValue="2" Value="1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkSpeedLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-mode-label'}" MinWidth="110" />
+                                            <OptionButton Name="BarkModeButton" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Button Name="BarkResetButton" Text="{Loc 'blackm-bark-reset'}" />
+                                        </BoxContainer>
+                                        <LineEdit Name="BarkPreviewEdit" HorizontalExpand="True" PlaceHolder="{Loc 'blackm-bark-preview-placeholder'}" Margin="0 4 0 0" />
+                                        <Label Name="BarkPreviewLabel" HorizontalExpand="True" ClipText="True" FontColorOverride="#B8B8C8" Margin="2 2 0 0" />
+                                    </BoxContainer>
+                                </BoxContainer>
+                            </BoxContainer>
+                            <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical">
+                                <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" />
+                                <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
+                                <BoxContainer Name="RgbSkinColorContainer" Visible="False" Orientation="Vertical" HorizontalExpand="True"></BoxContainer>
+                            </BoxContainer>
+                            <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical" Name="CivilianClothingContainer">
+                                <Label Text="{Loc 'blackm-civilian-clothing-label'}" StyleClasses="LabelTerminalBlackM"/>
+                                <RichTextLabel Text="{Loc 'blackm-civilian-clothing-description'}" Margin="0 2 0 6" HorizontalExpand="True"/>
+                                <GridContainer Name="CivilianClothingGrid" Columns="4" HSeparationOverride="8" VSeparationOverride="8" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <BoxContainer Margin="10" Orientation="Vertical">
+                                <Label Text="{Loc 'humanoid-profile-editor-eyes-label'}" />
+                                <humanoid:EyeColorPicker Name="EyeColorPicker" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Vertical">
+                                <ui:HighlightedContainer>
+                                    <BoxContainer Orientation="Vertical">
+                                        <Label Text="{Loc 'humanoid-profile-editor-randomize'}" HorizontalAlignment="Center"/>
+                                        <controls:Separator StyleClasses="LowDivider" Margin="0 10"/>
+                                        <GridContainer Columns="2" MinWidth="250" HorizontalExpand="True">
+                                            <ui:RandomizeLockButton For="Name" LabelText="{Loc 'humanoid-profile-editor-randomize-name-button'}"/>
+                                            <ui:RandomizeLockButton For="Age" LabelText="{Loc 'humanoid-profile-editor-randomize-age-button'}"/>
+                                            <ui:RandomizeLockButton For="Sex" LabelText="{Loc 'humanoid-profile-editor-randomize-sex-button'}"/>
+                                            <ui:RandomizeLockButton For="Skin" LabelText="{Loc 'humanoid-profile-editor-randomize-skin-button'}"/>
+                                            <ui:RandomizeLockButton For="Eyes" LabelText="{Loc 'humanoid-profile-editor-randomize-eye-button'}"/>
+                                            <ui:RandomizeLockButton For="Markings" LabelText="{Loc 'humanoid-profile-editor-randomize-markings-button'}"/>
+                                        </GridContainer>
+                                        <Button
+                                            Name="RandomizeUnlockedButton"
+                                            MaxWidth="256"
+                                            Text="{Loc 'humanoid-profile-editor-randomize-unlocked-button'}"/>
+                                    </BoxContainer>
+                                </ui:HighlightedContainer>
+                            </BoxContainer>
+                        </BoxContainer>
+                    </ScrollContainer>
+                </BoxContainer>
+                <BoxContainer Orientation="Vertical">
+                    <OptionButton Name="PreferenceUnavailableButton" />
+                    <ScrollContainer VerticalExpand="True">
+                        <BoxContainer Name="JobList" Orientation="Vertical" />
+                    </ScrollContainer>
+                </BoxContainer>
+                <BoxContainer Name="TraitsTab" Orientation="Vertical" Margin="10">
+                    <ScrollContainer VerticalExpand="True">
+                        <BoxContainer Name="TraitsList" Orientation="Vertical" />
+                    </ScrollContainer>
+                </BoxContainer>
+                <BoxContainer Name="MarkingsTab" Orientation="Vertical" Margin="10">
+                    <humanoid:MarkingPicker Name="Markings" HorizontalExpand="True" VerticalExpand="True" />
+                </BoxContainer>
+            </TabContainer>
+        </BoxContainer>
+        <BoxContainer Orientation="Vertical" VerticalExpand="True" VerticalAlignment="Center">
+            <profile:ProfilePreviewSpriteView Name="SpriteView" Scale="8 8" Margin="4" SizeFlagsStretchRatio="1" />
+            <BoxContainer Orientation="Horizontal" HorizontalAlignment="Center" Margin="0 5">
+                <Button Name="SpriteRotateLeft" Text="&lt;" StyleClasses="ButtonTerminalBlackM" />
+                <controls:Separator StyleClasses="LowDivider" Margin="2 0 3 0" Orientation="Vertical" MinHeight="5"/>
+                <Button Name="SpriteRotateRight" Text="&gt;" StyleClasses="ButtonTerminalBlackM" />
+            </BoxContainer>
+        </BoxContainer>
+</BoxContainer>

@@ -1,3 +1,4 @@
+using System.Linq;
 using Content.Server._BlackM.Zombies;
 using Content.Shared._BlackM.Zombies;
 using Content.Shared.Mobs;
@@ -58,6 +59,15 @@ public sealed partial class ZombieSystem
 
         EnsureComp<XenInfectedComponent>(uid);
         EnsureComp<XenInfectedVisualsComponent>(uid);
+        if (zombie.BeforeZombifiedProfiles is { Count: > 0 } profiles)
+        {
+            _visualBody.ApplyProfiles(uid, profiles.ToDictionary(
+                pair => pair.Key,
+                pair => pair.Value with { EyeColor = zombie.EyeColor }));
+            if (zombie.BeforeZombifiedMarkings is { } markings)
+                _visualBody.ApplyMarkings(uid, markings);
+        }
+
         zombie.BaseZombieInfectionChance = XenBiteChances[0];
         zombie.MinZombieInfectionChance = 0f;
         _faction.ClearFactions(uid, dirty: false);

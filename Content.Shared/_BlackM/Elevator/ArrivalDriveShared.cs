@@ -16,6 +16,9 @@ public sealed partial class BlackMArrivalDriveCarComponent : Component
 {
     [DataField, AutoNetworkedField]
     public float FakeSpeed = BlackMArrivalDrive.Speed;
+
+    [DataField, AutoNetworkedField]
+    public bool Braking;
 }
 
 [Serializable, NetSerializable]

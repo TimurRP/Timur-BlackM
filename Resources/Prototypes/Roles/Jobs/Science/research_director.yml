@@ -32,7 +32,9 @@
   id: ResearchDirectorGear
   equipment:
     id: AccessCardHolderRD # BlackM
-    ears: ClothingHeadsetRD
+    # // BlackM // Start
+    ears: ClothingHeadsetAltScience
+    # // BlackM // End
   storage:
     back:
     - Flash

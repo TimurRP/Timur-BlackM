@@ -209,7 +209,9 @@ namespace Content.Server.GameTicking
 
                 // The random profile must retain the job priorities set by the player
                 var jobs = character.JobPriorities;
-                character = HumanoidCharacterProfile.RandomWithSpecies(speciesId).WithJobPriorities(jobs);
+                // BlackM // Start
+                character = HumanoidCharacterProfile.RandomForLobbyWithSpecies(speciesId).WithJobPriorities(jobs);
+                // BlackM // End
 
                 // This does not utilize overflow job slots, so if the character profile
                 // had no available job priorities (ie Captain on Dev) set, then the player will spawn as a ghost

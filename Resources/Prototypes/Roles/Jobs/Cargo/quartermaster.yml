@@ -35,14 +35,16 @@
 
 - type: startingGear
   id: QuartermasterGear
+  # // BlackM // Start
   equipment:
     id: AccessCardHolderQM # BlackM
-    ears: ClothingHeadsetQM
-    belt: BoxFolderClipboardThreePapers
+    ears: ClothingHeadsetAltCargo
+    belt: BoxFolderClipboard
     pocket1: AppraisalTool
   storage:
     back:
     - Flash
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: QuartermasterChameleonOutfit

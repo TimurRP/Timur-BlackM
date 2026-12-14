@@ -5,7 +5,9 @@ using Content.Server.Decals;
 using Content.Shared._BlackM.Environment;
 using Content.Shared.Station.Systems;
 using Content.Shared._BlackM.Elevator;
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Shared.Chat;
+using Content.Shared.Light.Components;
 using Content.Shared.Maps;
 using Content.Shared.Roles;
 using Robust.Shared.Audio;
@@ -47,6 +49,7 @@ public sealed partial class BlackMArrivalDriveStateComponent : Component
     public TimeSpan? GManLampOn;
 
     public readonly List<(float Distance, EntityUid Lamp)> DriveLamps = new();
+    public readonly List<(EntityUid Lamp, float Energy)> TailLights = new(2);
 
     public readonly List<(EntityUid Lamp, TimeSpan At, bool On)> TremorFlickers = new();
 
@@ -118,6 +121,8 @@ public sealed partial class BlackMElevatorSystem
     private const float DriveShoulderHalf = 3.6f;
     private const float DriveGroundHalf = 22f;
 
+    private static readonly EntProtoId DriveHeadlight = "BlackMArrivalDriveHeadlight";
+    private static readonly EntProtoId DriveTailLight = "BlackMArrivalDriveTailLight";
     private const string DriveStreetlightLit = "BlackMArrivalDriveStreetlight";
     private const string DriveStreetlightBroken = "BlackMDecorStreetlightBroken";
     private const string DrivePassengerContainer = "arrival-drive-passenger";
@@ -229,6 +234,10 @@ public sealed partial class BlackMElevatorSystem
         EnsureComp<BlackMArrivalDriveRiderComponent>(mob);
         EnsureComp<BlackMArrivalDriveCarComponent>(car);
 
+        var barks = EnsureComp<SpeechBarksComponent>(car);
+        barks.Data = cfg.ArrivalDriveDriverBark.Clone();
+        Dirty(car, barks);
+
         var state = EnsureComp<BlackMArrivalDriveStateComponent>(car);
         state.Rider = mob;
         state.Station = station;
@@ -240,10 +249,24 @@ public sealed partial class BlackMElevatorSystem
         state.Headings = headings;
         state.Script = BuildDriveScript(mob, job, dialogueDuration, cfg.ArrivalDriveCheckpoint);
         SetupArrivalDriveEvents(state, cfg, job);
+        SpawnDriveLights(car, state);
 
         PlaceCarOnRoad(car, state, DriveRoadLead);
 
         return true;
+    }
+
+    private void SpawnDriveLights(EntityUid car, BlackMArrivalDriveStateComponent state)
+    {
+        for (var side = -1; side <= 1; side += 2)
+        {
+            var front = new EntityCoordinates(car, new Vector2(side * 0.328125f, -0.859375f));
+            var rear = new EntityCoordinates(car, new Vector2(side * 0.40625f, 0.8125f));
+            SpawnAttachedTo(DriveHeadlight, front, rotation: Angle.FromDegrees(side * 2.5));
+            var tail = SpawnAttachedTo(DriveTailLight, rear, rotation: Angle.FromDegrees(180));
+            if (_lights.TryGetLight(tail, out var light))
+                state.TailLights.Add((tail, light.Energy));
+        }
     }
 
     private EntityUid CreateArrivalDriveMap(BlackMElevatorStationComponent cfg, out MapId mapId)
@@ -291,6 +314,7 @@ public sealed partial class BlackMElevatorSystem
     {
         var grid = _maps.CreateGridEntity(mapId);
         var gridUid = grid.Owner;
+        RemComp<ImplicitRoofComponent>(gridUid);
 
         var kinds = new Dictionary<Vector2i, byte>();
         var n1 = _random.NextFloat(0f, 100f);

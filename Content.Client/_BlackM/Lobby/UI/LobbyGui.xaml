@@ -1,0 +1,184 @@
+<lobbyUi:LobbyGui
+    xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+    xmlns:vote="clr-namespace:Content.Client.Voting.UI"
+    xmlns:style="clr-namespace:Content.Client.Stylesheets"
+    xmlns:lobbyUi="clr-namespace:Content.Client.Lobby.UI"
+    xmlns:info="clr-namespace:Content.Client.Info"
+    xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
+    xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal"
+    xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets">
+    <PanelContainer Name="LobbyBase" VerticalExpand="True" HorizontalExpand="True" MouseFilter="Ignore">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#0B0804" />
+        </PanelContainer.PanelOverride>
+        <terminal:LobbySignalBackground VerticalExpand="True" HorizontalExpand="True" />
+    </PanelContainer>
+    <TextureRect Name="LobbyBranding" TexturePath="/Textures/_BlackM/LobbyScreens/aperture-blackmesa.png"
+                 Stretch="KeepAspectCentered" ModulateSelfOverride="#FFFFFF35" Visible="False"
+                 VerticalExpand="True" HorizontalExpand="True" MouseFilter="Ignore" />
+    <PanelContainer Name="RoundBackgroundTint" VerticalExpand="True" HorizontalExpand="True" MouseFilter="Ignore">
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="#0B080430" />
+        </PanelContainer.PanelOverride>
+        <Control VerticalExpand="True" HorizontalExpand="True" />
+    </PanelContainer>
+    <terminal:TerminalScanlines Name="LobbyVhsOverlay" LineStep="3" LineAlpha="0"
+                                VignetteStrength="0.004"
+                                VerticalExpand="True" HorizontalExpand="True" MouseFilter="Ignore" />
+
+    <BoxContainer Name="MainContainer" VerticalExpand="True" HorizontalExpand="True" Orientation="Horizontal"
+                  Margin="10 10 10 10" SeparationOverride="2">
+        <SplitContainer State="Auto" ResizeMode="NotResizable" HorizontalExpand="True">
+            <BoxContainer Name="LeftSide" Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True">
+                <BoxContainer Name="DefaultState" Orientation="Vertical" VerticalExpand="True" SeparationOverride="6">
+                    <BoxContainer Name="TopLeft" Orientation="Vertical">
+                        <PanelContainer StyleClasses="PanelTerminalBlackM" Name="LeftSideTop"
+                                        HorizontalExpand="True" VerticalAlignment="Top">
+                            <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="4">
+                                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                                    <terminal:TerminalTypewriterLabel Name="TerminalHeader" Access="Public"
+                                                                      StyleClasses="LabelTerminalBlackM"
+                                                                      HorizontalExpand="True"
+                                                                      HorizontalAlignment="Left"
+                                                                      VerticalAlignment="Center" />
+                                    <info:LinkBanner Name="LinkBanner" VerticalExpand="false"
+                                                     HorizontalAlignment="Right" />
+                                </BoxContainer>
+                                <terminal:HLine Color="#80501938" Thickness="1" />
+                                <terminal:TerminalMenu Name="Menu" Access="Public" Orientation="Horizontal"
+                                                       SeparationOverride="6" HorizontalExpand="True">
+                                    <Button Name="OptionsButton" Access="Public"
+                                            Text="{Loc 'ui-lobby-options-button'}" />
+                                    <Button Name="AHelpButton" Access="Public"
+                                            Text="{Loc 'ui-lobby-ahelp-button'}" />
+                                    <vote:VoteCallMenuButton Name="CallVoteButton" />
+                                    <Button Name="LeaveButton" Access="Public"
+                                            Text="{Loc 'ui-lobby-leave-button'}" />
+                                </terminal:TerminalMenu>
+                                <terminal:HLine Color="#80501938" Thickness="1" />
+                                <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                                    <cc:UICommandButton Command="observe" Name="ObserveButton" Access="Public"
+                                                        Text="{Loc 'ui-lobby-observe-button'}"
+                                                        StyleClasses="ActionButtonTerminalBlackM" MinSize="180 46"
+                                                        WindowType="{x:Type lobbyUi:ObserveWarningWindow}" />
+                                    <Label Name="StartTime" Access="Public" Align="Center"
+                                           StyleClasses="LabelTerminalBlackM" HorizontalExpand="True"
+                                           VerticalAlignment="Center" />
+                                    <Button Name="ReadyButton" Access="Public" ToggleMode="True"
+                                            Text="{Loc 'ui-lobby-ready-up-button'}"
+                                            StyleClasses="ActionButtonTerminalBlackM" MinSize="240 46" />
+                                </BoxContainer>
+                                <RichTextLabel Name="PlaytimeComment" Visible="False" Access="Public"
+                                               HorizontalAlignment="Left" />
+                            </BoxContainer>
+                        </PanelContainer>
+                        <BoxContainer Orientation="Vertical" SeparationOverride="4" Name="VoteContainer"
+                                      Access="Public" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0 4" />
+                    </BoxContainer>
+                    <PanelContainer Name="ChatPanel" StyleClasses="PanelTerminalBlackM"
+                                    VerticalExpand="True" HorizontalExpand="True">
+                        <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="6">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                                <Label Text="{Loc 'blackm-lobby-chat-title'}" StyleClasses="LabelTerminalBlackM"
+                                       HorizontalExpand="True" VerticalAlignment="Center" />
+                                <Label Text="{Loc 'blackm-lobby-chat-status'}" StyleClasses="LabelTerminalBlackM"
+                                       Modulate="#FFFFFFA0" VerticalAlignment="Center" />
+                            </BoxContainer>
+                            <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" HorizontalExpand="True"
+                                             MinHeight="120" Margin="0 2 0 0" />
+                        </BoxContainer>
+                    </PanelContainer>
+                    <BoxContainer Name="LeftBottomBar" Orientation="Horizontal" SeparationOverride="4">
+                        <info:DevInfoBanner Name="DevInfoBanner" VerticalExpand="false" Margin="3 3 3 3"
+                                            VerticalAlignment="Center" />
+                        <PanelContainer VerticalAlignment="Center">
+                            <RichTextLabel Name="LobbySong" Access="Public" HorizontalAlignment="Center" Margin="6 2" />
+                        </PanelContainer>
+                        <Control HorizontalExpand="True" />
+                        <PanelContainer VerticalAlignment="Center">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                                <Button Name="AchievementsButton" Access="Public"
+                                        Text="{Loc 'blackm-achievements-button'}"
+                                        StyleClasses="FlatButtonTerminalBlackM" MinSize="130 40" />
+                                <Button Name="DiscordButton" Access="Public" StyleClasses="FlatButtonTerminalBlackM"
+                                        MinSize="40 40" ToolTip="Discord">
+                                    <TextureRect TexturePath="/Textures/_BlackM/Interface/Icons/discord.png"
+                                                 MinSize="22 22" Stretch="KeepAspectCentered"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 MouseFilter="Ignore" />
+                                </Button>
+                                <Button Name="BoostyIconButton" Access="Public" StyleClasses="FlatButtonTerminalBlackM"
+                                        MinSize="40 40" ToolTip="Boosty">
+                                    <TextureRect TexturePath="/Textures/_BlackM/Interface/Icons/boosty.png"
+                                                 MinSize="22 22" Stretch="KeepAspectCentered"
+                                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                 MouseFilter="Ignore" />
+                                </Button>
+                            </BoxContainer>
+                        </PanelContainer>
+                    </BoxContainer>
+                </BoxContainer>
+                <Control Access="Public" Visible="False" Name="CharacterSetupState" VerticalExpand="True" />
+            </BoxContainer>
+            <PanelContainer Name="RightSide" Access="Public" StyleClasses="PanelTerminalBlackM"
+                            HorizontalAlignment="Right" VerticalExpand="True" VerticalAlignment="Stretch">
+                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
+                    <BoxContainer Orientation="Horizontal" MinSize="0 40" Name="HeaderContainer" Access="Public"
+                                  SeparationOverride="4">
+                        <Label Name="ServerName" Access="Public" StyleClasses="LabelTerminalBlackM" VAlign="Center"
+                               HorizontalExpand="True" HorizontalAlignment="Center" />
+                    </BoxContainer>
+                    <terminal:HLine Color="#80501950" Thickness="1" />
+                    <controls:HSpacer Spacing="10" />
+                    <PanelContainer Name="ServerInfoPanel" Margin="3">
+                        <PanelContainer.PanelOverride>
+                            <gfx:StyleBoxFlat BackgroundColor="#100C07A0" />
+                        </PanelContainer.PanelOverride>
+                        <BoxContainer Orientation="Vertical" SeparationOverride="4" Margin="8">
+                            <BoxContainer Orientation="Horizontal">
+                                <Label Text="{Loc 'blackm-serverinfo-title'}" StyleClasses="LabelTerminalBlackM"
+                                       HorizontalExpand="True" />
+                                <Label Text="{Loc 'blackm-serverinfo-online'}" StyleClasses="LabelTerminalBlackM"
+                                       Modulate="#FFFFFFA0" />
+                            </BoxContainer>
+                            <terminal:HLine Color="#80501938" Thickness="1" />
+                            <info:ServerInfo Name="ServerInfo" Access="Public" MinSize="0 30" VerticalExpand="false"
+                                             Margin="2 2 2 2" MaxWidth="560" HorizontalAlignment="Left" />
+                            <Label Name="StationTime" Access="Public" StyleClasses="LabelTerminalBlackM"
+                                   Margin="2 2 2 2" HorizontalAlignment="Left" />
+                        </BoxContainer>
+                    </PanelContainer>
+                    <controls:HSpacer Spacing="6" />
+                    <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" Margin="3" />
+                    <controls:HSpacer Spacing="5" />
+                    <terminal:LobbyChangelogPanel Name="ChangelogPanel" Access="Public" VerticalExpand="True"
+                                                  HorizontalExpand="True" Margin="3" MinHeight="140" />
+                </BoxContainer>
+                <TextureButton Name="CollapseButton"
+                               TexturePath="filled_right_arrow.svg.192dpi"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Top"
+                               Margin="0 2 2 0"
+                               ModulateSelfOverride="{x:Static style:StyleNano.TerminalGreen}"
+                               Scale="0.5 0.5"/>
+            </PanelContainer>
+        </SplitContainer>
+        <PanelContainer Name="ExpandPanel"
+                        StyleClasses="PanelTerminalBlackM"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0 2 2 0"
+                        Visible="False">
+            <TextureButton Name="ExpandButton"
+                           TexturePath="filled_left_arrow.svg.192dpi"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           ModulateSelfOverride="{x:Static style:StyleNano.TerminalGreen}"
+                           Scale="0.5 0.5"/>
+        </PanelContainer>
+    </BoxContainer>
+
+</lobbyUi:LobbyGui>

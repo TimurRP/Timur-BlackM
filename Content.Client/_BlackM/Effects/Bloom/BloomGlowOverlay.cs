@@ -1,35 +1,36 @@
 using System.Numerics;
 using Content.Shared._BlackM.Effects.Bloom;
+using Content.Shared.Light;
+using Content.Shared.Light.Components;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
-using Robust.Shared.ComponentTrees;
-using Robust.Shared.Enums;
 using Robust.Shared.Physics;
+using Robust.Shared.Enums;
+using Robust.Shared.Graphics.RSI;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Effects.Bloom;
 
 public sealed class BloomGlowOverlay : Overlay
 {
     private static readonly ProtoId<ShaderPrototype> GlowShader = "BlackMLightGlow";
+    private static readonly Enum TubeLayer = PoweredLightLayers.Glow;
+    private static readonly Enum EmergencyLayer = EmergencyLightVisualLayers.LightOn;
+    private const float TubeHalfPixels = 8f;
+    private const float TubeReachPixels = 15f;
 
     private readonly BloomLightLookupSystem _lightLookup;
     private readonly ILightManager _lightManager;
-    private readonly Dictionary<GlowMaskKey, GlowMaskData> _maskCache = [];
     private readonly EntityQuery<PointLightComponent> _pointLightQuery;
     private readonly EntityQuery<SpriteComponent> _spriteQuery;
-    private readonly ShaderInstance _shader;
     private readonly SpriteSystem _sprite;
     private readonly TransformSystem _transform;
-    private readonly float _baseHaze;
-    private readonly float _hazeDivisor;
+    private readonly ShaderInstance _tubeShader;
+    private readonly ShaderInstance _bulbShader;
+    private readonly List<GlowEntry> _tubes = [];
+    private readonly List<GlowEntry> _bulbs = [];
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
-    public override bool RequestScreenTexture => true;
-
-    private readonly List<GlowLightEntry> _visibleLights = [];
-
     public float GlowStrength;
 
     public BloomGlowOverlay(
@@ -41,122 +42,149 @@ public sealed class BloomGlowOverlay : Overlay
         EntityQuery<PointLightComponent> pointLightQuery,
         EntityQuery<SpriteComponent> spriteQuery,
         int zIndex,
-        float baseHaze,
-        float hazeDivisor,
         float strength)
     {
         _lightLookup = lightLookup;
         _lightManager = lightManager;
-        _shader = prototypeManager.Index(GlowShader).InstanceUnique();
         _sprite = spriteSystem;
         _transform = transform;
         _pointLightQuery = pointLightQuery;
         _spriteQuery = spriteQuery;
-        _baseHaze = baseHaze;
-        _hazeDivisor = hazeDivisor;
+        var shader = prototypeManager.Index(GlowShader);
+        _tubeShader = shader.InstanceUnique();
+        _tubeShader.SetParameter("half_length", TubeHalfPixels / TubeReachPixels);
+        _bulbShader = shader.InstanceUnique();
+        _bulbShader.SetParameter("half_length", 0f);
         GlowStrength = strength;
         ZIndex = zIndex;
     }
 
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        if (GlowStrength <= 0f || !_lightManager.Enabled)
+        if (!_lightManager.Enabled || GlowStrength <= 0f || args.Viewport.Eye is not { } eye)
             return false;
 
-        _visibleLights.Clear();
-
-        var visibleArea = args.WorldAABB.Enlarged(1f);
-        var queryState = new GlowLightQueryState(
-            _visibleLights,
-            _maskCache,
-            _pointLightQuery,
-            _spriteQuery,
-            _sprite,
-            _transform);
-
-        _lightLookup.QueryAabb(ref queryState, CollectGlowLight, args.MapId, visibleArea);
-
-        return _visibleLights.Count > 0;
+        _tubes.Clear();
+        _bulbs.Clear();
+        var state = new GlowQuery(this, eye.Rotation);
+        _lightLookup.QueryAabb(ref state, Collect, args.MapId, args.WorldAABB);
+        return _tubes.Count != 0 || _bulbs.Count != 0;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        if (ScreenTexture == null)
+        var handle = args.WorldHandle;
+        var previousShader = handle.GetShader();
+        var previousTransform = handle.GetTransform();
+        try
+        {
+            DrawGroup(handle, _tubeShader, _tubes);
+            DrawGroup(handle, _bulbShader, _bulbs);
+        }
+        finally
+        {
+            handle.SetTransform(previousTransform);
+            handle.UseShader(previousShader);
+        }
+    }
+
+    private static void DrawGroup(DrawingHandleWorld handle, ShaderInstance shader, List<GlowEntry> lights)
+    {
+        if (lights.Count == 0)
             return;
 
-        var handle = args.WorldHandle;
-        _shader.SetParameter("SCREEN_TEXTURE", ScreenTexture);
-        _shader.SetParameter("base_haze", _baseHaze);
-        _shader.SetParameter("haze_divisor", _hazeDivisor / GlowStrength);
-        handle.UseShader(_shader);
-
-        foreach (var light in _visibleLights)
+        handle.UseShader(shader);
+        foreach (var light in lights)
         {
-            handle.SetTransform(light.WorldMatrix);
-            handle.DrawTexture(light.MaskTexture, light.MaskOffset, light.Color);
+            handle.SetTransform(light.Transform);
+            handle.DrawRect(light.Bounds, light.Tint);
         }
-
-        handle.UseShader(null);
-        handle.SetTransform(Matrix3x2.Identity);
     }
 
     protected override void DisposeBehavior()
     {
-        _shader.Dispose();
+        _tubeShader.Dispose();
+        _bulbShader.Dispose();
         base.DisposeBehavior();
     }
 
-    private static bool CollectGlowLight(
-        ref GlowLightQueryState queryState,
-        in ComponentTreeEntry<BloomLightMarkerComponent> entry)
+    private static bool Collect(ref GlowQuery query, in ComponentTreeEntry<BloomLightMarkerComponent> entry)
     {
-        if (!queryState.PointLightQuery.TryComp(entry.Uid, out var pointLight))
-            return true;
-
-        if (!pointLight.Enabled)
-            return true;
-
-        if (queryState.SpriteQuery.TryComp(entry.Uid, out var sprite) && !sprite.Visible)
-            return true;
-
-        var marker = entry.Component;
-        var transform = entry.Transform;
-        var (_, _, worldMatrix) = queryState.Transform.GetWorldPositionRotationMatrix(transform);
-
-        var maskKey = new GlowMaskKey(marker.GlowMask, marker.GlowOffset);
-        if (!queryState.MaskCache.TryGetValue(maskKey, out var mask))
-        {
-            var texture = queryState.Sprite.Frame0(marker.GlowMask);
-            mask = new GlowMaskData(
-                texture,
-                marker.GlowOffset - new Vector2(texture.Width, texture.Height) / (2f * EyeManager.PixelsPerMeter));
-            queryState.MaskCache.Add(maskKey, mask);
-        }
-
-        queryState.VisibleLights.Add(new GlowLightEntry(
-            worldMatrix,
-            mask.Texture,
-            mask.Offset,
-            pointLight.Color * marker.GlowTint));
-
+        query.Overlay.CollectFixture(entry, query.EyeRotation);
         return true;
     }
 
-    private readonly record struct GlowLightQueryState(
-        List<GlowLightEntry> VisibleLights,
-        Dictionary<GlowMaskKey, GlowMaskData> MaskCache,
-        EntityQuery<PointLightComponent> PointLightQuery,
-        EntityQuery<SpriteComponent> SpriteQuery,
-        SpriteSystem Sprite,
-        TransformSystem Transform);
+    private void CollectFixture(in ComponentTreeEntry<BloomLightMarkerComponent> entry, Angle eyeRotation)
+    {
+        if (!_pointLightQuery.TryComp(entry.Uid, out var light) ||
+            !light.Enabled || light.ContainerOccluded || light.Energy <= 0f || light.Radius <= 0f ||
+            !_spriteQuery.TryComp(entry.Uid, out var sprite) ||
+            !sprite.Visible || sprite.ContainerOccluded)
+            return;
 
-    private readonly record struct GlowMaskKey(SpriteSpecifier Sprite, Vector2 Offset);
+        var fixture = entry.Component;
+        var shape = fixture.Shape;
+        var key = shape == FixtureBloomShape.Emergency ? EmergencyLayer : TubeLayer;
+        if (!_sprite.TryGetLayer((entry.Uid, sprite), key, out var layer, false) ||
+            !layer.Visible || layer.Blank)
+            return;
 
-    private readonly record struct GlowMaskData(Texture Texture, Vector2 Offset);
+        var tint = light.Color * fixture.GlowTint;
+        var opacity = tint.A * sprite.Color.A * layer.Color.A * Intensity(GlowStrength, light.Energy);
+        if (opacity <= 0f)
+            return;
 
-    private readonly record struct GlowLightEntry(
-        Matrix3x2 WorldMatrix,
-        Texture MaskTexture,
-        Vector2 MaskOffset,
-        Color Color);
+        var (_, rotation, matrix) = _transform.GetWorldPositionRotationMatrix(entry.Transform);
+        var direction = shape == FixtureBloomShape.Floor
+            ? RsiDirection.South
+            : SpriteComponent.Layer.GetDirection(RsiDirectionType.Dir4, (rotation + eyeRotation).Reduced().FlipPositive());
+        layer.GetLayerDrawMatrix(direction, out var layerMatrix);
+        var emitter = Vector2.Transform(EmitterPixels(shape, direction) / EyeManager.PixelsPerMeter, layerMatrix);
+        var tube = shape == FixtureBloomShape.Tube;
+        var bounds = Box2.CenteredAround(emitter + fixture.GlowOffset, 2f * Extents(shape));
+        (tube ? _tubes : _bulbs).Add(new GlowEntry(sprite.LocalMatrix * matrix, bounds, tint.WithAlpha(opacity)));
+    }
+
+    internal static Vector2 Extents(FixtureBloomShape shape)
+    {
+        var pixels = shape switch
+        {
+            FixtureBloomShape.Tube => new Vector2(TubeReachPixels + TubeHalfPixels, TubeReachPixels),
+            FixtureBloomShape.Floor => new Vector2(18f),
+            FixtureBloomShape.Emergency => new Vector2(11f),
+            _ => new Vector2(12f),
+        };
+        return pixels / EyeManager.PixelsPerMeter;
+    }
+
+    internal static float Intensity(float strength, float energy)
+    {
+        if (energy <= 0f || !float.IsFinite(energy))
+            return 0f;
+
+        return 0.39f * Math.Clamp(strength, 0f, 1f) * energy / (0.52f + energy);
+    }
+
+    internal static Vector2 EmitterPixels(FixtureBloomShape shape, RsiDirection direction)
+    {
+        return (shape, direction) switch
+        {
+            (FixtureBloomShape.Tube, RsiDirection.South) => new(-0.5f, -6.5f),
+            (FixtureBloomShape.Tube, RsiDirection.North) => new(-0.5f, 13.5f),
+            (FixtureBloomShape.Tube, RsiDirection.East) => new(9.5f, -0.5f),
+            (FixtureBloomShape.Tube, RsiDirection.West) => new(-9.5f, -0.5f),
+            (FixtureBloomShape.Bulb, RsiDirection.South) => new(0f, -9f),
+            (FixtureBloomShape.Bulb, RsiDirection.North) => new(0f, 16f),
+            (FixtureBloomShape.Bulb, RsiDirection.East) => new(12f, 0f),
+            (FixtureBloomShape.Bulb, RsiDirection.West) => new(-12f, 0f),
+            (FixtureBloomShape.Emergency, RsiDirection.South) => new(-0.5f, -14.5f),
+            (FixtureBloomShape.Emergency, RsiDirection.North) => new(-0.5f, 14.5f),
+            (FixtureBloomShape.Emergency, RsiDirection.East) => new(14.5f, -0.5f),
+            (FixtureBloomShape.Emergency, RsiDirection.West) => new(-14.5f, -0.5f),
+            _ => Vector2.Zero,
+        };
+    }
+
+    private readonly record struct GlowQuery(BloomGlowOverlay Overlay, Angle EyeRotation);
+    private readonly record struct GlowEntry(Matrix3x2 Transform, Box2 Bounds, Color Tint);
 }

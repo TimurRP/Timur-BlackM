@@ -21,11 +21,12 @@
 
 - type: startingGear
   id: ChefGear
+  # // BlackM // Start
   equipment:
-    shoes: ClothingShoesChef
+    shoes: ClothingShoesColorBlack
     id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
-    belt: ClothingBeltChefFilled
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

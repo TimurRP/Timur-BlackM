@@ -273,6 +273,10 @@ namespace Content.Server.Preferences.Managers
                 _sawmill.Error($"User {userId} sent a {nameof(MsgUpdateCharacter)} with a null profile in slot {message.Slot}.");
             else
             {
+                // BlackM Start
+                var saved = GetPreferencesOrNull(userId)?.Characters.GetValueOrDefault(message.Slot);
+                message.Profile.PreserveLobbyRolePreferences(saved);
+                // BlackM End
                 await SetProfile(userId, message.Slot, message.Profile);
                 _afkManager.PlayerDidAction(message.MsgChannel);
             }
@@ -425,7 +429,9 @@ namespace Content.Server.Preferences.Managers
                 {
                     PrefsLoaded = true,
                     Prefs = new PlayerPreferences(
-                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random()) },
+                        // BlackM // Start
+                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.RandomForLobby()) },
+                        // BlackM // End
                         0, Color.Transparent, [])
                 };
 
@@ -535,7 +541,9 @@ namespace Content.Server.Preferences.Managers
                     new HashSet<string>(_cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
 
                 //Randomize species and set job priorities from cvar
-                var profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                // BlackM // Start
+                var profile = HumanoidCharacterProfile.RandomForLobby(speciesToBlacklist);
+                // BlackM // End
                 profile = profile.WithJobFromCvar(_cfg);
 
                 return await _db.InitPrefsAsync(userId, profile, cancel);

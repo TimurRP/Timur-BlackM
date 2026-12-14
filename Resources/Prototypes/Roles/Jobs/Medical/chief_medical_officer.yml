@@ -39,6 +39,10 @@
   equipment:
     id: AccessCardHolderCMO # BlackM
     ears: ClothingHeadsetCMO
+    # // BlackM // Start
+    belt: ClothingBeltMedicalFilled
+    jumpsuit: ClothingUniformJumpsuitCMOTurtle
+    # // BlackM // End
   storage:
     back:
     - Flash

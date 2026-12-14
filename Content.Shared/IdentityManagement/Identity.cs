@@ -24,6 +24,19 @@ public static class Identity
         if (!uid.IsValid())
             return string.Empty;
 
+        // BlackM // Start
+        if (ent.HasComponent<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(uid))
+        {
+            if (ent.TryGetComponent<IdentityComponent>(uid, out var anonymous) &&
+                anonymous.IdentityEntitySlot?.ContainedEntity is { } display &&
+                ent.TryGetComponent<MetaDataComponent>(display, out var label) &&
+                label.EntityName != "identity")
+                return label.EntityName;
+
+            return Loc.GetString("generic-unknown");
+        }
+        // BlackM // End
+
         var meta = ent.GetComponent<MetaDataComponent>(uid);
         if (meta.EntityLifeStage <= EntityLifeStage.Initializing)
             return meta.EntityName; // Identity component and such will not yet have initialized and may throw NREs
@@ -74,6 +87,11 @@ public static class Identity
     {
         // Would check for uid == viewer here but I think it's better for you to see yourself
         // how everyone else will see you, otherwise people will probably get confused and think they aren't disguised
+        // BlackM // Start
+        if (ent.HasComponent<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(uid))
+            return false;
+        // BlackM // End
+
         return ent.HasComponent<GhostComponent>(viewer);
     }
 

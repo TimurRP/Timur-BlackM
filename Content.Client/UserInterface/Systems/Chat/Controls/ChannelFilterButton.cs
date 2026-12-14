@@ -14,6 +14,9 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
     private readonly ChatUIController _chatUIController;
 
     private const int FilterDropdownOffset = 120;
+    // BlackM Start
+    internal const string StylePropertyIconColor = "filter-icon-color";
+    // BlackM End
 
     public ChannelFilterButton()
     {
@@ -47,6 +50,13 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
     private void UpdateChildColors()
     {
         if (_textureRect == null) return;
+        // BlackM Start
+        if (TryGetStyleProperty<Color>(StylePropertyIconColor, out var iconColor))
+        {
+            _textureRect.ModulateSelfOverride = iconColor;
+            return;
+        }
+        // BlackM End
         switch (DrawMode)
         {
             case DrawModeEnum.Normal:

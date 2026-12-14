@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Shared.Roles;
 using Content.Shared.Tag;
 using Robust.Shared.Audio;
@@ -23,8 +24,9 @@ public sealed partial class BlackMElevatorStationComponent : Component
 
     [DataField] public bool ArrivalDrive = true;
     [DataField] public EntProtoId ArrivalDriveCar = "BlackMArrivalDriveSUV";
+    [DataField] public BarkData ArrivalDriveDriverBark = new("DefaultBark", 1f, 0.1f, 1f, BarkMode.Syllables);
     [DataField] public float ArrivalDriveDuration = 60f;
-    [DataField] public Color ArrivalDriveLight = Color.FromHex("#262E45");
+    [DataField] public Color ArrivalDriveLight = Color.FromSrgb(Color.FromHex("#607599"));
     [DataField] public float ArrivalDriveGManChance = 0.05f;
     [DataField] public bool ArrivalDriveCheckpoint = true;
 

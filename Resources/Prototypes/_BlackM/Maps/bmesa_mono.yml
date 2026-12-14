@@ -6,12 +6,10 @@
   maxPlayers: 100
   stations:
     BlackMesa80:
-      stationProto: StandardNanotrasenStation
+      stationProto: BlackMesaStation
       components:
         - type: NoSpace
         - type: ZenInterventionStation
-        - type: StationEmergencyShuttle
-          emergencyShuttlePath: /Maps/Shuttles/emergency_cluster.yml
         - type: StationNameSetup
           mapNameTemplate: 'Подземный Комплекс Черная Меза'
         - type: BlackMElevatorStation
@@ -21,18 +19,24 @@
             - HeadOfSecurity
             - Warden
             - SecurityOfficer
-            - SecurityCadet        - type: StationJobs
+            - SecurityCadet
+            - Brigmedic
+        - type: StationJobs
           availableJobs:
             Captain: [ 1, 1 ]
+            IAA: [ 1, 1 ]
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 1, 1 ]
             SecurityOfficer: [ 8, 15 ]
-            SecurityCadet: [ 2, 4 ]            ResearchDirector: [ 1, 1 ]
+            SecurityCadet: [ 2, 4 ]
+            Brigmedic: [ 1, 1 ]
+            ResearchDirector: [ 1, 1 ]
             Scientist: [ 3, 3 ]
             ResearchAssistant: [ 3, 3 ]
             ChiefMedicalOfficer: [ 1, 1 ]
             MedicalDoctor: [ 3, 6 ]
-            MedicalIntern: [1, 2]            Quartermaster: [ 1, 1 ]
+            MedicalIntern: [1, 2]
+            Quartermaster: [ 1, 1 ]
             CargoTechnician: [ 2, 4 ]
             ChiefEngineer: [ 1, 1 ]
             StationEngineer: [ 1, 1 ]

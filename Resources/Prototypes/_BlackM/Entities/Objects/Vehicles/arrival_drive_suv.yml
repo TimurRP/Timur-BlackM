@@ -29,10 +29,34 @@
       map: [ "arrival-brakes" ]
     - state: headlights
       shader: unshaded
-  - type: PointLight
-    lightMask: ConeDouble
-    autoRot: true
-    radius: 11
-    energy: 4
-    color: "#FFF0C8"
   - type: BlackMArrivalDriveCar
+
+- type: entity
+  id: BlackMArrivalDriveHeadlight
+  name: headlight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 10.5
+    energy: 1.45
+    falloff: 5.3
+    curveFactor: 0.35
+    color: "#FFF0CD"
+    castShadows: false
+
+- type: entity
+  id: BlackMArrivalDriveTailLight
+  name: tail light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 2.15
+    energy: 0.8
+    falloff: 4
+    curveFactor: 0.3
+    color: "#FF3426"
+    castShadows: false

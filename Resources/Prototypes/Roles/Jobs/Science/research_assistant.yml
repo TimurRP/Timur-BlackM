@@ -18,11 +18,12 @@
 
 - type: startingGear
   id: ResearchAssistantGear
+  # // BlackM // Start
   equipment:
     shoes: ClothingShoesColorWhite
     id: AccessCardHolder # BlackM
     ears: ClothingHeadsetScience
-    pocket2: BookScientistsGuidebook
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

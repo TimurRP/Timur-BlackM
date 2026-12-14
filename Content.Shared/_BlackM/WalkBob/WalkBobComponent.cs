@@ -1,6 +1,6 @@
 using System.Numerics;
 using Robust.Shared.GameStates;
-using Robust.Shared.Maths;
+using Robust.Shared.Map;
 
 namespace Content.Shared._BlackM.WalkBob;
 
@@ -135,12 +135,5 @@ public sealed partial class WalkBobComponent : Component
     public Vector2 ThrowDirection;
     public Vector2 ReachDirection;
 
-    public Vector2 AppliedScale = Vector2.One;
-    public Vector2 AppliedOffset;
-    public Angle AppliedRotation = Angle.Zero;
-    public bool AppliedOnLayer;
-
-    public Vector2 WrittenScale = Vector2.One;
-    public Vector2 WrittenOffset;
-    public Angle WrittenRotation = Angle.Zero;
+    public MapCoordinates? LastPosition;
 }

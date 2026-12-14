@@ -26,8 +26,9 @@
   weight: -10 # Lowest weight of all "regular" crew departments
   ignoreForDepartmentFallback: true
   roles:
-  - Passenger
+  # // BlackM // Start
   - Visitor
+  # // BlackM // End
 
 - type: department
   id: Command
@@ -45,6 +46,9 @@
   - HeadOfSecurity
   - ResearchDirector
   - Quartermaster
+  # // BlackM // Start
+  - IAA
+  # // BlackM // End
 
 - type: department
   id: Engineering
@@ -93,6 +97,9 @@
   - SecurityOfficer
   - Detective
   - Warden
+  # // BlackM // Start
+  - Brigmedic
+  # // BlackM // End
 
 - type: department
   id: Service

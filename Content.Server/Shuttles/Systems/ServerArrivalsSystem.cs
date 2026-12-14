@@ -126,6 +126,11 @@ public sealed partial class ServerArrivalsSystem : ArrivalsSystem
 
     private void SetupArrivalsStation()
     {
+        // BlackM // Start
+        if (Ticker is ServerGameTicker { IsBlackMesaRound: true })
+            return;
+        // BlackM // End
+
         var path = new ResPath(Cfg.GetCVar(CCVars.ArrivalsMap));
         _mapSystem.CreateMap(out var mapId, runMapInit: false);
         var mapUid = _mapSystem.GetMap(mapId);

@@ -53,15 +53,6 @@
   color: "#6FA8C4"
 
 - type: additionalPosition
-  id: ExtraSurgeon
-  name: hire-position-surgeon
-  department: hire-position-dept-medical
-  departmentOrder: 4
-  description: hire-position-surgeon-desc
-  badge: BadgeMedical
-  color: "#6FA8C4"
-
-- type: additionalPosition
   id: ExtraServiceworker
   name: hire-position-serviceworker
   department: hire-position-dept-service

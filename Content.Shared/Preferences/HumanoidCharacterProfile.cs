@@ -281,6 +281,10 @@ namespace Content.Shared.Preferences
             var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
                 .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
                 .ToArray();
+            // BlackM Start
+            if (pool.Length == 0)
+                return prototypeManager.Index(DefaultSpecies);
+            // BlackM End
             var species = random.Pick(pool);
             return species;
         }

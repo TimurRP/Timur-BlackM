@@ -10,6 +10,9 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
     public ChatSelectChannel SelectedChannel { get; private set; }
 
     private const int SelectorDropdownOffset = 38;
+    // BlackM Start
+    internal const string StylePropertyChannelModulate = "channel-modulate";
+    // BlackM End
 
     public ChannelSelectorButton()
     {
@@ -71,6 +74,8 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
     public void UpdateChannelSelectButton(ChatSelectChannel channel, Shared.Radio.RadioChannelPrototype? radio)
     {
         Text = radio != null ? Loc.GetString(radio.Name) : ChannelSelectorName(channel);
-        Modulate = radio?.Color ?? ChannelSelectColor(channel);
+        // BlackM Start
+        Modulate = StylePropertyDefault(StylePropertyChannelModulate, radio?.Color ?? ChannelSelectColor(channel));
+        // BlackM End
     }
 }

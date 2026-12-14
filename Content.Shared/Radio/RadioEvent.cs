@@ -6,7 +6,13 @@ namespace Content.Shared.Radio;
 /// Event raised when a radio message is received.
 /// </summary>
 [ByRefEvent]
-public readonly record struct RadioReceiveEvent(string Message, EntityUid MessageSource, RadioChannelPrototype Channel, EntityUid RadioSource, MsgChatMessage ChatMsg);
+// BlackM // Start
+public readonly record struct RadioReceiveEvent(string Message, EntityUid MessageSource, RadioChannelPrototype Channel, EntityUid RadioSource, MsgChatMessage ChatMsg)
+{
+    public bool Distorted { get; init; }
+    public string? VoiceOverride { get; init; }
+}
+// BlackM // End
 
 /// <summary>
 /// Event raised on the parent entity of a headset radio when a radio message is received.

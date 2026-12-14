@@ -18,11 +18,12 @@
 
 - type: startingGear
   id: MedicalInternGear
+  # // BlackM // Start
   equipment:
     shoes: ClothingShoesColorWhite
     id: AccessCardHolder # BlackM
     ears: ClothingHeadsetMedical
-    pocket2: BookMedicalReferenceBook
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: MedicalInternChameleonOutfit

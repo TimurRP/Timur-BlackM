@@ -2,20 +2,25 @@ using System.Numerics;
 using Robust.Shared.ComponentTrees;
 using Robust.Shared.Physics;
 using Robust.Shared.Serialization.Manager.Attributes;
-using Robust.Shared.Utility;
 
 namespace Content.Shared._BlackM.Effects.Bloom;
+
+public enum FixtureBloomShape : byte
+{
+    Tube,
+    Bulb,
+    Floor,
+    Emergency,
+}
 
 [RegisterComponent]
 public sealed partial class BloomLightMarkerComponent : Component, IComponentTreeEntry<BloomLightMarkerComponent>
 {
     [DataField]
-    public SpriteSpecifier GlowMask = new SpriteSpecifier.Rsi(
-        new ResPath("_BlackM/Effects/Glow/64.rsi"),
-        "light_point");
+    public FixtureBloomShape Shape = FixtureBloomShape.Tube;
 
     [DataField]
-    public Vector2 GlowOffset = new(0f, 0.45f);
+    public Vector2 GlowOffset;
 
     [DataField]
     public Color GlowTint = Color.White;

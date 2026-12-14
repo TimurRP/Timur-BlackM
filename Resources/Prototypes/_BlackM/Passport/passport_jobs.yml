@@ -2,6 +2,7 @@
   id: PassportJobsDefault
   jobs:
     - Captain
+    - IAA
     - Chemist
     - ChiefMedicalOfficer
     - MedicalDoctor
@@ -11,6 +12,7 @@
     - HeadOfSecurity
     - SecurityCadet
     - SecurityOfficer
+    - Brigmedic
     - Detective
     - Warden
     - ResearchDirector

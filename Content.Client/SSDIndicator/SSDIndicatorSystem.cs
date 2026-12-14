@@ -1,3 +1,4 @@
+using Content.Client._BlackM.StatusIcons; // BlackM
 using Content.Shared.CCVar;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Systems;
@@ -13,6 +14,9 @@ namespace Content.Client.SSDIndicator;
 /// </summary>
 public sealed partial class SSDIndicatorSystem : EntitySystem
 {
+    // BlackM // Start
+    [Dependency] private AdminGhostStatusSystem _adminGhostIcons = default!;
+    // BlackM // End
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private MobStateSystem _mobState = default!;
 
@@ -25,7 +29,9 @@ public sealed partial class SSDIndicatorSystem : EntitySystem
 
     private void OnGetStatusIcon(EntityUid uid, SSDIndicatorComponent component, ref GetStatusIconsEvent args)
     {
-        if (component.IsSSD &&
+        // BlackM // Start
+        if (_adminGhostIcons.CanSeeRestrictedIcons && component.IsSSD &&
+        // BlackM // End
             _cfg.GetCVar(CCVars.ICShowSSDIndicator) &&
             !_mobState.IsDead(uid) &&
             !HasComp<ActiveNPCComponent>(uid) &&

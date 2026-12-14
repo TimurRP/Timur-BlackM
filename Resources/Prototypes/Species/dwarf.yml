@@ -1,7 +1,9 @@
 - type: species
   id: Dwarf
   name: species-name-dwarf
-  roundStart: true
+  # BlackM Start
+  roundStart: false
+  # BlackM End
   prototype: MobDwarf
   dollPrototype: AppearanceDwarf
   skinColoration: HumanToned

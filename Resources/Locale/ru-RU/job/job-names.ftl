@@ -2,9 +2,11 @@ job-name-atmostech = атмосферный техник
 job-name-bartender = бармен
 job-name-borg = киборг
 job-name-botanist = ботаник
-job-name-brigmedic = бригмедик
-job-name-cadet = кадет СБ
-job-name-captain = капитан
+# // BlackM // Start
+job-name-brigmedic = медик силового сектора
+job-name-cadet = стажёр Ковак
+job-name-captain = руководитель комплекса
+# // BlackM // End
 job-name-cargotech = грузчик
 job-name-cburn = агент РХБЗЗ
 job-name-ce = старший инженер
@@ -26,7 +28,9 @@ job-name-ertleader = лидер ОБР
 job-name-ertmedic = медик ОБР
 job-name-ertsecurity = офицер безопасности ОБР
 job-name-hop = глава персонала
-job-name-hos = глава службы безопасности
+# // BlackM // Start
+job-name-hos = глава отдела подавления
+# // BlackM // End
 job-name-intern = интерн
 job-name-janitor = уборщик
 job-name-lawyer = адвокат
@@ -34,21 +38,31 @@ job-name-librarian = библиотекарь
 job-name-mime = мим
 job-name-musician = музыкант
 job-name-paramedic = парамедик
-job-name-passenger = пассажир
+# // BlackM // Start
+job-name-passenger = персонал без квалификации
+# // BlackM // End
 job-name-psychologist = психолог
 job-name-qm = квартирмейстер
-job-name-rd = научный руководитель
+# // BlackM // Start
+job-name-rd = Руководитель Корпуса Лямбда
+# // BlackM // End
 job-name-reporter = репортёр
-job-name-research-assistant = научный ассистент
+# // BlackM // Start
+job-name-research-assistant = Стажёр Корпуса Лямбда
+# // BlackM // End
 job-name-salvagespec = утилизатор
-job-name-scientist = учёный
-job-name-security = офицер СБ
+# // BlackM // Start
+job-name-scientist = Сотрудник Корпуса Лямбда
+job-name-security = оперативник Ковак
+# // BlackM // End
 job-name-serviceworker = сервисный работник
 job-name-station-ai = станционный ИИ
 job-name-technical-assistant = технический ассистент
 job-name-tram-driver = водитель трамвая
 job-name-visitor = посетитель
-job-name-warden = смотритель
+# // BlackM // Start
+job-name-warden = оператор изо.сектора
+# // BlackM // End
 
 # unused jobs
 # these are required for the agent ID job icon tooltips

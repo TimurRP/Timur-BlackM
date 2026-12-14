@@ -18,11 +18,12 @@
 
 - type: startingGear
   id: JanitorGear
+  # // BlackM // Start
   equipment:
-    shoes: ClothingShoesGaloshes
+    shoes: ClothingShoesColorBlack
     id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
-    belt: ClothingBeltJanitorFilled
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

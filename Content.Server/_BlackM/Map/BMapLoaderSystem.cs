@@ -1,3 +1,4 @@
+using Content.Server.GameTicking;
 using Content.Shared.GameTicking.Events;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
@@ -8,6 +9,7 @@ namespace Content.Server._BlackM.Map;
 public sealed partial class BMapLoaderSystem : EntitySystem
 {
     [Dependency] private MapLoaderSystem _mapLoader = default!;
+    [Dependency] private ServerGameTicker _ticker = default!;
 
     private static readonly ResPath HecuPath = new("/Maps/_BlackM/HecuMap/hecuspawnmap.yml");
     private static readonly ResPath EvacPath = new("/Maps/_BlackM/evacmap.yml");
@@ -23,6 +25,9 @@ public sealed partial class BMapLoaderSystem : EntitySystem
 
     private void OnRoundStarting(RoundStartingEvent args)
     {
+        if (!_ticker.IsBlackMesaRound)
+            return;
+
         EnsureLoaded(HecuPath, ref _hecuMap);
         EnsureLoaded(EvacPath, ref _evacMap);
     }

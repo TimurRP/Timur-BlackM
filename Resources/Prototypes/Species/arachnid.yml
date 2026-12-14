@@ -1,7 +1,9 @@
 - type: species
   id: Arachnid
   name: species-name-arachnid
-  roundStart: true
+  # BlackM Start
+  roundStart: false
+  # BlackM End
   prototype: MobArachnid
   defaultSkinTone: "#385878"
   dollPrototype: AppearanceArachnid

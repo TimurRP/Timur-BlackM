@@ -1,4 +1,4 @@
-- files: ["receive_1.ogg", "receive_2.ogg", "receive_3.ogg", "send_start_1.ogg", "send_start_2.ogg", "send_start_3.ogg", "send_end_1.ogg", "send_end_2.ogg", "send_end_3.ogg", "ambient_1.ogg", "ambient_2.ogg", "ambient_3.ogg"]
+- files: ["receive_1.ogg", "receive_2.ogg", "receive_3.ogg", "send_start_1.ogg", "send_start_2.ogg", "send_start_3.ogg", "send_end_1.ogg", "send_end_2.ogg", "send_end_3.ogg", "ambient_1.ogg", "ambient_2.ogg"]
   license: "CC-BY-SA-3.0"
   copyright: "by tgstation"
   source: "https://github.com/tgstation/tgstation/blob/master/sound/items/radio/radio_receive.ogg"

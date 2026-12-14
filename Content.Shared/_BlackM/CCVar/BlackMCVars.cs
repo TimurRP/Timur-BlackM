@@ -5,6 +5,9 @@ namespace Content.Shared._BlackM.CCVar;
 [CVarDefs]
 public sealed class BlackMCVars
 {
+    public static readonly CVarDef<int> GhostRespawnDelay =
+        CVarDef.Create("blackm.ghost_respawn_delay", 600, CVar.SERVERONLY);
+
     public static readonly CVarDef<string> LobbyBackgroundType =
         CVarDef.Create("blackm.lobby.background_type", "animation", CVar.CLIENT | CVar.ARCHIVE);
 

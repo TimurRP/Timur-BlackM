@@ -103,6 +103,9 @@ public sealed partial class RequirementsSelector : BoxContainer
 
         OptionsContainer.AddChild(_options);
         OptionsContainer.AddChild(_lockStripe);
+        // BlackM Start
+        InitializeTerminalPriority(items);
+        // BlackM End
     }
 
     public void LockRequirements(FormattedMessage requirements)
@@ -112,12 +115,20 @@ public sealed partial class RequirementsSelector : BoxContainer
         _lockStripe.TooltipSupplier = _ => tooltip;
         _lockStripe.Visible = true;
         _options.Visible = false;
+        // BlackM Start
+        if (_meter != null)
+            _meter.Visible = false;
+        // BlackM End
     }
 
     public void UnlockRequirements()
     {
         _lockStripe.Visible = false;
-        _options.Visible = true;
+        // BlackM Start
+        _options.Visible = _meter == null;
+        if (_meter != null)
+            _meter.Visible = true;
+        // BlackM End
     }
 
     private Button GenerateButton(string text, int value)
@@ -133,5 +144,8 @@ public sealed partial class RequirementsSelector : BoxContainer
     public void Select(int id)
     {
         _options.Select(id);
+        // BlackM Start
+        UpdateTerminalPriority(id);
+        // BlackM End
     }
 }

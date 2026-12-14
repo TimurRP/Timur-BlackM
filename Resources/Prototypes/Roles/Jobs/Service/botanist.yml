@@ -21,11 +21,12 @@
 
 - type: startingGear
   id: BotanistGear
+  # // BlackM // Start
   equipment:
     shoes: ClothingShoesColorBrown
     id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
-    belt: ClothingBeltPlantFilled
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

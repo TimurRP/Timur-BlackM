@@ -305,7 +305,6 @@ public sealed partial class HireTerminalWindow : FancyWindow
         "ExtraStationengineer" => Color.FromHex("#FFD994"),
         "ExtraRoboticist" => Color.FromHex("#FF9DB9"),
         "ExtraResearchassistant" => Color.FromHex("#ACFFC9"),
-        "ExtraSurgeon" => Color.FromHex("#D9ABFF"),
         _ => Color.White,
     };
 

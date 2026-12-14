@@ -26,18 +26,22 @@
 
 - type: startingGear
   id: SecurityCadetGear
+  # // BlackM // Start
   equipment:
-    shoes: ClothingShoesBootsJackFilled
-    outerClothing: ClothingOuterArmorBasic
+    eyes: ClothingEyesGlassesSecurity
+    shoes: ClothingShoesKovakSoldier
+    head: ClothingHeadHatSecsoft
     id: AccessCardHolderSec # BlackM
     ears: ClothingHeadsetSecurity
     belt: ClothingBeltSecurityFilled
-    pocket1: WeaponPistolMk58
-    pocket2: BookSecurity
+    jumpsuit: ClothingUniformJumpsuitKovakSoldier
+    outerClothing: ClothingOuterArmorKovakSoldier
   storage:
     back:
     - Flash
     - MagazinePistol
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: SecurityCadetChameleonOutfit

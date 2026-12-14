@@ -367,7 +367,9 @@ public sealed partial class ServerGameTicker
             {
                 var speciesToBlacklist =
                     new HashSet<string>(Cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
-                profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                // BlackM // Start
+                profile = HumanoidCharacterProfile.RandomForLobby(speciesToBlacklist);
+                // BlackM // End
             }
             readyPlayerProfiles.Add(userId, profile);
         }

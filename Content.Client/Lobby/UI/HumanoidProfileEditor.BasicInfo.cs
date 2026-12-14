@@ -26,9 +26,11 @@ public sealed partial class HumanoidProfileEditor
     /// </summary>
     private void RandomizeProfile()
     {
+        // BlackM // Start
         Profile = Profile == null
-            ? HumanoidCharacterProfile.Random()
-            : HumanoidCharacterProfile.Random(RandomizeLockButton.RandomizeCfg, Profile!);
+            ? HumanoidCharacterProfile.RandomForLobby()
+            : HumanoidCharacterProfile.RandomForLobby(RandomizeLockButton.RandomizeCfg, Profile!);
+        // BlackM // End
         SetProfile(Profile, CharacterSlot);
         SetDirty();
     }

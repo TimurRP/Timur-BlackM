@@ -255,12 +255,17 @@ public abstract partial class SharedRadioDeviceSystem : EntitySystem
         if (ent.Owner == args.RadioSource)
             return;
 
-        var nameEv = new TransformSpeakerNameEvent(args.MessageSource, Name(args.MessageSource));
-        RaiseLocalEvent(args.MessageSource, nameEv);
-
-        var name = Loc.GetString("speech-name-relay",
-            ("speaker", Name(ent.Owner)),
-            ("originalName", nameEv.VoiceName));
+        // BlackM // Start
+        var name = args.VoiceOverride;
+        if (name == null)
+        {
+            var nameEv = new TransformSpeakerNameEvent(args.MessageSource, Name(args.MessageSource));
+            RaiseLocalEvent(args.MessageSource, nameEv);
+            name = Loc.GetString("speech-name-relay",
+                ("speaker", Name(ent.Owner)),
+                ("originalName", nameEv.VoiceName));
+        }
+        // BlackM // End
 
         // log to chat so people can identity the speaker/source, but avoid clogging ghost chat if there are many radios
         _chat.TrySendInGameICMessage(ent.Owner,

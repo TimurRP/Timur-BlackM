@@ -1,0 +1,82 @@
+- type: loadout
+  id: BlackMLeatherSatchel
+  equipment:
+    back: ClothingBackpackSatchelLeather
+
+- type: loadoutGroup
+  id: BlackMLeatherSatchel
+  name: loadout-group-backpack
+  hidden: true
+  loadouts:
+  - BlackMLeatherSatchel
+
+- type: roleLoadout
+  id: JobIAA
+  groups:
+  - BlackMLeatherSatchel
+
+- type: startingGear
+  id: IAAGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitLawyerBlack
+    shoes: ClothingShoesColorBlack
+    id: BlackMAccessCardHolderIAA
+    eyes: ClothingEyesGlassesSunglasses
+    ears: BlackMInternalAffairsHeadset
+  storage:
+    back:
+    - PenCentcom
+  inhand:
+  - BriefcaseBrownFilled
+
+- type: chameleonOutfit
+  id: IAAChameleonOutfit
+  job: IAA
+  hasMindShield: true
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitLawyerBlack
+    eyes: ClothingEyesGlassesSunglasses
+    ears: BlackMInternalAffairsHeadset
+    shoes: ClothingShoesColorBlack
+
+- type: roleLoadout
+  id: JobBrigmedic
+  groups:
+  - SecurityBackpack
+  - SurvivalSecurity
+
+- type: startingGear
+  id: BlackMBrigmedicGear
+  equipment:
+    id: AccessCardHolderSecMed
+    ears: ClothingHeadsetBrigmedic
+    head: ClothingHeadHelmetKovakMed
+    eyes: ClothingEyesHudMedSec
+    mask: ClothingMaskGasSecurity
+    jumpsuit: ClothingUniformJumpsuitKovakMed
+    outerClothing: ClothingOuterCapeKovakMed
+    shoes: ClothingShoesKovakSoldier
+    belt: ClothingBeltMedicalEMTFilled
+    pocket1: WeaponPistolBlackMGlock17
+    pocket2: WeaponDisabler
+  storage:
+    back:
+    - Flash
+    - ClothingMaskBreathMedicalSecurity
+    - CombatKnife
+
+- type: chameleonOutfit
+  id: BrigmedicChameleonOutfit
+  job: Brigmedic
+  hasMindShield: true
+  equipment:
+    mask: ClothingMaskGasSecurity
+    eyes: ClothingEyesHudMedSec
+    ears: ClothingHeadsetBrigmedic
+    outerClothing: ClothingOuterCoatAMG
+    gloves: ClothingHandsGlovesColorWhite
+    jumpsuit: ClothingUniformJumpsuitBrigmedic
+    id: AccessCardHolder
+    back: ClothingBackpackBrigmedic
+    shoes: ClothingShoesBootsJack
+    head: ClothingHeadHatBeretBrigmedic

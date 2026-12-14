@@ -1,7 +1,9 @@
 - type: species
   id: Reptilian
   name: species-name-reptilian
-  roundStart: true
+  # BlackM Start
+  roundStart: false
+  # BlackM End
   prototype: MobReptilian
   defaultSkinTone: "#34a223"
   dollPrototype: AppearanceReptilian

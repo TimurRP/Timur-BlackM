@@ -182,7 +182,7 @@ public sealed partial class ArrivalDriveSystem : EntitySystem
         }
 
         if (_sprites.LayerMapTryGet(visual, "arrival-brakes", out var brakes, logMissing: false))
-            _sprites.LayerSetVisible(visual, brakes, drive.FakeSpeed < BlackMArrivalDrive.Speed - 0.25f);
+            _sprites.LayerSetVisible(visual, brakes, drive.Braking);
     }
 
     private void UpdateRadioVolume(float frameTime)

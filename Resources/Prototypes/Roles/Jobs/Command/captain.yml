@@ -35,16 +35,20 @@
 
 - type: startingGear
   id: CaptainGear
+  # // BlackM // Start
   equipment:
-    shoes: ClothingShoesBootsLaceup
-    eyes: ClothingEyesGlassesCommand
-    gloves: ClothingHandsGlovesCaptain
     id: AccessCardHolderCaptain # BlackM
     ears: ClothingHeadsetAltCommand
+    head: ClothingHeadHatCowboyBountyHunter
+    jumpsuit: ClothingUniformJumpsuitLawyerBlack
+    shoes: ClothingShoesBootsJackFilled
+    eyes: ClothingEyesGlassesSunglasses
+    gloves: ClothingHandsGlovesCombat
   storage:
     back:
     - Flash
     # - StationCharter
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: CaptainChameleonOutfit
