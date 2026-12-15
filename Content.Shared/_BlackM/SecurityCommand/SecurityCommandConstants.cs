@@ -17,6 +17,8 @@ public static class SecurityCommandConstants
 
     public static readonly TimeSpan RequestCooldown = TimeSpan.FromSeconds(0.25);
 
+    public static readonly Color NeutralOrderColor = Color.FromHex("#e8e8e8");
+
     public static readonly (string Loc, Color Color)[] Palette =
     {
         ("security-command-color-red", Color.FromHex("#e04a40")),

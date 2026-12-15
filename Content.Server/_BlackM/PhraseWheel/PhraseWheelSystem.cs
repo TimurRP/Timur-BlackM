@@ -1,3 +1,4 @@
+using Content.Server._BlackM.SpeechBarks;
 using Content.Server.Chat.Systems;
 using Content.Shared._BlackM.PhraseWheel;
 using Content.Shared.Chat;
@@ -19,6 +20,7 @@ public enum PhraseWheelAccessResult : byte
 public sealed partial class PhraseWheelSystem : SharedPhraseWheelSystem
 {
     [Dependency] private ChatSystem _chat = default!;
+    [Dependency] private SpeechBarksSystem _barks = default!;
     [Dependency] private AudioSystem _audio = default!;
     [Dependency] private IPrototypeManager _proto = default!;
 
@@ -65,8 +67,16 @@ public sealed partial class PhraseWheelSystem : SharedPhraseWheelSystem
         }, Filter.Pvs(uid));
 
 
-        _chat.TrySendPhrase(uid, phrase.Text, ToIcChatType(phrase.ChatType), args.SenderSession,
-            colorOverride: textColor);
+        _barks.SuppressNextBark(uid);
+        try
+        {
+            _chat.TrySendPhrase(uid, phrase.Text, ToIcChatType(phrase.ChatType), args.SenderSession,
+                colorOverride: textColor);
+        }
+        finally
+        {
+            _barks.ClearBarkSuppression(uid);
+        }
 
         if (phrase.Sound != null)
             _audio.PlayPvs(phrase.Sound, uid, GetAudioParams(phrase.ChatType));

@@ -1,1 +1,7 @@
-﻿
+﻿# BlackM
+[game]
+map = "BlackMDev"
+new_character_jobs = "Passenger"
+
+[ic]
+random_characters = false

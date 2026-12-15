@@ -4,7 +4,6 @@ using Content.Shared._BlackM.Radio;
 using Robust.Client.Audio;
 using Robust.Client.Player;
 using Robust.Client.State;
-using Robust.Shared.Audio;
 using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -14,16 +13,16 @@ namespace Content.Client._BlackM.Radio;
 
 public sealed partial class MusicRadioClientSystem : EntitySystem
 {
-    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IStateManager _state = default!;
 
-    private float _volumeAdjustment;
+    private float _volumeScale = 1f;
 
     public override void Initialize()
     {
         base.Initialize();
+        UpdatesOutsidePrediction = true;
         UpdatesAfter.Add(typeof(AudioSystem));
         SubscribeLocalEvent<MusicRadioComponent, AfterAutoHandleStateEvent>(OnAfterState);
         SubscribeLocalEvent<LocalPlayerAttachedEvent>(OnLocalPlayerAttached);
@@ -90,7 +89,7 @@ public sealed partial class MusicRadioClientSystem : EntitySystem
 
     private void OnVolumeChanged(float volume)
     {
-        _volumeAdjustment = SharedAudioSystem.GainToVolume(volume);
+        _volumeScale = float.IsFinite(volume) ? Math.Clamp(volume, 0f, 1f) : 1f;
 
         if (CanHearRadio)
             ApplyVolumeToRadios();
@@ -101,8 +100,10 @@ public sealed partial class MusicRadioClientSystem : EntitySystem
         if (radio.AudioStream is not { } stream || !TryComp<AudioComponent>(stream, out var audio))
             return;
 
-        var volume = radio.Volume + _volumeAdjustment;
-        _audio.SetVolume(stream, volume, audio);
+        if (!radio.Playing || !audio.Started || audio.Gain <= 0f)
+            return;
+
+        audio.Gain = SharedAudioSystem.VolumeToGain(audio.Params.Volume) * _volumeScale;
     }
 
     private void MuteRadios()
@@ -119,6 +120,6 @@ public sealed partial class MusicRadioClientSystem : EntitySystem
         if (radio.AudioStream is not { } stream || !TryComp<AudioComponent>(stream, out var audio))
             return;
 
-        _audio.SetVolume(stream, float.NegativeInfinity, audio);
+        audio.Gain = 0f;
     }
 }

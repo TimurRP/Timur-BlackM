@@ -51,6 +51,9 @@
       sprite: _BlackM/Clothing/Head/Helmets/hev_helmet.rsi
     - type: Clothing
       sprite: _BlackM/Clothing/Head/Helmets/hev_helmet.rsi
+      clothingVisuals:
+        head:
+        - state: equipped-HELMET
     - type: PressureProtection
       highPressureMultiplier: 0.02
       lowPressureMultiplier: 1000

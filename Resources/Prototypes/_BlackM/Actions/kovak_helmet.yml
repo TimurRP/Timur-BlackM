@@ -1,0 +1,15 @@
+- type: entity
+  parent: BaseAction
+  id: ActionBMKovakVisor
+  name: Переключить забрало
+  description: Поднять или опустить забрало надетого шлема КОВАК.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Clothing/Head/Helmets/kovak_soldier_helmet.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:ToggleKovakVisorEvent

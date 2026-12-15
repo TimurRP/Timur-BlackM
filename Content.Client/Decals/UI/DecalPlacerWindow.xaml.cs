@@ -204,7 +204,7 @@ public sealed partial class DecalPlacerWindow : DefaultWindow
         foreach (var decalPrototype in prototypes)
         {
             if (decalPrototype.ShowMenu)
-                _decals.Add(decalPrototype.ID, _sprite.Frame0(decalPrototype.Sprite));
+                _decals.Add(decalPrototype.ID, _sprite.Frame0(decalPrototype.Icon ?? decalPrototype.Sprite)); // BlackM
         }
 
         RefreshList();

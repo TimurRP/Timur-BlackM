@@ -159,8 +159,8 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "[КОВАК] Забрало опущено."
-    openMessage: "[КОВАК] Забрало поднято."
+    closeMessage: "Забрало опущено."
+    openMessage: "Забрало поднято."
     messageColor: "#7B2FBE"
     closeSound:
       path: /Audio/_BlackM/Kovak/helmet_close.ogg
@@ -196,8 +196,8 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "[КОВАК] Забрало командира опущено."
-    openMessage: "[КОВАК] Забрало командира поднято."
+    closeMessage: "Забрало командира опущено."
+    openMessage: "Забрало командира поднято."
     messageColor: "#9B30FF"
     closeSound:
       path: /Audio/_BlackM/Kovak/helmet_close.ogg
@@ -233,8 +233,8 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "[КОВАК] Забрало медика опущено."
-    openMessage: "[КОВАК] Забрало медика поднято."
+    closeMessage: "Забрало медика опущено."
+    openMessage: "Забрало медика поднято."
     messageColor: "#9B30FF"
     closeSound:
       path: /Audio/_BlackM/Kovak/helmet_close.ogg
@@ -270,8 +270,8 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "[КОВАК] Забрало смотрителя опущено."
-    openMessage: "[КОВАК] Забрало смотрителя поднято."
+    closeMessage: "Забрало смотрителя опущено."
+    openMessage: "Забрало смотрителя поднято."
     messageColor: "#9B30FF"
     closeSound:
       path: /Audio/_BlackM/Kovak/helmet_close.ogg

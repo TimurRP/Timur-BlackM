@@ -323,15 +323,12 @@ public sealed partial class SecurityCommandSystem : EntitySystem
                 break;
         }
 
-        var color = msg.Color.WithAlpha(1f);
-
         var order = new ServerOrder
         {
             Id = _nextOrderId++,
             Type = msg.Type,
             Points = points,
             Text = text,
-            Color = color,
             TargetKind = msg.TargetKind,
             SquadId = squadId,
             Officer = officer,
@@ -601,6 +598,20 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         return list;
     }
 
+    private Color OrderColor(ServerOrder order)
+    {
+        var id = order.TargetKind switch
+        {
+            SecurityOrderTargetKind.Squad => order.SquadId,
+            SecurityOrderTargetKind.Officer when order.Officer is { } target => GetSquad(target),
+            _ => 0,
+        };
+
+        return _squads.TryGetValue(id, out var squad)
+            ? squad.Color
+            : SecurityCommandConstants.NeutralOrderColor;
+    }
+
     private SecurityOrderData ToData(ServerOrder order, EntityUid viewer)
     {
         var data = new SecurityOrderData
@@ -608,7 +619,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
             Id = order.Id,
             Type = order.Type,
             Text = order.Text,
-            Color = order.Color,
+            Color = OrderColor(order),
             TargetKind = order.TargetKind,
             SquadId = order.SquadId,
             Officer = order.Officer is { } officer ? GetNetEntity(officer) : null,
@@ -834,7 +845,6 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         public SecurityOrderType Type;
         public List<EntityCoordinates> Points = new();
         public string Text = string.Empty;
-        public Color Color = Color.White;
         public SecurityOrderTargetKind TargetKind;
         public int SquadId;
         public EntityUid? Officer;

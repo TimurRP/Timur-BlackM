@@ -29,6 +29,10 @@
     canPry: false
     canCrush: false
     changeAirtight: false
+    openSound:
+      path: /Audio/_BlackM/airlock_open.ogg
+    closeSound:
+      path: /Audio/_BlackM/airlock_close.ogg
     openTimeOne: 1.4
     openTimeTwo: 0.14
     closeTimeOne: 1.4

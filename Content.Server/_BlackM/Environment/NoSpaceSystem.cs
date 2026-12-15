@@ -49,6 +49,9 @@ public sealed partial class NoSpaceSystem : EntitySystem
                 AddComp(map, comp, true);
             }
 
+            if (comp.Applied && comp.Breathable && comp.FillVacuum)
+                PrimeVacuum(map, comp, BuildMixture(comp));
+
             Apply((map, comp));
         }
     }
@@ -97,11 +100,12 @@ public sealed partial class NoSpaceSystem : EntitySystem
 
         if (comp.Breathable)
         {
-            _atmos.SetMapAtmosphere(map, false, BuildMixture(comp));
+            var mixture = BuildMixture(comp);
+            _atmos.SetMapAtmosphere(map, false, mixture);
 
             if (comp.FillVacuum)
             {
-                FillVacuum(map, comp);
+                PrimeVacuum(map, comp, mixture);
                 comp.FillPassesLeft = 2;
                 comp.FillInterval = RefillDelay;
                 comp.NextFill = _timing.CurTime + RefillDelay;
@@ -124,7 +128,7 @@ public sealed partial class NoSpaceSystem : EntitySystem
         if (!TryComp<NoSpaceComponent>(map, out var comp) || !comp.Breathable || !comp.FillVacuum)
             return;
 
-        FillVacuum(map, comp);
+        PrimeVacuum(map, comp, BuildMixture(comp));
         comp.FillPassesLeft = Math.Max(comp.FillPassesLeft, passes);
         comp.FillInterval = TimeSpan.FromSeconds(intervalSeconds);
         comp.NextFill = _timing.CurTime + comp.FillInterval;
@@ -153,6 +157,16 @@ public sealed partial class NoSpaceSystem : EntitySystem
         moles[(int) Gas.Oxygen] = comp.Oxygen;
         moles[(int) Gas.Nitrogen] = comp.Nitrogen;
         return new GasMixture(moles, comp.Temperature);
+    }
+
+    private void PrimeVacuum(EntityUid map, NoSpaceComponent comp, GasMixture mixture)
+    {
+        var grids = AllEntityQuery<MapGridComponent, TransformComponent>();
+        while (grids.MoveNext(out var grid, out _, out var transform))
+        {
+            if (transform.MapUid == map)
+                _atmos.PrimeNoSpaceGridAir(grid, mixture, comp.FillBelowPressure);
+        }
     }
 
     private void FillVacuum(EntityUid map, NoSpaceComponent comp)

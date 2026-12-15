@@ -106,6 +106,25 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
         if (!msg.IsCommander)
             CancelPlacement();
+        else if (PlacingType != null)
+        {
+            var active = Draft;
+            if (active.TargetKind == SecurityOrderTargetKind.Squad && GetSquad(active.SquadId) == null ||
+                active.TargetKind == SecurityOrderTargetKind.Officer && !msg.Officers.Exists(o =>
+                    o.Entity == active.Officer && o.Status != SecurityOfficerStatus.Dead))
+            {
+                CancelPlacement();
+            }
+            else
+            {
+                var tint = OrderColor(active.TargetKind, active.SquadId, active.Officer);
+                if (tint != active.Color)
+                {
+                    Draft = active with { Color = tint };
+                    PlacementChanged?.Invoke();
+                }
+            }
+        }
 
         StateUpdated?.Invoke();
     }
@@ -310,7 +329,6 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
         {
             Type = type,
             Text = Draft.Text,
-            Color = Draft.Color,
             TargetKind = Draft.TargetKind,
             SquadId = Draft.SquadId,
             Officer = Draft.Officer,
@@ -485,6 +503,18 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
             default:
                 return false;
         }
+    }
+
+    public Robust.Shared.Maths.Color OrderColor(SecurityOrderTargetKind kind, int squadId, NetEntity? officer)
+    {
+        var id = kind switch
+        {
+            SecurityOrderTargetKind.Squad => squadId,
+            SecurityOrderTargetKind.Officer => State?.Officers.Find(o => o.Entity == officer)?.SquadId ?? 0,
+            _ => 0,
+        };
+
+        return GetSquad(id)?.Color ?? SecurityCommandConstants.NeutralOrderColor;
     }
 
     public SecuritySquadData? GetSquad(int id)

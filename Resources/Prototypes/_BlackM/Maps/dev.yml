@@ -1,0 +1,38 @@
+- type: gameMap
+  id: BlackMDev
+  mapName: 'Чёрная Меза: полигон'
+  mapPath: /Maps/_BlackM/dev.yml
+  minPlayers: 0
+  stations:
+    BlackMDev:
+      stationProto: BlackMesaStation
+      components:
+        - type: NoSpace
+          breathable: true
+          parallax: Sky
+        - type: StationNameSetup
+          mapNameTemplate: 'Чёрная Меза: полигон'
+        - type: StationJobs
+          availableJobs:
+            Captain: [ 0, 16 ]
+            IAA: [ 0, 16 ]
+            HeadOfSecurity: [ 0, 16 ]
+            Warden: [ 0, 16 ]
+            SecurityOfficer: [ 0, 16 ]
+            SecurityCadet: [ 0, 16 ]
+            Brigmedic: [ 0, 16 ]
+            ResearchDirector: [ 0, 16 ]
+            Scientist: [ 0, 16 ]
+            ResearchAssistant: [ 0, 16 ]
+            ChiefMedicalOfficer: [ 0, 16 ]
+            MedicalDoctor: [ 0, 16 ]
+            MedicalIntern: [ 0, 16 ]
+            Quartermaster: [ 0, 16 ]
+            CargoTechnician: [ 0, 16 ]
+            ChiefEngineer: [ 0, 16 ]
+            StationEngineer: [ 0, 16 ]
+            Chef: [ 0, 16 ]
+            Botanist: [ 0, 16 ]
+            Bartender: [ 0, 16 ]
+            Janitor: [ 0, 16 ]
+            Passenger: [ -1, -1 ]

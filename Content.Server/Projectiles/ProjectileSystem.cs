@@ -27,6 +27,7 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
     {
         base.Initialize();
         SubscribeLocalEvent<ProjectileComponent, StartCollideEvent>(OnStartCollide);
+        InitializeBlackMShotPain(); // BlackM
     }
 
     private void OnStartCollide(EntityUid uid, ProjectileComponent component, ref StartCollideEvent args)
@@ -63,6 +64,7 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             if (!Deleted(target))
             {
+                ApplyBlackMShotPain(uid, target, damage); // BlackM
                 _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
             }
 

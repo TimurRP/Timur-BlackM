@@ -46,6 +46,11 @@ public sealed partial class SpeechBarksSystem : EntitySystem
         _suppressed[uid] = _timing.CurTick;
     }
 
+    public void ClearBarkSuppression(EntityUid uid)
+    {
+        _suppressed.Remove(uid);
+    }
+
     private bool ConsumeSuppression(EntityUid uid)
     {
         return _suppressed.Remove(uid, out var tick) && tick == _timing.CurTick;

@@ -1,21 +1,31 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
-                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
-                       MouseFilter="Stop"
-                       MinWidth="430"
-                       MinHeight="520"
-                       Title="{Loc 'ghost-customization-window-title'}"
-                       Resizable="False">
-    <BoxContainer Orientation="Vertical" Margin="10 8 10 10" SeparationOverride="8">
-        <Label Name="ListHeader"
-               Text="{Loc 'ghost-customization-list-header'}"
-               HorizontalExpand="True"
-               StyleClasses="LabelHeading"
-               Modulate="White" />
-
-        <PanelContainer Name="HeaderDivider" MinHeight="1" Margin="0 4 0 4" />
-
-        <ScrollContainer Name="SpriteScroll" VerticalExpand="True" HorizontalExpand="True">
-            <BoxContainer Name="SpriteList" Orientation="Vertical" SeparationOverride="6" Margin="0 2 8 2" />
-        </ScrollContainer>
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                      MouseFilter="Stop" MinSize="510 330" SetSize="650 460"
+                      Title="{Loc 'ghost-customization-window-title'}">
+    <BoxContainer Margin="10 8 10 10" SeparationOverride="10">
+        <BoxContainer Orientation="Vertical" SetWidth="260" SeparationOverride="6">
+            <Label Text="{Loc 'ghost-customization-list-header'}" StyleClasses="LabelHeading" ClipText="True"/>
+            <controls:Separator StyleClasses="LowDivider"/>
+            <ScrollContainer Name="SpriteScroll" VerticalExpand="True" HScrollEnabled="False">
+                <BoxContainer Name="SpriteList" Orientation="Vertical" SeparationOverride="5" Margin="0 0 6 0"/>
+            </ScrollContainer>
+        </BoxContainer>
+        <PanelContainer HorizontalExpand="True" VerticalExpand="True" StyleClasses="PanelDark">
+            <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="10">
+                <Label Text="{Loc 'ghost-customization-preview-title'}" StyleClasses="LabelHeading" ClipText="True"/>
+                <controls:Separator StyleClasses="LowDivider"/>
+                <PanelContainer VerticalExpand="True" RectClipContent="True">
+                    <PanelContainer.PanelOverride>
+                        <gfx:StyleBoxFlat BackgroundColor="#141619" BorderColor="#42464D" BorderThickness="1"/>
+                    </PanelContainer.PanelOverride>
+                    <AnimatedTextureRect Name="PreviewSprite" SetSize="128 128" Visible="False"
+                                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </PanelContainer>
+                <Label Name="PreviewName" Text="{Loc 'ghost-customization-preview-empty'}" Align="Center"
+                       StyleClasses="LabelKeyText" ClipText="True"/>
+                <Label Name="PreviewStatus" StyleClasses="LabelSubText" Align="Center" ClipText="True"/>
+            </BoxContainer>
+        </PanelContainer>
     </BoxContainer>
 </controls:FancyWindow>

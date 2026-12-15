@@ -136,7 +136,6 @@ public sealed class SecurityCommandCreateOrderMessage : EntityEventArgs
     public SecurityOrderType Type;
     public List<NetCoordinates> Points = new();
     public string Text = string.Empty;
-    public Color Color = Color.White;
     public SecurityOrderTargetKind TargetKind;
     public int SquadId;
     public NetEntity? Officer;

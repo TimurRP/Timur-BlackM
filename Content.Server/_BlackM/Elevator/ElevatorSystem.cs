@@ -1,10 +1,13 @@
 using System.Numerics;
+using Content.Server._BlackM.Doors;
 using Content.Server.Chat.Systems;
 using Content.Server.Shuttles.Systems;
 using Content.Shared._BlackM.Elevator;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Chat;
+using Content.Shared.Doors.Components;
+using Content.Shared.Doors.Systems;
 using Content.Shared.Examine;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
@@ -41,6 +44,7 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedDoorSystem _doors = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private StationSpawningSystem _stationSpawning = default!;
@@ -469,6 +473,7 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
         else
         {
             _random.Shuffle(dests);
+            var arrivedAt = new HashSet<EntityUid>();
             var i = 0;
 
             foreach (var p in comp.Passengers)
@@ -476,6 +481,9 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
                 var dest = dests[i++ % dests.Count];
                 ReleaseHolds(p);
                 _xform.SetCoordinates(p, Transform(dest).Coordinates);
+
+                if (arrivedAt.Add(dest))
+                    OpenArrivalDoors(dest);
 
                 if (HasComp<MobStateComponent>(p))
                     RaiseLocalEvent(new BlackMElevatorArrivedEvent(p, comp.Id));
@@ -491,6 +499,22 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
 
         comp.State = BlackMElevatorState.Cooldown;
         comp.StateStart = _timing.CurTime;
+    }
+
+    private void OpenArrivalDoors(EntityUid destination)
+    {
+        var xform = Transform(destination);
+        if (xform.GridUid is not { } grid)
+            return;
+
+        foreach (var door in _lookup.GetEntitiesInRange<WideDoorSafetyComponent>(xform.Coordinates, 5f))
+        {
+            if (Transform(door.Owner).GridUid == grid &&
+                TryComp<DoorComponent>(door.Owner, out var component) && component.State == DoorState.Closed)
+            {
+                _doors.TryOpen(door.Owner, component);
+            }
+        }
     }
 
     private void ResetElevator(EntityUid uid, BlackMElevatorComponent comp)

@@ -36,14 +36,13 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         SecurityOrderType.Label,
     };
 
-    private static readonly Color Accent = Color.FromHex("#9B5DE5");
-    private static readonly Color CardBack = Color.FromHex("#181d23");
-    private static readonly Color CardBorder = Color.FromHex("#262c34");
-    private static readonly Color MutedText = Color.FromHex("#8a939e");
+    private static readonly Color Accent = Color.FromHex("#E2E2E6");
+    private static readonly Color CardBack = Color.FromHex("#232328");
+    private static readonly Color CardBorder = Color.FromHex("#3E3E44");
+    private static readonly Color MutedText = Color.FromHex("#A8A8B0");
     private static readonly Color ErrorText = Color.FromHex("#e04a40");
 
     private readonly SecurityCommandClientSystem _system;
-    private readonly List<Button> _colorButtons = new();
     private readonly List<Button> _squadColorButtons = new();
     private readonly Dictionary<SecurityOrderType, Button> _toolButtons = new();
     private readonly Dictionary<int, TargetEntry> _targets = new();
@@ -51,7 +50,6 @@ public sealed partial class SecurityCommandWindow : FancyWindow
     private readonly SecurityTacticalMapControl _map;
     private Popup? _officerPopup;
 
-    private int _colorIndex;
     private int _squadColorIndex;
     private SidebarPage _page = SidebarPage.Officers;
 
@@ -81,7 +79,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         SetIconText(ClearOrdersButton, SecurityCommandSprites.UiDelete, Loc.GetString("security-command-orders-clear"));
         SquadCreatePanel.PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = Color.FromHex("#151a1f"),
+            BackgroundColor = Color.FromHex("#1C1C21"),
             BorderColor = CardBorder,
             BorderThickness = new Thickness(1),
         };
@@ -127,11 +125,6 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         PostDurationInput.InitDefaultButtons();
         PostDurationInput.ValueChanged += _ => _system.SetPostDuration(PostDurationInput.Value);
 
-        BuildSwatches(ColorButtons, _colorButtons, _colorIndex, index =>
-        {
-            _colorIndex = index;
-            UpdatePlacement();
-        });
         BuildSwatches(SquadColorButtons, _squadColorButtons, _squadColorIndex, index => _squadColorIndex = index);
         BuildTools();
 
@@ -178,6 +171,28 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         _system.PlacementChanged -= UpdatePlacement;
     }
 
+    protected override void EnteredTree()
+    {
+        base.EnteredTree();
+        UserInterfaceManager.WindowRoot.OnResized += OnViewportResized;
+    }
+
+    protected override void ExitedTree()
+    {
+        UserInterfaceManager.WindowRoot.OnResized -= OnViewportResized;
+        base.ExitedTree();
+    }
+
+    private void OnViewportResized()
+    {
+        if (UserInterfaceManager.WindowRoot.Width <= 24 || UserInterfaceManager.WindowRoot.Height <= 24)
+            return;
+
+        FitToScreen();
+        RecenterWindow(new Vector2(0.25f, 0.5f));
+        Arrange(UIBox2.FromDimensions(Position, DesiredSize));
+    }
+
     protected override void Opened()
     {
         base.Opened();
@@ -198,6 +213,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         MaxSize = available;
         SetSize = Vector2.Min(preferred, available);
         LeftPanel.SetWidth = Math.Clamp(SetSize.X * 0.28f, 260f, 360f);
+        TargetOption.MaxWidth = Math.Clamp(SetSize.X - LeftPanel.SetWidth - 240f, TargetOption.MinWidth, 232f);
         Measure(SetSize);
     }
 
@@ -227,10 +243,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
 
         Title = Loc.GetString(commander ? "security-command-window-title" : "security-command-viewer-title");
         if (IsOpen)
-        {
-            FitToScreen();
-            RecenterWindow(new Vector2(0.25f, 0.5f));
-        }
+            OnViewportResized();
 
         if (!commander)
         {
@@ -377,7 +390,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
     private bool TryMakeDraft(SecurityOrderType type, out SecurityOrderDraft draft)
     {
         var text = SecurityCommandConstants.SanitizeText(OrderText.Text, SecurityCommandConstants.MaxTextLength);
-        var color = SecurityCommandConstants.Palette[_colorIndex].Color;
+        var color = SelectedColor;
         draft = new SecurityOrderDraft(
             _selectedTarget.Kind,
             _selectedTarget.SquadId,
@@ -427,7 +440,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
 
         PlacementPanel.PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = Color.FromHex("#0d1013"),
+            BackgroundColor = Color.FromHex("#141619"),
             BorderColor = _system.Draft.Color,
             BorderThickness = new Thickness(3, 0, 0, 0),
         };
@@ -577,7 +590,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
 
     private void BuildPointMenu(BoxContainer box, EntityCoordinates coords)
     {
-        var color = SecurityCommandConstants.Palette[_colorIndex].Color;
+        var color = SelectedColor;
         box.AddChild(MenuHeader(SecurityCommandSprites.UiTarget, Loc.GetString("security-command-menu-order-here"), color, true));
         box.AddChild(MenuSubLabel(Loc.GetString("security-command-menu-target", ("target", DescribeSelectedTarget()))));
         box.AddChild(new PanelContainer { StyleClasses = { "LowDivider" } });
@@ -600,13 +613,6 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             }
 
             box.AddChild(button);
-        }
-
-        if (_system.State is { Orders.Count: > 0 })
-        {
-            box.AddChild(new PanelContainer { StyleClasses = { "LowDivider" } });
-            box.AddChild(MenuButton(Loc.GetString("security-command-menu-clear-all"), () => _system.ClearOrders(),
-                icon: SecurityCommandSprites.UiDelete, caution: true));
         }
     }
 
@@ -709,7 +715,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         var squadsFull = state.Squads.Count >= SecurityCommandConstants.MaxSquads;
         CreateSquadButton.Disabled = squadsFull;
         SquadNameEdit.Editable = !squadsFull;
-        ClearOrdersButton.Disabled = state.Orders.Count == 0;
+        ClearOrdersButton.Visible = state.Orders.Count > 0;
     }
 
     private void RefreshLists()
@@ -768,8 +774,18 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         SyncMapSelection();
     }
 
+    private Color SelectedColor =>
+        _system.OrderColor(_selectedTarget.Kind, _selectedTarget.SquadId, _selectedTarget.Officer);
+
     private void SyncMapSelection()
     {
+        if (_system.PlacingType != null &&
+            (_system.Draft.TargetKind != _selectedTarget.Kind ||
+             _system.Draft.SquadId != _selectedTarget.SquadId ||
+             _system.Draft.Officer != _selectedTarget.Officer))
+            _system.CancelPlacement();
+
+        TargetStripe.PanelOverride = new StyleBoxFlat(SelectedColor);
         _map.SelectedOfficer = _selectedTarget.Kind == SecurityOrderTargetKind.Officer ? _selectedTarget.Officer : null;
         _map.SelectedSquad = _selectedTarget.Kind == SecurityOrderTargetKind.Squad ? _selectedTarget.SquadId : null;
     }
@@ -857,7 +873,6 @@ public sealed partial class SecurityCommandWindow : FancyWindow
 
         var officers = new List<SecurityOfficerData>(state.Officers);
         officers.Sort(CompareOfficers);
-        var draftColor = SecurityCommandConstants.Palette[_colorIndex].Color;
 
         foreach (var officer in officers)
         {
@@ -866,7 +881,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             var offline = officer.Status == SecurityOfficerStatus.Offline;
             var dead = officer.Status == SecurityOfficerStatus.Dead;
 
-            var card = Card(IsSelected(officer) ? draftColor : null);
+            var card = Card(IsSelected(officer) ? squad?.Color ?? SecurityCommandConstants.NeutralOrderColor : null);
             var body = new BoxContainer
             {
                 Orientation = BoxContainer.LayoutOrientation.Horizontal,
@@ -874,7 +889,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             };
             card.AddChild(body);
 
-            body.AddChild(Stripe(squad?.Color ?? Color.FromHex("#3a4048")));
+            body.AddChild(Stripe(squad?.Color ?? Color.FromHex("#42464D")));
 
             var column = new BoxContainer
             {
@@ -976,13 +991,11 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             names[officer.Entity] = officer.Name;
         }
 
-        var draftColor = SecurityCommandConstants.Palette[_colorIndex].Color;
-
         foreach (var squad in state.Squads)
         {
             var squadId = squad.Id;
             var selected = IsSelected(squad);
-            var card = Card(selected ? draftColor : null);
+            var card = Card(selected ? squad.Color : null);
 
             var body = new BoxContainer
             {
@@ -1005,6 +1018,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             top.AddChild(new Label
             {
                 Text = squad.Name,
+                StyleClasses = { "LabelKeyText" },
                 ClipText = true,
                 HorizontalExpand = true,
                 VerticalAlignment = VAlignment.Center,
@@ -1110,7 +1124,7 @@ public sealed partial class SecurityCommandWindow : FancyWindow
             if (!string.IsNullOrEmpty(order.Text))
                 title += ": " + order.Text;
 
-            column.AddChild(new Label { Text = title, ClipText = true });
+            column.AddChild(new Label { Text = title, StyleClasses = { "LabelKeyText" }, ClipText = true, ToolTip = title });
 
             var minutes = Math.Max(0, (int) (_timing.CurTime - order.IssuedAt).TotalMinutes);
             column.AddChild(new Label
@@ -1206,9 +1220,9 @@ public sealed partial class SecurityCommandWindow : FancyWindow
         {
             PanelOverride = new StyleBoxFlat
             {
-                BackgroundColor = highlight != null ? Color.InterpolateBetween(CardBack, highlight.Value, 0.08f) : CardBack,
+                BackgroundColor = highlight != null ? Color.FromHex("#3A3A42") : CardBack,
                 BorderColor = highlight ?? CardBorder,
-                BorderThickness = new Thickness(1),
+                BorderThickness = highlight != null ? new Thickness(3, 0, 0, 0) : new Thickness(1),
             },
         };
     }

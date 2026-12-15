@@ -322,7 +322,7 @@ public sealed partial class ExplosionSystem : SharedExplosionSystem
             Slope = slope,
             MaxTileIntensity = maxTileIntensity,
             TileBreakScale = tileBreakScale,
-            MaxTileBreak = maxTileBreak,
+            MaxTileBreak = 0, // BlackM
             CanCreateVacuum = canCreateVacuum,
             Cause = cause
         };

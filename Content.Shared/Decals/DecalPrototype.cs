@@ -9,6 +9,7 @@ namespace Content.Shared.Decals
     {
         [IdDataField] public string ID { get; private set; } = null!;
         [DataField("sprite")] public SpriteSpecifier Sprite { get; private set; } = SpriteSpecifier.Invalid;
+        [DataField("icon")] public SpriteSpecifier? Icon { get; private set; } // BlackM
         [DataField("tags")] public List<string> Tags = new();
         [DataField("showMenu")] public bool ShowMenu = true;
 

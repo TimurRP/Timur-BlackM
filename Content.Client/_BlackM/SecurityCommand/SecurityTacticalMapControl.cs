@@ -25,7 +25,7 @@ public sealed class SecurityTacticalMapControl : NavMapControl
     private const float DangerRadius = 1.6f;
     private const float HoverDistance = 14f;
 
-    private static readonly Color Accent = Color.FromHex("#9B5DE5");
+    private static readonly Color Accent = Color.FromHex("#CACAD0");
 
     private readonly SecurityCommandClientSystem _system;
     private readonly SharedTransformSystem _xformSystem;
@@ -50,8 +50,21 @@ public sealed class SecurityTacticalMapControl : NavMapControl
 
     public bool MenuOpen => _menu != null;
 
+    protected override Vector2 MidPointVector => new(PixelWidth * 0.5f, PixelHeight * 0.5f);
+
     public SecurityTacticalMapControl(SecurityCommandClientSystem system) : base()
     {
+        SetSize = new Vector2(float.NaN);
+        InheritChildMeasure = false;
+        foreach (var child in Children)
+        {
+            if (child is not BoxContainer { ChildCount: > 0 } || child.GetChild(0) is not PanelContainer toolbar)
+                continue;
+
+            toolbar.SetWidth = float.NaN;
+            SetAnchorRight(child, AnchorEnd);
+        }
+
         _system = system;
         _xformSystem = EntManager.System<SharedTransformSystem>();
         _input = IoCManager.Resolve<IInputManager>();
@@ -128,12 +141,18 @@ public sealed class SecurityTacticalMapControl : NavMapControl
             MouseFilter = MouseFilterMode.Stop,
             PanelOverride = new StyleBoxFlat
             {
-                BackgroundColor = Color.FromHex("#0d1013").WithAlpha(0.96f),
+                BackgroundColor = Color.FromHex("#141619").WithAlpha(0.96f),
                 BorderColor = Accent,
                 BorderThickness = new Thickness(1),
             },
         };
-        _menu.AddChild(content);
+        _menu.MaxSize = Vector2.Max(Vector2.One, Size - new Vector2(8f));
+        _menu.AddChild(new ScrollContainer
+        {
+            HScrollEnabled = false,
+            ReturnMeasure = true,
+            Children = { content },
+        });
         AddChild(_menu);
 
         _menu.Measure(Vector2Helpers.Infinity);
@@ -353,7 +372,7 @@ public sealed class SecurityTacticalMapControl : NavMapControl
                 }
 
                 var disc = size * 0.62f;
-                handle.DrawCircle(pos, disc, Color.FromHex("#0d1013").WithAlpha(0.9f));
+                handle.DrawCircle(pos, disc, Color.FromHex("#141619").WithAlpha(0.9f));
                 handle.DrawCircle(pos, disc, color, false);
                 handle.DrawCircle(pos, disc - 1f, color, false);
                 var iconTint = officer.Status == SecurityOfficerStatus.Offline ? Color.White.WithAlpha(0.45f) : Color.White;
@@ -607,7 +626,7 @@ public sealed class SecurityTacticalMapControl : NavMapControl
             pos.Y = PixelSize.Y - size.Y - 2f;
 
         var box = new UIBox2(pos, pos + size);
-        handle.DrawRect(box, Color.FromHex("#0d1013").WithAlpha(0.92f));
+        handle.DrawRect(box, Color.FromHex("#141619").WithAlpha(0.92f));
         handle.DrawRect(box, accent.WithAlpha(0.8f), false);
         handle.DrawRect(new UIBox2(box.Left, box.Top, box.Left + 3f, box.Bottom), accent);
 

@@ -242,6 +242,7 @@ namespace Content.Server.GameTicking
                 character.JobPriorities,
                 true,
                 restrictedRoles);
+            jobId ??= GetBlackMesaDevOverflowJob(station, restrictedRoles); // BlackM
             // If no job available, stay in lobby, or if no lobby spawn as observer
             if (jobId is null)
             {
