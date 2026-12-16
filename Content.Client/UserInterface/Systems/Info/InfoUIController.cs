@@ -1,3 +1,4 @@
+using Content.Client._BlackM.Rules; // BlackM
 using Content.Client.Gameplay;
 using Content.Client.Info;
 using Content.Shared.Guidebook;
@@ -17,6 +18,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
     [Dependency] private IPrototypeManager _prototype = default!;
 
     private RulesPopup? _rulesPopup;
+    private BlackMRulesSceneController RulesScene => UIManager.GetUIController<BlackMRulesSceneController>(); // BlackM
     private RulesAndInfoWindow? _infoWindow;
 
     private static readonly ProtoId<GuideEntryPrototype> DefaultRuleset = "DefaultRuleset";
@@ -31,6 +33,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
 
         _netManager.RegisterNetMessage<RulesAcceptedMessage>();
         _netManager.RegisterNetMessage<SendRulesInformationMessage>(OnRulesInformationMessage);
+        _netManager.Disconnect += (_, _) => CloseRulesPopup(); // BlackM
 
         _consoleHost.RegisterCommand("fuckrules",
             "",
@@ -60,14 +63,17 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
 
     private void ShowRules(float time)
     {
-        if (_rulesPopup != null)
+        if (_rulesPopup != null || RulesScene.IsOpen) // BlackM
             return;
 
-        _rulesPopup = new RulesPopup
+        // BlackM
+        if (RulesEntryId == BlackMRulesPopup.GuideId)
         {
-            Timer = time
-        };
+            RulesScene.Open(time, OnQuitPressed, OnAcceptPressed);
+            return;
+        }
 
+        _rulesPopup = new RulesPopup { Timer = time };
         _rulesPopup.OnQuitPressed += OnQuitPressed;
         _rulesPopup.OnAcceptPressed += OnAcceptPressed;
         UIManager.WindowRoot.AddChild(_rulesPopup);
@@ -83,9 +89,15 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
     {
         var message = new RulesAcceptedMessage() { FuckRules = fuckRules };
         _netManager.ClientSendMessage(message);
+        CloseRulesPopup(continueToServer: true); // BlackM
+    }
 
+    // BlackM
+    private void CloseRulesPopup(bool continueToServer = false)
+    {
         _rulesPopup?.Orphan();
         _rulesPopup = null;
+        RulesScene.Close(continueToServer);
     }
 
     public GuideEntryPrototype GetCoreRuleEntry()

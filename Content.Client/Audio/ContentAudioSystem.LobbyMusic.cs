@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._BlackM.Rules; // BlackM
 using Content.Client.GameTicking;
 using Content.Client.GameTicking.Managers;
 using Content.Client.Lobby;
@@ -160,6 +161,13 @@ public sealed partial class ContentAudioSystem
     /// <param name="playlist">Array of soundtrack filenames for lobby playlist.</param>
     private void StartLobbyMusic(string[] playlist)
     {
+        // BlackM
+        if (_state.CurrentState is BlackMRulesState)
+        {
+            _lobbyPlaylist = playlist;
+            return;
+        }
+
         if (_lobbySoundtrackInfo != null || !_configManager.GetCVar(CCVars.LobbyMusicEnabled))
             return;
 
