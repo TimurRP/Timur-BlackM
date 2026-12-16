@@ -46,4 +46,4 @@
 - type: soundCollection
   id: ServerFans
   files:
-  - /Audio/Ambience/Objects/server_fans.ogg
+  - /Audio/_BlackM/Ambient/Computers/server_fans.ogg

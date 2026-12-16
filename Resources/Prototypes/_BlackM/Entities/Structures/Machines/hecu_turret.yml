@@ -65,7 +65,7 @@
     volume: -8
     range: 6
     sound:
-      path: /Audio/_BlackM/CityScanner/scan_loop1.ogg
+      path: /Audio/_BlackM/Ambient/Computers/scanner.ogg
   - type: HecuTurret
     range: 9
     rotationSpeed: 270

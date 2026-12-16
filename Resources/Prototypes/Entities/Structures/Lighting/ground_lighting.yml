@@ -118,7 +118,7 @@
     volume: -15
     range: 3
     sound:
-      path: /Audio/Ambience/Objects/light_hum.ogg
+      path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
 
 - type: entity
   parent: PoweredLightPostSmallEmpty
@@ -141,7 +141,7 @@
     volume: -15
     range: 3
     sound:
-      path: /Audio/Ambience/Objects/light_hum.ogg
+      path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
   - type: DamageOnInteract
     damage:
       types:

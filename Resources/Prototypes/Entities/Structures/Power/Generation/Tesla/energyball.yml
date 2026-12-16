@@ -18,7 +18,7 @@
     volume: 3
     range: 15
     sound:
-      path: /Audio/Effects/tesla.ogg
+      path: /Audio/_BlackM/Ambient/Energy/arc.ogg
   - type: PointLight
     enabled: true
     radius: 8

@@ -6,7 +6,7 @@
     volume: -5
     range: 3
     sound:
-      path: /Audio/Ambience/Temporary/flies.ogg
+      path: /Audio/_BlackM/Ambient/Environment/insects.ogg
   - type: Tag
     tags:
     - HideContextMenu

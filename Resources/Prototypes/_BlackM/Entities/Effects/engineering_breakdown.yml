@@ -61,7 +61,7 @@
     volume: -8
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/gas_hiss.ogg
+      path: /Audio/_BlackM/Ambient/Environment/steam.ogg
 
 - type: entity
   id: BreakdownArcLoop
@@ -81,7 +81,7 @@
     volume: -6
     range: 6
     sound:
-      path: /Audio/Ambience/Objects/emf_buzz.ogg
+      path: /Audio/_BlackM/Ambient/Energy/emf.ogg
 
 - type: entity
   id: BreakdownArcLoopSmall

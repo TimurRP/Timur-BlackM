@@ -17,6 +17,12 @@ public sealed partial class OpenSecurityMapActionEvent : InstantActionEvent
 }
 
 [Serializable, NetSerializable]
+public enum SecurityCommandVisuals : byte
+{
+    SquadColor,
+}
+
+[Serializable, NetSerializable]
 public enum SecurityOrderType : byte
 {
     Move,

@@ -62,7 +62,7 @@
     volume: -5
     range: 3
     sound:
-      path: /Audio/Ambience/Objects/buzzing.ogg
+      path: /Audio/_BlackM/Ambient/Computers/holopad.ogg
   - type: Holopad
     hologramProtoId: HolopadHologram
   - type: Speech

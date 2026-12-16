@@ -9,7 +9,7 @@
     volume: -6
     range: 7
     sound:
-      path: /Audio/Ambience/Objects/gravity_gen_hum.ogg
+      path: /Audio/_BlackM/Ambient/Energy/gravity.ogg
   - type: Transform
     anchored: true
   - type: ApcPowerReceiver

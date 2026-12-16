@@ -44,7 +44,7 @@
     head: ClothingHeadHelmetKovakWarden
     pocket1: WeaponPistolBlackMGlock17
     jumpsuit: ClothingUniformJumpsuitKovakWarden
-    outerClothing: ClothingOuterCapeKovakWarden
+    outerClothing: ClothingOuterArmorKovakWarden
     shoes: ClothingShoesKovakSoldier
   storage:
     back:

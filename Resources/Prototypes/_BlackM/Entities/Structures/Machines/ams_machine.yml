@@ -28,7 +28,7 @@
     range: 4
     volume: -10
     sound:
-      path: /Audio/_BlackM/Ams/ams_hum_idle.ogg
+      path: /Audio/_BlackM/Ambient/Machines/ams.ogg
   - type: InteractionOutline
   - type: Ams
     chargeTime: 485

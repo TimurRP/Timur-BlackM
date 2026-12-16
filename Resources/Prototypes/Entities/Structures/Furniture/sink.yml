@@ -59,7 +59,7 @@
     volume: -8
     range: 8
     sound:
-      path: /Audio/Ambience/Objects/drain.ogg
+      path: /Audio/_BlackM/Ambient/Environment/drain.ogg
 
 - type: entity
   parent: SinkEmpty

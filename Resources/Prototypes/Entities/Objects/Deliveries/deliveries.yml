@@ -216,7 +216,7 @@
     enabled: false
     range: 8
     sound:
-      path: /Audio/Effects/lightburn.ogg
+      path: /Audio/_BlackM/Ambient/Environment/burn.ogg
   - type: Explosive
     explosionType: MicroBomb
     totalIntensity: 150

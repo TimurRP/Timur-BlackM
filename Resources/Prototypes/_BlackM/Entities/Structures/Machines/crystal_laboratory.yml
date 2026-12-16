@@ -49,7 +49,7 @@
     color: "#91BFA8"
   - type: AmbientSound
     enabled: false
-    sound: /Audio/Machines/scan_loop.ogg
+    sound: /Audio/_BlackM/Ambient/Computers/scan.ogg
     range: 5
     volume: -12
   - type: GuideHelp

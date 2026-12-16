@@ -34,7 +34,7 @@
     range: 5
     volume: -8
     sound:
-      path: /Audio/_BlackM/ForceField/passport_field_hum.ogg
+      path: /Audio/_BlackM/Ambient/Energy/field.ogg
   - type: PassportForceField
     bumpCooldown: 0.8
     passSound:

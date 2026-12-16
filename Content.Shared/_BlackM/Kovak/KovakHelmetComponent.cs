@@ -12,7 +12,7 @@ namespace Content.Shared._BlackM.Kovak;
 
 public sealed partial class ToggleKovakVisorEvent : InstantActionEvent;
 
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(true)]
 public sealed partial class KovakHelmetComponent : Component
 {
     [DataField, AutoNetworkedField]

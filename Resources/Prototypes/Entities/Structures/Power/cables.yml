@@ -96,7 +96,7 @@
     volume: -14
     range: 2
     sound:
-      path: /Audio/Ambience/Objects/emf_buzz.ogg
+      path: /Audio/_BlackM/Ambient/Energy/emf.ogg
 
 - type: entity
   id: CableHVUncuttable

@@ -169,7 +169,7 @@
     volume: 0
     range: 7
     sound:
-      path: /Audio/Items/Flare/flare_burn.ogg
+      path: /Audio/_BlackM/Ambient/Environment/flare.ogg
       params:
         loop: true
   - type: IgniteOnCollide

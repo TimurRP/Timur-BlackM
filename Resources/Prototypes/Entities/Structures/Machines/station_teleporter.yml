@@ -37,7 +37,7 @@
   - type: AmbientSound
     enabled: false
     sound:
-      path: /Audio/Ambience/ambi_gateway.ogg
+      path: /Audio/_BlackM/Ambient/Energy/gateway.ogg
     range: 8
     volume: 0
   - type: InteractionOutline

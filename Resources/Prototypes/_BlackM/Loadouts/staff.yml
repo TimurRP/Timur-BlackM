@@ -54,7 +54,7 @@
     eyes: ClothingEyesHudMedSec
     mask: ClothingMaskGasSecurity
     jumpsuit: ClothingUniformJumpsuitKovakMed
-    outerClothing: ClothingOuterCapeKovakMed
+    outerClothing: ClothingOuterCoatKovakMed
     shoes: ClothingShoesKovakSoldier
     belt: ClothingBeltMedicalEMTFilled
     pocket1: WeaponPistolBlackMGlock17

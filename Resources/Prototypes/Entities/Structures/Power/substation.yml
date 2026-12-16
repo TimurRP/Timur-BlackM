@@ -64,7 +64,7 @@
   - type: AmbientSound
     volume: -5
     sound:
-      path: /Audio/Ambience/Objects/buzzing.ogg
+      path: /Audio/_BlackM/Ambient/Energy/transformer.ogg
 
 # Base substation
 - type: entity

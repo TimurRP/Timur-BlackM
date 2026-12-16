@@ -70,7 +70,7 @@
   - type: AmbientSound
     range: 3 # Purely to prevent holding those in 1x1 rooms, very difficult to hear anyway.
     sound:
-      path: /Audio/Ambience/bubbling.ogg
+      path: /Audio/_BlackM/Ambient/Environment/bubbles.ogg
   - type: ContainerContainer
     containers:
       storage: !type:Container

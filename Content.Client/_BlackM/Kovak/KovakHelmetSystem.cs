@@ -3,7 +3,9 @@
 
 using Content.Shared._BlackM.Kovak;
 using Content.Shared.Verbs;
+using Robust.Client.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.GameStates;
 using Robust.Shared.IoC;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
@@ -13,6 +15,7 @@ namespace Content.Client._BlackM.Kovak;
 public sealed partial class KovakHelmetSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
 
     private TimeSpan _lastSent = TimeSpan.Zero;
     private static readonly TimeSpan SendCooldown = TimeSpan.FromSeconds(0.5);
@@ -21,6 +24,14 @@ public sealed partial class KovakHelmetSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<KovakHelmetComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
+        SubscribeLocalEvent<KovakHelmetComponent, AfterAutoHandleStateEvent>(OnVisorState);
+    }
+
+    private void OnVisorState(Entity<KovakHelmetComponent> ent, ref AfterAutoHandleStateEvent args)
+    {
+        if (TryComp<SpriteComponent>(ent, out var sprite))
+            _sprites.LayerSetRsiState((ent.Owner, sprite), 0,
+                ent.Comp.IsOpen ? ent.Comp.OpenIconState : ent.Comp.ClosedIconState);
     }
 
     private void OnGetVerbs(EntityUid uid, KovakHelmetComponent comp, GetVerbsEvent<InteractionVerb> args)

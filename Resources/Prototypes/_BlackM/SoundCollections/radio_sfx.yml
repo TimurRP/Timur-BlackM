@@ -29,5 +29,5 @@
 - type: soundCollection
   id: BlackMRadioAmbient
   files:
-    - /Audio/_BlackM/Radio/ambient_1.ogg
-    - /Audio/_BlackM/Radio/ambient_2.ogg
+    - /Audio/_BlackM/Ambient/Radio/ambient_1.ogg
+    - /Audio/_BlackM/Ambient/Radio/ambient_2.ogg

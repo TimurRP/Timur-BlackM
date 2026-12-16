@@ -2,159 +2,159 @@
 - type: soundCollection
   id: AmbienceEngineering
   files:
-    - /Audio/Ambience/ambiatmos.ogg
-    - /Audio/Ambience/ambiatmos2.ogg
-    - /Audio/Ambience/ambisin1.ogg
-    - /Audio/Ambience/ambisin2.ogg
-    - /Audio/Ambience/ambisin3.ogg
-    - /Audio/Ambience/ambisin4.ogg
-    - /Audio/Ambience/ambitech.ogg
-    - /Audio/Ambience/ambitech2.ogg
-    - /Audio/Ambience/ambitech3.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/engineering_09.ogg
 
 - type: soundCollection
   id: AmbienceGeneral
   files:
-    - /Audio/Ambience/ambigen1.ogg
-    - /Audio/Ambience/ambigen3.ogg
-    - /Audio/Ambience/ambigen4.ogg
-    - /Audio/Ambience/ambigen5.ogg
-    - /Audio/Ambience/ambigen6.ogg
-    - /Audio/Ambience/ambigen7.ogg
-    - /Audio/Ambience/ambigen8.ogg
-    - /Audio/Ambience/ambigen9.ogg
-    - /Audio/Ambience/ambigen10.ogg
-    - /Audio/Ambience/ambigen11.ogg
-    - /Audio/Ambience/ambigen12.ogg
-    - /Audio/Ambience/ambigen14.ogg
-    - /Audio/Ambience/ambigen15.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_09.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_10.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_11.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_12.ogg
+    - /Audio/_BlackM/Ambient/Areas/general_13.ogg
 
 - type: soundCollection
   id: AmbienceArrivals
   files:
-  - /Audio/Ambience/ambigen13.ogg
-  - /Audio/Ambience/ambigen14.ogg
+  - /Audio/_BlackM/Ambient/Areas/arrivals_01.ogg
+  - /Audio/_BlackM/Ambient/Areas/arrivals_02.ogg
 
 - type: soundCollection
   id: AmbienceHoly
   files:
-    - /Audio/Ambience/ambicha1.ogg
-    - /Audio/Ambience/ambicha2.ogg
-    - /Audio/Ambience/ambicha3.ogg
-    - /Audio/Ambience/ambicha4.ogg
-    - /Audio/Ambience/ambiholy.ogg
-    - /Audio/Ambience/ambiholy2.ogg
-    - /Audio/Ambience/ambiholy3.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/holy_07.ogg
 
 - type: soundCollection
   id: AmbienceMaintenance
   files:
-    - /Audio/Ambience/ambimaint1.ogg
-    - /Audio/Ambience/ambimaint2.ogg
-    - /Audio/Ambience/ambimaint3.ogg
-    - /Audio/Ambience/ambimaint4.ogg
-    - /Audio/Ambience/ambimaint5.ogg
-    - /Audio/Ambience/ambitech2.ogg
-    - /Audio/Voice/Misc/lowHiss1.ogg
-    - /Audio/Voice/Misc/lowHiss2.ogg
-    - /Audio/Voice/Misc/lowHiss3.ogg
-    - /Audio/Voice/Misc/lowHiss4.ogg
-    - /Audio/Ambience/maintambience.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_09.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_10.ogg
+    - /Audio/_BlackM/Ambient/Areas/maintenance_11.ogg
 
 - type: soundCollection
   id: AmbienceMedical
   files:
-    - /Audio/Ambience/ambinice.ogg
+    - /Audio/_BlackM/Ambient/Areas/medical_01.ogg
 
 - type: soundCollection
   id: AmbienceMining
   files:
-    - /Audio/Ambience/ambicave.ogg
-    - /Audio/Ambience/ambidanger.ogg
-    - /Audio/Ambience/ambidanger2.ogg
-    - /Audio/Ambience/ambilava1.ogg
-    - /Audio/Ambience/ambilava2.ogg
-    - /Audio/Ambience/ambilava3.ogg
-    - /Audio/Ambience/ambimaint1.ogg
-    - /Audio/Ambience/ambimine.ogg
-    - /Audio/Ambience/ambiruin.ogg
-    - /Audio/Ambience/ambiruin2.ogg
-    - /Audio/Ambience/ambiruin3.ogg
-    - /Audio/Ambience/ambiruin4.ogg
-    - /Audio/Ambience/ambiruin5.ogg
-    - /Audio/Ambience/ambiruin6.ogg
-    - /Audio/Ambience/ambiruin7.ogg
-    - /Audio/Ambience/voyage_neverending.ogg
-    - /Audio/Ambience/unanchored.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_09.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_10.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_11.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_12.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_13.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_14.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_15.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_16.ogg
+    - /Audio/_BlackM/Ambient/Areas/mining_17.ogg
 
 - type: soundCollection
   id: AmbienceRuins
   files:
-    - /Audio/Ambience/ambicave.ogg
-    - /Audio/Ambience/ambidanger.ogg
-    - /Audio/Ambience/ambidanger2.ogg
-    - /Audio/Ambience/ambimaint1.ogg
-    - /Audio/Ambience/ambimine.ogg
-    - /Audio/Ambience/ambimystery.ogg
-    - /Audio/Ambience/ambiruin.ogg
-    - /Audio/Ambience/ambiruin2.ogg
-    - /Audio/Ambience/ambiruin3.ogg
-    - /Audio/Ambience/ambiruin4.ogg
-    - /Audio/Ambience/ambiruin5.ogg
-    - /Audio/Ambience/ambiruin6.ogg
-    - /Audio/Ambience/ambiruin7.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_09.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_10.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_11.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_12.ogg
+    - /Audio/_BlackM/Ambient/Areas/ruins_13.ogg
 
 - type: soundCollection
   id: AmbienceSpace
   files:
-    - /Audio/Ambience/constellations.ogg
-    - /Audio/Ambience/starlight.ogg
-    - /Audio/Ambience/drifting.ogg
-    - /Audio/Ambience/spookyspace1.ogg
-    - /Audio/Ambience/spookyspace2.ogg
-    - /Audio/Ambience/ambispace2.ogg
-    - /Audio/Lobby/title2.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/space_07.ogg
 
 - type: soundCollection
   id: AmbienceSpooky
   files:
-    - /Audio/Ambience/ambimo1.ogg
-    - /Audio/Ambience/ambimo2.ogg
-    - /Audio/Ambience/ambimystery.ogg
-    - /Audio/Ambience/ambiodd.ogg
-    - /Audio/Ambience/ambiruin6.ogg
-    - /Audio/Ambience/ambiruin7.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/spooky_06.ogg
 
 - type: soundCollection
   id: AmbienceTrain
   files:
-    - /Audio/Ambience/ambitrain1.ogg
-    - /Audio/Ambience/ambitrain2.ogg
-    - /Audio/Ambience/ambitrain3.ogg
-    - /Audio/Ambience/ambiruin3.ogg
-    - /Audio/Ambience/ambiruin5.ogg
-    - /Audio/Ambience/ambiruin6.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/train_06.ogg
 
 - type: soundCollection
   id: AmbienceSpookyFog
   files:
-    - /Audio/Ambience/spookyspace1.ogg
-    - /Audio/Ambience/spookyspace2.ogg
-    - /Audio/Ambience/ambimo2.ogg
-    - /Audio/Ambience/ambilava1.ogg
-    - /Audio/Ambience/ambilava2.ogg
-    - /Audio/Ambience/ambiruin2.ogg
-    - /Audio/Ambience/ambiruin3.ogg
-    - /Audio/Ambience/ambiruin4.ogg
-    - /Audio/Ambience/ambiruin5.ogg
-    - /Audio/Ambience/ambiruin6.ogg
-    - /Audio/Ambience/ambiruin7.ogg
-    - /Audio/Ambience/ambidanger.ogg
-    - /Audio/Ambience/ambidanger2.ogg
-    - /Audio/Ambience/ambimine.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_01.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_02.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_03.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_04.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_05.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_06.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_07.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_08.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_09.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_10.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_11.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_12.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_13.ogg
+    - /Audio/_BlackM/Ambient/Areas/spookyfog_14.ogg
 
 ## Background noise on station, separate to ambient music.
 - type: soundCollection
   id: AmbienceStation
   files:
-    - /Audio/Ambience/shipambience.ogg
+    - /Audio/_BlackM/Ambient/Areas/station_01.ogg

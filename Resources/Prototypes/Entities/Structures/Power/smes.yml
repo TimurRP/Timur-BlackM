@@ -12,7 +12,7 @@
       volume: -7
       range: 3
       sound:
-        path: /Audio/Ambience/Objects/periodic_beep.ogg
+        path: /Audio/_BlackM/Ambient/Computers/status_beep.ogg
     - type: Sprite
       sprite: Structures/Power/smes.rsi
       snapCardinals: true

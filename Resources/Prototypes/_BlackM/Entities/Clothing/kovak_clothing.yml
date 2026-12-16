@@ -45,6 +45,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_soldier_armor.rsi
+  - type: KovakSquadDiode
+    slot: outerClothing
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: soldier
   - type: Armor
     modifiers:
       coefficients:
@@ -63,6 +68,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/Boots/kovak_soldier_boots.rsi
+  - type: KovakSquadDiode
+    slot: shoes
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: boots
   - type: ClothingSlowOnDamageModifier
     modifier: 0.5
 
@@ -89,6 +99,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_chief_armor.rsi
+  - type: KovakSquadDiode
+    slot: outerClothing
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: chief
   - type: Armor
     modifiers:
       coefficients:
@@ -112,6 +127,40 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/OuterClothing/Coats/kovak_chief_coat.rsi
+
+- type: entity
+  parent: ClothingOuterArmorKovakSoldier
+  id: ClothingOuterArmorKovakWarden
+  name: бронежилет смотрителя КОВАК
+  description: Бронежилет смотрителя КОВАК с опознавательными диодами отряда.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_warden_armor.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_warden_armor.rsi
+  - type: KovakSquadDiode
+    slot: outerClothing
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: warden
+
+- type: entity
+  parent: ClothingOuterBase
+  id: ClothingOuterCoatKovakMed
+  name: тренч бригмедика КОВАК
+  description: Форменный тренч бригмедика КОВАК с медицинской эмблемой.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Coats/kovak_med_trench.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Coats/kovak_med_trench.rsi
+  - type: KovakSquadDiode
+    slot: outerClothing
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: medic
 
 - type: entity
   parent: ClothingNeckBase
@@ -164,6 +213,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/Head/Helmets/kovak_soldier_helmet.rsi
+  - type: KovakSquadDiode
+    slot: head
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: helmet
   - type: HideLayerClothing
     slots:
     - Hair
@@ -201,6 +255,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/Head/Helmets/kovak_chief_helmet.rsi
+  - type: KovakSquadDiode
+    slot: head
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: helmet
   - type: HideLayerClothing
     slots:
     - Hair
@@ -238,6 +297,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/Head/Helmets/kovak_med_helmet.rsi
+  - type: KovakSquadDiode
+    slot: head
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: helmet
   - type: HideLayerClothing
     slots:
     - Hair
@@ -275,6 +339,11 @@
     state: icon
   - type: Clothing
     sprite: _BlackM/Clothing/Head/Helmets/kovak_warden_helmet.rsi
+  - type: KovakSquadDiode
+    slot: head
+    mask:
+      sprite: _BlackM/Clothing/kovak_diodes.rsi
+      state: helmet
   - type: HideLayerClothing
     slots:
     - Hair

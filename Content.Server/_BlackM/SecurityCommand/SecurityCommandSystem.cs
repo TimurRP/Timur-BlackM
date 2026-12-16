@@ -34,6 +34,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private SharedMindSystem _mind = default!;
@@ -101,7 +102,10 @@ public sealed partial class SecurityCommandSystem : EntitySystem
     {
         _orders.Clear();
         _squads.Clear();
-        _membership.Clear();
+        foreach (var member in _membership.Keys.ToArray())
+        {
+            RemoveFromSquad(member);
+        }
         _nextRequest.Clear();
         _nextOrderId = 1;
         _nextSquadId = 1;
@@ -440,7 +444,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
             if (squadId != msg.SquadId)
                 continue;
 
-            _membership.Remove(member);
+            RemoveFromSquad(member);
             if (TryComp<ActorComponent>(member, out var memberActor))
             {
                 _popup.PopupEntity(Loc.GetString("security-command-popup-squad-disbanded", ("squad", squad.Name)), member, member);
@@ -493,6 +497,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
             return;
 
         _membership[uid] = msg.SquadId;
+        _appearance.SetData(uid, SecurityCommandVisuals.SquadColor, squad.Color, EnsureComp<AppearanceComponent>(uid));
 
         if (TryComp<ActorComponent>(uid, out var assignedActor))
         {
@@ -505,7 +510,13 @@ public sealed partial class SecurityCommandSystem : EntitySystem
 
     private bool RemoveFromSquad(EntityUid uid)
     {
-        return _membership.Remove(uid);
+        if (!_membership.Remove(uid))
+            return false;
+
+        if (!TerminatingOrDeleted(uid))
+            _appearance.RemoveData(uid, SecurityCommandVisuals.SquadColor);
+
+        return true;
     }
 
     private int GetSquad(EntityUid uid)

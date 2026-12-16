@@ -121,7 +121,7 @@
     volume: -4
     range: 9
     sound:
-      path: /Audio/_BlackM/Monorail/rolling_loop.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/running.ogg
   - type: Physics
     bodyType: Static
   - type: Fixtures
@@ -219,7 +219,7 @@
     hitSound:
       path: /Audio/Effects/hit_kick.ogg
     hornSound:
-      path: /Audio/_BlackM/Monorail/horn.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/horn.ogg
       params:
         volume: -3
     seatPrototype: BlackMMonorailSeat
@@ -245,19 +245,19 @@
       params:
         volume: -2
     doorsCloseSound:
-      path: /Audio/Machines/airlock_ext_close.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/door_close.ogg
       params:
         volume: -3
     doorsOpenSound:
-      path: /Audio/Machines/airlock_ext_open.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/door_open.ogg
       params:
         volume: -3
     departSound:
-      path: /Audio/_BlackM/Monorail/depart.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/depart.ogg
       params:
         volume: -4
     brakeSound:
-      path: /Audio/_BlackM/Monorail/brake.ogg
+      path: /Audio/_BlackM/Ambient/Monorail/brake.ogg
       params:
         volume: -4
     arriveSound:

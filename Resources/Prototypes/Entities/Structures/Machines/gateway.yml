@@ -57,6 +57,6 @@
   - type: AmbientSound
     enabled: true
     sound:
-      path: /Audio/Ambience/ambi_gateway.ogg
+      path: /Audio/_BlackM/Ambient/Energy/gateway.ogg
     range: 5
     volume: 8

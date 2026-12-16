@@ -117,7 +117,7 @@
     done: engineering-breakdown-done-tighten
   attachedEffect: BreakdownSteamLoop
   burstSound:
-    path: /Audio/Ambience/Objects/gas_hiss.ogg
+    path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     params:
       volume: -6
   burstInterval: 8

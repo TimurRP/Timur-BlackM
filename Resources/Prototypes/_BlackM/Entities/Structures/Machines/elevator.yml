@@ -34,7 +34,7 @@
         - at: 25.5
           message: blackm-elevator-ann-arrive
       startSound:
-        path: /Audio/_BlackM/Elevator/ride.ogg
+        path: /Audio/_BlackM/Ambient/Elevator/descent.ogg
         params:
           volume: 0
 

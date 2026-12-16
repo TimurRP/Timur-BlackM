@@ -24,6 +24,6 @@
     range: 7
     volume: -4
     sound:
-      path: /Audio/Ambience/anomaly_drone.ogg
+      path: /Audio/_BlackM/Ambient/Energy/anomaly.ogg
   - type: Clickable
   - type: InteractionOutline

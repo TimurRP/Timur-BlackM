@@ -21,7 +21,7 @@
       - state: inhand-right-reg
   - type: ItemToggleActiveSound
     activeSound:
-      path: /Audio/Ambience/Objects/light_hum.ogg
+      path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
       params:
         volume: -10
         maxDistance: 1

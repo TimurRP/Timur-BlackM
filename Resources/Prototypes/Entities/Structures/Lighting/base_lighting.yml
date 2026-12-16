@@ -168,7 +168,7 @@
     volume: -15
     range: 2
     sound:
-      path: /Audio/Ambience/Objects/light_hum.ogg
+      path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
 
 #LED lights
 - type: entity
@@ -271,7 +271,7 @@
       volume: -15
       range: 2
       sound:
-        path: /Audio/Ambience/Objects/light_hum.ogg
+        path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
     - type: Sprite
       sprite: Structures/Wallmounts/Lighting/light-small.rsi
       state: base
