@@ -6,10 +6,13 @@
   requirements:
     - !type:RoleTimeRequirement
       role: JobSecurityOfficer
-      time: 5h
+      time: 0
+    - !type:RoleTimeRequirement
+      role: JobBrigmedic
+      time: 0
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 10h
+      time: 0
   startingGear: WardenGear
   icon: "JobIconWarden"
   supervisors: job-supervisors-hos

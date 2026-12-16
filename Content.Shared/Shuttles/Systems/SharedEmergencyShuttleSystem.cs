@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared._BlackM.CCVar; // BlackM
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.UserInterface;
@@ -12,6 +13,8 @@ public abstract partial class SharedEmergencyShuttleSystem : EntitySystem
     [Dependency] protected SharedPopupSystem Popup = default!;
 
     private bool _emergencyEarlyLaunchAllowed;
+
+    public bool EvacuationAllowed => ConfigManager.GetCVar(BlackMCVars.EmergencyEvacuationEnabled); // BlackM
 
     /// <summary>
     /// Has the emergency shuttle arrived?
@@ -30,7 +33,7 @@ public abstract partial class SharedEmergencyShuttleSystem : EntitySystem
     private void OnEmergencyOpenAttempt(Entity<EmergencyShuttleConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
         // I'm hoping ActivatableUI checks it's open before allowing these messages.
-        if (_emergencyEarlyLaunchAllowed)
+        if (EvacuationAllowed && _emergencyEarlyLaunchAllowed) // BlackM
             return;
 
         args.Cancel();

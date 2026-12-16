@@ -205,7 +205,14 @@ public sealed partial class EmergencyShuttleSystem
             ShuttlesLeft = true;
             _chatSystem.DispatchGlobalAnnouncement(Loc.GetString("emergency-shuttle-left", ("transitTime", $"{TransitTime:0}")));
 
-            Timer.Spawn((int)(TransitTime * 1000) + _bufferTime.Milliseconds, () => _roundEnd.EndRound(), _roundEndCancelToken?.Token ?? default);
+            if (_roundEndCancelToken is { } token) // BlackM
+            {
+                Timer.Spawn((int)(TransitTime * 1000) + _bufferTime.Milliseconds, () =>
+                {
+                    if (EvacuationAllowed)
+                        _roundEnd.EndRound();
+                }, token.Token);
+            }
         }
 
         // All the others.
@@ -229,6 +236,9 @@ public sealed partial class EmergencyShuttleSystem
 
     private void OnEmergencyRepealAll(EntityUid uid, EmergencyShuttleConsoleComponent component, EmergencyShuttleRepealAllMessage args)
     {
+        if (!EvacuationAllowed) // BlackM
+            return;
+
         var player = args.Actor;
 
         if (!_reader.FindAccessTags(player).Contains(EmergencyRepealAllAccess))
@@ -248,6 +258,9 @@ public sealed partial class EmergencyShuttleSystem
 
     private void OnEmergencyRepeal(EntityUid uid, EmergencyShuttleConsoleComponent component, EmergencyShuttleRepealMessage args)
     {
+        if (!EvacuationAllowed) // BlackM
+            return;
+
         var player = args.Actor;
 
         if (!_idSystem.TryFindIdCard(player, out var idCard) || !_reader.IsAllowed(idCard, uid))
@@ -268,6 +281,9 @@ public sealed partial class EmergencyShuttleSystem
 
     private void OnEmergencyAuthorize(EntityUid uid, EmergencyShuttleConsoleComponent component, EmergencyShuttleAuthorizeMessage args)
     {
+        if (!EvacuationAllowed) // BlackM
+            return;
+
         var player = args.Actor;
 
         if (!_idSystem.TryFindIdCard(player, out var idCard) || !_reader.IsAllowed(idCard, uid))
@@ -357,7 +373,7 @@ public sealed partial class EmergencyShuttleSystem
     /// </summary>
     public bool EarlyLaunch()
     {
-        if (EarlyLaunchAuthorized || !EmergencyShuttleArrived || _consoleAccumulator <= _authorizeTime) return false;
+        if (!EvacuationAllowed || EarlyLaunchAuthorized || !EmergencyShuttleArrived || _consoleAccumulator <= _authorizeTime) return false; // BlackM
 
         _logger.Add(LogType.EmergencyShuttle, LogImpact.High, $"Emergency shuttle launch authorized");
         _consoleAccumulator = _authorizeTime;
@@ -401,7 +417,7 @@ public sealed partial class EmergencyShuttleSystem
 
     public bool DelayEmergencyRoundEnd()
     {
-        if (_roundEndCancelToken == null)
+        if (!EvacuationAllowed || _roundEndCancelToken == null) // BlackM
             return false;
 
         _roundEndCancelToken?.Cancel();

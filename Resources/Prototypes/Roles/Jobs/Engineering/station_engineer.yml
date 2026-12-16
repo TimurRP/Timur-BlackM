@@ -4,7 +4,10 @@
   description: job-description-engineer
   playTimeTracker: JobStationEngineer
   # // BlackM // Start
-  requirements: []
+  requirements:
+  - !type:DepartmentTimeRequirement
+    department: Engineering
+    time: 0
   # // BlackM // End
   startingGear: StationEngineerGear
   icon: "JobIconStationEngineer"

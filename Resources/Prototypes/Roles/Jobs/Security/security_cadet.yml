@@ -5,11 +5,11 @@
   playTimeTracker: JobSecurityCadet
   requirements:
     - !type:OverallPlaytimeRequirement
-      time: 10h
+      time: 0
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 10h
-      inverted: true # stop playing intern if you're good at security!
+      time: 0
+      inverted: false
   startingGear: SecurityCadetGear
   icon: "JobIconSecurityCadet"
   supervisors: job-supervisors-security

@@ -14,6 +14,12 @@ namespace Content.Server.Administration.Commands
 
         public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
+            if (!_roundEndSystem.EvacuationAllowed) // BlackM
+            {
+                shell.WriteLine(Loc.GetString("comms-console-shuttle-unavailable"));
+                return;
+            }
+
             // ReSharper disable once ConvertIfStatementToSwitchStatement
             if (args.Length == 1 && TimeSpan.TryParseExact(args[0], ContentLocalizationManager.TimeSpanMinutesFormats, LocalizationManager.DefaultCulture, out var timeSpan))
                 _roundEndSystem.RequestRoundEnd(timeSpan, shell.Player?.AttachedEntity, checkCooldown: false);
@@ -35,6 +41,12 @@ namespace Content.Server.Administration.Commands
 
         public override void Execute(IConsoleShell shell, string argStr, string[] args)
         {
+            if (!_roundEndSystem.EvacuationAllowed) // BlackM
+            {
+                shell.WriteLine(Loc.GetString("comms-console-shuttle-unavailable"));
+                return;
+            }
+
             _roundEndSystem.CancelRoundEndCountdown(shell.Player?.AttachedEntity, forceRecall: true);
         }
     }

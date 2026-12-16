@@ -31,7 +31,8 @@ public sealed partial class ServerXenoborgsRuleSystem : XenoborgsRuleSystem
 
         xenoborgsRuleComponent.MaxNumberXenoborgs = Math.Max(xenoborgsRuleComponent.MaxNumberXenoborgs, numXenoborgs);
 
-        if (xenoborgsRuleComponent.XenoborgShuttleCalled
+        if (!_roundEnd.EvacuationAllowed // BlackM
+            || xenoborgsRuleComponent.XenoborgShuttleCalled
             || (float)numXenoborgs / (numHumans + numXenoborgs) <= xenoborgsRuleComponent.XenoborgShuttleCallPercentage
             || _roundEnd.IsRoundEndRequested())
             return;

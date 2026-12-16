@@ -6,8 +6,8 @@
   requirements:
     - !type:DepartmentTimeRequirement
       department: Medical
-      time: 10h
-      inverted: true # stop playing intern if you're good at med!
+      time: 0
+      inverted: false
   startingGear: MedicalInternGear
   icon: "JobIconMedicalIntern"
   supervisors: job-supervisors-medicine

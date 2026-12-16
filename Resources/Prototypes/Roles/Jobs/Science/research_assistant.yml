@@ -6,8 +6,8 @@
   requirements:
     - !type:DepartmentTimeRequirement
       department: Science
-      time: 10h
-      inverted: true # stop playing intern if you're good at science!
+      time: 0
+      inverted: false
   startingGear: ResearchAssistantGear
   icon: "JobIconResearchAssistant"
   supervisors: job-supervisors-science

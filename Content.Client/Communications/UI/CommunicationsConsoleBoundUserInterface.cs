@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared._BlackM.CCVar; // BlackM
 using Content.Shared.Chat;
 using Content.Shared.AlertLevel;
 using Content.Shared.Communications;
@@ -39,7 +40,8 @@ public sealed partial class CommunicationsConsoleBoundUserInterface(EntityUid ow
         _menu.OnScreenBroadcast += ScreenBroadcastButtonPressed;
         _menu.OnAlertLevelChanged += AlertLevelSelected;
         // BlackM: only the other users of this shared menu retain shuttle controls.
-        if (EntMan.GetComponent<MetaDataComponent>(Owner).EntityPrototype?.ID != "ComputerComms")
+        if (_cfg.GetCVar(BlackMCVars.EmergencyEvacuationEnabled)
+            && EntMan.GetComponent<MetaDataComponent>(Owner).EntityPrototype?.ID != "ComputerComms")
             _menu.AddShuttleControls(RecallShuttle);
 
         if (EntMan.TryGetComponent<CommunicationsConsoleComponent>(Owner, out var console))

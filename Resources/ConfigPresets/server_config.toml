@@ -62,6 +62,7 @@ id = "unknown_server_id"
 enabled = true
 
 [shuttle]
+arrivals = false
 # Should the emergency shuttle be allowed to launch early by command staff?
 emergency_early_launch_allowed = false
 # Time in minutes after round start to auto-call the emergency shuttle. Set to zero to disable.
