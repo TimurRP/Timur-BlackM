@@ -50,7 +50,8 @@
     head: ClothingHeadHelmetKovakChief
     pocket1: WeaponPistolBlackMGlock17
     jumpsuit: ClothingUniformJumpsuitKovakChief
-    outerClothing: ClothingOuterCoatKovakChief
+    outerClothing: ClothingOuterArmorKovakChief
+    neck: ClothingOuterCapeKovakChief
     shoes: ClothingShoesKovakSoldier
     gloves: ClothingHandsGlovesCombat
   storage:

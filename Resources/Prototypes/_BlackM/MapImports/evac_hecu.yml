@@ -1358,8 +1358,8 @@
   description: Squeeze Me, Babe
   components:
   - type: Sprite
-    sprite: _CorvaxGoob/Objects/Fun/toys.rsi
-    state: rubber_pig
+    sprite: Mobs/Animals/Farm/pig.rsi
+    state: alive
   - type: EmitSoundOnUse
     sound:
       collection: RubberPig

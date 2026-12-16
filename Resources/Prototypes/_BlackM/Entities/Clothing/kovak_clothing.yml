@@ -79,6 +79,29 @@
     sprite: _BlackM/Clothing/Uniforms/kovak_chief.rsi
 
 - type: entity
+  parent: ClothingOuterArmorBase
+  id: ClothingOuterArmorKovakChief
+  name: броня главы КОВАК
+  description: Защитная броня командующего подразделением КОВАК.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_chief_armor.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_chief_armor.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.46
+        Slash: 0.46
+        Piercing: 0.46
+        Heat: 0.64
+  - type: ExplosionResistance
+    damageCoefficient: 0.88
+  - type: StaminaResistance
+    damageCoefficient: 0.64
+
+- type: entity
   parent: ClothingOuterBase
   id: ClothingOuterCoatKovakChief
   name: плащ главы КОВАК

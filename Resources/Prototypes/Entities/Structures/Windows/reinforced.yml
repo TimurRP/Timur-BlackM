@@ -73,10 +73,10 @@
   name: directional reinforced window
   components:
   - type: Sprite
-    sprite: Structures/Windows/directional.rsi
+    sprite: _BlackM/Structures/Windows/directional.rsi
     state: reinforced_window
   - type: Icon
-    sprite: Structures/Windows/directional.rsi
+    sprite: _BlackM/Structures/Windows/directional.rsi
     state: reinforced_window
   - type: Construction
     graph: WindowDirectional

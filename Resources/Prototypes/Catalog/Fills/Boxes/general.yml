@@ -350,6 +350,10 @@
   parent: BoxEncryptionKeyPassenger
   id: BoxEncryptionKeySecurity
   components:
+  - type: Sprite
+    layers:
+      - state: box
+      - state: encryptokey_sec
   - type: EntityTableContainerFill
     containers:
       storagebase:

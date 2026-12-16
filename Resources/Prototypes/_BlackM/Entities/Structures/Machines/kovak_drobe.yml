@@ -4,6 +4,8 @@
   name: KovakDrobe
   description: A clothing and equipment dispenser for KOVAK personnel.
   components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Machines/kovak_drobe.rsi
   - type: VendingMachine
     pack: KovakDrobeInventory
   - type: DatasetVocalizer

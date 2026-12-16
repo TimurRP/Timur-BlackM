@@ -243,10 +243,10 @@
   id: WindowDirectional
   components:
   - type: Sprite
-    sprite: Structures/Windows/directional.rsi
+    sprite: _BlackM/Structures/Windows/directional.rsi
     state: window
   - type: Icon
-    sprite: Structures/Windows/directional.rsi
+    sprite: _BlackM/Structures/Windows/directional.rsi
     state: window
   - type: Damageable
     damageModifierSet: GlassMod

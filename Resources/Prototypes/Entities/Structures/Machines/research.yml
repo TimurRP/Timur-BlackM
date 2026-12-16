@@ -20,7 +20,7 @@
     castShadows: false
     radius: 1.2
     energy: 3.0
-    color: "#b211b2"
+    color: "#dc894d"
   - type: LitOnPowered
   - type: ResearchServer
   - type: TechnologyDatabase

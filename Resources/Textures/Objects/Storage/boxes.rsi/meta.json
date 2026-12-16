@@ -170,6 +170,9 @@
             "name": "encryptokey"
         },
         {
+            "name": "encryptokey_sec"
+        },
+        {
             "name": "inhand-left",
             "directions": 4
         },

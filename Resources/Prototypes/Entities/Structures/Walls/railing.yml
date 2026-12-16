@@ -45,8 +45,10 @@
   id: Railing
   components:
   - type: Sprite
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: side
   - type: Icon
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: side
   - type: Fixtures
     fixtures:
@@ -67,8 +69,10 @@
   id: RailingCorner
   components:
   - type: Sprite
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: corner
   - type: Icon
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: corner
   - type: Fixtures
     fixtures:
@@ -98,8 +102,10 @@
   id: RailingCornerSmall
   components:
   - type: Sprite
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: corner_small
   - type: Icon
+    sprite: _BlackM/Structures/Walls/railing.rsi
     state: corner_small
   - type: Fixtures
     fixtures:

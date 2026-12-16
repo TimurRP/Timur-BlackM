@@ -358,7 +358,7 @@
     layers:
     - state: paper
     - state: cover_strong
-      color: "#87011c"
+      color: "#5e5e5e"
     - state: icon_law
       color: "#f7d61a"
   - type: GuideHelp

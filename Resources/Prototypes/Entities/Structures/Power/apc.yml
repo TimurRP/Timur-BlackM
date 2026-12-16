@@ -184,6 +184,10 @@
   id: APCBasic
   suffix: Basic, 50kJ
   components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Wallmounts/apc.rsi
+  - type: PowerMonitoringDevice
+    sprite: _BlackM/Structures/Wallmounts/apc.rsi
   - type: Battery
     maxCharge: 50000
     startingCharge: 50000

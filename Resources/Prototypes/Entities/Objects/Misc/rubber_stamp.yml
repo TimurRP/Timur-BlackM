@@ -239,7 +239,7 @@
   components:
   - type: Stamp
     stampedName: stamp-component-stamped-name-hos
-    stampedColor: "#cc0000"
+    stampedColor: "#7c7c7c"
     stampState: "paper_stamp-hos"
   - type: Sprite
     state: stamp-hos
@@ -248,11 +248,11 @@
       left:
       - state: stamp-inhand-left
       - state: handle-inhand-left
-        color: "#cc0000"
+        color: "#7c7c7c"
       right:
       - state: stamp-inhand-right
       - state: handle-inhand-right
-        color: "#cc0000"
+        color: "#7c7c7c"
 
 - type: entity
   name: mime's rubber stamp
@@ -318,11 +318,11 @@
       left:
       - state: stamp-inhand-left
       - state: handle-inhand-left
-        color: "#7e59bb"
+        color: "#c78350"
       right:
       - state: stamp-inhand-right
       - state: handle-inhand-right
-        color: "#7e59bb"
+        color: "#c78350"
 
 - type: entity
   name: trader's rubber stamp
@@ -379,7 +379,7 @@
   components:
   - type: Stamp
     stampedName: stamp-component-stamped-name-warden
-    stampedColor: "#5b0000"
+    stampedColor: "#414141"
     stampState: "paper_stamp-warden"
   - type: Sprite
     state: stamp-warden
@@ -388,11 +388,11 @@
       left:
       - state: stamp-inhand-left
       - state: handle-inhand-left
-        color: "#7b1d1f"
+        color: "#606060"
       right:
       - state: stamp-inhand-right
       - state: handle-inhand-right
-        color: "#7b1d1f"
+        color: "#606060"
 
 - type: entity
   name: APPROVED rubber stamp

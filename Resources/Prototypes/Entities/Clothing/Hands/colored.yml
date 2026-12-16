@@ -13,21 +13,21 @@
     sprite: Clothing/Hands/Gloves/Color/color.rsi
     layers:
     - state: icon
-      color: "#9C0DE1"
+      color: "#D98249"
   - type: Item
     inhandVisuals:
       left:
       - state: inhand-left
-        color: "#9C0DE1"
+        color: "#D98249"
       right:
       - state: inhand-right
-        color: "#9C0DE1"
+        color: "#D98249"
   - type: Clothing
     sprite: Clothing/Hands/Gloves/Color/color.rsi
     clothingVisuals:
       gloves:
       - state: equipped-HAND
-        color: "#9C0DE1"
+        color: "#D98249"
   - type: Fiber
     fiberColor: fibers-purple
 
