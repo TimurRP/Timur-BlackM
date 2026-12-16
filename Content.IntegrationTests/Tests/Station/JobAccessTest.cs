@@ -13,6 +13,8 @@ namespace Content.IntegrationTests.Tests.Station;
 
 public sealed class BlackMJobAccessTest : GameTest
 {
+    private static readonly ProtoId<JobPrototype> IaaJob = "IAA";
+
     [Test]
     public async Task LegacyTimersAndHeadWhitelists()
     {
@@ -42,7 +44,7 @@ public sealed class BlackMJobAccessTest : GameTest
                     Check("ChiefEngineer", true, "overall:1800");
                     Check("Chef", false, "overall:1800");
                     Check("Bartender", false, "overall:1800");
-                    Check("IAA", true);
+                    Check(IaaJob, true);
                     Check("Warden", false, "JobSecurityOfficer:0", "JobBrigmedic:0", "Security:0");
                     Check("SecurityOfficer", false, "Security:0");
                     Check("SecurityCadet", false, "overall:0", "Security:0");
@@ -57,7 +59,7 @@ public sealed class BlackMJobAccessTest : GameTest
                     Check("Janitor", false);
                     Check("Passenger", false);
 
-                    var iaa = roles.GetRoleRequirements(SProtoMan.Index<JobPrototype>("IAA"))!
+                    var iaa = roles.GetRoleRequirements(SProtoMan.Index(IaaJob))!
                         .OfType<TraitsRequirement>().Single();
                     Assert.That(iaa.Inverted && iaa.Traits.Contains("Muted"), Is.True);
                 });
