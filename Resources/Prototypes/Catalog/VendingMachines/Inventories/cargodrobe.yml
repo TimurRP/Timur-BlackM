@@ -17,7 +17,6 @@
     icon: { entity: ClothingOuterWinterCargo }
     startingInventory:
       ClothingOuterWinterCargo: 2
-      ClothingOuterWinterMiner: 2
   - name: vending-machine-category-footwear
     icon: { entity: ClothingShoesColorBlack }
     startingInventory:
@@ -33,5 +32,4 @@
       ClothingNeckScarfStripedBrown: 3
     contrabandInventory:
       ToyFigurineCargoTech: 1
-      ToyFigurineSalvage: 1
       ToyFigurineQuartermaster: 1

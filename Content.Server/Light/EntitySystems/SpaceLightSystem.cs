@@ -14,6 +14,7 @@ public sealed partial class SpaceLightSystem : EntitySystem
     // This really just exists to avoid doing mapping changes for all of them.
 
     private Color _spaceLightColor;
+    private bool _spaceLightEnabled;
     private readonly HashSet<MapId> _spaceLightMaps = new();
 
     [Dependency] private IConfigurationManager _cfg = default!;
@@ -24,6 +25,7 @@ public sealed partial class SpaceLightSystem : EntitySystem
         base.Initialize();
 
         Subs.CVar(_cfg, CCVars.SpaceLightColor, OnSpaceLightColorChanged, true);
+        Subs.CVar(_cfg, CCVars.SpaceLightEnabled, OnSpaceLightEnabledChanged, true);
 
         SubscribeLocalEvent<PostGameMapLoad>(OnPostGameMapLoad);
         SubscribeLocalEvent<MapRemovedEvent>(OnMapRemoved);
@@ -31,6 +33,9 @@ public sealed partial class SpaceLightSystem : EntitySystem
 
     private void OnPostGameMapLoad(PostGameMapLoad ev)
     {
+        if (!_spaceLightEnabled)
+            return;
+
         if (!_map.TryGetMap(ev.Map, out var mapUid))
             return;
 
@@ -39,7 +44,7 @@ public sealed partial class SpaceLightSystem : EntitySystem
             return;
 
         _spaceLightMaps.Add(ev.Map);
-        _map.SetAmbientLight(ev.Map, _spaceLightColor);
+        ApplySpaceLight(ev.Map);
     }
 
     private void OnMapRemoved(MapRemovedEvent ev)
@@ -53,11 +58,26 @@ public sealed partial class SpaceLightSystem : EntitySystem
 
         foreach (var mapId in _spaceLightMaps)
         {
-            if (!_map.MapExists(mapId))
-                continue;
-
-            _map.SetAmbientLight(mapId, _spaceLightColor);
+            ApplySpaceLight(mapId);
         }
+    }
+
+    private void OnSpaceLightEnabledChanged(bool enabled)
+    {
+        _spaceLightEnabled = enabled;
+
+        foreach (var mapId in _spaceLightMaps)
+        {
+            ApplySpaceLight(mapId);
+        }
+    }
+
+    private void ApplySpaceLight(MapId mapId)
+    {
+        if (!_map.MapExists(mapId))
+            return;
+
+        _map.SetAmbientLight(mapId, _spaceLightColor);
     }
 
     private static Color ParseSpaceLightColor(string value)

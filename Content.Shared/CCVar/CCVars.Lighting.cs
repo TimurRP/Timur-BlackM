@@ -13,6 +13,12 @@ public sealed partial class CCVars
     public static readonly CVarDef<string> SpaceLightColor =
         CVarDef.Create("light.space_light_color", DefaultSpaceLightColor, CVar.SERVERONLY);
 
+    /// <summary>
+    /// Whether space maps receive ambient space light.
+    /// </summary>
+    public static readonly CVarDef<bool> SpaceLightEnabled =
+        CVarDef.Create("light.space_light_enabled", false, CVar.SERVERONLY);
+
     public static readonly CVarDef<bool> AmbientOcclusion =
         CVarDef.Create("light.ambient_occlusion", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
