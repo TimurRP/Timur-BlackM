@@ -85,6 +85,9 @@ public sealed partial class MonorailCarComponent : Component
     public float InteriorDarkness = 0.5f;
 
     [DataField]
+    public float InteriorZoomScale = 0.72f;
+
+    [DataField]
     public float InteriorFeather = 2f;
 
     [DataField]
@@ -217,16 +220,22 @@ public sealed partial class MonorailCarComponent : Component
     public float HeadlightAngleOffset;
 
     [DataField]
-    public Color HeadlightColor = Color.FromHex("#fff4e0");
+    public Color HeadlightColor = Color.FromHex("#ffda81");
 
     [DataField]
-    public float HeadlightEnergy = 2.2f;
+    public float HeadlightEnergy = 2.4f;
+
+    [DataField]
+    public float HeadlightRadius = 9f;
 
     [DataField]
     public Color TailLightColor = Color.FromHex("#ff3b2e");
 
     [DataField]
-    public float TailLightEnergy = 0.7f;
+    public float TailLightEnergy = 0.55f;
+
+    [DataField]
+    public float TailLightRadius = 2.4f;
 
     #endregion
 

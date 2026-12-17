@@ -5,6 +5,14 @@
   description: A reinforced processor that converts Xen fossils and sealed samples into research data and specialized materials.
   components:
   - type: ScientificCrusher
+    cycleSound:
+      path: /Audio/_BlackM/Machines/ScientificCrusher/cycle.ogg
+      params:
+        maxDistance: 8
+    releaseSound:
+      path: /Audio/_BlackM/Machines/ScientificCrusher/release.ogg
+      params:
+        maxDistance: 8
     incidentDamage:
       types:
         Structural: 35
@@ -14,7 +22,8 @@
   - type: WiresPanel
   - type: Sprite
     sprite: _BlackM/Structures/Machines/scientific_crusher.rsi
-    offset: 0,0.5
+    scale: 0.75, 0.75
+    offset: 0,0.25
     noRot: true
     layers:
     - state: base

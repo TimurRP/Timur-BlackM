@@ -5,6 +5,7 @@
   parent: SimpleMobBase
   description: Паразит из другого измерения. Ищет новый череп.
   components:
+  - type: BlackMResinSource
   - type: Headcrab
   - type: Actions
   - type: DoAfter

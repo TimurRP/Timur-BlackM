@@ -1,5 +1,6 @@
 - type: gameMap
   id: BlackMDev
+  randomRotation: false
   mapName: 'Чёрная Меза: полигон'
   mapPath: /Maps/_BlackM/dev.yml
   minPlayers: 0

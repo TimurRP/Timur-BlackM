@@ -1,25 +1,20 @@
-using Robust.Client.Graphics;
+using Content.Shared._BlackM.ZenRift;
+using Content.Shared.Ghost.Components;
 
 namespace Content.Client._BlackM.ZenRift;
 
 public sealed partial class ZenRiftNavigatorSystem : EntitySystem
 {
-    [Dependency] private IOverlayManager _overlay = default!;
-
-    private ZenRiftNavigatorOverlay? _navOverlay;
-
-    public override void Initialize()
+    internal bool TryGetMarkers(EntityUid entity, out IReadOnlyList<ZenRiftMarker> markers)
     {
-        base.Initialize();
-        _navOverlay = new ZenRiftNavigatorOverlay();
-        _overlay.AddOverlay(_navOverlay);
-    }
+        if (!HasComp<GhostComponent>(entity) && TryComp<ZenRiftNavigatorComponent>(entity, out var nav) &&
+            nav.Markers.Count > 0)
+        {
+            markers = nav.Markers;
+            return true;
+        }
 
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        if (_navOverlay != null)
-            _overlay.RemoveOverlay(_navOverlay);
-        _navOverlay = null;
+        markers = Array.Empty<ZenRiftMarker>();
+        return false;
     }
 }

@@ -14,3 +14,5 @@ zen-rift-examine-closing = [color=gray]Разлом схлопывается.[/c
 
 ent-ZenRiftBlackM = Зен-разлом
     .desc = Пульсирующий разрыв пространства. С той стороны что-то шевелится. Оружие против него бессильно.
+
+zen-rift-compass-distance = Разлом Зена · { $meters } м

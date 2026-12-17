@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Content.Client._BlackM.Overlays;
 using Content.Client.Construction;
 using Content.Client.ContextMenu.UI;
 using Content.Client.Interaction;
 using Content.Shared._BlackM.SecurityCommand;
+using Content.Shared._BlackM.Zombies;
 using Content.Shared.Interaction;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -53,6 +55,7 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
     private SecurityCommandWindow? _window;
     private SecurityCommandOverlay? _overlay;
+    private HudNavigationCompassOverlay? _compassOverlay;
     private SecurityCommandPixel? _pixel;
 
     public SecurityCommandPixel Pixel => _pixel ??= new SecurityCommandPixel(_sprite);
@@ -74,6 +77,8 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
         _overlay = new SecurityCommandOverlay(this);
         _overlayManager.AddOverlay(_overlay);
+        _compassOverlay = new HudNavigationCompassOverlay(_overlay.CollectCompassTargets);
+        _overlayManager.AddOverlay(_compassOverlay);
 
         CommandBinds.Builder
             .BindBefore(EngineKeyFunctions.Use,
@@ -94,13 +99,20 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
         if (_overlay != null)
             _overlayManager.RemoveOverlay(_overlay);
+        if (_compassOverlay != null)
+            _overlayManager.RemoveOverlay(_compassOverlay);
 
         _window?.Close();
         _window = null;
     }
 
+    private bool LocalIsXenInfected => HasComp<XenInfectedVisualsComponent>(_player.LocalEntity);
+
     private void OnState(SecurityCommandStateMessage msg)
     {
+        if (LocalIsXenInfected)
+            return;
+
         State = msg;
         PruneReached(msg);
 
@@ -131,6 +143,9 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
     private void OnPositions(SecurityCommandPositionsMessage msg)
     {
+        if (LocalIsXenInfected)
+            return;
+
         OfficerPositions.Clear();
         foreach (var pos in msg.Positions)
         {
@@ -167,6 +182,9 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
     private void OnOpenUi(SecurityCommandOpenUiMessage msg)
     {
+        if (_player.LocalEntity == null || LocalIsXenInfected)
+            return;
+
         if (_window == null)
         {
             _window = new SecurityCommandWindow(this);
@@ -193,11 +211,14 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
         _window?.Close();
     }
 
-    private void OnLocalDetached(EntityUid uid)
+    private void OnLocalDetached(EntityUid uid) => ClearLocalAccess();
+
+    private void ClearLocalAccess()
     {
         CancelPlacement();
         _window?.Close();
         State = null;
+        OfficerPositions.Clear();
         _reachedOrders.Clear();
         StateUpdated?.Invoke();
     }
@@ -210,6 +231,14 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
+
+        if (LocalIsXenInfected)
+        {
+            if (WindowOpen || State != null || OfficerPositions.Count != 0 || PlacingType != null)
+                ClearLocalAccess();
+
+            return;
+        }
 
         if (State == null || _player.LocalEntity is not { } local || !TryComp(local, out TransformComponent? xform))
             return;
@@ -244,6 +273,9 @@ public sealed partial class SecurityCommandClientSystem : EntitySystem
 
     public float GetMarkerFade(SecurityOrderData order)
     {
+        if (order.Type == SecurityOrderType.Post && order.PostDutyStatus == SecurityPostDutyStatus.Completed)
+            return 0f;
+
         if (!_reachedOrders.TryGetValue(order.Id, out var at))
             return 1f;
 

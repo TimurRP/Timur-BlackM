@@ -1,0 +1,31 @@
+light_mode unshaded;
+
+uniform highp float progress;
+varying highp float regionHeight;
+
+void vertex()
+{
+    highp float atlasY = mix(modifyUV.y, modifyUV.w, tCoord.y);
+    regionHeight = (atlasY - 0.5) * (tCoord2.y > 0.5 ? 2.0 : -2.0);
+}
+
+void fragment()
+{
+    if (progress >= 1.0)
+    {
+        COLOR = zTexture(UV);
+    }
+    else if (progress <= 0.0)
+    {
+        COLOR = vec4(0.0);
+    }
+    else
+    {
+        highp float t = smoothstep(0.0, 1.0, progress);
+        highp float depth = 1.0 - t;
+        highp float sourceY = UV2.y + depth;
+        highp float floorLine = 0.10 * (1.0 - smoothstep(0.82, 1.0, t));
+        highp float mask = step(floorLine, UV2.y) * (1.0 - step(1.0, sourceY));
+        COLOR = zTexture(UV + vec2(0.0, depth * regionHeight)) * mask;
+    }
+}

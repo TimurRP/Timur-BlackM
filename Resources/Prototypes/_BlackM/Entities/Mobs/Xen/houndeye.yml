@@ -5,6 +5,7 @@
   parent: SimpleMobBase
   description: Стайное существо из Зен. Воет — замедляет. Таранит — отбрасывает.
   components:
+  - type: BlackMResinSource
   - type: Houndeye
   - type: Actions
   - type: MobSpawnZap

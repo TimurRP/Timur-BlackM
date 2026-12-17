@@ -41,7 +41,15 @@ public sealed partial class ArrivalDriveSystem : EntitySystem
     private EntityUid? _radio;
     private EntityUid? _static;
     private EntityUid? _hiss;
+    private static readonly SoundPathSpecifier CabinSound = new("/Audio/_BlackM/Vehicles/SUV/cabin_drive.ogg");
+    private static readonly SoundPathSpecifier IdleSound = new("/Audio/_BlackM/Vehicles/SUV/engine_idle.ogg");
+    private static readonly SoundPathSpecifier BrakeSound = new("/Audio/_BlackM/Vehicles/SUV/brake_dirt.ogg");
+
     private EntityUid? _engine;
+    private EntityUid? _cabin;
+    private EntityUid? _brake;
+    private bool _wasBraking;
+    private float _lastDriveMix = -1f;
     private NetEntity _car;
     private float _wheelTime;
     private int _wheelFrame;
@@ -97,8 +105,12 @@ public sealed partial class ArrivalDriveSystem : EntitySystem
         _dropoutUntil = 0f;
         _dropoutGain = 1f;
         _nextDropout = RadioDelay + _random.NextFloat(DropoutMinGap, DropoutMaxGap);
-        _engine = _audio.PlayGlobal(new SoundPathSpecifier("/Audio/Effects/Vehicle/vehicleengineidle.ogg"),
-            Filter.Local(), false, AudioParams.Default.WithVolume(-21f).WithLoop(true))?.Entity;
+        _cabin = _audio.PlayGlobal(CabinSound, Filter.Local(), false,
+            AudioParams.Default.WithVolume(-3f).WithLoop(true))?.Entity;
+        _engine = _audio.PlayGlobal(IdleSound, Filter.Local(), false,
+            AudioParams.Default.WithVolume(-60f).WithLoop(true))?.Entity;
+        _lastDriveMix = -1f;
+        _wasBraking = false;
     }
 
     private void OnPhase(BlackMArrivalDrivePhaseEvent ev)
@@ -169,6 +181,22 @@ public sealed partial class ArrivalDriveSystem : EntitySystem
         }
 
         var visual = new Entity<SpriteComponent?>(car.Value, sprite);
+        var moving = Math.Clamp(drive.FakeSpeed / BlackMArrivalDrive.Speed, 0f, 1f);
+        if (moving != _lastDriveMix)
+        {
+            _audio.SetVolume(_cabin, -3f + SharedAudioSystem.GainToVolume(Math.Max(0.001f, moving)));
+            _audio.SetVolume(_engine, -14f + SharedAudioSystem.GainToVolume(Math.Max(0.001f, 1f - moving)));
+            _lastDriveMix = moving;
+        }
+
+        if (drive.Braking && !_wasBraking)
+        {
+            _audio.Stop(_brake);
+            _brake = _audio.PlayGlobal(BrakeSound, Filter.Local(), false,
+                AudioParams.Default.WithVolume(-9f))?.Entity;
+        }
+
+        _wasBraking = drive.Braking;
         _wheelTime += frameTime * drive.FakeSpeed * 2f;
         var frame = (int) _wheelTime % 3;
         if (frame != _wheelFrame)
@@ -268,6 +296,10 @@ public sealed partial class ArrivalDriveSystem : EntitySystem
         _audio.Stop(_static);
         _audio.Stop(_hiss);
         _audio.Stop(_engine);
+        _audio.Stop(_cabin);
+        _audio.Stop(_brake);
+        _cabin = null;
+        _brake = null;
         _radio = null;
         _static = null;
         _hiss = null;

@@ -53,6 +53,8 @@ public sealed partial class VitalsHud : UIWidget
     private (UIBox2 Bounds, float Scale) _vitalLayout;
     private (UIBox2 Bounds, float Scale) _needsLayout;
 
+    internal float? ShelfTopPixels { get; private set; }
+
     public VitalsHud()
     {
         Orientation = LayoutOrientation.Horizontal;
@@ -168,12 +170,16 @@ public sealed partial class VitalsHud : UIWidget
 
     private void LayoutNextToHotbar()
     {
+        var screen = _ui.ActiveScreen;
+        var hotbar = screen?.GetWidget<HotbarGui>();
+        var strip = hotbar?.Parent as SplitHotbarStrip;
         if ((!_health.Visible && !_stamina.Visible && !_food.Visible && !_water.Visible) ||
             Parent is not LayoutContainer parent ||
-            _ui.ActiveScreen is not { } screen ||
-            screen.GetWidget<HotbarGui>() is not { } hotbar ||
+            screen == null || hotbar == null ||
             hotbar.HandContainer.Parent is not { Width: > 0f, Height: > 0f } row)
         {
+            strip?.ReserveSides(SplitHotbarStrip.EdgeInset, SplitHotbarStrip.EdgeInset);
+            ShelfTopPixels = null;
             _vitalMeters.Visible = false;
             _needsMeters.Visible = false;
             _groupSpace.Visible = false;
@@ -181,14 +187,15 @@ public sealed partial class VitalsHud : UIWidget
         }
 
         var origin = parent.GlobalPosition;
-        var bottom = parent.Height - BottomOffsetPixels / UIScale;
+        var bottom = strip == null ? parent.Height - BottomOffsetPixels / UIScale
+            : Math.Clamp(row.GlobalPosition.Y + row.Height - origin.Y, 0f, parent.Height);
         var leftEdge = 0f;
         if (screen.GetWidget<InventoryGui>() is { Visible: true, Width: > 0f, Height: > 0f } inventory)
         {
             leftEdge = GetInventoryEdge(inventory, origin, bottom);
         }
 
-        var rightEdge = parent.Width;
+        var rowTop = row.GlobalPosition.Y - origin.Y;
         var hotbarLeft = row.GlobalPosition.X - origin.X;
         var vitalWidth = (_health.Visible ? _health.NativeWidth : 0f) +
                          (_stamina.Visible ? _stamina.NativeWidth : 0f);
@@ -200,10 +207,31 @@ public sealed partial class VitalsHud : UIWidget
                             (_water.Visible ? _water.MaxNativeWidth : 0f);
         var vitalGap = _health.Visible && _stamina.Visible ? VitalMeterGap : 0f;
         var needsGap = _food.Visible && _water.Visible ? NeedsMeterGap : 0f;
-        var vitalLayout = CalculateLayout(parent.Size, UIScale, leftEdge, hotbarLeft, vitalWidth,
-            maxVitalWidth, vitalGap, alignRight: true);
-        var needsLayout = CalculateLayout(parent.Size, UIScale, hotbarLeft + row.Width, rightEdge, needsWidth,
-            maxNeedsWidth, needsGap, alignRight: false);
+        if (hotbar.SingleStorageContainer.ChildCount > 0 || hotbar.LeftStorageContainer.ChildCount > 0 ||
+            hotbar.RightStorageContainer.ChildCount > 0)
+            rowTop = MathF.Min(rowTop, hotbar.GlobalPosition.Y - origin.Y);
+
+        (UIBox2 Bounds, float Scale) vitalLayout, needsLayout;
+        if (strip != null)
+        {
+            var layoutViewport = new Vector2(parent.Width, bottom + BottomOffsetPixels / UIScale);
+            var naturalSlotWidth = MathF.Max(row.DesiredSize.X, hotbar.DesiredSize.X);
+            var (vital, needs, stripLeft, stripRight) = PlaceSplitMeters(layoutViewport, UIScale, leftEdge,
+                naturalSlotWidth, vitalWidth, maxVitalWidth, vitalGap, needsWidth, maxNeedsWidth, needsGap);
+            strip.ReserveSides(stripLeft, parent.Width - stripRight);
+            vitalLayout = vital;
+            needsLayout = needs;
+            ShelfTopPixels = null;
+        }
+        else
+        {
+            var (vital, needs, shelf) = PlaceMeters(parent.Size, UIScale, leftEdge, hotbarLeft,
+                hotbarLeft + row.Width, rowTop, vitalWidth, maxVitalWidth, vitalGap, needsWidth, maxNeedsWidth, needsGap);
+            vitalLayout = vital;
+            needsLayout = needs;
+            ShelfTopPixels = shelf ? parent.GlobalPixelPosition.Y +
+                (vitalWidth > 0f ? vitalLayout : needsLayout).Bounds.Top * UIScale : null;
+        }
 
         _vitalMeters.Visible = vitalLayout.Scale > 0f;
         _needsMeters.Visible = needsLayout.Scale > 0f;
@@ -234,6 +262,77 @@ public sealed partial class VitalsHud : UIWidget
         LayoutContainer.SetMarginBottom(this, bounds.Bottom);
     }
 
+
+    internal static ((UIBox2 Bounds, float Scale) Vitals, (UIBox2 Bounds, float Scale) Needs, bool Shelf)
+        PlaceMeters(Vector2 viewport, float uiScale, float leftEdge, float rowLeft, float rowRight, float shelfBottom,
+            float vitalWidth, float maxVitalWidth, float vitalGap, float needsWidth, float maxNeedsWidth, float needsGap)
+    {
+        var vital = CalculateLayout(viewport, uiScale, leftEdge, rowLeft, vitalWidth, maxVitalWidth, vitalGap, true);
+        var needs = CalculateLayout(viewport, uiScale, rowRight, viewport.X, needsWidth, maxNeedsWidth, needsGap, false);
+        const float minUnitPixels = 0.72f;
+        if ((vitalWidth == 0f || vital.Scale * uiScale >= minUnitPixels) &&
+            (needsWidth == 0f || needs.Scale * uiScale >= minUnitPixels))
+            return (vital, needs, false);
+
+        var padding = SlotGapPixels / uiScale;
+        var middleGap = vitalWidth > 0f && needsWidth > 0f ? padding * 2f : 0f;
+        var maxWidth = maxVitalWidth + vitalGap + maxNeedsWidth + needsGap;
+        var bottom = Math.Clamp(shelfBottom - padding, 0f, viewport.Y);
+        var scale = MathF.Max(0f, MathF.Min(MathF.Min((viewport.X - 2f * padding - middleGap) / maxWidth,
+            bottom / BlockHeight), MathF.Min(PreferredScale, 1.25f / uiScale)));
+        var height = BlockHeight * scale;
+        var leftWidth = vitalWidth * scale + (int) (vitalGap * scale);
+        var rightWidth = needsWidth * scale + (int) (needsGap * scale);
+        var x = (viewport.X - leftWidth - rightWidth - middleGap) * 0.5f;
+        var y = bottom - height;
+        vital = vitalWidth > 0f ? (UIBox2.FromDimensions(x, y, leftWidth, height), scale) : default;
+        needs = needsWidth > 0f ? (UIBox2.FromDimensions(x + leftWidth + middleGap, y, rightWidth, height), scale) : default;
+        return (vital, needs, true);
+    }
+
+
+    internal static ((UIBox2 Bounds, float Scale) Vitals, (UIBox2 Bounds, float Scale) Needs,
+        float StripLeft, float StripRight) PlaceSplitMeters(Vector2 viewport, float uiScale, float inventoryRight,
+            float naturalSlotWidth, float vitalWidth, float maxVitalWidth, float vitalGap, float needsWidth,
+            float maxNeedsWidth, float needsGap)
+    {
+        const float minimumUnitPixels = 0.72f;
+        var inset = MathF.Min(SplitHotbarStrip.EdgeInset, viewport.X * 0.5f);
+        var centeredLeft = (viewport.X - naturalSlotWidth) * 0.5f;
+        var centeredRight = viewport.X - centeredLeft;
+        var vital = CalculateLayout(viewport, uiScale, inventoryRight, centeredLeft, vitalWidth,
+            maxVitalWidth, vitalGap, true);
+        var needs = CalculateLayout(viewport, uiScale, centeredRight, viewport.X, needsWidth,
+            maxNeedsWidth, needsGap, false);
+        if (centeredLeft >= inset &&
+            (vitalWidth <= 0f || vital.Scale * uiScale >= minimumUnitPixels) &&
+            (needsWidth <= 0f || needs.Scale * uiScale >= minimumUnitPixels))
+            return (vital, needs, inset, viewport.X - inset);
+
+        var inventoryEdge = Math.Clamp(inventoryRight, inset, viewport.X - inset);
+        var budget = viewport.X - inset - inventoryEdge;
+        var minStripWidth = MathF.Min(64f, budget / 3f);
+        var vitalUnits = vitalWidth > 0f ? maxVitalWidth + vitalGap : 0f;
+        var needsUnits = needsWidth > 0f ? maxNeedsWidth + needsGap : 0f;
+        var units = vitalUnits + needsUnits;
+        var groups = (vitalUnits > 0f ? 1 : 0) + (needsUnits > 0f ? 1 : 0);
+        if (groups == 0)
+            return (vital, needs, inset, viewport.X - inset);
+
+        var meterBudget = budget - minStripWidth;
+        var gap = MathF.Min(SlotGapPixels / uiScale, meterBudget / (4f * groups));
+        var unit = MathF.Min(1.05f / uiScale, (meterBudget - 2f * gap * groups) / units);
+        var left = inventoryEdge + (vitalUnits > 0f ? unit * vitalUnits + 2f * gap : 0f);
+        var right = viewport.X - inset - (needsUnits > 0f ? unit * needsUnits + 2f * gap : 0f);
+        var visibleWidth = MathF.Min(naturalSlotWidth, right - left);
+        var visibleLeft = (left + right - visibleWidth) * 0.5f;
+        vital = CalculateLayout(viewport, uiScale, inventoryEdge, visibleLeft, vitalWidth,
+            maxVitalWidth, vitalGap, true, gap);
+        needs = CalculateLayout(viewport, uiScale, visibleLeft + visibleWidth, viewport.X - inset,
+            needsWidth, maxNeedsWidth, needsGap, false, gap);
+        return (vital, needs, left, right);
+    }
+
     private static float GetInventoryEdge(InventoryGui inventory, Vector2 origin, float bottom)
     {
         var inventoryPos = inventory.GlobalPosition - origin;
@@ -257,12 +356,13 @@ public sealed partial class VitalsHud : UIWidget
     }
 
     private static (UIBox2 Bounds, float Scale) CalculateLayout(Vector2 viewport, float uiScale, float leftEdge,
-        float rightEdge, float metersWidth, float maxMetersWidth, float spacing, bool alignRight)
+        float rightEdge, float metersWidth, float maxMetersWidth, float spacing, bool alignRight,
+        float? gapOverride = null)
     {
         if (metersWidth <= 0f)
             return default;
 
-        var gap = SlotGapPixels / uiScale;
+        var gap = gapOverride ?? SlotGapPixels / uiScale;
         var left = Math.Clamp(leftEdge + gap, 0f, viewport.X);
         var right = Math.Clamp(rightEdge - gap, left, viewport.X);
         var bottom = MathF.Max(0f, viewport.Y - BottomOffsetPixels / uiScale);

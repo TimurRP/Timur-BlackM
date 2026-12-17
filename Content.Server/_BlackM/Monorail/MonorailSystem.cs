@@ -594,8 +594,8 @@ public sealed partial class MonorailSystem : EntitySystem
         car.HeadlightNorth = SpawnHeadlight(uid, proto, new Vector2(0f, y), 180f + car.HeadlightAngleOffset);
         car.HeadlightSouth = SpawnHeadlight(uid, proto, new Vector2(0f, -y), car.HeadlightAngleOffset);
 
-        SetHeadlight(car.HeadlightNorth, car.HeadlightColor, car.HeadlightEnergy);
-        SetHeadlight(car.HeadlightSouth, car.HeadlightColor, car.HeadlightEnergy);
+        SetHeadlight(car.HeadlightNorth, car.HeadlightColor, car.HeadlightEnergy, car.HeadlightRadius);
+        SetHeadlight(car.HeadlightSouth, car.HeadlightColor, car.HeadlightEnergy, car.HeadlightRadius);
     }
 
     private EntityUid SpawnHeadlight(EntityUid car, EntProtoId proto, Vector2 offset, float degrees)
@@ -614,17 +614,18 @@ public sealed partial class MonorailSystem : EntitySystem
         var front = noseSouth ? car.HeadlightSouth : car.HeadlightNorth;
         var rear = noseSouth ? car.HeadlightNorth : car.HeadlightSouth;
 
-        SetHeadlight(front, car.HeadlightColor, car.HeadlightEnergy);
-        SetHeadlight(rear, car.TailLightColor, car.TailLightEnergy);
+        SetHeadlight(front, car.HeadlightColor, car.HeadlightEnergy, car.HeadlightRadius);
+        SetHeadlight(rear, car.TailLightColor, car.TailLightEnergy, car.TailLightRadius);
     }
 
-    private void SetHeadlight(EntityUid? lamp, Color color, float energy)
+    private void SetHeadlight(EntityUid? lamp, Color color, float energy, float radius)
     {
         if (lamp is not { } uid || TerminatingOrDeleted(uid))
             return;
 
         _lights.SetColor(uid, color);
         _lights.SetEnergy(uid, energy);
+        _lights.SetRadius(uid, radius);
     }
 
     private void OnCarTerminating(Entity<MonorailCarComponent> ent, ref EntityTerminatingEvent args)
@@ -1017,12 +1018,15 @@ public sealed partial class MonorailSystem : EntitySystem
             if (InsideFloor(p, ext, -LeaveOutset))
                 continue;
 
-            if (locked && (isMob || isCargo))
+            var holdItem = car.DoorsClosed && car.CarryItems && _itemQuery.HasComp(child);
+            if (locked && (isMob || isCargo) || holdItem)
             {
                 var clamped = new Vector2(
                     Math.Clamp(p.X, -ext.X + 0.02f, ext.X - 0.02f),
                     Math.Clamp(p.Y, -ext.Y + 0.02f, ext.Y - 0.02f));
                 _xform.SetLocalPosition(child, clamped, cx);
+                if (holdItem && TryComp<Robust.Shared.Physics.Components.PhysicsComponent>(child, out var body))
+                    _physics.SetLinearVelocity(child, Vector2.Zero, body: body);
                 continue;
             }
 

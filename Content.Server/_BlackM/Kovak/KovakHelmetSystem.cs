@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: 2026 BlackM Project
 // SPDX-License-Identifier: CC-BY-SA-3.0
 
-using Content.Server.Chat.Systems;
 using Content.Shared._BlackM.Kovak;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Actions;
@@ -19,7 +18,6 @@ public sealed partial class KovakHelmetSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ClothingSystem _clothing = default!;
-    [Dependency] private ChatSystem _chat = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
 
     [Dependency] private SharedActionsSystem _actions = default!;
@@ -91,7 +89,7 @@ public sealed partial class KovakHelmetSystem : EntitySystem
             target: worn ? player : helmet)
         {
             NeedHand = false,
-            BreakOnMove = true,
+            BreakOnMove = false,
             BreakOnDamage = true,
             CancelDuplicate = false,
         });
@@ -114,8 +112,5 @@ public sealed partial class KovakHelmetSystem : EntitySystem
         var sound = comp.IsOpen ? comp.OpenSound : comp.CloseSound;
         if (sound != null)
             _audio.PlayPvs(sound, uid);
-
-        var message = comp.IsOpen ? comp.OpenMessage : comp.CloseMessage;
-        _chat.SendKovakStatus(args.User, comp.SpeakerName, message, comp.MessageColor);
     }
 }

@@ -117,13 +117,19 @@ public sealed partial class BMCarEngineSoundSystem : EntitySystem
         var result = new EntityUid?[LayerPitch.Length];
         for (var i = 0; i < LayerPitch.Length; i++)
         {
+            var gearSound = i switch
+            {
+                1 => car.EngineLowLoopSound,
+                2 => car.EngineHighLoopSound,
+                _ => null
+            };
             var audioParams = AudioParams.Default
                 .WithLoop(true)
-                .WithPitchScale(LayerPitch[i])
+                .WithPitchScale(gearSound == null ? LayerPitch[i] : 1f)
                 .WithVolume(i == 0 ? car.EngineVolume : SilentDb)
                 .WithMaxDistance(car.EngineRange);
 
-            var stream = _audio.PlayEntity(car.EngineLoopSound, Filter.Local(), uid, false, audioParams);
+            var stream = _audio.PlayEntity(gearSound ?? car.EngineLoopSound, Filter.Local(), uid, false, audioParams);
             result[i] = stream?.Entity;
         }
 

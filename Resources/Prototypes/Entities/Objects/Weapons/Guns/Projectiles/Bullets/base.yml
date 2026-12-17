@@ -40,6 +40,8 @@
         hard: false
   - type: Projectile
     impactEffect: BulletImpactEffect
+    # BlackM
+    stoppableByBallisticArmor: true
     damage:
       types:
         Piercing: 14
@@ -61,6 +63,8 @@
     damage:
       types:
         Blunt: 7 # more damage than a punch.
+    # BlackM
+    stoppableByBallisticArmor: false
   - type: Fixtures
     fixtures:
       projectile:

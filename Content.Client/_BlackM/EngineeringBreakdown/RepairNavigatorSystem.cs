@@ -1,25 +1,20 @@
-using Robust.Client.Graphics;
+using Content.Shared._BlackM.EngineeringBreakdown;
+using Content.Shared.Ghost.Components;
 
 namespace Content.Client._BlackM.EngineeringBreakdown;
 
 public sealed partial class RepairNavigatorSystem : EntitySystem
 {
-    [Dependency] private IOverlayManager _overlay = default!;
-
-    private RepairNavigatorOverlay? _navOverlay;
-
-    public override void Initialize()
+    internal bool TryGetMarkers(EntityUid entity, out IReadOnlyList<RepairMarker> markers)
     {
-        base.Initialize();
-        _navOverlay = new RepairNavigatorOverlay();
-        _overlay.AddOverlay(_navOverlay);
-    }
+        if (!HasComp<GhostComponent>(entity) && TryComp<RepairNavigatorComponent>(entity, out var nav) &&
+            nav.Markers.Count > 0)
+        {
+            markers = nav.Markers;
+            return true;
+        }
 
-    public override void Shutdown()
-    {
-        base.Shutdown();
-        if (_navOverlay != null)
-            _overlay.RemoveOverlay(_navOverlay);
-        _navOverlay = null;
+        markers = Array.Empty<RepairMarker>();
+        return false;
     }
 }

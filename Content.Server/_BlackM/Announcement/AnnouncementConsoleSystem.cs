@@ -6,6 +6,7 @@ using Content.Server.Chat.Managers;
 using Content.Server.Popups;
 using Content.Server.Radio.Components;
 using Content.Shared._BlackM.Announcement;
+using Content.Shared._BlackM.Zombies;
 using Content.Shared.Access;
 using Content.Shared.Access.Systems;
 using Content.Shared.ActionBlocker;
@@ -21,6 +22,7 @@ using Content.Shared.Mind.Components;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Jobs;
+using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Server.GameStates;
 using Robust.Server.Player;
@@ -70,10 +72,13 @@ public sealed partial class AnnouncementConsoleSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<AnnouncementConsoleComponent, ActivatableUIOpenAttemptEvent>(OnActivationAttempt);
+        SubscribeLocalEvent<AnnouncementConsoleComponent, BoundUserInterfaceMessageAttempt>(OnMessageAttempt);
         SubscribeLocalEvent<AnnouncementConsoleComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<AnnouncementConsoleComponent, AnnouncementConsoleSendMessage>(OnSend);
         SubscribeLocalEvent<AnnouncementConsoleComponent, OpenPortableBroadcasterEvent>(OnOpenPortableBroadcaster);
         SubscribeLocalEvent<MindContainerComponent, MindAddedMessage>(OnMindAdded);
+        SubscribeLocalEvent<XenInfectedVisualsComponent, ComponentStartup>(OnXenInfected);
         SubscribeLocalEvent<PlayerSpawnCompleteEvent>(OnPlayerSpawned);
 
         _player.PlayerStatusChanged += OnPlayerStatusChanged;
@@ -120,6 +125,9 @@ public sealed partial class AnnouncementConsoleSystem : EntitySystem
 
     private bool CanUseConsole(Entity<AnnouncementConsoleComponent> ent, EntityUid user)
     {
+        if (HasComp<XenInfectedVisualsComponent>(user))
+            return false;
+
         if (!ent.Comp.Personal)
             return _accessReader.IsAllowed(user, ent.Owner);
 
@@ -143,6 +151,23 @@ public sealed partial class AnnouncementConsoleSystem : EntitySystem
         {
             _overrides.Remove(key);
         }
+    }
+
+    private void OnXenInfected(Entity<XenInfectedVisualsComponent> ent, ref ComponentStartup args)
+    {
+        _ui.CloseUserUis<AnnouncementConsoleUiKey>(ent.Owner);
+    }
+
+    private void OnActivationAttempt(Entity<AnnouncementConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (HasComp<XenInfectedVisualsComponent>(args.User))
+            args.Cancel();
+    }
+
+    private void OnMessageAttempt(Entity<AnnouncementConsoleComponent> ent, ref BoundUserInterfaceMessageAttempt args)
+    {
+        if (AnnouncementConsoleUiKey.Key.Equals(args.UiKey) && HasComp<XenInfectedVisualsComponent>(args.Actor))
+            args.Cancel();
     }
 
     private void OnUiOpened(Entity<AnnouncementConsoleComponent> ent, ref BoundUIOpenedEvent args)

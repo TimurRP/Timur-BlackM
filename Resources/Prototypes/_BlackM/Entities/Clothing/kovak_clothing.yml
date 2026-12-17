@@ -55,7 +55,12 @@
       coefficients:
         Blunt: 0.85
         Slash: 0.85
-        Piercing: 0.90
+        Piercing: 0.85
+        Heat: 0.85
+  - type: ExplosionResistance
+    damageCoefficient: 0.85
+  - type: StaminaBallisticArmor
+    stopChance: 0.35
 
 - type: entity
   parent: ClothingShoesMilitaryBase
@@ -75,6 +80,17 @@
       state: boots
   - type: ClothingSlowOnDamageModifier
     modifier: 0.5
+  - type: FootstepModifier
+    footstepSoundCollection:
+      collection: BlackMKovakWalk
+      params:
+        volume: -5
+        variation: 0.04
+    sprintFootstepSoundCollection:
+      collection: BlackMKovakRun
+      params:
+        volume: -5
+        variation: 0.04
 
 - type: entity
   parent: ClothingUniformBase
@@ -107,14 +123,16 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.46
-        Slash: 0.46
-        Piercing: 0.46
-        Heat: 0.64
+        Blunt: 0.50
+        Slash: 0.50
+        Piercing: 0.50
+        Heat: 0.50
   - type: ExplosionResistance
-    damageCoefficient: 0.88
+    damageCoefficient: 0.50
   - type: StaminaResistance
-    damageCoefficient: 0.64
+    damageCoefficient: 0.50
+  - type: StaminaBallisticArmor
+    stopChance: 0.35
 
 - type: entity
   parent: ClothingOuterBase
@@ -144,6 +162,17 @@
     mask:
       sprite: _BlackM/Clothing/kovak_diodes.rsi
       state: warden
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.60
+        Slash: 0.60
+        Piercing: 0.60
+        Heat: 0.60
+  - type: ExplosionResistance
+    damageCoefficient: 0.60
+  - type: StaminaBallisticArmor
+    stopChance: 0.35
 
 - type: entity
   parent: ClothingOuterBase
@@ -161,6 +190,17 @@
     mask:
       sprite: _BlackM/Clothing/kovak_diodes.rsi
       state: medic
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.85
+        Slash: 0.85
+        Piercing: 0.85
+        Heat: 0.85
+  - type: ExplosionResistance
+    damageCoefficient: 0.85
+  - type: StaminaBallisticArmor
+    stopChance: 0.35
 
 - type: entity
   parent: ClothingNeckBase
@@ -236,13 +276,10 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "Забрало опущено."
-    openMessage: "Забрало поднято."
-    messageColor: "#7B2FBE"
     closeSound:
-      path: /Audio/_BlackM/Kovak/helmet_close.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_down.ogg
     openSound:
-      path: /Audio/_BlackM/Kovak/helmet_open.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_up.ogg
 
 - type: entity
   parent: ClothingHeadBase
@@ -278,13 +315,10 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "Забрало командира опущено."
-    openMessage: "Забрало командира поднято."
-    messageColor: "#9B30FF"
     closeSound:
-      path: /Audio/_BlackM/Kovak/helmet_close.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_down.ogg
     openSound:
-      path: /Audio/_BlackM/Kovak/helmet_open.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_up.ogg
 
 - type: entity
   parent: ClothingHeadBase
@@ -320,13 +354,10 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "Забрало медика опущено."
-    openMessage: "Забрало медика поднято."
-    messageColor: "#9B30FF"
     closeSound:
-      path: /Audio/_BlackM/Kovak/helmet_close.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_down.ogg
     openSound:
-      path: /Audio/_BlackM/Kovak/helmet_open.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_up.ogg
 
 - type: entity
   parent: ClothingHeadBase
@@ -362,10 +393,7 @@
     openEquippedPrefix: open
     closedIconState: icon
     openIconState: open-icon
-    closeMessage: "Забрало смотрителя опущено."
-    openMessage: "Забрало смотрителя поднято."
-    messageColor: "#9B30FF"
     closeSound:
-      path: /Audio/_BlackM/Kovak/helmet_close.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_down.ogg
     openSound:
-      path: /Audio/_BlackM/Kovak/helmet_open.ogg
+      path: /Audio/_BlackM/Kovak/Visor/visor_up.ogg

@@ -1,5 +1,6 @@
 - type: gameMap
   id: bmesamonorail
+  randomRotation: false
   mapName: 'Подземный Комплекс Черная Меза'
   mapPath: /Maps/_BlackM/bmesa_mono.yml
   minPlayers: 0

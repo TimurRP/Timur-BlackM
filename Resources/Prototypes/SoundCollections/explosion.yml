@@ -1,26 +1,37 @@
 - type: soundCollection
   id: Explosion
   files:
-  - /Audio/Effects/explosion1.ogg
-  - /Audio/Effects/explosion2.ogg
-  - /Audio/Effects/explosion3.ogg
-  - /Audio/Effects/explosion4.ogg
-  - /Audio/Effects/explosion5.ogg
-  - /Audio/Effects/explosion6.ogg
+  # BlackM
+  - /Audio/_BlackM/Explosion/close_05.ogg
+  - /Audio/_BlackM/Explosion/close_07.ogg
+  - /Audio/_BlackM/Explosion/close_10.ogg
+  - /Audio/_BlackM/Explosion/close_22.ogg
+  - /Audio/_BlackM/Explosion/close_23.ogg
+  - /Audio/_BlackM/Explosion/close_28.ogg
 
 - type: soundCollection
   id: ExplosionSmall
   files:
-  - /Audio/Effects/explosion_small1.ogg
-  - /Audio/Effects/explosion_small2.ogg
-  - /Audio/Effects/explosion_small3.ogg
+  # BlackM
+  - /Audio/_BlackM/Explosion/medium_05.ogg
+  - /Audio/_BlackM/Explosion/medium_20.ogg
+  - /Audio/_BlackM/Explosion/medium_22.ogg
+  - /Audio/_BlackM/Explosion/medium_24.ogg
+  - /Audio/_BlackM/Explosion/medium_26.ogg
+  - /Audio/_BlackM/Explosion/medium_28.ogg
 
 - type: soundCollection
   id: ExplosionFar
   files:
-  - /Audio/Effects/explosionfar.ogg
+  # BlackM
+  - /Audio/_BlackM/Explosion/distant_05.ogg
+  - /Audio/_BlackM/Explosion/distant_16.ogg
+  - /Audio/_BlackM/Explosion/distant_28.ogg
 
 - type: soundCollection
   id: ExplosionSmallFar
   files:
-  - /Audio/Effects/explosionsmallfar.ogg
+  # BlackM
+  - /Audio/_BlackM/Explosion/distant_18.ogg
+  - /Audio/_BlackM/Explosion/distant_22.ogg
+  - /Audio/_BlackM/Explosion/distant_25.ogg

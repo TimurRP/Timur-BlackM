@@ -1,0 +1,15 @@
+- files:
+  - engine_idle.ogg
+  - engine_low.ogg
+  - engine_high.ogg
+  - horn.ogg
+  - door_1.ogg
+  - door_2.ogg
+  - door_3.ogg
+  - impact_flesh.ogg
+  - key_ding.ogg
+  - brake_dirt.ogg
+  - cabin_drive.ogg
+  license: "Custom"
+  copyright: "Abiotic Factor; original game audio, redistribution rights not established."
+  source: "AbioticFactor_Audio_Export/WAV/Audio/Vehicles/SUV"

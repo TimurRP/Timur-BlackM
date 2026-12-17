@@ -35,6 +35,7 @@ public sealed partial class StaminaRicochetArmorSystem : EntitySystem
         Subs.SubscribeWithRelay<StaminaRicochetArmorComponent, ProjectileReflectAttemptEvent>(OnProjectileReflectAttempt, held: false);
         Subs.SubscribeWithRelay<StaminaRicochetArmorComponent, HitScanReflectAttemptEvent>(OnHitscanReflectAttempt, held: false);
         SubscribeLocalEvent<StaminaRicochetArmorComponent, ExaminedEvent>(OnExamined);
+        InitializeBallistic();
     }
 
 
@@ -81,7 +82,7 @@ public sealed partial class StaminaRicochetArmorSystem : EntitySystem
 
     private void OnProjectileReflectAttempt(Entity<StaminaRicochetArmorComponent> ent, ref ProjectileReflectAttemptEvent args)
     {
-        if (args.Cancelled)
+        if (args.Cancelled || args.Component.StoppableByBallisticArmor || HasComp<StaminaBallisticArmorComponent>(ent))
             return;
 
         if (!TryGetWearer(ent, out var wearer))
@@ -127,7 +128,7 @@ public sealed partial class StaminaRicochetArmorSystem : EntitySystem
 
     private void OnHitscanReflectAttempt(Entity<StaminaRicochetArmorComponent> ent, ref HitScanReflectAttemptEvent args)
     {
-        if (args.Reflected)
+        if (args.Reflected || HasComp<StaminaBallisticArmorComponent>(ent))
             return;
 
         if ((ent.Comp.Reflects & args.Reflective) == 0x0)
@@ -182,7 +183,7 @@ public sealed partial class StaminaRicochetArmorSystem : EntitySystem
 
     private void OnExamined(Entity<StaminaRicochetArmorComponent> ent, ref ExaminedEvent args)
     {
-        if (!ent.Comp.Examinable)
+        if (!ent.Comp.Examinable || HasComp<StaminaBallisticArmorComponent>(ent))
             return;
 
         using (args.PushGroup(nameof(StaminaRicochetArmorComponent)))

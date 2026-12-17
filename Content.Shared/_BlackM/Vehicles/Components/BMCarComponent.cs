@@ -180,6 +180,12 @@ public sealed partial class BMCarComponent : Component
     public SoundSpecifier EngineLoopSound = new SoundPathSpecifier("/Audio/Effects/Vehicle/vehicleengineidle.ogg");
 
     [DataField]
+    public SoundSpecifier? EngineLowLoopSound;
+
+    [DataField]
+    public SoundSpecifier? EngineHighLoopSound;
+
+    [DataField]
     public float EngineVolume;
 
     [DataField]

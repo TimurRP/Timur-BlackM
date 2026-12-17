@@ -28,6 +28,10 @@ public sealed partial class AutoOrientSystem : EntitySystem
 
     private void OnEntParentChanged(Entity<AutoOrientComponent> ent, ref EntParentChangedMessage args)
     {
+        // BlackM
+        if (!_mover.CameraAutoOrient)
+            return;
+
         ent.Comp.NextChange = _timing.CurTime + _delay;
         Dirty(ent);
     }
@@ -44,7 +48,9 @@ public sealed partial class AutoOrientSystem : EntitySystem
             {
                 comp.NextChange = null;
                 Dirty(uid, comp);
-                _mover.ResetCamera(uid);
+                // BlackM
+                if (_mover.CameraAutoOrient)
+                    _mover.ResetCamera(uid);
             }
         }
     }

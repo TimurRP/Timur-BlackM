@@ -287,7 +287,7 @@
     - id: ClothingEyesGlassesSecurity
     - id: ClothingHandsGlovesCombat
     - id: ClothingHeadsetAltSecurity
-    - id: ClothingOuterCoatHoSTrench
+    # BlackM
     - id: ClothingShoesBootsJack
     - id: FlashlightSeclite
     - id: RubberStampHos
@@ -328,6 +328,8 @@
         children:
         - !type:NestedSelector
           tableId: LockerFillHeadOfSecurityNoHardsuit
+        # BlackM
+        - id: ClothingOuterCoatHoSTrench
         - !type:NestedSelector
           tableId: FillHeadOfSecurityHardsuit
 

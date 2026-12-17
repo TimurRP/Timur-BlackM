@@ -4,7 +4,6 @@
 using Content.Shared.Actions;
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
-using Robust.Shared.Maths;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Serialization.Manager.Attributes;
 
@@ -34,22 +33,10 @@ public sealed partial class KovakHelmetComponent : Component
     public string OpenIconState = "open-icon";
 
     [DataField]
-    public string CloseMessage = "Забрало опущено.";
+    public SoundSpecifier? CloseSound = new SoundPathSpecifier("/Audio/_BlackM/Kovak/Visor/visor_down.ogg");
 
     [DataField]
-    public string OpenMessage = "Забрало поднято.";
-
-    [DataField]
-    public Color MessageColor = Color.FromHex("#7B2FBE");
-
-    [DataField]
-    public string SpeakerName = "Шлем КОВАК";
-
-    [DataField]
-    public SoundSpecifier? CloseSound = new SoundPathSpecifier("/Audio/_BlackM/Kovak/helmet_close.ogg");
-
-    [DataField]
-    public SoundSpecifier? OpenSound = new SoundPathSpecifier("/Audio/_BlackM/Kovak/helmet_open.ogg");
+    public SoundSpecifier? OpenSound = new SoundPathSpecifier("/Audio/_BlackM/Kovak/Visor/visor_up.ogg");
 
     [DataField]
     public float ToggleDelay = 2.5f;

@@ -17,7 +17,7 @@ public sealed class BloomGlowOverlay : Overlay
     private static readonly Enum TubeLayer = PoweredLightLayers.Glow;
     private static readonly Enum EmergencyLayer = EmergencyLightVisualLayers.LightOn;
     private const float TubeHalfPixels = 8f;
-    private const float TubeReachPixels = 15f;
+    private const float TubeReachPixels = 22f;
 
     private readonly BloomLightLookupSystem _lightLookup;
     private readonly ILightManager _lightManager;

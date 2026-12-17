@@ -12,6 +12,7 @@ using Content.Shared.Storage.Components;
 using Content.Shared.StatusEffect;
 using Content.Shared.Verbs;
 using Robust.Server.GameObjects;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
@@ -21,6 +22,7 @@ namespace Content.Server._BlackM.XenBiology;
 public sealed partial class ScientificCrusherSystem : EntitySystem
 {
     [Dependency] private AppearanceSystem _appearance = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private ElectrocutionSystem _electrocution = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -37,6 +39,7 @@ public sealed partial class ScientificCrusherSystem : EntitySystem
 
         SubscribeLocalEvent<ScientificCrusherComponent, GetVerbsEvent<AlternativeVerb>>(OnGetVerbs);
         SubscribeLocalEvent<ScientificCrusherComponent, PowerChangedEvent>(OnPowerChanged);
+        SubscribeLocalEvent<ScientificCrusherComponent, ComponentShutdown>(OnShutdown);
     }
 
     private void OnGetVerbs(Entity<ScientificCrusherComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -62,6 +65,11 @@ public sealed partial class ScientificCrusherSystem : EntitySystem
     {
         if (!args.Powered)
             StopCrushing(ent);
+    }
+
+    private void OnShutdown(Entity<ScientificCrusherComponent> ent, ref ComponentShutdown args)
+    {
+        ent.Comp.CycleAudioStream = _audio.Stop(ent.Comp.CycleAudioStream);
     }
 
     public bool TryStartCrushing(Entity<ScientificCrusherComponent> crusher, EntityUid user)
@@ -111,6 +119,8 @@ public sealed partial class ScientificCrusherSystem : EntitySystem
         crusher.Comp.CrushEndTime = _timing.CurTime + crusher.Comp.CrushDuration;
 
         _appearance.SetData(crusher, ScientificCrusherVisuals.Crushing, true);
+        if (crusher.Comp.CycleSound is { } sound)
+            crusher.Comp.CycleAudioStream = _audio.PlayPvs(sound, crusher.Owner, sound.Params.WithLoop(true))?.Entity;
         Dirty(crusher);
     }
 
@@ -121,6 +131,7 @@ public sealed partial class ScientificCrusherSystem : EntitySystem
 
         crusher.Comp.Crushing = false;
         _appearance.SetData(crusher, ScientificCrusherVisuals.Crushing, false);
+        crusher.Comp.CycleAudioStream = _audio.Stop(crusher.Comp.CycleAudioStream);
         Dirty(crusher);
     }
 
@@ -161,6 +172,7 @@ public sealed partial class ScientificCrusherSystem : EntitySystem
             return;
 
         _research.ModifyServerPoints(server.Value, points, serverComp);
+        _audio.PlayPvs(crusher.Comp1.ReleaseSound, crusher.Owner);
 
         var coordinates = Transform(crusher).Coordinates;
         foreach (var output in outputs)

@@ -1,0 +1,9 @@
+- files: ["visor_up.ogg"]
+  license: "Custom"
+  copyright: "Abiotic Factor; original game audio, redistribution rights not established."
+  source: "AbioticFactor_Audio_Export/WAV/Audio/Monsters/GatekeeperMageEye/S_MageEye_MechanicalOpen.wav"
+
+- files: ["visor_down.ogg"]
+  license: "Custom"
+  copyright: "Abiotic Factor; original game audio, redistribution rights not established."
+  source: "AbioticFactor_Audio_Export/WAV/Audio/Guns/ElectroThrower/S_Metal_Flap_Close_v3_1.wav"

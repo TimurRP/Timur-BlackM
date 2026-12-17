@@ -18,6 +18,14 @@ public sealed class AnnouncementConsoleBoundUserInterface : BoundUserInterface
     {
         base.Open();
 
+        if (_window is { } existing)
+        {
+            if (!existing.IsOpen)
+                existing.Open(existing.Position);
+
+            return;
+        }
+
         _window = this.CreateWindow<AnnouncementConsoleWindow>();
         _window.Title = EntMan.GetComponent<MetaDataComponent>(Owner).EntityName;
         _window.OnSendPressed += (channel, text) =>

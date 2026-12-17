@@ -158,6 +158,24 @@
       bm_car_driver: !type:ContainerSlot
       bm_car_passengers: !type:Container
   - type: BMCar
+    engineLoopSound:
+      path: /Audio/_BlackM/Vehicles/SUV/engine_idle.ogg
+    engineLowLoopSound:
+      path: /Audio/_BlackM/Vehicles/SUV/engine_low.ogg
+    engineHighLoopSound:
+      path: /Audio/_BlackM/Vehicles/SUV/engine_high.ogg
+    startSound:
+      path: /Audio/_BlackM/Vehicles/SUV/key_ding.ogg
+    hornSound:
+      path: /Audio/_BlackM/Vehicles/SUV/horn.ogg
+    doorSound:
+      collection: BlackMSUVDoors
+      params:
+        volume: -4
+    ramSound:
+      path: /Audio/_BlackM/Vehicles/SUV/impact_flesh.ogg
+    runOverSound:
+      path: /Audio/_BlackM/Vehicles/SUV/impact_flesh.ogg
     passengerSeats: 1
     maxSpeed: 8
     reverseSpeed: 3.5

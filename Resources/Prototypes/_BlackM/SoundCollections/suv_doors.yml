@@ -1,0 +1,6 @@
+- type: soundCollection
+  id: BlackMSUVDoors
+  files:
+  - /Audio/_BlackM/Vehicles/SUV/door_1.ogg
+  - /Audio/_BlackM/Vehicles/SUV/door_2.ogg
+  - /Audio/_BlackM/Vehicles/SUV/door_3.ogg

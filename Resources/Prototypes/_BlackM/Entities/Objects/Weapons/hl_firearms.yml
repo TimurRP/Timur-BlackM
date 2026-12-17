@@ -40,7 +40,7 @@
     maxAngle: 18
     angleIncrease: 6
     angleDecay: 24
-    fireRate: 10
+    fireRate: 9
     selectedMode: FullAuto
     availableModes:
     - SemiAuto

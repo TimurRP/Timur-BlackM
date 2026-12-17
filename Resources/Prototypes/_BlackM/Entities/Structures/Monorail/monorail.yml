@@ -267,10 +267,12 @@
     headlightPrototype: BlackMMonorailHeadlight
     headlightInset: 0.1
     headlightAngleOffset: 0
-    headlightColor: "#fff4e0"
-    headlightEnergy: 2.2
+    headlightColor: "#ffda81"
+    headlightEnergy: 2.4
+    headlightRadius: 9
     tailLightColor: "#ff3b2e"
-    tailLightEnergy: 0.7
+    tailLightEnergy: 0.55
+    tailLightRadius: 2.4
 
 - type: entity
   id: BlackMMonorailHeadlight
@@ -278,13 +280,15 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: PointLight
-    radius: 7
-    energy: 2.2
-    softness: 1.5
-    color: "#fff4e0"
+    radius: 9
+    energy: 2.4
+    softness: 2.2
+    falloff: 3.2
+    curveFactor: 0.55
+    color: "#ffda81"
     lightMask: ConeSingle
     autoRot: true
-    castShadows: false
+    castShadows: true
 
 - type: entity
   id: BlackMMonorailSeat

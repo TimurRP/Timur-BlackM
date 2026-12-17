@@ -22,6 +22,8 @@ namespace Content.Shared.Movement.Systems
     /// </summary>
     public abstract partial class SharedMoverController
     {
+        // BlackM
+        public bool CameraAutoOrient { get; private set; }
         public bool CameraRotationLocked { get; set; }
 
         public static ProtoId<AlertPrototype> WalkingAlert = "Walking";
@@ -39,9 +41,7 @@ namespace Content.Shared.Movement.Systems
                 .Bind(EngineKeyFunctions.MoveRight, moveRightCmdHandler)
                 .Bind(EngineKeyFunctions.MoveDown, moveDownCmdHandler)
                 .Bind(EngineKeyFunctions.Walk, new WalkInputCmdHandler(this))
-                .Bind(EngineKeyFunctions.CameraRotateLeft, new CameraRotateInputCmdHandler(this, Direction.East))
-                .Bind(EngineKeyFunctions.CameraRotateRight, new CameraRotateInputCmdHandler(this, Direction.West))
-                .Bind(EngineKeyFunctions.CameraReset, new CameraResetInputCmdHandler(this))
+                // BlackM
                 // TODO: Relay
                 // Shuttle
                 .Bind(ContentKeyFunctions.ShuttleStrafeUp, new ShuttleInputCmdHandler(this, ShuttleButtons.StrafeUp))
@@ -61,6 +61,8 @@ namespace Content.Shared.Movement.Systems
 
             SubscribeLocalEvent<FollowedComponent, EntParentChangedMessage>(OnFollowedParentChange);
 
+            // BlackM
+            Subs.CVar(_configManager, CCVars.CameraAutoOrient, value => CameraAutoOrient = value, true);
             Subs.CVar(_configManager, CCVars.CameraRotationLocked, obj => CameraRotationLocked = obj, true);
             Subs.CVar(_configManager, CCVars.GameDiagonalMovement, value => DiagonalMovementEnabled = value, true);
         }
@@ -152,15 +154,7 @@ namespace Content.Shared.Movement.Systems
 
         protected virtual void HandleShuttleInput(EntityUid uid, ShuttleButtons button, ushort subTick, bool state) {}
 
-        public void RotateCamera(EntityUid uid, Angle angle)
-        {
-            if (CameraRotationLocked || !MoverQuery.TryGetComponent(uid, out var mover))
-                return;
-
-            mover.TargetRelativeRotation += angle;
-            Dirty(uid, mover);
-        }
-
+        // BlackM
         public void ResetCamera(EntityUid uid)
         {
             if (CameraRotationLocked ||
@@ -180,8 +174,8 @@ namespace Content.Shared.Movement.Systems
 
         private bool TryUpdateRelative(EntityUid uid, InputMoverComponent mover, TransformComponent xform)
         {
-            var relative = xform.GridUid;
-            relative ??= xform.MapUid;
+            // BlackM
+            var relative = GetMovementReference(xform);
 
             // So essentially what we want:
             // 1. If we go from grid to map then preserve our rotation and continue as usual
@@ -210,8 +204,8 @@ namespace Content.Shared.Movement.Systems
 
             var diff = relativeRot - oldRelativeRot;
 
-            // If we're going from a grid -> map then preserve the relative rotation so it's seamless if they go into space and back.
-            if (MapQuery.HasComp(relative) && MapGridQuery.HasComp(mover.RelativeEntity))
+            // BlackM
+            if (!CameraAutoOrient || (MapQuery.HasComp(relative) && MapGridQuery.HasComp(mover.RelativeEntity)))
             {
                 mover.TargetRelativeRotation -= diff;
             }
@@ -231,6 +225,10 @@ namespace Content.Shared.Movement.Systems
             Dirty(uid, mover);
             return true;
         }
+
+        // BlackM
+        private EntityUid? GetMovementReference(TransformComponent xform)
+            => CameraAutoOrient ? xform.GridUid ?? xform.MapUid : null;
 
         public Angle GetParentGridAngle(InputMoverComponent mover)
         {
@@ -256,14 +254,20 @@ namespace Content.Shared.Movement.Systems
 
         private void OnInputParentChange(Entity<InputMoverComponent> entity, ref EntParentChangedMessage args)
         {
-            // If we change our grid / map then delay updating our LastGridAngle.
-            var relative = args.Transform.GridUid;
-            relative ??= args.Transform.MapUid;
+            // BlackM
+            var relative = GetMovementReference(args.Transform);
 
             if (entity.Comp.LifeStage < ComponentLifeStage.Running)
             {
                 entity.Comp.RelativeEntity = relative;
                 Dirty(entity.Owner, entity.Comp);
+                return;
+            }
+
+            // BlackM
+            if (!CameraAutoOrient)
+            {
+                TryUpdateRelative(entity.Owner, entity.Comp, args.Transform);
                 return;
             }
 
@@ -345,7 +349,8 @@ namespace Content.Shared.Movement.Systems
             if (!xform.ParentUid.IsValid())
                 return;
 
-            entity.Comp.RelativeEntity = xform.GridUid ?? xform.MapUid;
+            // BlackM
+            entity.Comp.RelativeEntity = GetMovementReference(xform);
             entity.Comp.TargetRelativeRotation = Angle.Zero;
         }
 
@@ -518,50 +523,7 @@ namespace Content.Shared.Movement.Systems
             return (buttons & flag) == flag;
         }
 
-        private sealed class CameraRotateInputCmdHandler : InputCmdHandler
-        {
-            private readonly SharedMoverController _controller;
-            private readonly Angle _angle;
-
-            public CameraRotateInputCmdHandler(SharedMoverController controller, Direction direction)
-            {
-                _controller = controller;
-                _angle = direction.ToAngle();
-            }
-
-            public override bool HandleCmdMessage(IEntityManager entManager, ICommonSession? session, IFullInputCmdMessage message)
-            {
-                if (session?.AttachedEntity == null) return false;
-
-                if (message.State != BoundKeyState.Up)
-                    return false;
-
-                _controller.RotateCamera(session.AttachedEntity.Value, _angle);
-                return false;
-            }
-        }
-
-        private sealed class CameraResetInputCmdHandler : InputCmdHandler
-        {
-            private readonly SharedMoverController _controller;
-
-            public CameraResetInputCmdHandler(SharedMoverController controller)
-            {
-                _controller = controller;
-            }
-
-            public override bool HandleCmdMessage(IEntityManager entManager, ICommonSession? session, IFullInputCmdMessage message)
-            {
-                if (session?.AttachedEntity == null) return false;
-
-                if (message.State != BoundKeyState.Up)
-                    return false;
-
-                _controller.ResetCamera(session.AttachedEntity.Value);
-                return false;
-            }
-        }
-
+        // BlackM
         private sealed class MoverDirInputCmdHandler : InputCmdHandler
         {
             private readonly SharedMoverController _controller;

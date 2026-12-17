@@ -4,6 +4,7 @@
   name: Xen infected
   description: A human organism irreversibly altered by Xen infection.
   components:
+  - type: BlackMResinSource
   - type: XenInfected
     spawnInfected: true
   - type: RandomHumanoidAppearance

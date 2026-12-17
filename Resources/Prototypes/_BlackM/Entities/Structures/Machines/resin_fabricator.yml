@@ -1,0 +1,105 @@
+- type: entity
+  id: BlackMFabricator
+  name: resin fabricator
+  description: Insert Xen resin and select an upgrade. Certain exchanges also require equipment.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: BlackMFabricator
+    openSound: /Audio/_BlackM/Fabricator/screen_open.ogg
+    closeSound: /Audio/_BlackM/Fabricator/screen_close.ogg
+    loadSound: /Audio/_BlackM/Fabricator/load.ogg
+    unloadSound: /Audio/_BlackM/Fabricator/unload.ogg
+    fabricateSound: /Audio/_BlackM/Fabricator/fabricate.ogg
+    completeSound: /Audio/_BlackM/Fabricator/complete.ogg
+  - type: AccessReader
+    access: [[Security]]
+    breakOnAccessBreaker: false
+    loggingDisabled: true
+  - type: AmbientSound
+    enabled: false
+    range: 3
+    volume: -11
+    sound: /Audio/_BlackM/Fabricator/ambient.ogg
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      body:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.86,-0.43,0.86,0.46"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _BlackM/Structures/Machines/resin_fabricator.rsi
+    drawdepth: Mobs
+    offset: 0,0.5
+    layers:
+    - state: off
+    - state: unlit
+      shader: unshaded
+      visible: false
+  - type: Appearance
+  - type: ContainerContainer
+    containers:
+      blackm-resin: !type:ContainerSlot
+      blackm-equipment: !type:ContainerSlot
+  - type: ActivatableUI
+    key: enum.BlackMFabricatorUiKey.Key
+    singleUser: true
+    blockSpectators: true
+  - type: UserInterface
+    interfaces:
+      enum.BlackMFabricatorUiKey.Key:
+        type: BlackMFabricatorBoundUserInterface
+  - type: Damageable
+    damageContainer: StructuralInorganic
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 350
+      behaviors:
+      - !type:EmptyAllContainersBehaviour
+      - !type:DoActsBehavior
+        acts: [ Destruction ]
+
+- type: entity
+  parent: BaseFlatpack
+  id: BlackMFabricatorFlatpack
+  name: resin fabricator flatpack
+  description: A packaged resin fabricator. Leave space on either side before unpacking.
+  components:
+  - type: Flatpack
+    entity: BlackMFabricator
+
+- type: entity
+  parent: CrateWeaponSecure
+  id: CrateBlackMFabricator
+  name: resin fabricator crate
+  description: Contains a resin fabricator flatpack.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: BlackMFabricatorFlatpack
+
+- type: cargoProduct
+  id: BlackMFabricatorProduct
+  icon:
+    sprite: _BlackM/Structures/Machines/resin_fabricator.rsi
+    state: idle
+  product: CrateBlackMFabricator
+  cost: 6000
+  category: cargoproduct-category-name-security
+  group: market

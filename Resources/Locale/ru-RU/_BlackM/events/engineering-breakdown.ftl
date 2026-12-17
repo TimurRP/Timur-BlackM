@@ -78,3 +78,5 @@ engineering-breakdown-hint-node-pry = вскройте кожух ломом
 engineering-breakdown-done-node-pry = Кожух вскрыт
 engineering-breakdown-hint-node-weld = наварите новую шину сваркой
 engineering-breakdown-done-node-weld = Шина восстановлена
+
+engineering-repair-compass-distance = Поломка · { $meters } м

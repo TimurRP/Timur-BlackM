@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using Content.Server.Administration.Logs;
 using Content.Shared._BlackM.SecurityCommand;
+using Content.Shared._BlackM.Zombies;
 using Content.Shared.Actions;
 using Content.Shared.Database;
 using Content.Shared.GameTicking;
@@ -198,7 +199,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
 
     private void OnOpenAction(Entity<SecurityCommanderComponent> ent, ref OpenSecurityCommandActionEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || HasComp<XenInfectedVisualsComponent>(ent))
             return;
 
         if (!TryComp<ActorComponent>(ent, out var actor))
@@ -218,7 +219,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
 
     private void OnOpenMapAction(Entity<SecurityOrderReceiverComponent> ent, ref OpenSecurityMapActionEvent args)
     {
-        if (args.Handled)
+        if (args.Handled || HasComp<XenInfectedVisualsComponent>(ent))
             return;
 
         if (!TryComp<ActorComponent>(ent, out var actor))
@@ -244,7 +245,8 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         if (args.SenderSession.AttachedEntity is not { } user)
             return false;
 
-        if (!HasComp<SecurityCommanderComponent>(user) || _mobState.IsIncapacitated(user))
+        if (!HasComp<SecurityCommanderComponent>(user) || _mobState.IsIncapacitated(user) ||
+            HasComp<XenInfectedVisualsComponent>(user))
             return false;
 
         if (rateLimited)
@@ -540,7 +542,7 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         var query = EntityQueryEnumerator<SecurityOrderReceiverComponent, ActorComponent>();
         while (query.MoveNext(out var uid, out _, out var actor))
         {
-            if (!IsRelevant(order, uid))
+            if (HasComp<XenInfectedVisualsComponent>(uid) || !IsRelevant(order, uid))
                 continue;
 
             _popup.PopupEntity(message, uid, uid, PopupType.Medium);
@@ -663,8 +665,17 @@ public sealed partial class SecurityCommandSystem : EntitySystem
 
         foreach (var order in _orders.Values.OrderBy(o => o.Id))
         {
-            if (commander || IsRelevant(order, viewer))
-                state.Orders.Add(ToData(order, viewer));
+            if (!commander)
+            {
+                if (!IsRelevant(order, viewer))
+                    continue;
+
+                if (order.PostDuties is { } duties &&
+                    duties.GetValueOrDefault(viewer).Status == SecurityPostDutyStatus.Completed)
+                    continue;
+            }
+
+            state.Orders.Add(ToData(order, viewer));
         }
 
         foreach (var squad in _squads.Values.OrderBy(s => s.Id))
@@ -750,6 +761,9 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         var query = EntityQueryEnumerator<SecurityOrderReceiverComponent, ActorComponent>();
         while (query.MoveNext(out var uid, out _, out var actor))
         {
+            if (HasComp<XenInfectedVisualsComponent>(uid))
+                continue;
+
             var commander = HasComp<SecurityCommanderComponent>(uid);
             RaiseNetworkEvent(BuildState(uid, commander, officers), actor.PlayerSession);
         }
@@ -815,6 +829,9 @@ public sealed partial class SecurityCommandSystem : EntitySystem
         var receivers = EntityQueryEnumerator<SecurityOrderReceiverComponent, ActorComponent>();
         while (receivers.MoveNext(out var uid, out _, out var actor))
         {
+            if (HasComp<XenInfectedVisualsComponent>(uid))
+                continue;
+
             if (HasComp<SecurityCommanderComponent>(uid))
             {
                 if (full == null)

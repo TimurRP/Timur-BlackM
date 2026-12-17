@@ -562,6 +562,9 @@ public abstract partial class SharedMoverController : VirtualController
             FootstepModifierQuery.TryComp(shoes, out var modifier))
         {
             sound = modifier.FootstepSoundCollection;
+            // BlackM
+            if (mover.Sprinting && modifier.SprintFootstepSoundCollection is { } sprintSound)
+                sound = sprintSound;
             return sound != null;
         }
 

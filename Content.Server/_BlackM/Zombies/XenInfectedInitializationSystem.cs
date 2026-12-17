@@ -11,13 +11,15 @@ using Content.Shared.Zombies;
 
 namespace Content.Server._BlackM.Zombies;
 
-public sealed partial class XenInfectedInitializationSystem : EntitySystem
+public sealed partial class XenInfectedInitializationSystem : XenEmergenceBlockerSystem
 {
     [Dependency] private ZombieSystem _zombies = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
 
     public override void Initialize()
     {
+        base.Initialize();
+
         SubscribeLocalEvent<XenInfectedComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<XenInfectedComponent, MapInitEvent>(OnMapInit,
             after: [typeof(InitialBodySystem), typeof(VisualBodySystem), typeof(RandomHumanoidAppearanceSystem)]);
@@ -37,6 +39,8 @@ public sealed partial class XenInfectedInitializationSystem : EntitySystem
         _zombies.ZombifyEntity(ent);
         if (!HasComp<ZombieComponent>(ent))
             return;
+
+        StartEmergence(ent);
 
         RemComp<GhostRoleComponent>(ent);
         RemComp<GhostTakeoverAvailableComponent>(ent);

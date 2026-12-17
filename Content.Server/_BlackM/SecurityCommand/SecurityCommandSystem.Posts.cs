@@ -42,11 +42,15 @@ public sealed partial class SecurityCommandSystem
 
         _nextPostCheck = now + PostCheckInterval;
 
+        List<int>? completedOrders = null;
         foreach (var order in _orders.Values)
         {
-            if (order.PostDuties is not { } duties || !TryGetPostArea(order.Points, out var area))
+            if (order.Type != SecurityOrderType.Post || order.PostDuties is not { } duties ||
+                !TryGetPostArea(order.Points, out var area))
                 continue;
 
+            var hasRecipients = false;
+            var allCompleted = true;
             var officers = EntityQueryEnumerator<SecurityOrderReceiverComponent, TransformComponent>();
             while (officers.MoveNext(out var officer, out _, out var transform))
             {
@@ -58,11 +62,27 @@ public sealed partial class SecurityCommandSystem
                     continue;
                 }
 
+                hasRecipients = true;
                 var duty = duties.GetValueOrDefault(officer);
                 if (duty.Status is SecurityPostDutyStatus.Waiting or SecurityPostDutyStatus.Serving)
                     UpdatePostDuty(order, duties, officer, transform, area, duty, now);
+
+                allCompleted &= duties.GetValueOrDefault(officer).Status == SecurityPostDutyStatus.Completed;
             }
+
+            if (hasRecipients && allCompleted)
+                (completedOrders ??= new List<int>()).Add(order.Id);
         }
+
+        if (completedOrders == null)
+            return;
+
+        foreach (var id in completedOrders)
+        {
+            _orders.Remove(id);
+        }
+
+        _dirty = true;
     }
 
     private void OnPostOfficerMoved(Entity<SecurityOrderReceiverComponent> ent, ref MoveEvent args)
@@ -74,37 +94,43 @@ public sealed partial class SecurityCommandSystem
                 !IsRelevant(order, ent.Owner) || !TryGetPostArea(order.Points, out var area))
                 continue;
 
-            UpdatePostDuty(order, duties, ent.Owner, Transform(ent.Owner), area, duty, _timing.CurTime);
+            var wasInArea = args.OldPosition.IsValid(EntityManager) &&
+                            area.Contains(_transform.ToMapCoordinates(args.OldPosition));
+            UpdatePostDuty(order, duties, ent.Owner, args.Component, area, duty, _timing.CurTime, wasInArea);
         }
     }
 
     private void UpdatePostDuty(ServerOrder order, Dictionary<EntityUid, PostDuty> duties, EntityUid officer,
-        TransformComponent transform, PostArea area, PostDuty duty, TimeSpan now)
+        TransformComponent transform, PostArea area, PostDuty duty, TimeSpan now, bool wasInArea = false)
     {
-        if (duty.Status == SecurityPostDutyStatus.Serving && now >= duty.EndsAt)
-        {
-            duties[officer] = new PostDuty(SecurityPostDutyStatus.Completed, default);
-            if (HasComp<ActorComponent>(officer))
-                _popup.PopupEntity(Loc.GetString("security-command-post-completed"), officer, officer);
-
-            _dirty = true;
+        var available = HasComp<ActorComponent>(officer) && !_mobState.IsIncapacitated(officer);
+        var inArea = area.Contains(_transform.GetMapCoordinates(officer, transform));
+        var status = GetTimedPostStatus(duty.Status, available, inArea, wasInArea, now, duty.EndsAt);
+        if (status == duty.Status)
             return;
-        }
 
-        var onDuty = HasComp<ActorComponent>(officer) && !_mobState.IsIncapacitated(officer) &&
-                     area.Contains(_transform.GetMapCoordinates(officer, transform));
-        if (onDuty && duty.Status == SecurityPostDutyStatus.Waiting)
-        {
-            duties[officer] = new PostDuty(SecurityPostDutyStatus.Serving,
-                now + TimeSpan.FromMinutes(order.PostDurationMinutes));
-            _dirty = true;
-        }
-        else if (!onDuty && duty.Status == SecurityPostDutyStatus.Serving)
-        {
-            duties[officer] = new PostDuty(SecurityPostDutyStatus.LeftEarly, default);
-            _dirty = true;
+        duties[officer] = new PostDuty(status, status == SecurityPostDutyStatus.Serving
+            ? now + TimeSpan.FromMinutes(order.PostDurationMinutes)
+            : default);
+        _dirty = true;
+
+        if (status == SecurityPostDutyStatus.Completed)
+            _popup.PopupEntity(Loc.GetString("security-command-post-completed"), officer, officer);
+        else if (status == SecurityPostDutyStatus.LeftEarly)
             ReportEarlyDeparture(order, officer, duty.EndsAt - now);
-        }
+    }
+
+    internal static SecurityPostDutyStatus GetTimedPostStatus(SecurityPostDutyStatus current, bool available,
+        bool inArea, bool wasInArea, TimeSpan now, TimeSpan endsAt)
+    {
+        return current switch
+        {
+            SecurityPostDutyStatus.Waiting when available && inArea => SecurityPostDutyStatus.Serving,
+            SecurityPostDutyStatus.Serving when available && (inArea || wasInArea) && now >= endsAt =>
+                SecurityPostDutyStatus.Completed,
+            SecurityPostDutyStatus.Serving when !available || !inArea => SecurityPostDutyStatus.LeftEarly,
+            _ => current,
+        };
     }
 
     private void ReportEarlyDeparture(ServerOrder order, EntityUid officer, TimeSpan remaining)

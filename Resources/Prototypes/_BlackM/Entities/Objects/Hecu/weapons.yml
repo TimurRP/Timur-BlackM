@@ -91,6 +91,10 @@
     - SemiAuto
     soundGunshot:
       path: /Audio/_BlackM/Guns/Gunshots/m16.ogg
+  - type: GunWieldBonus
+    minAngle: 0
+    maxAngle: 0
+    wieldBonusExamineMessage: null
   - type: GunRequiresWield
   - type: ItemSlots
     slots:

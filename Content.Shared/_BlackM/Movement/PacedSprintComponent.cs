@@ -1,3 +1,4 @@
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
@@ -8,6 +9,9 @@ public sealed partial class PacedSprintComponent : Component
 {
     [DataField]
     public float RampSeconds = 0.35f;
+
+    [DataField]
+    public SoundSpecifier? StartSound = new SoundPathSpecifier("/Audio/_BlackM/Effects/sprint_start.ogg");
 
     [DataField]
     public float TopSpeedFactor = 0.96f;
@@ -32,4 +36,7 @@ public sealed partial class PacedSprintComponent : Component
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan NextCost;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan NextStartSound;
 }

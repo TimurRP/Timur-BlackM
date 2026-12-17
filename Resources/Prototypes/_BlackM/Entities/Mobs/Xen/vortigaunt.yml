@@ -5,6 +5,7 @@
   parent: SimpleMobBase
   description: пришелец из Зен. Его изумрудные молнии — последнее, что видят многие.
   components:
+  - type: BlackMResinSource
   - type: Vortigaunt
     lightningDamage: 9
     lightningChainCount: 3

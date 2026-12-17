@@ -1,4 +1,5 @@
 using Content.Shared.Damage;
+using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
@@ -17,6 +18,14 @@ public sealed partial class ScientificCrusherComponent : Component
 
     [DataField, AutoNetworkedField]
     public TimeSpan CrushDuration = TimeSpan.FromSeconds(8);
+
+    [DataField]
+    public SoundSpecifier? CycleSound;
+
+    [DataField]
+    public SoundSpecifier? ReleaseSound;
+
+    public EntityUid? CycleAudioStream;
 
     [DataField]
     public EntProtoId IncidentEffect = "EffectSparks";

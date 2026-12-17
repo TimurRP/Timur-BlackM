@@ -269,6 +269,13 @@ public record struct ProjectileReflectAttemptEvent(EntityUid ProjUid, Projectile
     SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.WITHOUT_POCKET;
 }
 
+// BlackM
+[ByRefEvent]
+public record struct BulletStopAttemptEvent(EntityUid Target, EntityUid Projectile, ProjectileComponent Component, bool Stopped = false) : IInventoryRelayEvent
+{
+    SlotFlags IInventoryRelayEvent.TargetSlots => SlotFlags.OUTERCLOTHING;
+}
+
 /// <summary>
 /// Raised when a projectile is shot
 /// </summary>
@@ -279,7 +286,11 @@ public record struct ProjectileShotEvent;
 /// Raised when a projectile hits an entity
 /// </summary>
 [ByRefEvent]
-public record struct ProjectileHitEvent(DamageSpecifier Damage, EntityUid Target, EntityUid? Shooter = null);
+// BlackM
+public record struct ProjectileHitEvent(DamageSpecifier Damage, EntityUid Target, EntityUid? Shooter = null, bool DeferStaminaDamage = false);
+
+[ByRefEvent]
+public record struct ProjectileStaminaHitEvent(EntityUid Target, float PostResistanceReduction);
 
 /// <summary>
 /// Raised before a projectile hits an entity

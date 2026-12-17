@@ -1,4 +1,6 @@
 using System.Numerics;
+// BlackM
+using Content.Shared._BlackM.Monorail;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
 using JetBrains.Annotations;
@@ -13,6 +15,8 @@ namespace Content.Client.Eye;
 public sealed partial class EyeLerpingSystem : EntitySystem
 {
     [Dependency] private IPlayerManager _playerManager = default!;
+    // BlackM
+    [Dependency] private MonorailPassengerSystem _monorail = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedMoverController _mover = default!;
@@ -126,11 +130,18 @@ public sealed partial class EyeLerpingSystem : EntitySystem
         if (!Resolve(uid, ref content, ref eye, false))
             return Vector2.One;
 
-        var diff = content.TargetZoom - eye.Zoom;
+        // BlackM
+        var target = content.TargetZoom;
+        if (_playerManager.LocalEntity == uid && (eye.Target == null || eye.Target == uid) &&
+            _monorail.GetRiddenCar(uid) is { } car)
+            target *= Math.Clamp(car.Comp.InteriorZoomScale, 0.1f, 1f);
+
+        var diff = target - eye.Zoom;
 
         if (diff.LengthSquared() < 0.00001f)
         {
-            return content.TargetZoom;
+            // BlackM
+            return target;
         }
 
         var change = diff * Math.Min(8f * frameTime, 1);
@@ -163,6 +174,9 @@ public sealed partial class EyeLerpingSystem : EntitySystem
             return -_mover.GetParentGridAngle(mover);
         }
 
+        // BlackM
+        if (!_mover.CameraAutoOrient && _playerManager.LocalEntity == uid)
+            return Angle.Zero;
         // if not tied to a mover then lock it to map / grid
         var relative = xform.GridUid ?? xform.MapUid;
         if (relative != null)

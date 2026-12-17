@@ -9,6 +9,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Standing;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
 using Robust.Shared.Network;
@@ -22,6 +23,7 @@ namespace Content.Shared._BlackM.Movement;
 
 public sealed partial class PacedSprintSystem : VirtualController
 {
+    [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private INetManager _net = default!;
     [Dependency] private ISharedPlayerManager _players = default!;
@@ -31,6 +33,7 @@ public sealed partial class PacedSprintSystem : VirtualController
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private StandingStateSystem _standing = default!;
 
+    private static readonly TimeSpan StartSoundCooldown = TimeSpan.FromSeconds(1.15);
     private static readonly TimeSpan CostInterval = TimeSpan.FromSeconds(0.25);
 
     public override void Initialize()
@@ -141,7 +144,14 @@ public sealed partial class PacedSprintSystem : VirtualController
 
         ent.Comp.SprintActive = running;
         if (running == true)
+        {
             ent.Comp.Started = _timing.CurTime;
+            if (_timing.CurTime >= ent.Comp.NextStartSound)
+            {
+                ent.Comp.NextStartSound = _timing.CurTime + StartSoundCooldown;
+                _audio.PlayPredicted(ent.Comp.StartSound, ent.Owner, ent.Owner);
+            }
+        }
 
         Dirty(ent);
     }

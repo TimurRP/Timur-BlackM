@@ -6,7 +6,8 @@
   product: CrateSecurityArmor
   cost: 1750
   category: cargoproduct-category-name-security
-  group: market
+  # BlackM
+  group: BlackMUnlisted
 
 - type: cargoProduct
   id: SecurityNonLethal

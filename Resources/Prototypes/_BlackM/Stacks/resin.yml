@@ -1,0 +1,6 @@
+- type: stack
+  id: BlackMResin
+  name: stack-blackm-resin
+  icon: { sprite: _BlackM/Objects/XenBiology/resin.rsi, state: resin }
+  spawn: BlackMResin
+  maxCount: 30
