@@ -18,6 +18,11 @@
     rowLength: 13
     rowSpacing: 7
     stationNamePeriod: 6
+    arrivingColor: "#c7a064"
+    boardingColor: "#83b88a"
+    departingColor: "#d38a57"
+    offlineColor: "#d9685d"
+    stationNameColor: "#c2b899"
   - type: PointLight
     radius: 1.8
     energy: 0.8
