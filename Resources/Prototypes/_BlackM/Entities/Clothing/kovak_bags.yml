@@ -1,0 +1,38 @@
+- type: entity
+  parent: ClothingBackpackSecurity
+  id: ClothingBackpackKovak
+  name: сумка КОВАК
+  description: Стандартная сумка для снаряжения сотрудников КОВАК.
+  components:
+  - type: Sprite
+    layers:
+    - texture: _BlackM/Clothing/Back/Backpacks/kovak_bag.png
+  - type: Clothing
+    clothingVisuals:
+      back: []
+
+- type: entity
+  parent: ClothingBackpackSatchelSecurity
+  id: ClothingBackpackSatchelKovak
+  name: сумка КОВАК с отделениями
+  description: Сумка КОВАК с раздельными отделениями для снаряжения.
+  components:
+  - type: Sprite
+    layers:
+    - texture: _BlackM/Clothing/Back/Backpacks/kovak_bag.png
+  - type: Clothing
+    clothingVisuals:
+      back: []
+
+- type: entity
+  parent: ClothingBackpackDuffelSecurity
+  id: ClothingBackpackDuffelKovak
+  name: вместительная сумка КОВАК
+  description: Сумка КОВАК увеличенной вместимости для тяжёлого снаряжения.
+  components:
+  - type: Sprite
+    layers:
+    - texture: _BlackM/Clothing/Back/Backpacks/kovak_bag.png
+  - type: Clothing
+    clothingVisuals:
+      back: []

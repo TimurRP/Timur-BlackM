@@ -1,4 +1,7 @@
 blackm-term-header = ЛОББИ
+blackm-lobby-skip-arrival-drive-no = Пропустить катсцену: нет
+blackm-lobby-skip-arrival-drive-yes = Пропустить катсцену: да
+blackm-lobby-skip-arrival-drive-tooltip = Появиться сразу в лифте, пропустив поездку к комплексу.
 
 blackm-hub-title = КАРТОТЕКА ПЕРСОНАЛА
 blackm-hub-preview = ПРОСМОТР

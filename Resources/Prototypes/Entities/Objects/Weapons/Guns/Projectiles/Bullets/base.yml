@@ -16,6 +16,7 @@
   - type: Clickable
   - type: Shot # BlackM
     smoke: true
+    projectileSmoke: true
   - type: Physics
     bodyType: Dynamic
   - type: TileFrictionModifier

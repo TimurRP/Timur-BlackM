@@ -164,6 +164,9 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            if (!CheckDiscordJoin(player)) // BlackM
+                return;
+
             if (station == EntityUid.Invalid)
             {
                 var stations = GetSpawnableStations();
@@ -348,7 +351,7 @@ namespace Content.Server.GameTicking
 
             jobPrototype = ProtoMan.Index<JobPrototype>(jobId);
 
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character);
+            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, player: player);
             DebugTools.AssertNotNull(mobMaybe);
             mob = mobMaybe!.Value;
 
@@ -394,6 +397,9 @@ namespace Content.Server.GameTicking
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
+                return;
+
+            if (!CheckDiscordJoin(player)) // BlackM
                 return;
 
             PlayerJoinGame(player);

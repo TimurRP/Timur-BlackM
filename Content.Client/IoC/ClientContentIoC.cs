@@ -66,6 +66,7 @@ namespace Content.Client.IoC
             collection.Register<TitleWindowManager>();
             collection.Register<ClientsidePlaytimeTrackingManager>();
             collection.Register<ClientFeedbackManager>();
+            collection.Register<Content.Client._BlackM.DiscordAuth.DiscordAuthManager>(); // BlackM
             collection.Register<ISharedFeedbackManager, ClientFeedbackManager>();
             collection.Register<MidiFileCollectionManager>();
         }

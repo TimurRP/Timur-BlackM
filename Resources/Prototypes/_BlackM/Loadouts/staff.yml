@@ -42,7 +42,7 @@
 - type: roleLoadout
   id: JobBrigmedic
   groups:
-  - SecurityBackpack
+  - KovakBack
   - SurvivalSecurity
 
 - type: startingGear

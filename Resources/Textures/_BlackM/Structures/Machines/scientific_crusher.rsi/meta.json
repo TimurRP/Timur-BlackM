@@ -3,8 +3,8 @@
     "license": "CC-BY-SA-3.0",
     "copyright": "Made for TimurRP-blackmesa (BlackM), from the supplied press_64_v22.png and press_anim_fx_sheet.png",
     "size": {
-        "x": 64,
-        "y": 64
+        "x": 32,
+        "y": 36
     },
     "states": [
         {

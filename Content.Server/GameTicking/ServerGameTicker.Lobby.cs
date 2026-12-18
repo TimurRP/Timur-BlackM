@@ -159,6 +159,9 @@ public sealed partial class ServerGameTicker
             _playerGameStatuses[playerUserId] = status;
             if (!_playerManager.TryGetSessionById(playerUserId, out var playerSession))
                 continue;
+
+            if (ready && !CheckDiscordJoin(playerSession)) // BlackM
+                _playerGameStatuses[playerUserId] = PlayerGameStatus.NotReadyToPlay;
             RaiseNetworkEvent(GetStatusMsg(playerSession), playerSession.Channel);
         }
     }
@@ -176,7 +179,9 @@ public sealed partial class ServerGameTicker
             return;
         }
 
-        _playerGameStatuses[player.UserId] = ready ? PlayerGameStatus.ReadyToPlay : PlayerGameStatus.NotReadyToPlay;
+        _playerGameStatuses[player.UserId] = ready && CheckDiscordJoin(player) // BlackM
+            ? PlayerGameStatus.ReadyToPlay
+            : PlayerGameStatus.NotReadyToPlay;
         RaiseNetworkEvent(GetStatusMsg(player), player.Channel);
         // update server info to reflect new ready count
         UpdateInfoText();

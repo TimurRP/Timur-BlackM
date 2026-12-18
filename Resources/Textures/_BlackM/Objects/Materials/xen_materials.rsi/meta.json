@@ -108,6 +108,23 @@
     {
       "name": "gel-inhand-right",
       "directions": 4
+    },
+    {
+      "name": "fossil"
+    },
+    {
+      "name": "fossil_2"
+    },
+    {
+      "name": "fossil_3"
+    },
+    {
+      "name": "fossil-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "fossil-inhand-right",
+      "directions": 4
     }
   ]
 }

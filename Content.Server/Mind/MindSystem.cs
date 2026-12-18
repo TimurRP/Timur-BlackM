@@ -135,7 +135,8 @@ public sealed partial class MindSystem : SharedMindSystem
 
         // Do this AFTER the entity changes above as this will fire off a player-detached event
         // which will run ghosting twice.
-        if (_players.TryGetSessionById(mind.UserId, out var session))
+        if (_players.TryGetSessionById(mind.UserId, out var session)
+            && _gameTicker.CanAttachDiscordPlayer(session)) // BlackM
             _players.SetAttachedEntity(session, entity);
 
         Log.Info($"Session {session?.Name} visiting entity {entity}.");
@@ -160,6 +161,9 @@ public sealed partial class MindSystem : SharedMindSystem
             return;
 
         var owned = mind.OwnedEntity;
+        if (owned != null && !_gameTicker.CanAttachDiscordPlayer(session)) // BlackM
+            return;
+
         _players.SetAttachedEntity(session, owned);
 
         if (owned.HasValue)
@@ -259,7 +263,8 @@ public sealed partial class MindSystem : SharedMindSystem
 
         // Player is CURRENTLY connected.
         if (mind.UserId != null && _players.TryGetSessionById(mind.UserId.Value, out var userSession)
-                                && !alreadyAttached && mind.VisitingEntity == null)
+                                && !alreadyAttached && mind.VisitingEntity == null
+                                && (entity == null || _gameTicker.CanAttachDiscordPlayer(userSession))) // BlackM
         {
             _players.SetAttachedEntity(userSession, entity, true);
             DebugTools.Assert(userSession.AttachedEntity == entity, "Failed to attach entity.");
@@ -341,7 +346,7 @@ public sealed partial class MindSystem : SharedMindSystem
         if (_players.GetPlayerData(userId.Value).ContentData() is { } data)
             data.Mind = mindId;
 
-        if (_players.TryGetSessionById(userId.Value, out var session))
+        if (_players.TryGetSessionById(userId.Value, out var session) && _gameTicker.CanAttachDiscordPlayer(session)) // BlackM
         {
             _pvsOverride.AddSessionOverride(mindId, session);
             _players.SetAttachedEntity(session, mind.CurrentEntity);

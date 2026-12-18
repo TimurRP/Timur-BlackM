@@ -22,6 +22,9 @@
     - crystal
     - crystal_2
     - crystal_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: crystal_3
@@ -59,6 +62,9 @@
     - red_sample
     - red_sample_2
     - red_sample_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: red_sample_3

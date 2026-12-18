@@ -71,6 +71,9 @@
                                             Text="{Loc 'ui-lobby-ready-up-button'}"
                                             StyleClasses="ActionButtonTerminalBlackM" MinSize="240 46" />
                                 </BoxContainer>
+                                <Button Name="SkipArrivalDriveButton" ToggleMode="True" HorizontalAlignment="Right"
+                                        StyleClasses="FlatButtonTerminalBlackM"
+                                        ToolTip="{Loc 'blackm-lobby-skip-arrival-drive-tooltip'}" />
                                 <RichTextLabel Name="PlaytimeComment" Visible="False" Access="Public"
                                                HorizontalAlignment="Left" />
                             </BoxContainer>

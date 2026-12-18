@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._BlackM.Doors;
 using Content.Server.Chat.Systems;
 using Content.Server.Shuttles.Systems;
+using Content.Shared._BlackM.CCVar;
 using Content.Shared._BlackM.Elevator;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
@@ -20,6 +21,7 @@ using Content.Shared.Tag;
 using Content.Shared.Movement.Pulling.Systems;
 using Content.Shared.NPC.Systems;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Configuration;
 using Robust.Shared.EntitySerialization;
 using Robust.Shared.EntitySerialization.Systems;
 using Robust.Shared.GameObjects;
@@ -35,6 +37,7 @@ namespace Content.Server._BlackM.Elevator;
 public sealed partial class BlackMElevatorSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private INetConfigurationManager _netConfig = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
@@ -100,7 +103,8 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
             return;
         }
 
-        if (TryBeginArrivalDrive(ev, station, cfg, job))
+        var skipDrive = ev.Player is { } player && _netConfig.GetClientCVar(player.Channel, BlackMCVars.SkipArrivalDrive);
+        if (!skipDrive && TryBeginArrivalDrive(ev, station, cfg, job))
             return;
 
         var mob = _stationSpawning.SpawnPlayerMob(coords, job, ev.HumanoidCharacterProfile, station);

@@ -1,0 +1,29 @@
+- type: soundCollection
+  id: BlackMVoiceAlertGreen
+  files:
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/greenbr.ogg
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/greendorn.ogg
+
+- type: soundCollection
+  id: BlackMVoiceAlertBlue
+  files:
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/bluebr.ogg
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/bluedorn.ogg
+
+- type: soundCollection
+  id: BlackMVoiceAlertRed
+  files:
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/redburn.ogg
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/reddorn.ogg
+
+- type: soundCollection
+  id: BlackMVoiceAlertDelta
+  files:
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/deltabrun.ogg
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/deltadorn.ogg
+
+- type: soundCollection
+  id: BlackMVoiceRoundWelcome
+  files:
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/welcome.ogg
+  - /Audio/_BlackM/Announcements/Announcers/Blackmesa/welcomebr.ogg
