@@ -15,5 +15,5 @@ ui-options-gun-crosshair = Прицел у курсора
 ui-options-gun-camera-follow = Камера следует за курсором при прицеливании
 ui-options-gun-camera-strength = Смещение камеры при прицеливании
 ui-options-shot-effects = Эффекты выстрелов (трассеры, дым, попадания) (если офф +ФПС)
-ui-options-shot-trails = Дымовой след от пуль
+ui-options-shot-trails = Дымка у дула при выстреле
 ui-options-shot-impacts = Эффекты попаданий (искры, дым, вспышка)

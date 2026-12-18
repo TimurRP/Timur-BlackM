@@ -94,6 +94,9 @@ namespace Content.Server.GameTicking
             base.Shutdown();
 
             ShutdownGameRules();
+            // BlackM
+            _playerManager.PlayerStatusChanged -= PlayerStatusChanged;
+            _discordAuth.PlayerVerified -= OnDiscordAuthVerified;
         }
 
         private void SendServerMessage(string message)

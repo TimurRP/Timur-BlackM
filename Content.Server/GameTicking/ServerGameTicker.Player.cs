@@ -23,6 +23,7 @@ namespace Content.Server.GameTicking
         private void InitializePlayer()
         {
             _playerManager.PlayerStatusChanged += PlayerStatusChanged;
+            _discordAuth.PlayerVerified += OnDiscordAuthVerified; // BlackM
         }
 
         private async void PlayerStatusChanged(object? sender, SessionStatusEventArgs args)
@@ -31,7 +32,7 @@ namespace Content.Server.GameTicking
 
             if (Mind.TryGetMind(session.UserId, out var mindId, out var mind))
             {
-                if (args.NewStatus != SessionStatus.Disconnected)
+                if (args.NewStatus != SessionStatus.Disconnected && _discordAuth.CanJoinRound(session.UserId)) // BlackM
                 {
                     _pvsOverride.AddSessionOverride(mindId.Value, session);
                 }
@@ -85,39 +86,8 @@ namespace Content.Server.GameTicking
                 {
                     _userDb.ClientConnected(session);
 
-                    if (mind == null)
-                    {
-                        if (LobbyEnabled)
-                            PlayerJoinLobby(session);
-                        else
-                            SpawnWaitDb();
-
-                        Admin.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
-                        break;
-                    }
-
-                    if (mind.CurrentEntity == null || Deleted(mind.CurrentEntity))
-                    {
-                        DebugTools.Assert(mind.CurrentEntity == null, "a mind's current entity was deleted without updating the mind");
-
-                        // This player is joining the game with an existing mind, but the mind has no entity.
-                        // Their entity was probably deleted sometime while they were disconnected, or they were an observer.
-                        // Instead of allowing them to spawn in, we will dump and their existing mind in an observer ghost.
-                        SpawnObserverWaitDb();
-                    }
-                    else
-                    {
-                        if (_playerManager.SetAttachedEntity(session, mind.CurrentEntity))
-                        {
-                            PlayerJoinGame(session);
-                        }
-                        else
-                        {
-                            Log.Error(
-                                $"Failed to attach player {session} with mind {ToPrettyString(mindId)} to its current entity {ToPrettyString(mind.CurrentEntity)}");
-                            SpawnObserverWaitDb();
-                        }
-                    }
+                    if (!TryEnterDiscordLobby(session, mind != null)) // BlackM
+                        CompleteGameConnection(session);
 
                     Admin.Add(LogType.Connection, LogImpact.Low, $"User {args.Session:Player} attached to {(args.Session.AttachedEntity != null ? ToPrettyString(args.Session.AttachedEntity) : "nothing"):entity} connected to the game.");
 
@@ -126,6 +96,7 @@ namespace Content.Server.GameTicking
 
                 case SessionStatus.Disconnected:
                 {
+                    _pendingDiscordJoin.Remove(session.UserId); // BlackM
                     _chatManager.SendAdminAnnouncement(Loc.GetString("player-leave-message", ("name", args.Session.Name)));
                     if (mindId != null)
                     {
@@ -140,38 +111,6 @@ namespace Content.Server.GameTicking
             }
             //When the status of a player changes, update the server info text
             UpdateInfoText();
-
-            async void SpawnWaitDb()
-            {
-                try
-                {
-                    await _userDb.WaitLoadComplete(session);
-                }
-                catch (OperationCanceledException)
-                {
-                    // Bail, user must've disconnected or something.
-                    Log.Debug($"Database load cancelled while waiting to spawn {session}");
-                    return;
-                }
-
-                SpawnPlayer(session, EntityUid.Invalid);
-            }
-
-            async void SpawnObserverWaitDb()
-            {
-                try
-                {
-                    await _userDb.WaitLoadComplete(session);
-                }
-                catch (OperationCanceledException)
-                {
-                    // Bail, user must've disconnected or something.
-                    Log.Debug($"Database load cancelled while waiting to spawn {session}");
-                    return;
-                }
-
-                JoinAsObserver(session);
-            }
 
             async void AddPlayerToDb(Guid id)
             {

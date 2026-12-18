@@ -138,6 +138,7 @@ namespace Content.Client.Entry
             _jobRequirements.Initialize();
             _playbackMan.Initialize();
             _clientsidePlaytimeManager.Initialize();
+            Dependencies.Resolve<Content.Client._BlackM.DiscordAuth.DiscordAuthManager>().Initialize(); // BlackM
 
             //AUTOSCALING default Setup!
             _configManager.SetCVar("interface.resolutionAutoScaleUpperCutoffX", 1080);

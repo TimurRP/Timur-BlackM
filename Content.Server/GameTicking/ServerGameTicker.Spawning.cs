@@ -164,6 +164,9 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            if (!CheckDiscordJoin(player)) // BlackM
+                return;
+
             if (station == EntityUid.Invalid)
             {
                 var stations = GetSpawnableStations();
@@ -394,6 +397,9 @@ namespace Content.Server.GameTicking
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
+                return;
+
+            if (!CheckDiscordJoin(player)) // BlackM
                 return;
 
             PlayerJoinGame(player);

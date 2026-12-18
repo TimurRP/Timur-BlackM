@@ -6,6 +6,7 @@ using Content.Shared.Physics;
 using Content.Shared.Projectiles;
 using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Weapons.Reflect;
+using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
@@ -15,28 +16,27 @@ using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Random;
 
 namespace Content.Client._BlackM.Shot;
 
 public sealed partial class ShotSystem : EntitySystem, IShotWorld
 {
+    [Dependency] private SpriteSystem _sprites = default!;
     [Dependency] private IOverlayManager _overlays = default!;
     [Dependency] private IResourceCache _cache = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
     [Dependency] private IEyeManager _eye = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
 
-    private const float TrailSpacing = 0.22f;
-
+    private const float ProjectileTickPositionWeight = 0.4f;
     private const float MuzzleOffset = 0.45f;
 
-    private const float MaxBackfill = 6f;
+    private const float MaxMuzzleDistance = 6f;
 
     private readonly Dictionary<EntityUid, ShotState> _states = new();
+    private readonly HashSet<EntityUid> _smokingWeapons = new();
     private ShotOverlay _overlay = default!;
     private EntityQuery<OccluderComponent> _occluders;
     private EntityQuery<ProjectileComponent> _projectiles;
@@ -50,7 +50,7 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
     private float _visTimer;
 
     private bool _enabled = true;
-    private bool _trails = true;
+    private bool _muzzleSmoke = true;
 
     public override void Initialize()
     {
@@ -63,7 +63,7 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
         SubscribeLocalEvent<ShotComponent, ComponentShutdown>(OnShutdown);
 
         Subs.CVar(_cfg, BlackMCVars.ShotEffectsEnabled, OnEnabledChanged, invokeImmediately: true);
-        Subs.CVar(_cfg, BlackMCVars.ShotTrailsEnabled, OnTrailsChanged, invokeImmediately: true);
+        Subs.CVar(_cfg, BlackMCVars.ShotTrailsEnabled, OnMuzzleSmokeChanged, invokeImmediately: true);
     }
 
     private void OnEnabledChanged(bool value)
@@ -77,25 +77,25 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
             return;
         }
 
-        _states.Clear();
+        ClearShots();
         _visCache.Clear();
-        _overlay.Clear();
+        _overlay.ClearSmoke();
         _overlays.RemoveOverlay(_overlay);
     }
 
-    private void OnTrailsChanged(bool value)
+    private void OnMuzzleSmokeChanged(bool value)
     {
-        _trails = value;
+        _muzzleSmoke = value;
         if (!value)
-            _overlay.ClearTrails();
+            _overlay.ClearSmoke();
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         _overlays.RemoveOverlay(_overlay);
-        _overlay.Clear();
-        _states.Clear();
+        _overlay.ClearSmoke();
+        ClearShots();
     }
 
     public override void FrameUpdate(float frameTime)
@@ -110,6 +110,7 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
             _visCache.Clear();
         }
 
+        _smokingWeapons.Clear();
         var query = EntityQueryEnumerator<ShotComponent, TransformComponent, PhysicsComponent>();
 
         while (query.MoveNext(out var uid, out var shot, out var xform, out var body))
@@ -118,60 +119,66 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
                 continue;
 
             var pos = _xform.GetWorldPosition(xform);
-            var dir = _xform.GetWorldRotation(xform).ToWorldVec();
-            var isNew = !_states.TryGetValue(uid, out var st);
-            var smoke = isNew ? shot.Smoke && !IsEnergy(uid) : st!.Smoke;
-            var trail = _trails && smoke && shot.SmokeTrail;
+            _projectiles.TryComp(uid, out var projectile);
+            var rotation = _xform.GetWorldRotation(xform);
+            var dir = (rotation - (projectile?.Angle ?? Angle.Zero)).ToWorldVec();
 
-            if (isNew)
+            if (_states.TryGetValue(uid, out var state))
             {
-                var back = BackDistance(uid, xform.MapID, pos, dir);
+                if (state.HasTrail)
+                    pos = UpdateBulletVisual(uid, state, xform, pos, rotation);
 
-                st = new ShotState
-                {
-                    Comp = shot,
-                    Map = xform.MapID,
-                    Pos = pos,
-                    Dir = dir,
-                    Visible = shot.Tracer && _random.Prob(shot.TracerChance),
-                    Phase = _random.NextFloat(6.28f),
-                    Dist = back,
-                    Smoke = smoke,
-                };
-                _states[uid] = st;
-
-                if (trail)
-                {
-                    _overlay.BeginTrail(uid, st.Map, shot);
-
-                    var start = pos - dir * back;
-                    for (var d = 0f; d < back; d += TrailSpacing)
-                    {
-                        _overlay.AddTrailPoint(uid, start + dir * d, dir, d);
-                    }
-
-                    _overlay.AddTrailPoint(uid, pos, dir, back);
-                }
+                state.Dist += Vector2.Distance(pos, state.Pos);
+                state.Pos = pos;
+                state.Dir = dir;
+                state.Map = xform.MapID;
+                continue;
             }
 
-            st = _states[uid];
-            var step = (pos - st.Pos).Length();
-            st.Dist += step;
-            st.TrailAcc += step;
-            st.Pos = pos;
-            st.Dir = dir;
-            st.Age += frameTime;
-
-            if (trail)
+            var hasMuzzle = TryGetMuzzle(projectile, xform.MapID, pos, dir, out var source, out var muzzle, out var distance);
+            var physical = !IsEnergy(uid);
+            var newState = new ShotState
             {
-                st.TrailAcc = MathF.Min(st.TrailAcc, 4f);
-                while (st.TrailAcc >= TrailSpacing)
+                Comp = shot,
+                Map = xform.MapID,
+                Pos = pos,
+                Dir = dir,
+                Dist = MathF.Max(0f, distance),
+                HasTrail = physical && shot.ProjectileSmoke,
+            };
+
+            if (newState.HasTrail)
+            {
+                if (TryComp<SpriteComponent>(uid, out var sprite) && !sprite.NoRotation)
                 {
-                    st.TrailAcc -= TrailSpacing;
-                    _overlay.AddTrailPoint(uid, pos - dir * st.TrailAcc, dir, st.Dist - st.TrailAcc);
+                    newState.Sprite = sprite;
+                    newState.SpriteOffset = sprite.Offset;
                 }
+
+                newState.Pos = UpdateBulletVisual(uid, newState, xform, pos, rotation);
             }
+
+            _states[uid] = newState;
+            if (hasMuzzle && _muzzleSmoke && physical && shot.Smoke && _smokingWeapons.Add(source))
+                _overlay.AddMuzzleSmoke(xform.MapID, muzzle, dir, shot);
         }
+    }
+
+    private Vector2 UpdateBulletVisual(
+        EntityUid uid, ShotState state, TransformComponent xform, Vector2 position, Angle rotation)
+    {
+        var target = position;
+        if (xform.ActivelyLerping && xform.LerpParent == xform.ParentUid &&
+            xform.NextPosition is { } next && xform.ParentUid.IsValid())
+        {
+            var tickPosition = Vector2.Transform(next, _xform.GetWorldMatrix(xform.ParentUid));
+            target = Vector2.Lerp(position, tickPosition, ProjectileTickPositionWeight);
+        }
+
+        if (state.Sprite is { Deleted: false } sprite)
+            _sprites.SetOffset((uid, sprite), state.SpriteOffset + (-rotation).RotateVec(target - position));
+
+        return target;
     }
 
     private bool IsEnergy(EntityUid uid)
@@ -202,28 +209,49 @@ public sealed partial class ShotSystem : EntitySystem, IShotWorld
         return false;
     }
 
-    private float BackDistance(EntityUid uid, MapId map, Vector2 pos, Vector2 dir)
+    private bool TryGetMuzzle(
+        ProjectileComponent? projectile,
+        MapId map,
+        Vector2 pos,
+        Vector2 dir,
+        out EntityUid source,
+        out Vector2 muzzle,
+        out float distance)
     {
-        if (!_projectiles.TryComp(uid, out var proj))
-            return 0f;
+        source = default;
+        muzzle = default;
+        distance = 0f;
+        if ((projectile?.Weapon ?? projectile?.Shooter) is not { } uid || TerminatingOrDeleted(uid))
+            return false;
 
-        var source = proj.Weapon ?? proj.Shooter;
-        if (source is not { } src || TerminatingOrDeleted(src))
-            return 0f;
-
-        var srcXform = Transform(src);
+        var srcXform = Transform(uid);
         if (srcXform.MapID != map)
-            return 0f;
+            return false;
 
-        var srcPos = _xform.GetWorldPosition(srcXform);
-        var back = Vector2.Dot(pos - srcPos, dir) - MuzzleOffset;
-        return Math.Clamp(back, 0f, MaxBackfill);
+        source = uid;
+        muzzle = _xform.GetWorldPosition(srcXform) + dir * MuzzleOffset;
+        distance = Vector2.Dot(pos - muzzle, dir);
+        return Vector2.DistanceSquared(pos, muzzle) <= MaxMuzzleDistance * MaxMuzzleDistance;
     }
 
     private void OnShutdown(Entity<ShotComponent> ent, ref ComponentShutdown args)
     {
-        _overlay.EndTrail(ent.Owner);
-        _states.Remove(ent.Owner);
+        if (_states.Remove(ent.Owner, out var state))
+            RestoreSprite(ent.Owner, state);
+    }
+
+    private void ClearShots()
+    {
+        foreach (var (uid, state) in _states)
+            RestoreSprite(uid, state);
+
+        _states.Clear();
+    }
+
+    private void RestoreSprite(EntityUid uid, ShotState state)
+    {
+        if (state.Sprite is { Deleted: false } sprite && !TerminatingOrDeleted(uid))
+            _sprites.SetOffset((uid, sprite), state.SpriteOffset);
     }
 
     public bool Visible(MapId map, Vector2 pos)
