@@ -14,6 +14,9 @@
     - substrate
     - substrate_2
     - substrate_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: substrate_3
@@ -53,6 +56,9 @@
     - neural
     - neural_2
     - neural_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: neural_3
@@ -92,6 +98,9 @@
     - gel
     - gel_2
     - gel_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: gel_3
@@ -131,6 +140,9 @@
     - catalyst
     - catalyst_2
     - catalyst_3
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [2, 10]
   - type: Sprite
     sprite: _BlackM/Objects/Materials/xen_materials.rsi
     state: catalyst_3

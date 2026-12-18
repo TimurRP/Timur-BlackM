@@ -5,9 +5,9 @@
   description: A mineralized remnant of an organism from Xen.
   components:
   - type: Sprite
-    sprite: Objects/Materials/ore.rsi
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
     layers:
-    - state: spacequartz
+    - state: fossil
       map: ["xen_sample_fill"]
   - type: Appearance
   - type: GenericVisualizer
@@ -19,7 +19,8 @@
           Spoiled: { color: "#7d8580" }
   - type: Item
     size: Small
-    sprite: Objects/Materials/ore.rsi
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    heldPrefix: fossil
   - type: ScientificCrusherInput
     points: 125
     incidentChance: 0.03
