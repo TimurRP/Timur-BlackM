@@ -8,6 +8,8 @@ using Content.Shared.Cargo.Components;
 using Content.Shared._BlackM.Underground;
 using Content.Shared._BlackM.Elevator;
 using Content.Shared.Chat;
+using Content.Shared.Access.Systems;
+using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
 using Content.Shared.Interaction;
@@ -47,6 +49,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
     [Dependency] private SharedMapSystem _maps = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedHandsSystem _hands = default!;
@@ -103,6 +106,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
             !TryComp<UndergroundRunComponent>(owner, out var run) ||
             run.Session.GenerationId != ent.Comp.Generation || run.Site is not { } site ||
             Transform(args.Actor).MapUid != site.Map ||
+            !CheckExpeditionAccess(args.Actor, ent.Owner) ||
             !run.Session.TryRequestEarlyReturn(_timing.CurTime, EarlyReturnDelay))
             return;
 
@@ -121,6 +125,9 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
             Error(ent.Owner, args.Actor, "underground-console-error-distance");
             return;
         }
+
+        if (!CheckExpeditionAccess(args.Actor, ent.Owner))
+            return;
 
         if (run.Session.Phase == UndergroundExpeditionPhase.Idle)
         {
@@ -182,7 +189,8 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
     {
         if (ent.Comp.IsReturn || !TryComp<UndergroundRunComponent>(ent.Owner, out var run) ||
             run.Session.Phase != UndergroundExpeditionPhase.Idle || run.MissionRewardAvailable ||
-            !UndergroundMissions.IsValid(args.Mission) || !IsNearConsole(args.Actor, ent.Owner))
+            !UndergroundMissions.IsValid(args.Mission) || !IsNearConsole(args.Actor, ent.Owner) ||
+            !CheckExpeditionAccess(args.Actor, ent.Owner))
             return;
         _audio.PlayPvs(SelectSound, ent.Owner);
         run.Mission = args.Mission;
@@ -229,7 +237,8 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
             !UndergroundMissions.IsDelivery(run.Mission) || run.MissionRewardAvailable || run.MissionClaimed || !run.MissionReturned ||
             run.Session.Phase != UndergroundExpeditionPhase.Idle || !IsNearConsole(args.User, ent.Owner) ||
             !TryComp<UndergroundMissionSampleComponent>(args.Used, out var sample) ||
-            sample.Console != ent.Owner || sample.Generation != run.Session.GenerationId || sample.Mission != run.Mission)
+            sample.Console != ent.Owner || sample.Generation != run.Session.GenerationId || sample.Mission != run.Mission ||
+            !CheckExpeditionAccess(args.User, ent.Owner))
             return;
         args.Handled = true;
         _audio.PlayPvs(ConfirmSound, ent.Owner);
@@ -246,7 +255,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
     {
         if (ent.Comp.IsReturn || !TryComp<UndergroundRunComponent>(ent.Owner, out var run) ||
             run.Session.Phase != UndergroundExpeditionPhase.Idle || !run.MissionRewardAvailable ||
-            !IsNearConsole(args.Actor, ent.Owner))
+            !IsNearConsole(args.Actor, ent.Owner) || !CheckExpeditionAccess(args.Actor, ent.Owner))
             return;
         run.MissionRewardAvailable = false;
         run.MissionClaimed = true;
@@ -382,13 +391,13 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         if (!returning)
         {
             var hasPlayer = false;
-            foreach (var entity in cargo)
+            // Do not move a cargo container or seat with an unauthorized passenger still attached to it.
+            for (var i = cargo.Count - 1; i >= 0; i--)
             {
-                if (HasComp<ActorComponent>(entity))
-                {
-                    hasPlayer = true;
-                    break;
-                }
+                if (!CanBoardOutbound(cargo[i], owner, out var hasActor))
+                    cargo.RemoveAt(i);
+                else
+                    hasPlayer |= hasActor;
             }
             if (!hasPlayer)
             {
@@ -426,6 +435,34 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         }
 
         UpdateRun(owner, run);
+    }
+
+    internal bool CanBoardOutbound(EntityUid entity, EntityUid console, out bool hasActor)
+    {
+        hasActor = HasComp<ActorComponent>(entity);
+        if ((hasActor || TryComp<MindContainerComponent>(entity, out var mind) && mind.HasMind) &&
+            !_access.IsAllowed(entity, console))
+            return false;
+
+        var children = Transform(entity).ChildEnumerator;
+        while (children.MoveNext(out var child))
+        {
+            if (TerminatingOrDeleted(child))
+                continue;
+            if (!CanBoardOutbound(child, console, out var childHasActor))
+                return false;
+            hasActor |= childHasActor;
+        }
+        return true;
+    }
+
+    private bool CheckExpeditionAccess(EntityUid actor, EntityUid reader)
+    {
+        if (_access.IsAllowed(actor, reader))
+            return true;
+
+        Error(reader, actor, "underground-access-lambda-only");
+        return false;
     }
 
     private void OnRideFinished(Entity<UndergroundRideOwnerComponent> ent,

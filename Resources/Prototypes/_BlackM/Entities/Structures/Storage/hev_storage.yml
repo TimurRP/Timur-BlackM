@@ -93,6 +93,9 @@
   parent: SuitStorageHEV
   suffix: Filled
   components:
+  - type: AccessReader
+    access: [[LambdaCorps]]
+  - type: LambdaHevStorage
   - type: ContainerFill
     containers:
       ItemCabinet:

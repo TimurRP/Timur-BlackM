@@ -34,6 +34,11 @@
       state: screen
       shader: unshaded
   - type: UndergroundConsole
+  - type: AccessReader
+    access: [[LambdaCorps]]
+    breakOnAccessBreaker: false
+  - type: ActivatableUIRequiresAccess
+    popupMessage: underground-access-lambda-only
   - type: ActivatableUI
     key: enum.UndergroundConsoleUiKey.Key
   - type: UserInterface
@@ -49,6 +54,8 @@
   components:
   - type: UndergroundConsole
     isReturn: true
+  - type: AccessReader
+    access: []
 
 - type: entity
   parent: MarkerBase

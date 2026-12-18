@@ -13,6 +13,7 @@
   guides: [ Science ] # TODO: should have a more specific guidebook page instead of using the department itself
   access:
   - Research
+  - LambdaCorps
   - Maintenance
 
 - type: startingGear

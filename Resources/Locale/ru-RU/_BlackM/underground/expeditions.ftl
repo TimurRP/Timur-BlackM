@@ -1,5 +1,6 @@
 underground-console-title = Корпус Лямбда: лифт нижних этажей
 underground-console-destination = НАПРАВЛЕНИЕ: ПОДЗЕМНЫЙ КОМПЛЕКС
+underground-access-lambda-only = Для участия в экспедиции нужен допуск Корпуса Лямбда.
 underground-console-time = До отправления: { $time }
 underground-console-time-none = До отправления: --:--
 underground-console-start = Подготовить комплекс
@@ -22,7 +23,7 @@ underground-console-depart = Отправиться
 underground-console-error-generation = Не удалось подготовить комплекс.
 underground-console-status-boarding = Состояние: посадка в лифт
 underground-dispatcher-outbound-boarding = Внимание! Посадка в лифт. Отправление через 35 секунд.
-underground-dispatcher-outbound-cancelled = Отправление отменено: в лифте нет пассажиров.
+underground-dispatcher-outbound-cancelled = Отправление отменено: в лифте нет пассажиров с допуском Корпуса Лямбда.
 underground-dispatcher-outbound-departing = Посадка окончена. Лифт отправляется вниз.
 underground-dispatcher-return-boarding = Внимание! Объявлен досрочный подъём. Займите места в лифте.
 underground-dispatcher-return-soon = До подъёма лифта осталось 30 секунд. Вернитесь к лифту.

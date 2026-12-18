@@ -22,7 +22,7 @@
   department: hire-position-dept-science
   departmentOrder: 3
   description: hire-position-scientist-desc
-  badge: BadgeScience
+  badge: BadgeLambdaCorps
   color: "#E8892B"
 
 - type: additionalPosition
@@ -31,7 +31,7 @@
   department: hire-position-dept-science
   departmentOrder: 3
   description: hire-position-roboticist-desc
-  badge: BadgeScience
+  badge: BadgeLambdaCorps
   color: "#E8892B"
 
 - type: additionalPosition
@@ -40,7 +40,7 @@
   department: hire-position-dept-science
   departmentOrder: 3
   description: hire-position-researchassistant-desc
-  badge: BadgeScience
+  badge: BadgeLambdaCorps
   color: "#E8892B"
 
 - type: additionalPosition

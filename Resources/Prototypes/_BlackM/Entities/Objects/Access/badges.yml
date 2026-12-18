@@ -112,6 +112,35 @@
         - state: science
 
 - type: entity
+  id: BadgeLambdaCorps
+  parent: BadgeScience
+  components:
+    - type: Badge
+      accessTags:
+        - Research
+        - Robotics
+        - LambdaCorps
+
+- type: entity
+  id: BadgeLambdaCorpsStaff
+  parent: BadgeLambdaCorps
+  components:
+    - type: Badge
+      accessTags:
+        - Research
+        - Maintenance
+        - LambdaCorps
+
+- type: entity
+  id: AccessCardHolderLambdaCorps
+  parent: AccessCardHolder
+  components:
+    - type: ContainerFill
+      containers:
+        badge_slots:
+          - BadgeLambdaCorpsStaff
+
+- type: entity
   id: BadgeService
   name: ключ сервисного отдела
   description: Зеленый ключ сервисного персонала. Даёт доступ к сервисным зонам.
@@ -248,6 +277,7 @@
       accessTags:
         - ResearchDirector
         - Research
+        - LambdaCorps
         - Robotics
         - Command
       examineColor: "#b432e6"
