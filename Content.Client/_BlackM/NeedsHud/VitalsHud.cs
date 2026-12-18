@@ -55,6 +55,11 @@ public sealed partial class VitalsHud : UIWidget
 
     internal float? ShelfTopPixels { get; private set; }
 
+    internal UIBox2? NeedsBounds => _needsMeters.VisibleInTree &&
+        _needsMeters.Width > 0f && _needsMeters.Height > 0f
+        ? UIBox2.FromDimensions(_needsMeters.GlobalPosition, _needsMeters.Size)
+        : null;
+
     public VitalsHud()
     {
         Orientation = LayoutOrientation.Horizontal;

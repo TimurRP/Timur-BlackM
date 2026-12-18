@@ -10,6 +10,7 @@
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
     xmlns:needs="clr-namespace:Content.Client._BlackM.NeedsHud"
+    xmlns:shift="clr-namespace:Content.Client._BlackM.ShiftHud"
     xmlns:inventory="clr-namespace:Content.Client.UserInterface.Systems.Inventory.Widgets"
     Name="SeparatedChatHud"
     VerticalExpand="False"
@@ -26,6 +27,7 @@
             </hotbar:SplitHotbarStrip>
             <!-- BlackM // Start -->
             <needs:VitalsHud />
+            <shift:ShiftInfoHud />
             <!-- BlackM // End -->
             <BoxContainer Name="TopLeftContainer" Orientation="Vertical">
                 <actions:ActionsBar Name="Actions" Access="Protected" />
