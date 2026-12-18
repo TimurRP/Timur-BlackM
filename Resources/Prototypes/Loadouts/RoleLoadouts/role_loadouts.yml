@@ -393,7 +393,7 @@
   groups:
   # // BlackM // Start
   - HeadofSecurityNeck
-  - SecurityBackpack
+  - KovakBack
   - SecurityBelt
   # // BlackM // End
   - AssistiveItems
@@ -406,7 +406,7 @@
   id: JobWarden
   groups:
   # // BlackM // Start
-  - SecurityBackpack
+  - KovakBack
   - SecurityBelt
   # // BlackM // End
   - AssistiveItems
@@ -419,7 +419,7 @@
   id: JobSecurityOfficer
   groups:
   # // BlackM // Start
-  - SecurityBackpack
+  - KovakBack
   - SecurityPDA
   - SecurityBelt
   # // BlackM // End
@@ -448,7 +448,7 @@
   id: JobSecurityCadet
   groups:
   # // BlackM // Start
-  - SecurityBackpack
+  - KovakBack
   # // BlackM // End
   - AssistiveItems
   - SurvivalSecurity

@@ -11,6 +11,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<int> GhostRespawnDelay =
         CVarDef.Create("blackm.ghost_respawn_delay", 600, CVar.SERVERONLY);
 
+    public static readonly CVarDef<bool> SkipArrivalDrive =
+        CVarDef.Create("blackm.lobby.skip_arrival_drive", false, CVar.CLIENT | CVar.REPLICATED | CVar.ARCHIVE);
+
     public static readonly CVarDef<string> LobbyBackgroundType =
         CVarDef.Create("blackm.lobby.background_type", "animation", CVar.CLIENT | CVar.ARCHIVE);
 

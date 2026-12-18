@@ -1,0 +1,22 @@
+- type: loadout
+  id: ClothingBackpackKovak
+  equipment:
+    back: ClothingBackpackKovak
+
+- type: loadout
+  id: ClothingBackpackSatchelKovak
+  equipment:
+    back: ClothingBackpackSatchelKovak
+
+- type: loadout
+  id: ClothingBackpackDuffelKovak
+  equipment:
+    back: ClothingBackpackDuffelKovak
+
+- type: loadoutGroup
+  id: KovakBack
+  name: loadout-group-kovak-back
+  loadouts:
+  - ClothingBackpackKovak
+  - ClothingBackpackSatchelKovak
+  - ClothingBackpackDuffelKovak
