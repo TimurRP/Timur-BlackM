@@ -36,30 +36,7 @@ public sealed partial class ViewportUIController : UIController
         ReloadViewport();
     }
 
-    private void UpdateViewportRatio()
-    {
-        if (Viewport == null)
-        {
-            return;
-        }
-
-        var min = _configurationManager.GetCVar(CCVars.ViewportMinimumWidth);
-        var max = _configurationManager.GetCVar(CCVars.ViewportMaximumWidth);
-        var width = _configurationManager.GetCVar(CCVars.ViewportWidth);
-        var verticalfit = _configurationManager.GetCVar(CCVars.ViewportVerticalFit) && _configurationManager.GetCVar(CCVars.ViewportStretch);
-
-        if (verticalfit)
-        {
-            width = max;
-        }
-        else if (width < min || width > max)
-        {
-            width = CCVars.ViewportWidth.DefaultValue;
-        }
-
-        Viewport.Viewport.ViewportSize = (EyeManager.PixelsPerMeter * width, EyeManager.PixelsPerMeter * ViewportHeight);
-        Viewport.UpdateCfg();
-    }
+    private void UpdateViewportRatio() => Viewport?.UpdateCfg();
 
     public void ReloadViewport()
     {

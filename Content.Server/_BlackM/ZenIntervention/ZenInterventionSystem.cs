@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._BlackM.Ams;
 using Content.Server._BlackM.ZenRift;
 using Content.Server.Chat.Systems;
 using Content.Server.Station.Systems;
@@ -38,12 +39,21 @@ public sealed partial class ZenInterventionSystem : EntitySystem
     private EntityUid? _amsStation;
     private TimeSpan _amsSpawnInterval;
     private TimeSpan _nextAmsSpawn;
+    private int _surgeSpawnReduction;
+    private bool _maxReported;
 
     public override void Initialize()
     {
         base.Initialize();
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+        SubscribeLocalEvent<GameRunLevelChangedEvent>(OnGameRunLevelChanged);
+    }
+
+    private void OnGameRunLevelChanged(GameRunLevelChangedEvent ev)
+    {
+        if (ev.New == GameRunLevel.PostRound)
+            ClearAmsHud();
     }
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
@@ -53,6 +63,8 @@ public sealed partial class ZenInterventionSystem : EntitySystem
         _syncAccumulator = 0f;
         _amsSpawns.Clear();
         _amsStation = null;
+        _surgeSpawnReduction = 0;
+        _maxReported = false;
     }
 
     public override void Update(float frameTime)
@@ -82,6 +94,12 @@ public sealed partial class ZenInterventionSystem : EntitySystem
         Grow(uid, comp, frameTime);
         if (FindTargetStation(comp) is { } station)
         {
+            if (!_maxReported && comp.Level >= comp.MaxLevel)
+            {
+                _maxReported = true;
+                RaiseLocalEvent(new AmsInterventionReachedMaxEvent(station));
+            }
+
             CheckBreach(comp, station);
             CheckWave(comp, station);
         }
@@ -176,24 +194,60 @@ public sealed partial class ZenInterventionSystem : EntitySystem
         SpawnWave(comp, station, gradual: gradual);
     }
 
-    public bool StartAmsSurge(EntityUid source)
+    public void SetAmsHud(TimeSpan? powerAt, string? location)
+    {
+        if (!TryGetComponent(out var comp) || _singleton is not { } uid)
+            return;
+
+        comp.AmsPowerAt = powerAt;
+        comp.AmsEvacuationLocation = location;
+        Dirty(uid, comp);
+    }
+
+    public void ClearAmsHud()
+    {
+        if (_singleton is not { } uid || TerminatingOrDeleted(uid) ||
+            !TryComp<ZenInterventionComponent>(uid, out var state) ||
+            (state.AmsPowerAt == null && state.AmsEvacuationLocation == null))
+            return;
+
+        state.AmsPowerAt = null;
+        state.AmsEvacuationLocation = null;
+        Dirty(uid, state);
+    }
+
+    public bool StartAmsSurge(EntityUid source, int spawnReduction)
     {
         if (!TryGetComponent(out var comp) || !comp.Enabled || FindTargetStation(comp, source) is not { } station)
             return false;
 
+        _maxReported = true;
         SetLevel(comp.MaxLevel);
         if (_amsStation != station)
             _amsSpawns.Clear();
 
         var now = _timing.CurTime;
         var previousCount = _amsSpawns.Count;
-        CheckBreach(comp, station, gradual: true);
-        if (comp.WaveActive && comp.NextWaveTime > now && comp.NextWaveTime <= now + AmsSurgeDuration)
-            SpawnWave(comp, station, gradual: true);
-        else
-            CheckWave(comp, station, gradual: true);
+        _surgeSpawnReduction = Math.Max(0, spawnReduction);
+        try
+        {
+            CheckBreach(comp, station, gradual: true);
+            if (comp.WaveActive && comp.NextWaveTime > now && comp.NextWaveTime <= now + AmsSurgeDuration)
+                SpawnWave(comp, station, gradual: true);
+            else
+                CheckWave(comp, station, gradual: true);
+        }
+        finally
+        {
+            _surgeSpawnReduction = 0;
+        }
+
         if (_amsSpawns.Count == previousCount)
+        {
+            comp.NextWaveTime = now + AmsSurgeDuration + comp.WaveInterval;
+            Dirty(_singleton!.Value, comp);
             return false;
+        }
 
         _amsStation = station;
         _amsSpawnInterval = AmsSurgeDuration / _amsSpawns.Count;
@@ -225,9 +279,12 @@ public sealed partial class ZenInterventionSystem : EntitySystem
         if (prototypes.Count == 0 || count <= 0)
             return false;
 
-        for (var i = 0; i < count; i++)
+        // The reduction applies only to the AMS wave; other waves keep their configured size.
+        var skipped = Math.Min(count, _surgeSpawnReduction);
+        _surgeSpawnReduction -= skipped;
+        for (var i = skipped; i < count; i++)
             _amsSpawns.Enqueue(_random.Pick(prototypes));
-        return true;
+        return skipped < count;
     }
 
     private bool TriggerBreach(ZenInterventionComponent comp, EntityUid station, int? spawnAmount = null, bool intermediate = false, bool gradual = false)
@@ -432,6 +489,10 @@ public sealed partial class ZenInterventionSystem : EntitySystem
         if (!TryGetComponent(out var comp))
             return;
 
+        _maxReported = false;
+        _surgeSpawnReduction = 0;
+        comp.AmsPowerAt = null;
+        comp.AmsEvacuationLocation = null;
         comp.Level = 0f;
         comp.TriggeredIntermediateBreaches.Clear();
         comp.BreachTriggered = false;

@@ -16,7 +16,7 @@ id-card-access-level-chief-engineer = Старший инженер
 id-card-access-level-engineering = Инженерный
 id-card-access-level-atmospherics = Атмосферный
 
-id-card-access-level-research-director = Научный руководитель
+id-card-access-level-research-director = { job-name-rd }
 id-card-access-level-research = Научный
 
 id-card-access-level-chief-medical-officer = Главный врач

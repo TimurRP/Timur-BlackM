@@ -8,7 +8,6 @@ using Content.Server.Stack;
 using Content.Server.Station.Systems;
 using Content.Shared._BlackM.Cargo;
 using Content.Shared._BlackM.Cargo.Workshop;
-using Content.Shared.Access.Systems;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Destructible;
@@ -42,7 +41,6 @@ public sealed partial class CargoWorkshopSystem : EntitySystem
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
-    [Dependency] private AccessReaderSystem _access = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
@@ -155,7 +153,7 @@ public sealed partial class CargoWorkshopSystem : EntitySystem
 
     private bool Allowed(EntityUid machine, EntityUid actor)
     {
-        if (!Usable(machine) || !_access.IsAllowed(actor, machine))
+        if (!Usable(machine))
             return false;
         var now = _timing.CurTime;
         if (_lastRequest.TryGetValue(actor, out var last) && now - last < TimeSpan.FromSeconds(0.1))

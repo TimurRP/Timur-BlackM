@@ -3,7 +3,9 @@ using Content.Client._BlackM.NeedsHud;
 using Content.Client.GameTicking;
 using Content.Client.Resources;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
+using Content.Shared._BlackM.Elevator;
 using Content.Shared._BlackM.ShiftHud;
+using Content.Shared._BlackM.ZenIntervention;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -27,9 +29,13 @@ public sealed partial class ShiftInfoHud : UIWidget
     private const int MinutesPerStep = 10;
     private const string FontPath = "/Fonts/_BlackM/Bubble/Grand9KPixelCyrillic.ttf";
 
+    private readonly BoxContainer _evacuation;
+    private readonly Label _evacuationCountdown;
     private readonly Label _clock;
     private readonly Label _location;
     private float _untilRefresh;
+    private EntityUid? _evacuationState;
+    private int? _lastEvacuationSeconds;
 
     public ShiftInfoHud()
     {
@@ -37,8 +43,23 @@ public sealed partial class ShiftInfoHud : UIWidget
         SeparationOverride = 0;
         MouseFilter = MouseFilterMode.Ignore;
 
+        _evacuation = new BoxContainer
+        {
+            Orientation = LayoutOrientation.Vertical,
+            SeparationOverride = 0,
+            MouseFilter = MouseFilterMode.Ignore,
+            Margin = new Thickness(0, 0, 0, 4),
+            Visible = false,
+        };
+        var evacuationColor = Color.FromHex("#8FD9F5");
+        var evacuationTitle = CreateLabel(13, evacuationColor);
+        evacuationTitle.Text = Loc.GetString("ams-hud-countdown-title");
+        _evacuationCountdown = CreateLabel(13, evacuationColor);
+        _evacuation.AddChild(evacuationTitle);
+        _evacuation.AddChild(_evacuationCountdown);
         _clock = CreateLabel(13, Color.FromHex("#FFA000"));
         _location = CreateLabel(12, Color.FromHex("#C2C8C4"));
+        AddChild(_evacuation);
         AddChild(_clock);
         AddChild(_location);
     }
@@ -89,7 +110,8 @@ public sealed partial class ShiftInfoHud : UIWidget
         bottom = KeepAbove(screen.GetWidget<HotbarGui>(), parent, left, right, bottom);
         LayoutContainer.SetMarginLeft(this, left);
         LayoutContainer.SetMarginRight(this, right);
-        LayoutContainer.SetMarginTop(this, bottom - HudHeight);
+        var height = HudHeight + (_evacuation.Visible ? _evacuation.DesiredSize.Y : 0f);
+        LayoutContainer.SetMarginTop(this, bottom - height);
         LayoutContainer.SetMarginBottom(this, bottom);
     }
 
@@ -109,6 +131,40 @@ public sealed partial class ShiftInfoHud : UIWidget
             : string.Empty;
         if (_location.Text != location)
             _location.Text = location;
+
+        RefreshEvacuation();
+    }
+
+    private void RefreshEvacuation()
+    {
+        var seconds = GetEvacuationSeconds();
+        _evacuation.Visible = seconds.HasValue;
+        if (_lastEvacuationSeconds == seconds)
+            return;
+
+        _lastEvacuationSeconds = seconds;
+        _evacuationCountdown.Text = seconds is { } time
+            ? Loc.GetString("ams-hud-countdown", ("seconds", time))
+            : string.Empty;
+    }
+
+    private int? GetEvacuationSeconds()
+    {
+        if (_player.LocalEntity is not { } player || _entities.HasComponent<EvacuationObserverComponent>(player))
+            return null;
+
+        if (_evacuationState is not { } uid || !_entities.TryGetComponent<ZenInterventionComponent>(uid, out var state))
+        {
+            var query = _entities.EntityQueryEnumerator<ZenInterventionComponent>();
+            if (!query.MoveNext(out var found, out state))
+                return null;
+
+            _evacuationState = found;
+        }
+
+        return state.AmsPowerAt is { } powerAt
+            ? Math.Max(0, (int) Math.Ceiling((powerAt - _timing.CurTime).TotalSeconds))
+            : null;
     }
 
     private static float KeepAbove(Control? obstacle, Control parent, float left, float right, float bottom)

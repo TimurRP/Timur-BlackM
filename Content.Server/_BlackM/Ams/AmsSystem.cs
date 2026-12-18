@@ -118,6 +118,7 @@ public sealed partial class AmsSystem : EntitySystem
     {
         base.Initialize();
 
+        InitializeEmergencyLaunch();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
         SubscribeLocalEvent<AmsComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<AmsComponent, ComponentShutdown>(OnShutdown);
@@ -133,6 +134,9 @@ public sealed partial class AmsSystem : EntitySystem
 
     private void OnRoundRestart(RoundRestartCleanupEvent ev)
     {
+        _roundStartDirectors.Clear();
+        _launchCommitted = false;
+        _hudAms = null;
         _openedRandomDoors.Clear();
         _savedLightState.Clear();
         _savedEmergencyColors.Clear();
@@ -148,6 +152,13 @@ public sealed partial class AmsSystem : EntitySystem
 
     private void OnShutdown(EntityUid uid, AmsComponent ams, ComponentShutdown args)
     {
+        if (_hudAms == uid)
+        {
+            _hudAms = null;
+            if (ams.Status == AmsStatus.Synchronizing)
+                _zenIntervention.ClearAmsHud();
+        }
+
         _infections.Remove(uid);
 
         if (_sequences.TryGetValue(uid, out var seq) && !seq.Blasting)
@@ -200,6 +211,7 @@ public sealed partial class AmsSystem : EntitySystem
         switch (ams.Status)
         {
             case AmsStatus.Inactive:
+                UpdateEmergencyPermit(uid, ams, now);
                 if (ams.Primed && ams.RequireSample && now >= ams.NextSampleCheck)
                 {
                     ams.NextSampleCheck = now + TimeSpan.FromSeconds(0.5);
@@ -265,9 +277,18 @@ public sealed partial class AmsSystem : EntitySystem
         StartSync(uid, ams, null);
     }
 
-    private void StartSync(EntityUid uid, AmsComponent ams, EntityUid? sample)
+    private void StartSync(EntityUid uid, AmsComponent ams, EntityUid? sample, AmsStartReason reason = AmsStartReason.Standard)
     {
-        ams.SyncStartTime = _timing.CurTime;
+        if (_launchCommitted || ams.Status != AmsStatus.Inactive)
+            return;
+
+        _launchCommitted = true;
+        _hudAms = uid;
+        var installed = AmsHelpers.InstalledParts(CountFilled(uid, ams));
+        ams.ChargeTime = AmsHelpers.PowerDelay(ams.ChargeTime, installed);
+        ams.EmergencyPermitAt = null;
+        var syncStart = _timing.CurTime;
+        ams.SyncStartTime = syncStart;
         ams.HecuSpawned = false;
         ams.Launched = false;
 
@@ -276,9 +297,14 @@ public sealed partial class AmsSystem : EntitySystem
 
         SetStatus(uid, ams, AmsStatus.Synchronizing);
 
-        var surgeAnnounced = _zenIntervention.StartAmsSurge(uid);
-        Announce(Loc.GetString("ams-announce-sync-started", ("minutes", Minutes(ams.ChargeTime))),
-            SyncAnnounceSound, Color.Gray, playSound: !surgeAnnounced);
+        _zenIntervention.SetAmsHud(syncStart + TimeSpan.FromSeconds(ams.ChargeTime), null);
+        var surgeAnnounced = _zenIntervention.StartAmsSurge(uid, AmsHelpers.SurgeSpawnReduction(installed));
+        var notice = reason == AmsStartReason.Standard
+            ? Loc.GetString("ams-announce-sync-started", ("minutes", Minutes(ams.ChargeTime)))
+            : Loc.GetString(reason == AmsStartReason.Intervention ? "ams-intervention-started" : "ams-emergency-started",
+                ("percent", AmsHelpers.AssemblyPercent(installed)), ("parts", installed),
+                ("seconds", (int) Math.Ceiling(ams.ChargeTime)));
+        Announce(notice, SyncAnnounceSound, Color.Gray, playSound: !surgeAnnounced);
         _audio.PlayPvs(PowerUpSound, uid, AudioParams.Default.WithMaxDistance(16f));
         TurnOffAllLights(uid);
         PushUi(uid, ams);
@@ -306,9 +332,10 @@ public sealed partial class AmsSystem : EntitySystem
 
         Try("evacuation", () =>
         {
+            _zenIntervention.ClearAmsHud();
             if (Transform(uid).GridUid is { } grid &&
                 _elevator.TryStartRandomEvacuation(EvacuationElevatorId, grid, out var location))
-                Announce(Loc.GetString("ams-announce-evac-available", ("location", location)), AnnounceSound, Color.Gray);
+                _zenIntervention.SetAmsHud(null, location);
             else
                 Log.Warning($"AMS: лифт эвакуации '{EvacuationElevatorId}' не найден или уже запущен.");
         });
@@ -337,6 +364,8 @@ public sealed partial class AmsSystem : EntitySystem
     private void BeginDetonation(EntityUid uid, AmsComponent ams)
     {
         _elevator.SetEvacuation(EvacuationElevatorId, false);
+        if (_hudAms == uid)
+            _zenIntervention.ClearAmsHud();
 
         ams.ActiveEndTime = null;
         ams.DetonationTime = _timing.CurTime + TimeSpan.FromSeconds(ams.DetonationDelay);
@@ -612,7 +641,7 @@ public sealed partial class AmsSystem : EntitySystem
 
         _ui.SetUiState(uid, AmsUiKey.Key,
             new AmsBuiState(ams.Status, ams.SyncStartTime, ams.ActiveEndTime, ams.DetonationTime,
-                ams.ChargeTime, parts, ams.RequireSample, sampleInPlace, ams.Primed));
+                ams.ChargeTime, parts, ams.RequireSample, sampleInPlace, ams.Primed, ams.EmergencyPermitAt));
     }
 
     private void ApplyStatusEffects(EntityUid uid, AmsComponent ams)

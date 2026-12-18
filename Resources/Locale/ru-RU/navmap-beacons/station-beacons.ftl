@@ -29,7 +29,7 @@ station-beacon-surgery = Операционная
 station-beacon-psychology = Психолог
 station-beacon-clinic = Клиника
 
-station-beacon-science = Научный отдел
+station-beacon-science = { department-Science }
 station-beacon-research-and-development = РНД
 station-beacon-research-server = Серверная
 station-beacon-research-director = Кабинет НР

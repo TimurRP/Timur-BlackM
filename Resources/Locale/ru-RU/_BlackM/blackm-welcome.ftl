@@ -12,9 +12,9 @@ blackm-welcome-sec-1 = { $name }, заступайте на пост. Прове
 blackm-welcome-sec-2 = { $name }, смена принята. Оружие - только по уставу. Учёных без нужды не нервировать.
 blackm-welcome-sec-3 = { $name }, сегодня в лабораториях плановые испытания. Будьте поблизости и смотрите в оба.
 
-blackm-welcome-sender-science = Отдел исследований
-blackm-welcome-title-science = Научный сектор
-blackm-welcome-sci-1 = { $name }, ваш допуск в лаборатории подтверждён. Перед экспериментами сверьтесь с регламентом и проверьте защитный костюм.
+blackm-welcome-sender-science = { department-Science }
+blackm-welcome-title-science = { blackm-welcome-title-default }
+blackm-welcome-sci-1 = { $name }, добро пожаловать в Корпус Лямбда.
 blackm-welcome-sci-2 = Доброе утро, { $name }. Напоминаем: образцы из зоны испытаний выносить за пределы лаборатории запрещено.
 blackm-welcome-sci-3 = { $name }, сегодня важный день для науки. Постарайтесь, чтобы он не стал последним.
 
