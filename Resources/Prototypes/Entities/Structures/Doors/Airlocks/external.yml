@@ -8,10 +8,11 @@
     crushDamage:
       types:
         Blunt: 15
+    # BlackM
     openSound:
-      path: /Audio/Machines/airlock_ext_open.ogg
+      path: /Audio/_BlackM/airlock_open.ogg
     closeSound:
-      path: /Audio/Machines/airlock_ext_close.ogg
+      path: /Audio/_BlackM/airlock_close.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
   - type: Sprite

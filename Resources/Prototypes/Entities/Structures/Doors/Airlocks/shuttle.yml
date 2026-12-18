@@ -66,10 +66,11 @@
     crushDamage:
       types:
         Blunt: 15
+    # BlackM
     openSound:
-      path: /Audio/Effects/docking.ogg
+      path: /Audio/_BlackM/airlock_open.ogg
     closeSound:
-      path: /Audio/Effects/docking.ogg
+      path: /Audio/_BlackM/airlock_close.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
   - type: Airtight
