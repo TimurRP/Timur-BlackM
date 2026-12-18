@@ -23,11 +23,11 @@ loadout-group-pocket-tank-double = Видовой двойной аварийн�
 loadout-group-survival-mime = Мимский аварийный запас
 
 # Command
-loadout-group-captain-head = Капитан, голова
-loadout-group-captain-jumpsuit = Капитан, комбинезон
-loadout-group-captain-neck = Капитан, шея
-loadout-group-captain-backpack = Капитан, рюкзак
-loadout-group-captain-outerclothing = Капитан, верхняя одежда
+loadout-group-captain-head = Руководитель комплекса, голова
+loadout-group-captain-jumpsuit = Руководитель комплекса, комбинезон
+loadout-group-captain-neck = Руководитель комплекса, шея
+loadout-group-captain-backpack = Руководитель комплекса, рюкзак
+loadout-group-captain-outerclothing = Руководитель комплекса, верхняя одежда
 
 loadout-group-hop-head = Глава персонала, голова
 loadout-group-hop-jumpsuit = Глава персонала, комбинезон
@@ -133,22 +133,22 @@ loadout-group-atmospheric-technician-outerclothing = Атмосферный те
 loadout-group-atmospheric-technician-shoes = Атмосферный техник, обувь
 
 # Science
-loadout-group-research-director-head = Научный руководитель, голова
-loadout-group-research-director-neck = Научный руководитель, шея
-loadout-group-research-director-jumpsuit = Научный руководитель, комбинезон
-loadout-group-research-director-outerclothing = Научный руководитель, верхняя одежда
-loadout-group-research-director-shoes = Научный руководитель, обувь
+loadout-group-research-director-head = { job-name-rd }, голова
+loadout-group-research-director-neck = { job-name-rd }, шея
+loadout-group-research-director-jumpsuit = { job-name-rd }, комбинезон
+loadout-group-research-director-outerclothing = { job-name-rd }, верхняя одежда
+loadout-group-research-director-shoes = { job-name-rd }, обувь
 
-loadout-group-scientist-head = Учёный, голова
-loadout-group-scientist-neck = Учёный, шея
-loadout-group-scientist-jumpsuit = Учёный, комбинезон
-loadout-group-scientist-backpack = Учёный, рюкзак
-loadout-group-scientist-outerclothing = Учёный, верхняя одежда
-loadout-group-scientist-gloves = Учёный, перчатки
-loadout-group-scientist-shoes = Учёный, обувь
-loadout-group-scientist-id = Учёный, ID
+loadout-group-scientist-head = { job-name-scientist }, голова
+loadout-group-scientist-neck = { job-name-scientist }, шея
+loadout-group-scientist-jumpsuit = { job-name-scientist }, комбинезон
+loadout-group-scientist-backpack = { job-name-scientist }, рюкзак
+loadout-group-scientist-outerclothing = { job-name-scientist }, верхняя одежда
+loadout-group-scientist-gloves = { job-name-scientist }, перчатки
+loadout-group-scientist-shoes = { job-name-scientist }, обувь
+loadout-group-scientist-id = { job-name-scientist }, удостоверение
 
-loadout-group-research-assistant-jumpsuit = Научный ассистент, комбинезон
+loadout-group-research-assistant-jumpsuit = { job-name-research-assistant }, комбинезон
 
 # Security
 loadout-group-head-of-security-head = Глава службы безопасности, голова
@@ -160,21 +160,21 @@ loadout-group-warden-head = Смотритель, голова
 loadout-group-warden-jumpsuit = Смотритель, комбинезон
 loadout-group-warden-outerclothing = Смотритель, верхняя одежда
 
-loadout-group-security-head = Офицер СБ, голова
-loadout-group-security-jumpsuit = Офицер СБ, комбинезон
-loadout-group-security-backpack = Офицер СБ, рюкзак
-loadout-group-security-belt = Офицер СБ, пояс
-loadout-group-security-outerclothing = Офицер СБ, верхняя одежда
-loadout-group-security-shoes = Офицер СБ, обувь
-loadout-group-security-id = Офицер СБ, ID
+loadout-group-security-head = Офицер Ковак, голова
+loadout-group-security-jumpsuit = Офицер Ковак, комбинезон
+loadout-group-security-backpack = Офицер Ковак, рюкзак
+loadout-group-security-belt = Офицер Ковак, пояс
+loadout-group-security-outerclothing = Офицер Ковак, верхняя одежда
+loadout-group-security-shoes = Офицер Ковак, обувь
+loadout-group-security-id = Офицер Ковак, ID
 
 loadout-group-detective-head = Детектив, голова
 loadout-group-detective-neck = Детектив, шея
 loadout-group-detective-jumpsuit = Детектив, комбинезон
 loadout-group-detective-outerclothing = Детектив, верхняя одежда
 
-loadout-group-security-cadet-jumpsuit = Кадет СБ, комбинезон
-loadout-group-security-star = СБ, Звёздочка
+loadout-group-security-cadet-jumpsuit = Кадет Ковак, комбинезон
+loadout-group-security-star = Ковак, Звёздочка
 
 # Medical
 loadout-group-medical-mask = Медицинский отдел, маска

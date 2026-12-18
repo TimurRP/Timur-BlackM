@@ -67,7 +67,7 @@
 - type: loadout
   id: CargoTechnicianPDA
   equipment:
-    id: CargoPDA
+    id: AccessCardHolder # BlackM
 
 - type: loadout
   id: SeniorCourierPDA

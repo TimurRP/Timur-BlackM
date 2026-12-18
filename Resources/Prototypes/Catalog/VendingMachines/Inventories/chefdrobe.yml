@@ -21,7 +21,6 @@
     icon: { entity: ClothingHeadHatChef }
     startingInventory:
       ClothingHeadsetService: 2
-      ClothingMaskItalianMoustache: 2
       ClothingHeadHatChef: 2
       ClothingBeltChef: 2
     contrabandInventory:

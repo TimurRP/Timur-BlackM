@@ -1,14 +1,18 @@
 department-Cargo = Отдел снабжения
-department-Civilian = Гражданские
+# // BlackM // Start
+department-Civilian = Сервисный отдел
+# // BlackM // End
 department-Command = Командование
 department-CentralCommand = Центральное командование
 department-Engineering = Инженерный отдел
 department-Medical = Медицинский отдел
-department-Science = Научный отдел
-department-Security = Служба безопасности
+# // BlackM // Start
+department-Science = Корпус Лямбда
+department-Security = Отдел контроля и подавления (Ковак)
+# // BlackM // End
 department-Service = Сервисный отдел
 department-Silicon = Синтетики
 department-Task-Force = Департамент специальных операций
-department-Specific = На определённых станциях
+department-Specific = На определённых комплексах
 
 department-Unknown = Неизвестный

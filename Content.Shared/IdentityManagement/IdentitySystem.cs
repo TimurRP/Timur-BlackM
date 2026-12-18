@@ -266,6 +266,11 @@ public sealed partial class IdentitySystem : EntitySystem
 
         var ageString = _humanoidProfile.GetAgeRepresentation(species, age);
         var trueName = Name(target);
+        // BlackM // Start
+        if (HasComp<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(target))
+            return new(trueName, gender, ageString);
+        // BlackM // End
+
         if (!Resolve(target, ref target.Comp1, false))
             return new(trueName, gender, ageString, string.Empty);
 
@@ -280,6 +285,7 @@ public sealed partial class IdentitySystem : EntitySystem
         }
 
         // If it didn't find a job, that's fine.
+
         return new(trueName, gender, ageString, presumedName, presumedJob);
     }
 

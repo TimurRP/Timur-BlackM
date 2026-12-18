@@ -118,9 +118,19 @@ namespace Content.Server.RoundEnd
             return centcomm == null ? null : centcomm.MapEntity;
         }
 
+        public bool EvacuationAllowed => _shuttle.EvacuationAllowed; // BlackM
+
+        internal void OnEvacuationAvailabilityChanged() // BlackM
+        {
+            if (_gameTicker.RunLevel == GameRunLevel.InRound)
+                Reset();
+            else
+                RaiseLocalEvent(RoundEndSystemChangedEvent.Default);
+        }
+
         public bool CanCallOrRecall()
         {
-            return _cooldownTokenSource == null && !CantRecall;
+            return EvacuationAllowed && _cooldownTokenSource == null && !CantRecall; // BlackM
         }
 
         public bool IsRoundEndRequested()
@@ -139,6 +149,9 @@ namespace Content.Server.RoundEnd
         /// <param name="cantRecall">if the station shouldn't be able to recall the shuttle</param>
         public void RequestRoundEnd(EntityUid? requester = null, EntityUid? machine = null, bool checkCooldown = true, string text = "round-end-system-shuttle-called-announcement", string name = "round-end-system-shuttle-sender-announcement", bool cantRecall = false)
         {
+            if (!EvacuationAllowed) // BlackM
+                return;
+
             var duration = DefaultCountdownDuration;
 
             if (requester != null)
@@ -167,7 +180,7 @@ namespace Content.Server.RoundEnd
         /// <param name="cantRecall">if the station shouldn't be able to recall the shuttle</param>
         public void RequestRoundEnd(TimeSpan countdownTime, EntityUid? requester = null, EntityUid? machine = null, bool checkCooldown = true, string text = "round-end-system-shuttle-called-announcement", string name = "round-end-system-shuttle-sender-announcement", bool cantRecall = false)
         {
-            if (_gameTicker.RunLevel != GameRunLevel.InRound)
+            if (!EvacuationAllowed || _gameTicker.RunLevel != GameRunLevel.InRound) // BlackM
                 return;
 
             if (checkCooldown && _cooldownTokenSource != null)
@@ -237,7 +250,7 @@ namespace Content.Server.RoundEnd
 
         public void CancelRoundEndCountdown(EntityUid? requester = null, EntityUid? machine = null, bool forceRecall = false)
         {
-            if (_gameTicker.RunLevel != GameRunLevel.InRound)
+            if (!EvacuationAllowed || _gameTicker.RunLevel != GameRunLevel.InRound) // BlackM
                 return;
 
             if (!forceRecall && (CantRecall || _cooldownTokenSource != null))
@@ -333,7 +346,7 @@ namespace Content.Server.RoundEnd
                 case RoundEndBehavior.InstantEnd:
                     EndRound();
                     break;
-                case RoundEndBehavior.ShuttleCall:
+                case RoundEndBehavior.ShuttleCall when EvacuationAllowed: // BlackM
                     // Check is shuttle called or not. We should only dispatch announcement if it's already called
                     if (IsRoundEndRequested())
                     {
@@ -373,6 +386,9 @@ namespace Content.Server.RoundEnd
 
         public override void Update(float frameTime)
         {
+            if (!EvacuationAllowed) // BlackM
+                return;
+
             // Check if we should auto-call.
             int mins = _autoCalledBefore ? _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallExtensionTime)
                                         : _cfg.GetCVar(CCVars.EmergencyShuttleAutoCallTime);

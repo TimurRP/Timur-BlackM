@@ -1,9 +1,15 @@
-﻿<widgets:GhostGui xmlns="https://spacestation14.io"
+<widgets:GhostGui xmlns="https://spacestation14.io"
                   xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Ghost.Widgets"
+                  xmlns:respawn="clr-namespace:Content.Client._BlackM.Ghost.Respawn"
                   HorizontalAlignment="Center">
     <BoxContainer Orientation="Horizontal">
         <Button Name="ReturnToBodyButton" Text="{Loc ghost-gui-return-to-body-button}" />
         <Button Name="GhostWarpButton" Text="{Loc ghost-gui-ghost-warp-button}" />
         <Button Name="GhostRolesButton" />
+        <!-- BlackM -->
+        <Button Name="CustomizationButton" Text="{Loc ghost-gui-customization-button}" />
+        <!-- BlackM // Start -->
+        <respawn:GhostRespawnButton Name="RespawnButton" MinWidth="185" ToolTip="{Loc ghost-gui-respawn-tooltip}" />
+        <!-- BlackM // End -->
     </BoxContainer>
 </widgets:GhostGui>

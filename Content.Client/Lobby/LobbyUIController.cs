@@ -1,11 +1,9 @@
-using Content.Client.Guidebook;
 using Content.Client.Lobby.UI;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Shared.CCVar;
 using Content.Shared.Humanoid.Markings;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.Preferences;
-using Content.Shared.Preferences.Loadouts;
 using Content.Shared.Roles;
 using Content.Shared.Traits;
 using Robust.Client.Player;
@@ -30,7 +28,6 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
     [Dependency] private IStateManager _stateManager = default!;
     [Dependency] private JobRequirementsManager _requirements = default!;
     [Dependency] private MarkingManager _markings = default!;
-    [UISystemDependency] private readonly GuidebookSystem _guide = default!;
 
     private CharacterSetupGui? _characterSetup;
     private HumanoidProfileEditor? _profileEditor;
@@ -61,7 +58,6 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
         });
 
         _configurationManager.OnValueChanged(CCVars.GameRoleTimers, _ => RefreshProfileEditor());
-        _configurationManager.OnValueChanged(CCVars.GameRoleLoadoutTimers, _ => RefreshProfileEditor());
 
         _configurationManager.OnValueChanged(CCVars.GameRoleWhitelist, _ => RefreshProfileEditor());
     }
@@ -78,34 +74,23 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
     private void OnRequirementsUpdated()
     {
-        if (_profileEditor != null)
-        {
-            _profileEditor.RefreshAntags();
-            _profileEditor.RefreshJobs();
-        }
+        // BlackM Start
+        _profileEditor?.RefreshJobs();
+        // BlackM End
     }
 
     private void OnProtoReload(PrototypesReloadedEventArgs obj)
     {
         if (_profileEditor != null)
         {
-            if (obj.WasModified<AntagPrototype>())
-            {
-                _profileEditor.RefreshAntags();
-            }
-
+            // BlackM Start
             if (obj.WasModified<JobPrototype>() ||
                 obj.WasModified<DepartmentPrototype>())
             {
                 _profileEditor.RefreshJobs();
             }
 
-            if (obj.WasModified<LoadoutPrototype>() ||
-                obj.WasModified<LoadoutGroupPrototype>() ||
-                obj.WasModified<RoleLoadoutPrototype>())
-            {
-                _profileEditor.RefreshLoadouts();
-            }
+            // BlackM End
 
             if (obj.WasModified<SpeciesPrototype>())
             {
@@ -182,9 +167,9 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
 
     private void RefreshProfileEditor()
     {
-        _profileEditor?.RefreshAntags();
+        // BlackM Start
         _profileEditor?.RefreshJobs();
-        _profileEditor?.RefreshLoadouts();
+        // BlackM End
     }
 
     private void SaveProfile()
@@ -263,8 +248,6 @@ public sealed partial class LobbyUIController : UIController, IOnStateEntered<Lo
             _resourceCache,
             _requirements,
             _markings);
-
-        _profileEditor.OnOpenGuidebook += _guide.OpenHelp;
 
         _characterSetup = new CharacterSetupGui(_profileEditor);
 

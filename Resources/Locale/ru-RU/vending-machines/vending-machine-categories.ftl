@@ -49,7 +49,7 @@ vending-machine-category-trauma-care = первая помощь
 vending-machine-category-chemicals = химикаты
 
 # Security
-vending-machine-category-security-equipment = снаряжение СБ
+vending-machine-category-security-equipment = снаряжение Ковак
 vending-machine-category-protective-equipment = средства защиты
 vending-machine-category-restraints = средства удержания
 vending-machine-category-shields = щиты

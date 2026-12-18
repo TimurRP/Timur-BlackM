@@ -164,6 +164,9 @@ namespace Content.Server.GameTicking
             if (DummyTicker)
                 return;
 
+            if (!CheckDiscordJoin(player)) // BlackM
+                return;
+
             if (station == EntityUid.Invalid)
             {
                 var stations = GetSpawnableStations();
@@ -209,7 +212,9 @@ namespace Content.Server.GameTicking
 
                 // The random profile must retain the job priorities set by the player
                 var jobs = character.JobPriorities;
-                character = HumanoidCharacterProfile.RandomWithSpecies(speciesId).WithJobPriorities(jobs);
+                // BlackM // Start
+                character = HumanoidCharacterProfile.RandomForLobbyWithSpecies(speciesId).WithJobPriorities(jobs);
+                // BlackM // End
 
                 // This does not utilize overflow job slots, so if the character profile
                 // had no available job priorities (ie Captain on Dev) set, then the player will spawn as a ghost
@@ -240,6 +245,7 @@ namespace Content.Server.GameTicking
                 character.JobPriorities,
                 true,
                 restrictedRoles);
+            jobId ??= GetBlackMesaDevOverflowJob(station, restrictedRoles); // BlackM
             // If no job available, stay in lobby, or if no lobby spawn as observer
             if (jobId is null)
             {
@@ -345,7 +351,7 @@ namespace Content.Server.GameTicking
 
             jobPrototype = ProtoMan.Index<JobPrototype>(jobId);
 
-            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character);
+            var mobMaybe = _stationSpawning.SpawnPlayerCharacterOnStation(station, jobId, character, player: player);
             DebugTools.AssertNotNull(mobMaybe);
             mob = mobMaybe!.Value;
 
@@ -391,6 +397,9 @@ namespace Content.Server.GameTicking
         {
             // Can't spawn players with a dummy ticker!
             if (DummyTicker)
+                return;
+
+            if (!CheckDiscordJoin(player)) // BlackM
                 return;
 
             PlayerJoinGame(player);

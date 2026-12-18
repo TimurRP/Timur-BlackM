@@ -1,0 +1,11 @@
+- type: parallax
+  id: BlackM
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: /Textures/_BlackM/Parallaxes/cave_rock.png
+    slowness: 0.08
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: /Textures/_BlackM/Parallaxes/cave_shade.png
+    slowness: 0.2

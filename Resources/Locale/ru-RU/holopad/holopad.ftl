@@ -19,7 +19,7 @@ holopad-window-controls-unlock-countdown = Оно автоматически р�
 # Buttons
 holopad-window-answer-call = Ответить на звонок
 holopad-window-end-call = Завершить звонок
-holopad-window-request-station-ai = Запросить станционный ИИ
+holopad-window-request-station-ai = Запросить комплексный ИИ
 holopad-window-activate-projector = Активировать проектор
 holopad-window-emergency-broadcast = Экстренная трансляция
 holopad-window-emergency-broadcast-with-countdown = Экстренная трансляция ({ $countdown })
@@ -61,13 +61,13 @@ holopad-command-vault = Командование — Хранилище
 holopad-command-bridge-hallway = Командование — Коридор мостика
 holopad-command-meeting-room = Командование — Комната собраний
 holopad-command-lounge = Командование — Зона отдыха
-holopad-command-captain = Командование — Капитан
+holopad-command-captain = Командование — Руководитель комплекса
 holopad-command-hop = Командование — ГП
 holopad-command-cmo = Командование — ГВ
 holopad-command-qm = Командование — КМ
 holopad-command-ce = Командование — СИ
 holopad-command-rd = Командование — НР
-holopad-command-hos = Командование — ГСБ
+holopad-command-hos = Командование — глава Ковак
 
 # Science
 holopad-science-anomaly = Научный — Аномалистика
@@ -114,20 +114,20 @@ holopad-engineering-power = Инженерный — Питание
 holopad-engineering-main = Инженерный — Главный
 
 # Security
-holopad-security-front = СБ — Приёмная
-holopad-security-brig = СБ — Бриг
-holopad-security-warden = СБ — Смотритель
-holopad-security-interrogation = СБ — Допросная
-holopad-security-breakroom = СБ — Комната отдыха
-holopad-security-detective = СБ — Детектив
-holopad-security-perma = СБ — Перма
-holopad-security-courtroom = СБ — Зал суда
-holopad-security-lawyer = СБ — АВД
-holopad-security-armory = СБ — Оружейная
-holopad-security-locker-room = СБ — Раздевалка
-holopad-security-brig-med = СБ — Бригмед
-holopad-security-evac-checkpoint = СБ — КПП Эвакуация
-holopad-security-arrivals-checkpoint = СБ — КПП Прибытие
+holopad-security-front = Ковак — Приёмная
+holopad-security-brig = Ковак — Бриг
+holopad-security-warden = Ковак — Смотритель
+holopad-security-interrogation = Ковак — Допросная
+holopad-security-breakroom = Ковак — Комната отдыха
+holopad-security-detective = Ковак — Детектив
+holopad-security-perma = Ковак — Перма
+holopad-security-courtroom = Ковак — Зал суда
+holopad-security-lawyer = Ковак — АВД
+holopad-security-armory = Ковак — Оружейная
+holopad-security-locker-room = Ковак — Раздевалка
+holopad-security-brig-med = Ковак — Бригмед
+holopad-security-evac-checkpoint = Ковак — КПП Эвакуация
+holopad-security-arrivals-checkpoint = Ковак — КПП Прибытие
 
 # Service
 holopad-service-janitor = Сервис — Уборщик
@@ -154,8 +154,8 @@ holopad-ai-entrance = ИИ — Вход
 holopad-ai-chute = ИИ — Транспортный блок
 
 # Long Range
-holopad-station-bridge = Станция — Мостик
-holopad-station-cargo-bay = Станция — Грузовой отсек
+holopad-station-bridge = Комплекс — Мостик
+holopad-station-cargo-bay = Комплекс — Грузовой отсек
 
 # CentComm
 holopad-centcomm-evac = ЦК — Эвакуационный шаттл

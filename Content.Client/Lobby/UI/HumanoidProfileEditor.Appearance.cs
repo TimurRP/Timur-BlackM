@@ -14,8 +14,6 @@ namespace Content.Client.Lobby.UI;
 
 public sealed partial class HumanoidProfileEditor
 {
-    public event Action<List<ProtoId<GuideEntryPrototype>>>? OnOpenGuidebook;
-
     private ColorSelectorSliders _rgbSkinColorSelector;
     private List<SpeciesPrototype> _species = new();
     private List<EmoteSoundsPrototype> _voices = new();
@@ -214,10 +212,9 @@ public sealed partial class HumanoidProfileEditor
         OnSkinColorOnValueChanged(); // Species may have special color prefs, make sure to update it.
         _markingsModel.OrganData = _markingManager.GetMarkingData(newSpecies);
         _markingsModel.ValidateMarkings();
-        // In case there's job restrictions for the species
+        // BlackM Start
         RefreshJobs();
-        // In case there's species restrictions for loadouts
-        RefreshLoadouts();
+        // BlackM End
         UpdateSexControls(); // update sex for new species
         UpdateVoiceControls();
         UpdateSpeciesGuidebookIcon();

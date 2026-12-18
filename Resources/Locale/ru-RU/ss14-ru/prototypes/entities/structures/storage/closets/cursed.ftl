@@ -1,3 +1,3 @@
 ent-ClosetCursed = шкаф
-    .desc = Стандартное хранилище Nanotrasen.
+    .desc = Стандартное хранилище «Чёрная Меза».
     .suffix = проклятый

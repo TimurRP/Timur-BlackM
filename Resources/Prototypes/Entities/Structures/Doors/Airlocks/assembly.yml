@@ -30,7 +30,7 @@
   suffix: Cargo
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/cargo-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/cargo.rsi # BlackM
     state: "assembly"
 
 - type: entity
@@ -51,7 +51,7 @@
   suffix: Command
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/command-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/command.rsi # BlackM
     state: "assembly"
 
 - type: entity
@@ -72,7 +72,7 @@
   suffix: Engineering
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/engineering-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/engineering.rsi # BlackM
     state: "assembly"
 
 - type: entity
@@ -147,7 +147,7 @@
   suffix: Hydroponics, Glass
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/service-botany.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Glass/hydroponics.rsi # BlackM
     state: "assembly"
 
 #Maintenance
@@ -158,7 +158,7 @@
   suffix: Maintenance
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-maints.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/maint.rsi # BlackM
     state: "assembly"
 
 - type: entity
@@ -179,7 +179,7 @@
   suffix: Medical
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/medical-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/medical.rsi # BlackM
     state: "assembly"
 
 - type: entity
@@ -231,7 +231,7 @@
   suffix: Science, Glass
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Glass/science-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Glass/science.rsi # BlackM
     state: "assembly"
 
 #Security
@@ -242,7 +242,7 @@
   suffix: Security
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/security-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/security.rsi # BlackM
     state: "assembly"
 
 - type: entity

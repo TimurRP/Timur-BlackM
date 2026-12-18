@@ -1,0 +1,133 @@
+- type: blackMFabricatorRecipe
+  id: BlackMFabKevlar
+  name: blackm-fab-recipe-kevlar
+  resinCost: 3
+  output: BlackMKovakKevlarPlate
+  compatible:
+  - ClothingOuterArmorKovakSoldier
+  - ClothingOuterArmorKovakWarden
+  - BlackMKovakHeavyVest
+  - ClothingOuterArmorKovakChief
+  - ClothingArmorHecuUnit
+  - ClothingArmorHecuHigh
+  - ClothingOuterArmorBlackOps
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabPistolStabilizer
+  name: blackm-fab-recipe-pistol-stabilizer
+  resinCost: 2
+  output: BlackMPistolStabilizer
+  compatible:
+  - WeaponPistolBlackMGlock17
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabSmgStabilizer
+  name: blackm-fab-recipe-smg-stabilizer
+  resinCost: 4
+  output: BlackMSmgStabilizer
+  compatible:
+  - WeaponSubMachineGunBlackMMP5
+  - WeaponSubMachineGunBlackMMP5k
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabRifleStabilizer
+  name: blackm-fab-recipe-rifle-stabilizer
+  resinCost: 4
+  output: BlackMRifleStabilizer
+  compatible:
+  - WeaponRifleBlackMM16
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabHeavyVest
+  name: blackm-fab-recipe-heavy-vest
+  resinCost: 6
+  input: ClothingOuterArmorKovakSoldier
+  output: BlackMKovakHeavyVest
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabHeavyHelmet
+  name: blackm-fab-recipe-heavy-helmet
+  resinCost: 3
+  input: ClothingHeadHelmetKovakSoldier
+  output: BlackMKovakHeavyHelmet
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabAutoLoader
+  name: blackm-fab-recipe-auto-loader
+  resinCost: 4
+  output: BlackMPistolAutoLoader
+  compatible:
+  - WeaponPistolBlackMGlock17
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabPistolMagazine
+  buildSeconds: 10
+  name: blackm-fab-recipe-pistol-magazine
+  resinCost: 1
+  input: MagazinePistol
+  output: BlackMMagazinePistolExtended
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabShotgun
+  buildSeconds: 60
+  name: blackm-fab-recipe-shotgun
+  resinCost: 9
+  input: WeaponPistolBlackMGlock17
+  output: WeaponShotgunBlackMSpas12
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabPistolAmmo
+  buildSeconds: 10
+  name: blackm-fab-recipe-pistol-ammo
+  resinCost: 1
+  output: MagazineBoxPistol
+  compatible:
+  - WeaponPistolBlackMGlock17
+  - WeaponSubMachineGunBlackMMP5
+  - WeaponSubMachineGunBlackMMP5k
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabRifleAmmo
+  buildSeconds: 10
+  name: blackm-fab-recipe-rifle-ammo
+  resinCost: 1
+  output: MagazineBoxRifle
+  compatible:
+  - WeaponRifleBlackMM16
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabSlugAmmo
+  buildSeconds: 10
+  name: blackm-fab-recipe-slug-ammo
+  resinCost: 2
+  output: BoxShotgunSlug
+  compatible:
+  - WeaponShotgunBlackMSpas12
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabGlock17
+  resinCost: 2
+  buildSeconds: 60
+  emptyFirearm: true
+  output: WeaponPistolBlackMGlock17
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMP5K
+  resinCost: 5
+  buildSeconds: 60
+  emptyFirearm: true
+  output: WeaponSubMachineGunBlackMMP5k
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMP5
+  resinCost: 7
+  buildSeconds: 60
+  emptyFirearm: true
+  output: WeaponSubMachineGunBlackMMP5
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabM16
+  resinCost: 9
+  buildSeconds: 60
+  emptyFirearm: true
+  output: WeaponRifleBlackMM16

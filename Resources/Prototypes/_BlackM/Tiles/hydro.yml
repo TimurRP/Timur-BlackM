@@ -1,0 +1,6 @@
+- type: tile
+  id: FloorHydro
+  parent: BaseStationTile
+  name: tiles-hydro-floor
+  sprite: /Textures/_BlackM/Tiles/hydro.png
+  itemDrop: FloorTileItemHydro

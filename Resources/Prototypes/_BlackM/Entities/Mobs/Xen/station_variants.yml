@@ -1,0 +1,17 @@
+- type: entity
+  parent: MobHeadcrabBlackMBase
+  id: MobHeadcrabStationBlackM
+  suffix: Station, No samples
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: MobHoundeyeBlackMBase
+  id: MobHoundeyeStationBlackM
+  suffix: Station, No samples
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: MobVortigauntBlackMBase
+  id: MobVortigauntStationBlackM
+  suffix: Station, No samples
+  categories: [ HideSpawnMenu ]

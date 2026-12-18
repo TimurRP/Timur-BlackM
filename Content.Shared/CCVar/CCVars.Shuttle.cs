@@ -12,14 +12,13 @@ public sealed partial class CCVars
     public static readonly CVarDef<double> AutoOrientDelay =
         CVarDef.Create("shuttle.auto_orient_delay", 2.0, CVar.SERVER | CVar.REPLICATED);
 
-    /// <summary>
-    ///     If true then the camera will match the grid / map and is unchangeable.
-    ///     - When traversing grids it will snap to 0 degrees rotation.
-    ///     False means the player has control over the camera rotation.
-    ///     - When traversing grids it will snap to the nearest cardinal which will generally be imperceptible.
-    /// </summary>
+    // BlackM
     public static readonly CVarDef<bool> CameraRotationLocked =
         CVarDef.Create("shuttle.camera_rotation_locked", false, CVar.REPLICATED);
+
+    // BlackM
+    public static readonly CVarDef<bool> CameraAutoOrient =
+        CVarDef.Create("shuttle.camera_auto_orient", false, CVar.SERVER | CVar.REPLICATED);
 
     /// <summary>
     ///     Whether the arrivals terminal should be on a planet map.
@@ -182,14 +181,14 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.Server | AdminFlags.Mapping, min: 0, max: int.MaxValue)]
     public static readonly CVarDef<int> EmergencyShuttleAutoCallTime =
-        CVarDef.Create("shuttle.auto_call_time", 90, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.auto_call_time", 0, CVar.SERVERONLY); // BlackM: no timed evacuation.
 
     /// <summary>
     ///     Time in minutes after the round was extended (by recalling the shuttle) to call
     ///     the shuttle again.
     /// </summary>
     public static readonly CVarDef<int> EmergencyShuttleAutoCallExtensionTime =
-        CVarDef.Create("shuttle.auto_call_extension_time", 45, CVar.SERVERONLY);
+        CVarDef.Create("shuttle.auto_call_extension_time", 0, CVar.SERVERONLY); // BlackM: no automatic re-call.
 
     /// <summary>
     ///     Impulse multiplier for player interactions that move grids (other than shuttle thrusters, gyroscopes and grid collisons).

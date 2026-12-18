@@ -30,7 +30,7 @@
     volume: -6
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/fireplace.ogg
+      path: /Audio/_BlackM/Ambient/Environment/hearth.ogg
   - type: PointLight
     radius: 3
     energy: 3

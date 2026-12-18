@@ -13,7 +13,7 @@
     volume: -9
     range: 2
     sound:
-      path: /Audio/Ambience/Objects/hdd_buzz.ogg
+      path: /Audio/_BlackM/Ambient/Computers/hdd.ogg
   - type: PointLight
     radius: 1.5
     energy: 3.0
@@ -184,6 +184,10 @@
   id: APCBasic
   suffix: Basic, 50kJ
   components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Wallmounts/apc.rsi
+  - type: PowerMonitoringDevice
+    sprite: _BlackM/Structures/Wallmounts/apc.rsi
   - type: Battery
     maxCharge: 50000
     startingCharge: 50000

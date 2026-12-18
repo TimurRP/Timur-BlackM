@@ -1,0 +1,9 @@
+- type: cargoProduct
+  id: XenRedSampleProduct
+  icon:
+    sprite: _BlackM/Objects/Materials/xen_materials.rsi
+    state: red_sample
+  product: MaterialXenRedSample1
+  cost: 1000
+  category: cargoproduct-category-name-science
+  group: market

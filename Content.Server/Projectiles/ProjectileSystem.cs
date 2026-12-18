@@ -2,12 +2,17 @@ using Content.Server.Administration.Logs;
 using Content.Server.Destructible;
 using Content.Server.Effects;
 using Content.Server.Weapons.Ranged.Systems;
+// BlackM
+using Content.Shared._BlackM.Fabricator;
+using Content.Shared.Armor;
 using Content.Shared.Camera;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
+// BlackM
+using Content.Shared.Inventory;
 using Content.Shared.Projectiles;
 using Robust.Shared.Physics.Events;
 using Robust.Shared.Player;
@@ -21,12 +26,19 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
     [Dependency] private DamageableSystem _damageableSystem = default!;
     [Dependency] private DestructibleSystem _destructibleSystem = default!;
     [Dependency] private GunSystem _guns = default!;
+    // BlackM
+    [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private SharedCameraRecoilSystem _sharedCameraRecoil = default!;
+
+    // BlackM
+    private const float VestPenetrationStaminaReduction = 10f;
+    private const float KevlarPenetrationStaminaReduction = 5f;
 
     public override void Initialize()
     {
         base.Initialize();
         SubscribeLocalEvent<ProjectileComponent, StartCollideEvent>(OnStartCollide);
+        InitializeBlackMShotPain(); // BlackM
     }
 
     private void OnStartCollide(EntityUid uid, ProjectileComponent component, ref StartCollideEvent args)
@@ -46,9 +58,29 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             return;
         }
 
+        // BlackM
+        if (component.StoppableByBallisticArmor)
+        {
+            var stop = new BulletStopAttemptEvent(target, uid, component);
+            RaiseLocalEvent(target, ref stop);
+            if (stop.Stopped)
+            {
+                component.ProjectileSpent = true;
+                component.StoppedByBallisticArmor = true;
+                QueueDel(uid);
+                return;
+            }
+        }
+
         var damageEv = new BeforeProjectileHitEvent(component.Damage, target, component.Shooter);
         RaiseLocalEvent(uid, ref damageEv);
-        var ev = new ProjectileHitEvent(damageEv.Damage * _damageableSystem.UniversalProjectileDamageModifier, target, component.Shooter);
+        // BlackM
+        var projectileDamage = damageEv.Damage * _damageableSystem.UniversalProjectileDamageModifier;
+        var staminaReduction = component.StoppableByBallisticArmor &&
+                               HasComp<StaminaDamageOnCollideComponent>(uid) && HasPiercingDamage(projectileDamage)
+            ? GetVestPenetrationStaminaReduction(target)
+            : 0f;
+        var ev = new ProjectileHitEvent(projectileDamage, target, component.Shooter, DeferStaminaDamage: staminaReduction > 0f);
         RaiseLocalEvent(uid, ref ev);
 
         var otherName = ToPrettyString(target);
@@ -63,6 +95,7 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             if (!Deleted(target))
             {
+                ApplyBlackMShotPain(uid, target, damage); // BlackM
                 _color.RaiseEffect(Color.Red, new List<EntityUid> { target }, Filter.Pvs(target, entityManager: EntityManager));
             }
 
@@ -82,6 +115,14 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             component.ProjectileSpent = true;
         }
 
+        // BlackM
+        if (staminaReduction > 0f && !Deleted(target))
+        {
+            var reduction = HasPiercingDamage(damage) ? staminaReduction : 0f;
+            var staminaHit = new ProjectileStaminaHitEvent(target, reduction);
+            RaiseLocalEvent(uid, ref staminaHit);
+        }
+
         if (!Deleted(target))
         {
             _guns.PlayImpactSound(target, damage, component.SoundHit, component.ForceSound);
@@ -97,6 +138,20 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
         {
             RaiseNetworkEvent(new ImpactEffectEvent(component.ImpactEffect, GetNetCoordinates(xform.Coordinates)), Filter.Pvs(xform.Coordinates, entityMan: EntityManager));
         }
+    }
+
+    // BlackM
+    private static bool HasPiercingDamage(DamageSpecifier damage) =>
+        damage.DamageDict.TryGetValue("Piercing", out var piercing) && piercing > FixedPoint2.Zero;
+
+    private float GetVestPenetrationStaminaReduction(EntityUid target)
+    {
+        if (!_inventory.TryGetSlotEntity(target, "outerClothing", out var vest) || !HasComp<ArmorComponent>(vest.Value))
+            return 0f;
+
+        var hasKevlar = TryComp<BlackMInstalledUpgradesComponent>(vest.Value, out var upgrades) &&
+                        (upgrades.Installed & BlackMUpgradeKind.Kevlar) != 0;
+        return VestPenetrationStaminaReduction + (hasKevlar ? KevlarPenetrationStaminaReduction : 0f);
     }
 
     private bool TryPenetrate(Entity<ProjectileComponent> projectile, DamageSpecifier damage, FixedPoint2 damageRequired)

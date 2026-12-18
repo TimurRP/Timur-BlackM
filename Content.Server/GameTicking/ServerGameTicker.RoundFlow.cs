@@ -307,7 +307,7 @@ public sealed partial class ServerGameTicker
             if (LobbyEnabled && status == PlayerGameStatus.NotReadyToPlay)
                 continue;
 
-            if (!_playerManager.TryGetSessionById(userId, out _))
+            if (!_playerManager.TryGetSessionById(userId, out _) || !_discordAuth.CanJoinRound(userId)) // BlackM
                 continue;
 
             total++;
@@ -346,7 +346,7 @@ public sealed partial class ServerGameTicker
             if (LobbyEnabled && status != PlayerGameStatus.ReadyToPlay)
                 continue;
 
-            if (!_playerManager.TryGetSessionById(userId, out var session))
+            if (!_playerManager.TryGetSessionById(userId, out var session) || !CheckDiscordJoin(session)) // BlackM
                 continue;
 
             if (autoDeAdmin && _adminManager.IsAdmin(session))
@@ -367,7 +367,9 @@ public sealed partial class ServerGameTicker
             {
                 var speciesToBlacklist =
                     new HashSet<string>(Cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
-                profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                // BlackM // Start
+                profile = HumanoidCharacterProfile.RandomForLobby(speciesToBlacklist);
+                // BlackM // End
             }
             readyPlayerProfiles.Add(userId, profile);
         }

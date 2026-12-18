@@ -330,11 +330,22 @@ namespace Content.Server.Database
         public int Slot { get; set; }
         [Column("char_name")] public string CharacterName { get; set; } = null!;
         public string FlavorText { get; set; } = null!;
+        // BlackM
+        public bool AutomaticAppearance { get; set; } = true;
+        public string GeneralDescription { get; set; } = string.Empty;
+        // BlackM
+        public string? CivilianClothing { get; set; } = "CivilianClothingCasual";
+        public int CivilianClothingSeed { get; set; }
         public int Age { get; set; }
         public string Sex { get; set; } = null!;
         public string? Voice { get; set; } = null!; // If null, the voice gets defaulted to the sex associated value
         public string Gender { get; set; } = null!;
         public string Species { get; set; } = null!;
+        public string BarkProto { get; set; } = null!; // BlackM - Barks
+        public float BarkPitch { get; set; } = 1f; // BlackM - Barks
+        public float BarkVariation { get; set; } = 0.1f; // BlackM - Barks
+        public float BarkSpeed { get; set; } = 1f; // BlackM - Barks
+        public int BarkMode { get; set; } = 1; // BlackM - Barks
         [Column(TypeName = "jsonb")] public JsonDocument? OrganMarkings { get; set; } = null!;
         [Column(TypeName = "jsonb")] public JsonDocument? Markings { get; set; } = null!;
         public string HairName { get; set; } = null!;

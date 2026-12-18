@@ -17,6 +17,7 @@ using Content.Server.Shuttles.Events;
 using Content.Server.Station.Events;
 using Content.Server.Station.Systems;
 using Content.Shared.Access.Systems;
+using Content.Shared._BlackM.CCVar; // BlackM
 using Content.Shared.CCVar;
 using Content.Shared.Database;
 using Content.Shared.DeviceNetwork.Components;
@@ -83,6 +84,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         _emergencyShuttleEnabled = ConfigManager.GetCVar(CCVars.EmergencyShuttleEnabled);
         // Don't immediately invoke as roundstart will just handle it.
         Subs.CVar(ConfigManager, CCVars.EmergencyShuttleEnabled, SetEmergencyShuttleEnabled);
+        Subs.CVar(ConfigManager, BlackMCVars.EmergencyEvacuationEnabled, OnEvacuationAvailabilityChanged); // BlackM
 
         SubscribeLocalEvent<RoundStartingEvent>(OnRoundStart);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundCleanup);
@@ -138,6 +140,39 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         }
     }
 
+    private void OnEvacuationAvailabilityChanged(bool enabled) // BlackM
+    {
+        if (enabled)
+        {
+            _roundEndCancelToken ??= new CancellationTokenSource();
+
+            var stations = AllEntityQuery<StationEmergencyShuttleComponent>();
+            while (stations.MoveNext(out var uid, out var station))
+            {
+                if (!Exists(station.EmergencyShuttle))
+                    AddEmergencyShuttle((uid, station));
+            }
+        }
+        else
+        {
+            _roundEndCancelToken?.Cancel();
+            _roundEndCancelToken = null;
+            CleanupEmergencyConsole();
+
+            var pods = AllEntityQuery<EscapePodComponent>();
+            while (pods.MoveNext(out var pod))
+                pod.LaunchTime = null;
+
+            var consoles = AllEntityQuery<EmergencyShuttleConsoleComponent>();
+            while (consoles.MoveNext(out _, out var console))
+                console.AuthorizedEntities.Clear();
+
+            UpdateAllEmergencyConsoles();
+        }
+
+        _roundEnd.OnEvacuationAvailabilityChanged();
+    }
+
     private void CleanupEmergencyShuttle()
     {
         var query = AllEntityQuery<StationCentcommComponent>();
@@ -152,7 +187,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     {
         base.Update(frameTime);
         // Don't handle any of this logic if in lobby
-        if (_ticker.RunLevel != GameRunLevel.PreRoundLobby)
+        if (EvacuationAllowed && _ticker.RunLevel != GameRunLevel.PreRoundLobby) // BlackM
             UpdateEmergencyConsole(frameTime);
     }
 
@@ -255,7 +290,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     /// <seealso cref="DockEmergencyShuttle"/>
     public ShuttleDockResult? DockSingleEmergencyShuttle(EntityUid stationUid, StationEmergencyShuttleComponent? stationShuttle = null)
     {
-        if (!Resolve(stationUid, ref stationShuttle))
+        if (!EvacuationAllowed || !Resolve(stationUid, ref stationShuttle)) // BlackM
             return null;
 
         if (!TryComp(stationShuttle.EmergencyShuttle, out TransformComponent? xform) ||
@@ -423,7 +458,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
     /// </remarks>
     public void DockEmergencyShuttle()
     {
-        if (EmergencyShuttleArrived)
+        if (!EvacuationAllowed || EmergencyShuttleArrived) // BlackM
             return;
 
         if (!_emergencyShuttleEnabled)
@@ -443,6 +478,13 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
         {
             if (DockSingleEmergencyShuttle(uid, comp) is { } dockResult)
                 dockResults.Add(dockResult);
+        }
+
+        if (dockResults.Count == 0) // BlackM
+        {
+            EmergencyShuttleArrived = false;
+            _consoleAccumulator = float.MinValue;
+            return;
         }
 
         // Make the shuttle wait longer if it couldn't dock in the normal spot.
@@ -578,7 +620,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
 
     private void AddEmergencyShuttle(Entity<StationEmergencyShuttleComponent?, StationCentcommComponent?> ent)
     {
-        if (!Resolve(ent.Owner, ref ent.Comp1, ref ent.Comp2))
+        if (!EvacuationAllowed || !Resolve(ent.Owner, ref ent.Comp1, ref ent.Comp2)) // BlackM
             return;
 
         if (!_emergencyShuttleEnabled)

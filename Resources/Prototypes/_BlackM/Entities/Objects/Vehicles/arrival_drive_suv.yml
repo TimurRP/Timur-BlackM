@@ -1,0 +1,62 @@
+- type: entity
+  id: BlackMArrivalDriveSUV
+  name: security SUV
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Vehicles/security_suv.rsi
+    drawdepth: Mobs
+    layers:
+    - state: shadow
+    - state: tire_0
+      offset: 0.4375,-0.5625
+      map: [ "arrival-wheel-fl" ]
+    - state: tire_0
+      offset: -0.4375,-0.5625
+      map: [ "arrival-wheel-fr" ]
+    - state: tire_0
+      offset: 0.4375,0.5625
+      map: [ "arrival-wheel-rl" ]
+    - state: tire_0
+      offset: -0.4375,0.5625
+      map: [ "arrival-wheel-rr" ]
+    - state: body
+    - state: taillights
+      shader: unshaded
+    - state: brakelights
+      shader: unshaded
+      visible: false
+      map: [ "arrival-brakes" ]
+    - state: headlights
+      shader: unshaded
+  - type: BlackMArrivalDriveCar
+
+- type: entity
+  id: BlackMArrivalDriveHeadlight
+  name: headlight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 10.5
+    energy: 1.45
+    falloff: 5.3
+    curveFactor: 0.35
+    color: "#FFF0CD"
+    castShadows: false
+
+- type: entity
+  id: BlackMArrivalDriveTailLight
+  name: tail light
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    lightMask: ConeSingle
+    autoRot: true
+    radius: 2.15
+    energy: 0.8
+    falloff: 4
+    curveFactor: 0.3
+    color: "#FF3426"
+    castShadows: false

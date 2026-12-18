@@ -1,0 +1,47 @@
+- type: entity
+  id: BlackMResinCollector
+  parent: BaseItem
+  name: resin collector
+  description: Extracts resin from dead Xen organisms for use in the fabricator.
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _BlackM/Objects/XenBiology/resin_collector.rsi
+    layers:
+    - state: empty
+      map: ["collector"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BlackMResinVisuals.Full:
+        collector:
+          True: { state: full }
+          False: { state: empty }
+  - type: BlackMResinCollector
+
+- type: entity
+  id: BlackMResin
+  parent: BaseItem
+  name: Xen resin
+  description: A viscous substance with a turquoise sheen, used in the fabricator.
+  components:
+  - type: Item
+    size: Small
+  - type: Sprite
+    sprite: _BlackM/Objects/XenBiology/resin.rsi
+    state: resin
+    layers:
+    - state: resin
+      map: ["base"]
+  - type: Appearance
+  - type: Stack
+    stackType: BlackMResin
+    count: 1
+    baseLayer: base
+    layerStates:
+    - resin
+    - stack
+    layerFunction: Threshold
+  - type: StackLayerThreshold
+    thresholds: [5]

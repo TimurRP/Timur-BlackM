@@ -13,7 +13,7 @@
     anchored: true
   - type: Sprite
     drawdepth: WallMountedItems
-    sprite: Structures/Wallmounts/camera.rsi
+    sprite: _BlackM/Structures/Wallmounts/camera.rsi
     offset: 0, -0.5
     layers:
     - map: [ "enum.SurveillanceCameraVisualsKey.Layer" ]

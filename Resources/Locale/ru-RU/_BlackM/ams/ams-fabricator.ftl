@@ -1,0 +1,11 @@
+ams-fabricator-unload = Выгрузить
+ams-fabricator-enter-amount = Укажи количество деталей
+ams-fabricator-abort = Отменить текущую
+ams-fabricator-empty = Нет ожидающих партий
+ams-fabricator-batch = { CAPITALIZE($name) } × { $count }
+ams-fabricator-assembly-page = Изготовление
+ams-fabricator-stock-page = Материалы
+ams-fabricator-queue-page = Очередь
+ams-fabricator-loaded = Загружено видов: { $count } из { $total }
+ams-fabricator-running-queue = В работе · ждут: { $count }
+ams-fabricator-stock-help = Выберите, сколько единиц материала вернуть из фабрикатора. Недоступные количества отмечены серым.

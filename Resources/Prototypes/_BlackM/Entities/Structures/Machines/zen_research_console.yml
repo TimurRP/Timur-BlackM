@@ -1,0 +1,34 @@
+- type: entity
+  parent: BaseComputerAiAccess
+  id: ComputerZenResearchConsole
+  name: Xen research terminal
+  description: A terminal for complex-wide scientific improvements and research supply deliveries.
+  components:
+  - type: ComputerVisuals
+    stateScreen: artifact
+    stateKeys: tech_key
+  - type: ResearchClient
+  - type: ZenResearchConsole
+  - type: AccessReader
+    access: [["Research"]]
+  - type: ActivatableUI
+    key: enum.ZenCrystalUiKey.Console
+  - type: UserInterface
+    interfaces:
+      enum.ZenCrystalUiKey.Console:
+        type: ZenResearchConsoleBoundUserInterface
+      enum.ResearchClientUiKey.Key:
+        type: ResearchClientBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface
+  - type: ApcPowerReceiver
+    powerLoad: 1000
+  - type: PowerState
+    idlePowerDraw: 1000
+    workingPowerDraw: 1000
+  - type: Computer
+    board: ZenResearchConsoleCircuitboard
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#dc894d"

@@ -93,6 +93,12 @@ public sealed partial class ProjectileComponent : Component
     [DataField]
     public bool ProjectileSpent;
 
+    // BlackM
+    [DataField]
+    public bool StoppableByBallisticArmor;
+
+    public bool StoppedByBallisticArmor;
+
     /// <summary>
     ///     When a projectile has this threshold set, it will continue to penetrate entities until the damage dealt reaches this threshold.
     /// </summary>

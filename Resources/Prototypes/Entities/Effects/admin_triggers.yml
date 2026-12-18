@@ -108,7 +108,7 @@
     volume: -5
     range: 14
     sound:
-      path: /Audio/Effects/Grenades/Supermatter/supermatter_loop.ogg
+      path: /Audio/_BlackM/Ambient/Energy/matter_flux.ogg
   - type: GravityWell
     maxRange: 8
     baseRadialAcceleration: 10

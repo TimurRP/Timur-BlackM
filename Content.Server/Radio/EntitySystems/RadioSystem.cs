@@ -61,8 +61,12 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var evt = new TransformSpeakerNameEvent(messageSource, MetaData(messageSource).EntityName);
         RaiseLocalEvent(messageSource, evt);
 
+        // BlackM // Start
         var name = evt.VoiceName;
-        name = _chat.ChatNameLinks ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(name)}\" entity=\"{GetNetEntity(messageSource)}\" color=\"{channel.Color.ToHex()}\"]" : FormattedMessage.EscapeText(name);
+        var radioName = GetRadioName(name, messageSource, channel, out var voiceOverride);
+        var radioText = message;
+        var distorted = escapeMarkup && TryDistortMessage(message, out radioText);
+        // BlackM // End
 
         SpeechVerbPrototype speech;
         if (evt.SpeechVerb != null && ProtoMan.Resolve(evt.SpeechVerb, out var evntProto))
@@ -70,9 +74,9 @@ public sealed partial class RadioSystem : SharedRadioSystem
         else
             speech = _chat.GetSpeechVerb(messageSource, message);
 
-        var content = escapeMarkup
-            ? FormattedMessage.EscapeText(message)
-            : message;
+        // BlackM // Start
+        var content = escapeMarkup ? FormattedMessage.EscapeText(radioText) : radioText;
+        // BlackM // End
 
         var wrappedMessage = Loc.GetString(speech.Bold ? "chat-radio-message-wrap-bold" : "chat-radio-message-wrap",
             ("color", channel.Color),
@@ -80,18 +84,28 @@ public sealed partial class RadioSystem : SharedRadioSystem
             ("fontSize", speech.FontSize),
             ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
             ("channel", $"\\[{channel.LocalizedName}\\]"),
-            ("name", name),
+            // BlackM // Start
+            ("name", radioName),
+            // BlackM // End
             ("message", content));
 
         // most radios are relayed to chat, so lets parse the chat message beforehand
         var chat = new ChatMessage(
             ChatChannel.Radio,
-            message,
+            // BlackM // Start
+            radioText,
+            // BlackM // End
             wrappedMessage,
             NetEntity.Invalid,
             null);
         var chatMsg = new MsgChatMessage { Message = chat };
-        var ev = new RadioReceiveEvent(message, messageSource, channel, radioSource, chatMsg);
+        // BlackM // Start
+        var ev = new RadioReceiveEvent(radioText, messageSource, channel, radioSource, chatMsg)
+        {
+            Distorted = distorted,
+            VoiceOverride = voiceOverride
+        };
+        // BlackM // End
 
         var sendAttemptEv = new RadioSendAttemptEvent(channel, radioSource);
         RaiseLocalEvent(ref sendAttemptEv);
@@ -101,6 +115,11 @@ public sealed partial class RadioSystem : SharedRadioSystem
         var sourceMapId = Transform(radioSource).MapID;
         var hasActiveServer = HasActiveServer(sourceMapId, channel.ID);
         var sourceServerExempt = _exemptQuery.HasComp(radioSource);
+
+        // BlackM // Start
+        if (canSend)
+            _radioSfx.OnTransmit(messageSource, radioSource, message.Length);
+        // BlackM // End
 
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();
         while (canSend && radioQuery.MoveNext(out var receiver, out var radio, out var transform))

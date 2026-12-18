@@ -8,8 +8,8 @@
   - type: Sprite
     drawdepth: Mobs
     layers:
-    - sprite: Mobs/Aliens/paradox_clone.rsi
-      state: paradox
+    - sprite: Effects/chronofield.rsi
+      state: chronofield
       shader: unshaded
   - type: RotationVisuals
     horizontalRotation: 90

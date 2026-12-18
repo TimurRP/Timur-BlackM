@@ -83,7 +83,7 @@ ent-RandomHumanoidSpawnerCBURNUnit = Агент РХБЗЗ
 # misc
 ent-RandomHumanoidSpawnerCentcomOfficial = Представитель ЦК
     .desc = { "" }
-ent-RandomHumanoidSpawnerSyndicateAgent = Агент Синдиката
+ent-RandomHumanoidSpawnerSyndicateAgent = Агент Вектрона
     .desc = { "" }
 ent-RandomHumanoidSpawnerNukeOp = Ядерный оперативник
     .desc = { "" }

@@ -1,0 +1,25 @@
+light_mode unshaded;
+
+uniform highp float progress;
+
+highp float resinNoise(highp vec2 cell)
+{
+    highp vec3 p = fract(vec3(cell.xyx) * 0.1031);
+    p += dot(p, p.yzx + 33.33);
+    return fract((p.x + p.y) * p.z);
+}
+
+void fragment()
+{
+    highp vec4 tex = zTexture(UV);
+    highp vec2 cell = floor(UV * 42.0);
+    highp float grain = resinNoise(cell);
+    highp float coarseNoise = resinNoise(floor(cell * 0.25));
+    highp float field = 0.40 * grain + 0.22 * coarseNoise + 0.38 * UV.y;
+    highp float distanceLeft = field - mix(-0.16, 1.02, progress);
+    highp float cover = smoothstep(0.0, 0.035, distanceLeft);
+    highp float rim = 1.0 - smoothstep(0.035, 0.16, distanceLeft);
+    highp vec3 turquoise = mix(vec3(0.18, 0.55, 0.78), vec3(0.79, 1.0, 0.97), rim);
+    highp vec3 tint = mix(tex.rgb, turquoise * tex.a, rim);
+    COLOR = vec4(tint, tex.a) * cover;
+}

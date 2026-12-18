@@ -19,9 +19,10 @@
 
 - type: startingGear
   id: CargoTechGear
+  # // BlackM // Start
   equipment:
     ears: ClothingHeadsetCargo
-    pocket1: AppraisalTool
+  # // BlackM // End
   #storage:
     #back:
     #- Stuff

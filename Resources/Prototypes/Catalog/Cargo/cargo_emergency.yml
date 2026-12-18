@@ -26,7 +26,8 @@
   product: CrateEmergencyEVA
   cost: 1000
   category: cargoproduct-category-name-emergency
-  group: market
+  # BlackM
+  group: BlackMUnlisted
 
 - type: cargoProduct
   id: EmergencyRadiation

@@ -1,0 +1,10 @@
+- type: tile
+  id: BlackMArrivalDriveAsphalt
+  parent: BaseFloorPlanet
+  name: tiles-asphalt
+  sprite: /Textures/_BlackM/Tiles/Elevator/ArrivalDrive/asphalt.png
+  variants: 10
+  baseTurf: FloorDirt
+  footstepSounds:
+    collection: FootstepTile
+  indestructible: false

@@ -103,9 +103,9 @@
     layers:
     - state: door_remotebase
     - state: door_remotelightscolour
-      color: "#cb0000"
+      color: "#7c7c7c"
     - state: door_remotescreencolour
-      color: "#830000"
+      color: "#565656"
   - type: Access
     groups:
     - Security
@@ -119,9 +119,9 @@
     layers:
     - state: door_remotebase
     - state: door_remotelightscolour
-      color: "#e80000"
+      color: "#8b8b8b"
     - state: door_remotescreencolour
-      color: "#a80000"
+      color: "#696969"
   - type: Access
     groups:
     - Armory
@@ -151,9 +151,9 @@
     layers:
     - state: door_remotebase
     - state: door_remotelightscolour
-      color: "#a53aaa"
+      color: "#d8864d"
     - state: door_remotescreencolour
-      color: "#652368"
+      color: "#a05a32"
   - type: Access
     groups:
     - Research

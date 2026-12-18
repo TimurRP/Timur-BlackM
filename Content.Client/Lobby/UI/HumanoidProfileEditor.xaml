@@ -112,12 +112,52 @@
                                     <Control HorizontalExpand="True"/>
                                     <OptionButton Name="SpawnPriorityButton" HorizontalAlignment="Right" />
                                 </BoxContainer>
+                                <!-- BlackM barks start -->
+                                <BoxContainer Name="BarksSection" Orientation="Vertical" HorizontalExpand="True" Visible="False" Margin="0 5 0 0">
+                                    <BoxContainer HorizontalExpand="True">
+                                        <Label Text="{Loc 'blackm-bark-label'}" MinWidth="110" />
+                                        <OptionButton Name="BarkSelectButton" HorizontalExpand="True" />
+                                        <Button Name="BarkVoicePlayButton" Text="{Loc 'blackm-bark-play'}" Margin="5 0 0 0" />
+                                        <Button Name="BarkAdvancedButton" Text="{Loc 'blackm-bark-advanced'}" ToggleMode="True" Margin="5 0 0 0" />
+                                    </BoxContainer>
+                                    <BoxContainer Name="BarkAdvancedContainer" Orientation="Vertical" HorizontalExpand="True" Visible="False">
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-pitch-label'}" MinWidth="110" />
+                                            <Slider Name="BarkPitchSlider" MinValue="0.5" MaxValue="2" Value="1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkPitchLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-variation-label'}" MinWidth="110" />
+                                            <Slider Name="BarkVariationSlider" MinValue="0" MaxValue="0.5" Value="0.1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkVariationLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-speed-label'}" MinWidth="110" />
+                                            <Slider Name="BarkSpeedSlider" MinValue="0.5" MaxValue="2" Value="1" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Label Name="BarkSpeedLabel" MinWidth="50" />
+                                        </BoxContainer>
+                                        <BoxContainer HorizontalExpand="True">
+                                            <Label Text="{Loc 'blackm-bark-mode-label'}" MinWidth="110" />
+                                            <OptionButton Name="BarkModeButton" HorizontalExpand="True" Margin="5 0 5 0" />
+                                            <Button Name="BarkResetButton" Text="{Loc 'blackm-bark-reset'}" />
+                                        </BoxContainer>
+                                        <LineEdit Name="BarkPreviewEdit" HorizontalExpand="True" PlaceHolder="{Loc 'blackm-bark-preview-placeholder'}" Margin="0 4 0 0" />
+                                        <Label Name="BarkPreviewLabel" HorizontalExpand="True" ClipText="True" FontColorOverride="#B8B8C8" Margin="2 2 0 0" />
+                                    </BoxContainer>
+                                </BoxContainer>
+                                <!-- BlackM barks end -->
                             </BoxContainer>
                             <!-- Skin -->
                             <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical">
                                 <Label Text="{Loc 'humanoid-profile-editor-skin-color-label'}" />
                                 <Slider HorizontalExpand="True" Name="Skin" MinValue="0" MaxValue="100" Value="20" />
                                 <BoxContainer Name="RgbSkinColorContainer" Visible="False" Orientation="Vertical" HorizontalExpand="True"></BoxContainer>
+                            </BoxContainer>
+                            <!-- BlackM -->
+                            <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical" Name="CivilianClothingContainer">
+                                <Label Text="{Loc 'blackm-civilian-clothing-label'}" StyleClasses="LabelTerminalBlackM"/>
+                                <RichTextLabel Text="{Loc 'blackm-civilian-clothing-description'}" Margin="0 2 0 6" HorizontalExpand="True"/>
+                                <GridContainer Name="CivilianClothingGrid" Columns="2" HSeparationOverride="8" VSeparationOverride="8"/>
                             </BoxContainer>
                             <!-- Eyes -->
                             <BoxContainer Margin="10" Orientation="Vertical">

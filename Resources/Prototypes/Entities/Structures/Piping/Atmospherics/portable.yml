@@ -64,7 +64,7 @@
     volume: -5
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/portable_scrubber.ogg
+      path: /Audio/_BlackM/Ambient/Machines/scrubber.ogg
   - type: Machine
     board: PortableScrubberMachineCircuitBoard
   - type: Damageable

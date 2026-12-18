@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using Content.Server._BlackM.Cargo; // BlackM
 using Content.Server.Cargo.Components;
 using Content.Shared.Cargo;
 using Content.Shared.Cargo.BUI;
@@ -222,7 +223,27 @@ public sealed partial class CargoSystem
         order.Approved = true;
 
         var ev = new FulfillCargoOrderEvent((station.Value, stationData), order);
-        RaiseLocalEvent(ref ev);
+        // BlackM
+        var route = EntityManager.System<CargoLogisticsSystem>()
+            .TryQueueDelivery(station.Value, ent.Owner, order, product.Cost, out var dock, out var routeError);
+        if (route == CargoRoute.Rejected)
+        {
+            _popup.PopupCursor(routeError, args.Actor);
+            PlayDenySound(ent);
+            order.Approver = null;
+            order.ApprovingConsole = null;
+            order.Approved = false;
+            return;
+        }
+        if (route == CargoRoute.Accepted)
+        {
+            ev.Handled = true;
+            ev.FulfillmentEntity = dock;
+        }
+        else
+        {
+            RaiseLocalEvent(ref ev);
+        }
         ev.FulfillmentEntity ??= station.Value;
 
         if (!ev.Handled)
@@ -573,12 +594,18 @@ public sealed partial class CargoSystem
         EntityCoordinates spawn,
         string? paperProto
     )
+        => FulfillOrder(order, account, spawn, paperProto, out _, out _); // BlackM
+
+    // BlackM
+    private bool FulfillOrder(CargoOrderData order, ProtoId<CargoAccountPrototype> account,
+        EntityCoordinates spawn, string? paperProto, out EntityUid item, out EntityUid printed)
     {
+        item = printed = default; // BlackM
         if (!ProtoMan.Resolve(order.Product, out var product))
             return false;
 
         // Create the item itself
-        var item = Spawn(product.Product, spawn);
+        item = Spawn(product.Product, spawn); // BlackM
         var itemXForm = Transform(item);
 
         // Ensure the item doesn't start anchored
@@ -607,7 +634,7 @@ public sealed partial class CargoSystem
         }
 
         // Create a sheet of paper to write the order details on
-        var printed = SpawnAttachedTo(paperProto, spawn);
+        printed = SpawnAttachedTo(paperProto, spawn); // BlackM
         if (!_paperQuery.TryComp(printed, out var paper))
             return true;
 

@@ -1,0 +1,41 @@
+- type: entity
+  parent: BaseAction
+  id: ActionHeadcrabLeap
+  name: Прыжок
+  description: Прыгнуть на цель и нанести урон по стамине.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Mobs/headcrab.rsi
+    layers:
+    - state: idle
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:HeadcrabLeapEvent {}
+
+- type: entity
+  parent: BaseAction
+  id: ActionHeadcrabGrab
+  name: Захват
+  description: Захватить контроль над упавшим игроком.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Mobs/headcrab.rsi
+    layers:
+    - state: idle
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:HeadcrabGrabEvent {}

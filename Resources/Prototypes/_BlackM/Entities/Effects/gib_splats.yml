@@ -1,0 +1,32 @@
+- type: entity
+  id: BlackMGibSplatBase
+  abstract: true
+  name: кровавые брызги
+  description: Свежая кровь. Совсем недавно это было живым.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Effects/Gib/splat.rsi
+    drawdepth: FloorObjects
+    noRot: false
+
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat1
+  components:
+  - type: Sprite
+    state: splat1
+
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat3
+  components:
+  - type: Sprite
+    state: splat3
+
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat5
+  components:
+  - type: Sprite
+    state: splat5

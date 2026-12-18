@@ -10,7 +10,7 @@
     range: 5
     sound:
       # TODO: https://freesound.org/people/derjuli/sounds/448133/ CC-NC-
-      path: /Audio/Ambience/Objects/circular_saw.ogg
+      path: /Audio/_BlackM/Ambient/Machines/cutter.ogg
   - type: Fixtures
     fixtures:
       brrt:
@@ -232,7 +232,7 @@
     volume: -8
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/circular_saw.ogg
+      path: /Audio/_BlackM/Ambient/Machines/cutter.ogg
   - type: Transform
     anchored: true
     noRot: false

@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Shared._BlackM.Decals; // BlackM
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
@@ -57,6 +58,15 @@ public sealed partial class DecalPlacementOverlay : Overlay
         if (snap)
         {
             localPos = localPos.Floored() + grid.TileSizeHalfVector;
+        }
+
+        // BlackM
+        if (decal.ID == BlackMWideDecalsComponent.LogoId)
+        {
+            var texture = _sprite.Frame0(decal.Sprite);
+            var quad = DecalOverlay.WideDecalQuad(localPos - new Vector2(0.5f), texture.Size, rotation);
+            handle.DrawTextureRect(texture, quad, color);
+            return;
         }
 
         // Nothing uses snap cardinals so probably don't need preview?

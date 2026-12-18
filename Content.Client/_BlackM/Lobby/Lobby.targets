@@ -1,0 +1,10 @@
+<Project>
+  <ItemGroup>
+    <_LobbyLayouts Include="Lobby\UI\LobbyGui.xaml;Lobby\UI\LobbyCharacterPreviewPanel.xaml;Lobby\UI\CharacterSetupGui.xaml;Lobby\UI\HighlightedContainer.xaml;Lobby\UI\HumanoidProfileEditor.xaml;Lobby\UI\Roles\RequirementsSelector.xaml" />
+    <AdditionalFiles Remove="@(_LobbyLayouts)" />
+    <EmbeddedResource Remove="@(_LobbyLayouts)" />
+    <Compile Remove="Lobby\UI\LobbyGui.xaml.cs;Lobby\UI\LobbyCharacterPreviewPanel.xaml.cs;Lobby\UI\HumanoidProfileEditor.Roles.cs" />
+    <EmbeddedResource Update="_BlackM\Lobby\UI\*.xaml" LogicalName="Content.Client.Lobby.UI.%(Filename)%(Extension)" />
+    <EmbeddedResource Update="_BlackM\Lobby\UI\Roles\*.xaml" LogicalName="Content.Client.Lobby.UI.Roles.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

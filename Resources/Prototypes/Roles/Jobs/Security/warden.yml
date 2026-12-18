@@ -6,10 +6,13 @@
   requirements:
     - !type:RoleTimeRequirement
       role: JobSecurityOfficer
-      time: 5h
+      time: 0
+    - !type:RoleTimeRequirement
+      role: JobBrigmedic
+      time: 0
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 10h
+      time: 0
   startingGear: WardenGear
   icon: "JobIconWarden"
   supervisors: job-supervisors-hos
@@ -27,18 +30,29 @@
   special:
   - !type:AddImplantSpecial
     implants: [ MindShieldImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: SecurityCommander # BlackM
 
 - type: startingGear
   id: WardenGear
+  # // BlackM // Start
   equipment:
     eyes: ClothingEyesGlassesSecurity
-    id: WardenPDA
-    ears: ClothingHeadsetSecurity
-    pocket1: WeaponPistolMk58
+    id: AccessCardHolderSecWarden # BlackM
+    ears: ClothingHeadsetAltSecurity
+    head: ClothingHeadHelmetKovakWarden
+    pocket1: WeaponPistolBlackMGlock17
+    jumpsuit: ClothingUniformJumpsuitKovakWarden
+    outerClothing: ClothingOuterArmorKovakWarden
+    shoes: ClothingShoesKovakSoldier
   storage:
     back:
     - Flash
     - MagazinePistol
+    - ClothingMaskGasSecurity
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: WardenChameleonOutfit

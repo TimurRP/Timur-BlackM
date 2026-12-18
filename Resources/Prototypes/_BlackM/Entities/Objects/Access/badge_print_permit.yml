@@ -1,0 +1,12 @@
+- type: entity
+  parent: BaseItem
+  id: BadgePrintPermit
+  name: чип разрешения на печать ключей
+  description: Выдаётся терминалом проверки паспортов после завершения проверки. Вставляется в принтер проверяющего и действителен для одной печати.
+  components:
+  - type: BadgePrintPermit
+  - type: Sprite
+    sprite: _BlackM/Objects/Access/badge_print_permit.rsi
+    state: icon
+  - type: Item
+    size: Small

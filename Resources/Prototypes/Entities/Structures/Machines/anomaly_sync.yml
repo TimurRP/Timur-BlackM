@@ -30,7 +30,7 @@
   - type: AmbientSound
     enabled: false
     sound:
-      path: /Audio/Machines/scan_loop.ogg
+      path: /Audio/_BlackM/Ambient/Computers/scan.ogg
     range: 5
     volume: -8
   - type: Fixtures

@@ -10,7 +10,7 @@
   - type: AmbientSound
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/engine_hum.ogg
+      path: /Audio/_BlackM/Ambient/Machines/generator.ogg
   - type: Fixtures
     fixtures:
       fix1:
@@ -87,7 +87,7 @@
     volume: -15
     range: 2
     sound:
-      path: /Audio/Ambience/Objects/hdd_buzz.ogg
+      path: /Audio/_BlackM/Ambient/Computers/hdd.ogg
   - type: PointLight
     radius: 1.5
     energy: 3.0
@@ -251,7 +251,7 @@
   - type: AmbientSound
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/buzzing.ogg
+      path: /Audio/_BlackM/Ambient/Energy/transformer.ogg
   - type: Sprite
     sprite: Structures/Power/Generation/rtg.rsi
     snapCardinals: true

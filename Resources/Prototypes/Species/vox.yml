@@ -1,7 +1,9 @@
 - type: species
   id: Vox
   name: species-name-vox
-  roundStart: true
+  # BlackM Start
+  roundStart: false
+  # BlackM End
   prototype: MobVox
   dollPrototype: AppearanceVox
   skinColoration: VoxFeathers

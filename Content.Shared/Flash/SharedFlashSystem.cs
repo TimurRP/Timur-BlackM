@@ -228,6 +228,8 @@ public abstract partial class SharedFlashSystem : EntitySystem
         if (!_statusEffectsSystem.TryAddStatusEffectDuration(target, FlashedKey, flashDuration))
             return;
 
+        ApplyBlackOpsGogglesPenalty(target, ref flashDuration, ref stunDuration); // BlackM
+
         if (stunDuration != null)
             _stun.TryUpdateParalyzeDuration(target, stunDuration.Value);
         else

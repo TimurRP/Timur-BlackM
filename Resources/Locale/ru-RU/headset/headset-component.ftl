@@ -9,11 +9,11 @@ chat-radio-centcom = ЦК
 chat-radio-command = Командный
 chat-radio-engineering = Инженерный
 chat-radio-medical = Медицинский
-chat-radio-science = Научный
+chat-radio-science = { department-Science }
 chat-radio-security = Безопасность
 chat-radio-service = Сервис
 chat-radio-supply = Снабжение
-chat-radio-syndicate = Синдикат
+chat-radio-syndicate = Вектрон
 chat-radio-freelance = Фриланс
 
 # not headset but whatever

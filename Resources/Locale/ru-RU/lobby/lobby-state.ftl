@@ -27,12 +27,13 @@ lobby-state-background-text = Фон лобби: [color=white]{ $backgroundTitle
 lobby-state-background-no-background-text = Фон лобби не загружен.
 lobby-state-background-unknown-title = [color=dimgray]Неизвестное название[/color]
 lobby-state-background-unknown-artist = [color=dimgray]Неизвестный художник[/color]
+# // BlackM // Start
 lobby-state-playtime-comment-normal =
-    Сегодня вы провели в игре { $hours } { $hours ->
+    Вы провели { $hours } { $hours ->
         [1] час
-        [few] часа
-        *[other] часов
-    }. Не забывайте отдыхать!
-lobby-state-playtime-comment-concerning = Сегодня вы наиграли { $hours } часов. Пожалуйста, отдохните.
+       *[other] часов
+    } в игре сегодня. Не забывайте делать перерывы!
+lobby-state-playtime-comment-concerning = Вы играли { $hours } часов сегодня. Пожалуйста, сделайте перерыв.
 lobby-state-playtime-comment-grasstouchless = { $hours } часов. Подумайте о выходе из игры, чтобы заняться своими делами.
-lobby-state-playtime-comment-selfdestructive = { $hours } часов. Серьёзно?
+lobby-state-playtime-comment-selfdestructive = { $hours } часов. Может стоит потрогать траву?
+# // BlackM // End

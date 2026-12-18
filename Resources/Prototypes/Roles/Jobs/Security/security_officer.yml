@@ -6,7 +6,7 @@
   requirements:
     - !type:DepartmentTimeRequirement
       department: Security
-      time: 4h
+      time: 0
   startingGear: SecurityOfficerGear
   icon: "JobIconSecurityOfficer"
   supervisors: job-supervisors-hos
@@ -23,14 +23,21 @@
 
 - type: startingGear
   id: SecurityOfficerGear
+  # // BlackM // Start
   equipment:
     eyes: ClothingEyesGlassesSecurity
     ears: ClothingHeadsetSecurity
-    pocket1: WeaponPistolMk58
+    head: ClothingHeadHelmetKovakSoldier
+    pocket1: WeaponPistolBlackMGlock17
+    jumpsuit: ClothingUniformJumpsuitKovakSoldier
+    outerClothing: ClothingOuterArmorKovakSoldier
+    shoes: ClothingShoesKovakSoldier
   storage:
     back:
     - Flash
     - MagazinePistol
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: SecurityOfficerChameleonOutfit

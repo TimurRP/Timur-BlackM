@@ -89,7 +89,7 @@
     volume: -9
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/gas_pump.ogg
+      path: /Audio/_BlackM/Ambient/Machines/gas_pump.ogg
   - type: AtmosMonitoringConsoleDevice
     navMapBlip: GasFlowRegulator
   - type: GuideHelp
@@ -157,7 +157,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_pump.ogg
+        path: /Audio/_BlackM/Ambient/Machines/gas_pump.ogg
     - type: DeviceNetwork
       deviceNetId: AtmosDevices
       receiveFrequencyId: AtmosMonitor
@@ -229,7 +229,7 @@
     volume: -9
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/gas_hiss.ogg
+      path: /Audio/_BlackM/Ambient/Environment/steam.ogg
   - type: AtmosMonitoringConsoleDevice
     navMapBlip: GasFlowRegulator
   - type: GuideHelp
@@ -275,7 +275,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_hiss.ogg
+        path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     - type: AtmosMonitoringConsoleDevice
       navMapBlip: GasValve
     - type: GuideHelp
@@ -340,7 +340,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_hiss.ogg
+        path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     - type: AtmosMonitoringConsoleDevice
       navMapBlip: GasValve
     - type: GuideHelp
@@ -416,7 +416,7 @@
     volume: -9
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/gas_hiss.ogg
+      path: /Audio/_BlackM/Ambient/Environment/steam.ogg
   - type: AtmosMonitoringConsoleDevice
     navMapBlip: GasValve
   - type: GuideHelp
@@ -593,7 +593,7 @@
     volume: -9
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/gas_pump.ogg
+      path: /Audio/_BlackM/Ambient/Machines/gas_pump.ogg
   - type: Destructible
     thresholds:
     - trigger:

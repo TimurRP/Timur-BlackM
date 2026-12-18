@@ -84,7 +84,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_hiss.ogg
+        path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     - type: AtmosMonitoringConsoleDevice
       navMapBlip: GasFlowRegulator
     - type: GuideHelp
@@ -200,7 +200,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_hiss.ogg
+        path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     - type: AtmosMonitoringConsoleDevice
       navMapBlip: GasFlowRegulator
     - type: GuideHelp
@@ -317,7 +317,7 @@
       volume: -9
       range: 5
       sound:
-        path: /Audio/Ambience/Objects/gas_hiss.ogg
+        path: /Audio/_BlackM/Ambient/Environment/steam.ogg
     - type: Construction
       graph: !type:CreateVariants
         values: [ GasTrinary, GasTrinaryAlt1, GasTrinaryAlt2 ]

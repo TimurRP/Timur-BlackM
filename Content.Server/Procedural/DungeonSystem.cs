@@ -24,6 +24,11 @@ namespace Content.Server.Procedural;
 
 public sealed partial class DungeonSystem : SharedDungeonSystem
 {
+    // BlackM // Start
+    [Dependency] private GameTicking.ServerGameTicker _ticker = default!;
+
+    private bool PreloadAtlases => !_ticker.IsBlackMesaRound && _configManager.GetCVar(CCVars.ProcgenPreload);
+    // BlackM // End
     [Dependency] private IConfigurationManager _configManager = default!;
     [Dependency] private IConsoleHost _console = default!;
     [Dependency] private IRobustRandom _random = default!;
@@ -91,8 +96,10 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
             QueueDel(uid);
         }
 
-        if (!_configManager.GetCVar(CCVars.ProcgenPreload))
+        // BlackM // Start
+        if (!PreloadAtlases)
             return;
+        // BlackM // End
 
         // Force all templates to be setup.
         foreach (var room in ProtoMan.EnumeratePrototypes<DungeonRoomPrototype>())
@@ -134,8 +141,10 @@ public sealed partial class DungeonSystem : SharedDungeonSystem
             }
         }
 
-        if (!_configManager.GetCVar(CCVars.ProcgenPreload))
+        // BlackM // Start
+        if (!PreloadAtlases)
             return;
+        // BlackM // End
 
         foreach (var proto in rooms.Modified.Values)
         {

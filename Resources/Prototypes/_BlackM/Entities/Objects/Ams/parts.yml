@@ -1,0 +1,79 @@
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: BaseAmsPart
+  components:
+  - type: Item
+    size: Ginormous
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartCore
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: core
+  - type: AmsPart
+    partType: Core
+  - type: Tag
+    tags: [AmsPartCore]
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartCoil
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: coil
+  - type: AmsPart
+    partType: Coil
+  - type: Tag
+    tags: [AmsPartCoil]
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartLens
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: lens
+  - type: AmsPart
+    partType: FocusingLens
+  - type: Tag
+    tags: [AmsPartLens]
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartCell
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: cell
+  - type: AmsPart
+    partType: PowerCell
+  - type: Tag
+    tags: [AmsPartCell]
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartStabilizer
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: stabilizer
+  - type: AmsPart
+    partType: Stabilizer
+  - type: Tag
+    tags: [AmsPartStabilizer]
+
+- type: entity
+  parent: BaseAmsPart
+  id: AmsPartCasing
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: casing
+  - type: AmsPart
+    partType: Casing
+  - type: Tag
+    tags: [AmsPartCasing]

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Extracted from Marmio64/Halflife13 icons/obj/halflife https://github.com/Marmio64/halflife-episode13",
+  "size": {
+    "x": 64,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "decor_21"
+    },
+    {
+      "name": "decor_25"
+    },
+    {
+      "name": "decor_29"
+    }
+  ]
+}

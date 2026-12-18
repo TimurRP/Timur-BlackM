@@ -7,6 +7,15 @@
     Boxstation:
       stationProto: StandardNanotrasenStation
       components:
+        - type: BlackMElevatorStation
+          elevatorMap: /Maps/_BlackM/Elevator/elevator.yml
+          blacklistedJobs:
+            - Captain
+            - HeadOfSecurity
+            - Warden
+            - SecurityOfficer
+            - SecurityCadet
+            - Brigmedic
         - type: StationNameSetup
           mapNameTemplate: '{0} Box Station {1}'
           nameGenerator:

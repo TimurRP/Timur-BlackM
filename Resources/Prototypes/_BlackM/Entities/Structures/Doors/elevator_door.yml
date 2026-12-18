@@ -1,0 +1,38 @@
+- type: entity
+  id: BlackMUndergroundCabinDoor
+  parent: BaseMaterialDoor
+  name: underground elevator door
+  description: A self-contained elevator door.
+  suffix: BlackM
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Doors/elevator_door.rsi
+    layers:
+    - state: closed
+      map: ["enum.DoorVisualLayers.Base"]
+  - type: Door
+    bumpOpen: true
+    clickOpen: true
+    openSound:
+      path: /Audio/_BlackM/airlock_open.ogg
+    closeSound:
+      path: /Audio/_BlackM/airlock_close.ogg
+
+- type: entity
+  parent: BlackMUndergroundCabinDoor
+  id: AirlockElevatorBlackM
+  name: дверь лифта
+  description: Тяжёлая раздвижная дверь грузового лифта.
+  suffix: BlackM
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Doors/elevator_door.rsi
+
+- type: entity
+  parent: AirlockElevatorBlackM
+  id: AirlockElevatorClosedBlackM
+  suffix: Locked
+  components:
+  - type: Door
+    clickOpen: false
+    bumpOpen: false

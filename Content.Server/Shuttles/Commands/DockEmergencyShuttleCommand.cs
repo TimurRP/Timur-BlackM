@@ -17,6 +17,12 @@ public sealed partial class DockEmergencyShuttleCommand : LocalizedEntityCommand
 
     public override void Execute(IConsoleShell shell, string argStr, string[] args)
     {
+        if (!_shuttleSystem.EvacuationAllowed) // BlackM
+        {
+            shell.WriteLine(Loc.GetString("comms-console-shuttle-unavailable"));
+            return;
+        }
+
         _shuttleSystem.DockEmergencyShuttle();
     }
 }

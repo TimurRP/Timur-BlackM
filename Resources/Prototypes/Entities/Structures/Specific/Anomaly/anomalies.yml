@@ -14,7 +14,7 @@
     range: 5
     volume: -5
     sound:
-      path: /Audio/Ambience/anomaly_drone.ogg
+      path: /Audio/_BlackM/Ambient/Energy/anomaly.ogg
   - type: Transform
     anchored: false
   - type: Physics
@@ -68,7 +68,7 @@
     volume: 5
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/fireplace.ogg
+      path: /Audio/_BlackM/Ambient/Environment/hearth.ogg
   - type: Anomaly
     corePrototype: AnomalyCorePyroclastic
     coreInertPrototype: AnomalyCorePyroclasticInert
@@ -961,7 +961,7 @@
     range: 5
     volume: -5
     sound:
-      path: /Audio/Ambience/anomaly_scary.ogg
+      path: /Audio/_BlackM/Ambient/Energy/fracture.ogg
   - type: Anomaly
     corePrototype: AnomalyCoreShadow
     coreInertPrototype: AnomalyCoreShadowInert

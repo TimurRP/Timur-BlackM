@@ -173,9 +173,7 @@ namespace Content.Client.Options.UI.Tabs
             AddButton(ContentKeyFunctions.ToggleKnockdown);
 
             AddHeader("ui-options-header-camera");
-            AddButton(EngineKeyFunctions.CameraRotateLeft);
-            AddButton(EngineKeyFunctions.CameraRotateRight);
-            AddButton(EngineKeyFunctions.CameraReset);
+            // BlackM
             AddButton(ContentKeyFunctions.ZoomIn);
             AddButton(ContentKeyFunctions.ZoomOut);
             AddButton(ContentKeyFunctions.ResetZoom);

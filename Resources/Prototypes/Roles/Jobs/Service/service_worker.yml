@@ -23,7 +23,7 @@
   id: ServiceWorkerGear
   equipment:
     shoes: ClothingShoesColorBlack
-    id: ServiceWorkerPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
   #storage:
     #back:

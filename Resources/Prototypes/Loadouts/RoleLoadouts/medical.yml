@@ -3,11 +3,12 @@
 - type: roleLoadout
   id: JobChiefMedicalOfficer
   groups:
+  # // BlackM // Start
   - GroupTankHarness
   - ChiefMedicalOfficerHead
   - MedicalMask
-  - ChiefMedicalOfficerJumpsuit
   - MedicalBackpack
+  # // BlackM // End
   - ChiefMedicalOfficerOuterClothing
   - ChiefMedicalOfficerNeck
   - ChiefMedicalOfficerShoes

@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "core: teslalink from Baystation12 (https://github.com/Baystation12/Baystation12, icons/obj/stock_parts.dmi); coil: smes_coil_transmission from Baystation12 (https://github.com/Baystation12/Baystation12, icons/obj/stock_parts.dmi); lens: alien_laser from CEV-Eris (https://github.com/discordia-space/CEV-Eris, icons/obj/stock_parts.dmi); cell: b_st from CEV-Eris (https://github.com/discordia-space/CEV-Eris, icons/obj/power_cells.dmi); stabilizer: bin_debug from CEV-Eris (https://github.com/discordia-space/CEV-Eris, icons/obj/stock_parts.dmi); casing: battery0 from Baystation12 (https://github.com/Baystation12/Baystation12, icons/obj/stock_parts.dmi)",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "core",
+      "delays": [
+        [
+          1.0,
+          0.06
+        ]
+      ]
+    },
+    {
+      "name": "coil"
+    },
+    {
+      "name": "lens"
+    },
+    {
+      "name": "cell"
+    },
+    {
+      "name": "stabilizer"
+    },
+    {
+      "name": "casing"
+    }
+  ]
+}

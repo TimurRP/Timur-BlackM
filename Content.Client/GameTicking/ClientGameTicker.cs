@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._BlackM.Rules; // BlackM
 using Content.Client.Administration.Managers;
 using Content.Client.Gameplay;
 using Content.Client.Lobby;
@@ -136,7 +137,9 @@ public sealed partial class ClientGameTicker : GameTicker
     [SubscribeNetworkEvent]
     private void JoinLobby(TickerJoinLobbyEvent message)
     {
-        _stateManager.RequestStateChange<LobbyState>();
+        // BlackM
+        if (!_userInterfaceManager.GetUIController<BlackMRulesSceneController>().DeferStateChange(typeof(LobbyState)))
+            _stateManager.RequestStateChange<LobbyState>();
     }
 
     [SubscribeNetworkEvent]
@@ -169,7 +172,9 @@ public sealed partial class ClientGameTicker : GameTicker
     [SubscribeNetworkEvent]
     private void JoinGame(TickerJoinGameEvent message)
     {
-        _stateManager.RequestStateChange<GameplayState>();
+        // BlackM
+        if (!_userInterfaceManager.GetUIController<BlackMRulesSceneController>().DeferStateChange(typeof(GameplayState)))
+            _stateManager.RequestStateChange<GameplayState>();
     }
 
     [SubscribeNetworkEvent]

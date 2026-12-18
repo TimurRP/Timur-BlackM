@@ -1,0 +1,14 @@
+- type: technology
+  id: AmsPartsResearch
+  name: research-technology-ams-parts
+  icon:
+    sprite: _BlackM/Objects/Ams/ams_parts.rsi
+    state: core
+  discipline: Experimental
+  tier: 1
+  cost: 25000
+  genericUnlocks:
+  - unlockDescription: ams-parts-research-reward-description
+  position: -2,1
+  technologyPrerequisites:
+  - BasicAnomalousResearch

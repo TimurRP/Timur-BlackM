@@ -1,5 +1,5 @@
 ent-SheetMetalBase = { ent-BaseSheet }
-    .desc = Металлический лист, широко применяемый на станции в различных целях.
+    .desc = Металлический лист, широко применяемый в комплексе в различных целях.
 ent-SheetSteel = сталь
     .desc = { ent-SheetMetalBase.desc }
     .suffix = Полный

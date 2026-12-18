@@ -1,0 +1,27 @@
+- type: dungeonPreset
+  id: BlackMUndergroundCross
+  roomPacks:
+  - 0,0,17,17
+  - 20,0,37,17
+  - -20,0,-3,17
+
+- type: dungeonPreset
+  id: BlackMUndergroundHook
+  roomPacks:
+  - 0,0,17,17
+  - 20,0,37,17
+  - 40,0,57,17
+
+- type: dungeonPreset
+  id: BlackMUndergroundZigzag
+  roomPacks:
+  - 0,0,17,17
+  - 20,0,37,17
+  - 20,20,37,37
+
+- type: dungeonPreset
+  id: BlackMUndergroundBranches
+  roomPacks:
+  - 0,0,17,17
+  - -20,0,-3,17
+  - -20,20,-3,37

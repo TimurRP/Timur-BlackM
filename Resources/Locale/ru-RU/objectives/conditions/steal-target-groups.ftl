@@ -7,8 +7,8 @@ steal-target-groups-clothing-shoes-boots-mag-adv = продвинутые маг
 steal-target-groups-box-folder-qm-clipboard = цифровой планшет заявок
 steal-target-groups-clothing-hands-knuckledusters-qm = золотые кастеты
 steal-target-groups-food-meat-corgi = первосортное мясо корги
-steal-target-groups-captain-id-card = ID-карта капитана
-steal-target-groups-jetpack-captain-filled = джетпак капитана
+steal-target-groups-captain-id-card = ID-карта руководителя комплекса
+steal-target-groups-jetpack-captain-filled = джетпак руководителя комплекса
 steal-target-groups-weapon-antique-laser = антикварный лазерный пистолет
 steal-target-groups-nuke-disk = диск ядерной аутентификации
 steal-target-groups-weapon-energy-magnum = энергетический магнум
@@ -46,15 +46,15 @@ steal-target-groups-clothing-neck-goldmedal = золотая медаль мас
 steal-target-groups-clothing-neck-clownmedal = медаль клоуна
 steal-target-groups-wanted-list-cartridge = картридж Список разыскиваемых
 steal-target-groups-belt-ce = пояс для инструментов старшего инженера
-steal-target-groups-captain-sword = сабля капитана
+steal-target-groups-captain-sword = сабля руководителя комплекса
 
 # Thief structures
 steal-target-groups-teg = часть термоэлектрического генератора
 steal-target-groups-freezer-heater = нагреватель или охладитель
-steal-target-groups-altar-nanotrasen = алтарь Nanotrasen (любой)
+steal-target-groups-altar-nanotrasen = алтарь «Чёрная Меза» (любой)
 
 steal-target-groups-nuclear-bomb = ядерная боеголовка
-steal-target-groups-fax-machine-captain = факс дальнего действия капитана
+steal-target-groups-fax-machine-captain = факс дальнего действия руководителя комплекса
 steal-target-groups-chem-dispenser = химический раздатчик
 steal-target-groups-xeno-artifact = инопланетный артефакт
 steal-target-groups-booze-dispenser = раздатчик алкоголя

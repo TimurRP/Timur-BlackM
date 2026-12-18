@@ -1,0 +1,369 @@
+- type: phraseWheelEntry
+  id: PhraseRunWhere
+  text: "Подтверждаю"
+  chatType: Speak
+  label: "Подтверждаю"
+  category: HECU
+  order: 0
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/accept.ogg
+
+- type: phraseWheelEntry
+  id: PhraseGamesOver
+  text: "ВИЖУ ЦЕЛЬ!!"
+  chatType: Speak
+  label: "ВИЖУ ЦЕЛЬ"
+  category: HECU
+  order: 1
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/warning.ogg
+
+- type: phraseWheelEntry
+  id: PhraseBeholdMyPower
+  text: "давай, ПОШЁЛ ПОШЁЛ!!"
+  chatType: Shout
+  label: "ПОШЁЛ!"
+  category: HECU
+  order: 2
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/poshelposhel.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack
+  text: "Мы тебе жопу кочергой порвём"
+  chatType: Speak
+  label: "Кочерга"
+  category: HECU
+  order: 3
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/jopykaj.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack1
+  text: "ЭМЭ... Так точно Сэр!"
+  chatType: Speak
+  label: "Так точно Сэр!"
+  category: HECU
+  order: 4
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_answer07.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack2
+  text: "Я попал в него!! ТОЧНО ПОПАЛ В НЕГО"
+  chatType: Speak
+  label: "Я попал в него"
+  category: HECU
+  order: 5
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_taunt07_var01.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack3
+  text: "ТВОЮ МАТЬ!!"
+  chatType: Speak
+  label: "ТВОЮ МАТЬ!!"
+  category: HECU
+  order: 6
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_cover07.ogg
+
+- type: phraseWheelEntry
+  id: PhraseUnstoppable
+  text: "САНИТАААААР!!"
+  chatType: Speak
+  label: "САНИТАР"
+  category: HECU
+  order: 7
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/sanitar.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack4
+  text: "Мы можем идти?"
+  chatType: Speak
+  label: "Мы можем идти?"
+  category: HECU
+  order: 8
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_check08.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack5
+  text: "Я РАНЕН!!"
+  chatType: Speak
+  label: "Я РАНЕН!!"
+  category: HECU
+  order: 9
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_hit01.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack6
+  text: "Чую здесь нам надо больше людей..."
+  chatType: Speak
+  label: "нам надо больше людей"
+  category: HECU
+  order: 10
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_idle13.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack7
+  text: "Тут ничего нет..."
+  chatType: Speak
+  label: "Тут ничего нет"
+  category: HECU
+  order: 11
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_question12.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack8
+  text: "Ищите фримена"
+  chatType: Speak
+  label: "Ищите фримена"
+  category: HECU
+  order: 12
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_question14.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack9
+  text: "Он может быть рядом! Осторожно..."
+  chatType: Speak
+  label: "Он может быть рядом"
+  category: HECU
+  order: 13
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_question15.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack10
+  text: "ВСЕМ ЛЕЧЬ!!"
+  chatType: Speak
+  label: "ВСЕМ ЛЕЧЬ"
+  category: HECU
+  order: 14
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_throw05.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack11
+  text: "ВСЕ НА ЗЕМЛЮ!!"
+  chatType: Speak
+  label: "ВСЕ НА ЗЕМЛЮ"
+  category: HECU
+  order: 15
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_throw05_var01.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack12
+  text: "Уродцы наступают..."
+  chatType: Speak
+  label: "Уродцы наступают"
+  category: HECU
+  order: 16
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_monst14.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCrushingAttack13
+  text: "Всё чисто..."
+  chatType: Speak
+  label: "Всё чисто"
+  category: HECU
+  order: 17
+  icon: /Textures/_BlackM/Interface/PhraseWheel/hecumask.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Hecu/hg_clear02.ogg
+
+- type: phraseWheelEntry
+  id: PhraseEndOfAll
+  text: "Поиск подозреваемого..."
+  chatType: Speak
+  label: "Поиск"
+  category: global
+  order: 0
+  icon: /Textures/_BlackM/Interface/PhraseWheel/halflife.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Combine/poispodozrev.ogg
+
+- type: phraseWheelEntry
+  id: PhraseIAmNuclear
+  text: "КОД 100"
+  chatType: Speak
+  label: "КОД 100"
+  category: global
+  order: 1
+  icon: /Textures/_BlackM/Interface/PhraseWheel/halflife.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Combine/cod100.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCod1
+  text: "1199, Помощь"
+  chatType: Speak
+  label: "1199"
+  category: global
+  order: 2
+  icon: /Textures/_BlackM/Interface/PhraseWheel/halflife.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Combine/1199.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCod2
+  text: "Блокировать"
+  chatType: Speak
+  label: "Блок"
+  category: global
+  order: 3
+  icon: /Textures/_BlackM/Interface/PhraseWheel/halflife.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Combine/blockirovat.ogg
+
+- type: phraseWheelEntry
+  id: PhraseCod3
+  text: "Подсчёт мёртвых тел..."
+  chatType: Speak
+  label: "Тела"
+  category: global
+  order: 4
+  icon: /Textures/_BlackM/Interface/PhraseWheel/halflife.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Combine/deathtela.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMambo
+  text: "Mambo"
+  chatType: Speak
+  label: "Mambo"
+  category: meme
+  order: 0
+  icon: /Textures/_BlackM/Interface/PhraseWheel/mambo.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/mambo.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme1
+  text: "Вы не могли бы подписать мою петицию?"
+  chatType: Speak
+  label: "подписать петицию"
+  category: meme
+  order: 1
+  icon: /Textures/_BlackM/Interface/PhraseWheel/meme1.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme1.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme2
+  text: "Meow..."
+  chatType: Speak
+  label: "Meow"
+  category: meme
+  order: 2
+  icon: /Textures/_BlackM/Interface/PhraseWheel/meme2.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme2.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme3
+  text: "yamete kudasai"
+  chatType: Speak
+  label: "yamete-kudasai"
+  category: meme
+  order: 3
+  icon: /Textures/_BlackM/Interface/PhraseWheel/meme3.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme3.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme4
+  text: "Meisho doto desu"
+  chatType: Speak
+  label: "doto desu"
+  category: meme
+  order: 4
+  icon: /Textures/_BlackM/Interface/PhraseWheel/meme4.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme4.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme5
+  text: "На нас напали!"
+  chatType: Speak
+  label: "На нас напали!"
+  category: meme
+  order: 5
+  icon: /Textures/_BlackM/Interface/PhraseWheel/meme5.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme5.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme6
+  text: "popue!"
+  chatType: Speak
+  label: "popue!"
+  category: meme
+  order: 6
+  icon: /Textures/_BlackM/Interface/PhraseWheel/konata.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme6.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme7
+  text: "Никто не смеет мне приказывать!"
+  chatType: Speak
+  label: "Не приказывай!"
+  category: meme
+  order: 7
+  icon: /Textures/_BlackM/Interface/PhraseWheel/arthas.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme7.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme8
+  text: "Минута пошла....."
+  chatType: Speak
+  label: "Минута пошла....."
+  category: meme
+  order: 8
+  icon: /Textures/_BlackM/Interface/PhraseWheel/yeah.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme8.ogg
+
+- type: phraseWheelEntry
+  id: PhraseMeme9
+  text: "Tuturu~"
+  chatType: Speak
+  label: "Tuturu~"
+  category: meme
+  order: 9
+  icon: /Textures/_BlackM/Interface/PhraseWheel/tuturu.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/Meme/meme9.ogg
+
+- type: phraseWheelEntry
+  id: PhraseKaiflife0
+  text: "Пенополиуретан вызывает Полипропилена!"
+  chatType: Speak
+  label: "Пенополиуретан"
+  category: KaifLife
+  order: 0
+  icon: /Textures/_BlackM/Interface/PhraseWheel/kaiflife0.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/KLife/kaiflife0.ogg
+
+- type: phraseWheelEntry
+  id: PhraseKaiflife1
+  text: "Сунул вынул побежал"
+  chatType: Speak
+  label: "Сунул-вынул-побежал"
+  category: KaifLife
+  order: 1
+  icon: /Textures/_BlackM/Interface/PhraseWheel/kaiflife0.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/KLife/kaiflife1.ogg
+
+- type: phraseWheelEntry
+  id: PhraseKaiflife2
+  text: "Ну давай же малыш!"
+  chatType: Speak
+  label: "Малыш"
+  category: KaifLife
+  order: 2
+  icon: /Textures/_BlackM/Interface/PhraseWheel/kaiflife0.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/KLife/kaiflife2.ogg
+
+- type: phraseWheelEntry
+  id: PhraseKaiflife3
+  text: "Подолби моё дупло дятел"
+  chatType: Speak
+  label: "Дупло"
+  category: KaifLife
+  order: 3
+  icon: /Textures/_BlackM/Interface/PhraseWheel/kaiflife0.png
+  sound: /Audio/_BlackM/Voice/Phrasewheel/KLife/kaiflife3.ogg

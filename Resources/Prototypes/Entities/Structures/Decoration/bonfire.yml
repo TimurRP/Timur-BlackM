@@ -36,7 +36,7 @@
     volume: -5
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/fireplace.ogg
+      path: /Audio/_BlackM/Ambient/Environment/hearth.ogg
   - type: AlwaysHot
   - type: IgnitionSource
     temperature: 700

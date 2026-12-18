@@ -9,6 +9,9 @@
         children:
         - !type:NestedSelector
           tableId: FillLockerWarden
+        # BlackM
+        - id: ClothingOuterCoatWarden
+        - id: ClothingOuterWinterWarden
         - !type:NestedSelector
           tableId: FillLockerWardenHarduit
 
@@ -33,8 +36,7 @@
     - id: ClothingEyesGlassesSecurity
     - id: ClothingHandsGlovesCombat
     - id: ClothingShoesBootsJack
-    - id: ClothingOuterCoatWarden
-    - id: ClothingOuterWinterWarden
+    # BlackM
     - id: RubberStampWarden
     - id: DoorRemoteArmory
     - id: HoloprojectorSecurity
@@ -75,8 +77,9 @@
     - id: WeaponDisabler
     - id: ClothingUniformJumpsuitSecGrey
       prob: 0.3
-    - id: ClothingHeadHelmetBasic
-    - id: ClothingOuterArmorBasic
+    # BlackM
+    - id: ClothingHeadHelmetKovakSoldier
+    - id: ClothingOuterArmorKovakSoldier
     - id: ClothingBeltSecurityFilled
     - id: Flash
       prob: 0.5

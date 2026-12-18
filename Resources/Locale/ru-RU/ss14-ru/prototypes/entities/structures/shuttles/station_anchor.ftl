@@ -1,5 +1,5 @@
-ent-StationAnchorBase = станционный якорь
-    .desc = Предотвращает смещение станций.
+ent-StationAnchorBase = комплексный якорь
+    .desc = Предотвращает смещение комплексов.
     .suffix = Включён
 ent-StationAnchorIndestructible = { ent-StationAnchorBase }
     .desc = { ent-StationAnchorBase.desc }

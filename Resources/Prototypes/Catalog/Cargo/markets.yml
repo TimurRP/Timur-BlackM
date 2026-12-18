@@ -9,3 +9,7 @@
 
 - type: cargoMarket
   id: SalvageJobRewardMAX
+
+# BlackM
+- type: cargoMarket
+  id: BlackMUnlisted

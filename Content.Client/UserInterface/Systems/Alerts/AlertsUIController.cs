@@ -58,6 +58,10 @@ public sealed partial class AlertsUIController : UIController, IOnStateEntered<G
     {
         if (sender is ClientAlertsSystem system)
         {
+            // BlackM // Start
+            if (UIManager.GetActiveUIWidgetOrNull<Content.Client._BlackM.NeedsHud.VitalsHud>() is { Visible: true } hud)
+                e = hud.FilterAlerts(e);
+            // BlackM // End
             UI?.SyncControls(system, system.AlertOrder, e);
         }
     }

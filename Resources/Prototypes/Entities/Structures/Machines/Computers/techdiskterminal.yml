@@ -30,7 +30,7 @@
   - type: PointLight
     radius: 0.8
     energy: 0.5
-    color: "#b53ca1"
+    color: "#dc894d"
 
 # The value per-disk equate to an average of 1000 research points -> 100 spesos
 # Average is calculated from this table, default speso value in TechnologyDiskComponent, and default point cost in DiskConsoleComponent

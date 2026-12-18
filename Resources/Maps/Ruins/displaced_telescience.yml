@@ -225,7 +225,7 @@ entities:
     - type: AmbientSound
       volume: 0
       sound: !type:SoundPathSpecifier
-        path: /Audio/Ambience/ambiruin5.ogg
+        path: /Audio/_BlackM/Ambient/Energy/ruin_rift.ogg
         params:
           volume: 0
           variation: null
@@ -4559,7 +4559,7 @@ entities:
     - type: AmbientSound
       volume: -12
       sound: !type:SoundPathSpecifier
-        path: /Audio/Misc/adminlarm.ogg
+        path: /Audio/_BlackM/Ambient/Lights/alarm.ogg
         params:
           volume: 0
           variation: null

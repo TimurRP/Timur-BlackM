@@ -1,4 +1,5 @@
 using Content.Shared.Examine;
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Shared.Humanoid.Prototypes;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Preferences;
@@ -10,6 +11,8 @@ namespace Content.Shared.Humanoid;
 public sealed partial class HumanoidProfileSystem : EntitySystem
 {
     [Dependency] private GrammarSystem _grammar = default!;
+    // BlackM
+    [Dependency] private Robust.Shared.Network.INetManager _blackMNet = default!;
 
     public override void Initialize()
     {
@@ -28,7 +31,20 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
         ent.Comp.Species = profile.Species;
         ent.Comp.Voice = profile.Voice;
         ent.Comp.Sex = profile.Sex;
+        // BlackM
+        if (_blackMNet.IsServer)
+        {
+            var details = EnsureComp<Content.Shared._BlackM.CharacterDescription.CharacterDescriptionComponent>(ent);
+            details.Automatic = profile.AutomaticAppearance;
+            details.Face = profile.FlavorText;
+            details.General = profile.GeneralDescription;
+        }
         Dirty(ent);
+
+        // BlackM - Barks
+        var barks = EnsureComp<SpeechBarksComponent>(ent);
+        barks.Data = profile.Bark.Clone();
+        Dirty(ent, barks);
 
         var voiceChanged = new VoiceChangedEvent(ent.Comp.Voice, profile.Voice);
         RaiseLocalEvent(ent, ref voiceChanged);

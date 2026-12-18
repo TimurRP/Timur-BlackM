@@ -33,7 +33,6 @@
     - id: BoxMRE
       prob: 0.1
     - id: ClothingMaskBreath
-    - id: ClothingOuterSuitEmergency
     - id: MedkitOxygenFilled # technically doesn't fit N2 lockers, but we don't have an N2 version of this yet, and (aside from the emergency O2 tank) N2-breathing species can still use its contents
       prob: 0.2
     - id: ToolboxEmergencyFilled

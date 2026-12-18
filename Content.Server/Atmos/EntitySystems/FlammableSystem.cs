@@ -1,6 +1,8 @@
 using Content.Server.Administration.Logs;
 using Content.Server.Atmos.Components;
 using Content.Server.Stunnable;
+// BlackM
+using Content.Server.Projectiles;
 using Content.Server.Temperature.Systems;
 using Content.Server.Damage.Components;
 using Content.Shared.ActionBlocker;
@@ -66,7 +68,8 @@ namespace Content.Server.Atmos.EntitySystems
 
             SubscribeLocalEvent<FlammableComponent, MapInitEvent>(OnMapInit);
             SubscribeLocalEvent<FlammableComponent, InteractUsingEvent>(OnInteractUsing);
-            SubscribeLocalEvent<FlammableComponent, StartCollideEvent>(OnCollide);
+            // BlackM
+            SubscribeLocalEvent<FlammableComponent, StartCollideEvent>(OnCollide, after: [typeof(ProjectileSystem)]);
             SubscribeLocalEvent<FlammableComponent, IsHotEvent>(OnIsHot);
             SubscribeLocalEvent<FlammableComponent, TileFireEvent>(OnTileFire);
             SubscribeLocalEvent<FlammableComponent, RejuvenateEvent>(OnRejuvenate);
@@ -74,7 +77,8 @@ namespace Content.Server.Atmos.EntitySystems
             SubscribeLocalEvent<FlammableComponent, AttackedEvent>(OnAttacked);
             Subs.SubscribeWithRelay<FlammableComponent, ExtinguishEvent>(OnExtinguishEvent);
 
-            SubscribeLocalEvent<IgniteOnCollideComponent, StartCollideEvent>(IgniteOnCollide);
+            // BlackM
+            SubscribeLocalEvent<IgniteOnCollideComponent, StartCollideEvent>(IgniteOnCollide, after: [typeof(ProjectileSystem)]);
             SubscribeLocalEvent<IgniteOnCollideComponent, LandEvent>(OnIgniteLand);
 
             SubscribeLocalEvent<IgniteOnMeleeHitComponent, MeleeHitEvent>(OnMeleeHit);
@@ -112,7 +116,9 @@ namespace Content.Server.Atmos.EntitySystems
 
         private void IgniteOnCollide(EntityUid uid, IgniteOnCollideComponent component, ref StartCollideEvent args)
         {
-            if (!args.OtherFixture.Hard || component.Count == 0)
+            // BlackM
+            if (!args.OtherFixture.Hard || component.Count == 0 ||
+                TryComp<ProjectileComponent>(uid, out var projectile) && projectile.StoppedByBallisticArmor)
                 return;
 
             var otherEnt = args.OtherEntity;

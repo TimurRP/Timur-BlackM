@@ -1,0 +1,9 @@
+- type: entity
+  parent: WallRock
+  id: WallBmesaIndestructible
+  name: Каменная стена
+  description: "Эээ, вы же под землей, что вы ожидали тут увидеть?"
+  suffix: Indestructible
+  components:
+  - type: Godmode
+  - type: Destructible

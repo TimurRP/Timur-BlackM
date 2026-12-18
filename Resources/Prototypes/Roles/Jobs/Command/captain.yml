@@ -3,22 +3,10 @@
   name: job-name-captain
   description: job-description-captain
   playTimeTracker: JobCaptain
+  whitelisted: true
   requirements:
-    - !type:DepartmentTimeRequirement
-      department: Engineering
-      time: 4h
-    - !type:DepartmentTimeRequirement
-      department: Medical
-      time: 4h
-    - !type:DepartmentTimeRequirement
-      department: Science
-      time: 4h
-    - !type:DepartmentTimeRequirement
-      department: Security
-      time: 4h
-    - !type:DepartmentTimeRequirement
-      department: Command
-      time: 4h
+    - !type:OverallPlaytimeRequirement
+      time: 1800
   startingGear: CaptainGear
   icon: "JobIconCaptain"
   joinNotifyCrew: true
@@ -35,16 +23,20 @@
 
 - type: startingGear
   id: CaptainGear
+  # // BlackM // Start
   equipment:
-    shoes: ClothingShoesBootsLaceup
-    eyes: ClothingEyesGlassesCommand
-    gloves: ClothingHandsGlovesCaptain
-    id: CaptainPDA
+    id: AccessCardHolderCaptain # BlackM
     ears: ClothingHeadsetAltCommand
+    head: ClothingHeadHatCowboyBountyHunter
+    jumpsuit: ClothingUniformJumpsuitLawyerBlack
+    shoes: ClothingShoesBootsJackFilled
+    eyes: ClothingEyesGlassesSunglasses
+    gloves: ClothingHandsGlovesCombat
   storage:
     back:
     - Flash
     # - StationCharter
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: CaptainChameleonOutfit

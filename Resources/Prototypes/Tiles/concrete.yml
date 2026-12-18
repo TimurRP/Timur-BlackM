@@ -2,7 +2,8 @@
   id: FloorConcrete
   parent: BaseStationTile
   name: tiles-concrete-tile
-  sprite: /Textures/Tiles/Concrete/concrete.png
+  sprite: /Textures/_BlackM/Tiles/concrete.png # BlackM
+  variants: 4 # BlackM
   footstepSounds:
     collection: FootstepTile
   itemDrop: FloorTileItemConcrete

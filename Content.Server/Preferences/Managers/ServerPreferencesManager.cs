@@ -3,8 +3,11 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Content.Shared._BlackM.SpeechBarks;
 using Content.Server.Afk;
 using Content.Server.Database;
+// BlackM
+using Content.Shared._BlackM.CivilianClothing;
 using Content.Shared.Body;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.CCVar;
@@ -177,7 +180,22 @@ namespace Content.Server.Preferences.Managers
                 loadouts[role.RoleName] = loadout;
             }
 
-            return new HumanoidCharacterProfile(
+            // BlackM - Barks
+            var barkProto = string.IsNullOrEmpty(profile.BarkProto)
+                ? BarkData.DefaultProto
+                : profile.BarkProto;
+            var barkPitch = profile.BarkPitch <= 0f ? BarkData.DefaultPitch : profile.BarkPitch;
+            var barkVariation = profile.BarkVariation;
+            var barkSpeed = profile.BarkSpeed <= 0f ? BarkData.DefaultSpeed : profile.BarkSpeed;
+            var barkMode = profile.BarkMode is >= 0 and <= (int) BarkMode.Words
+                ? (BarkMode) profile.BarkMode
+                : BarkData.DefaultMode;
+
+            // BlackM - Barks
+            var bark = new BarkData(barkProto, barkPitch, barkVariation, barkSpeed, barkMode);
+
+            // BlackM
+            var humanoid = new HumanoidCharacterProfile(
                 profile.CharacterName,
                 profile.FlavorText,
                 species,
@@ -196,8 +214,21 @@ namespace Content.Server.Preferences.Managers
                 (PreferenceUnavailableMode) profile.PreferenceUnavailable,
                 antags.ToHashSet(),
                 traits.ToHashSet(),
-                loadouts
-            );
+                loadouts,
+                bark // BlackM - Barks
+            )
+            {
+                // BlackM
+                AutomaticAppearance = profile.AutomaticAppearance,
+                GeneralDescription = profile.GeneralDescription,
+            };
+
+            // BlackM
+            ProtoId<CivilianClothingSetPrototype>? clothing = profile.CivilianClothing is { } id
+                ? new ProtoId<CivilianClothingSetPrototype>(id)
+                : (ProtoId<CivilianClothingSetPrototype>?) null;
+            humanoid.SetCivilianClothing(clothing, profile.CivilianClothingSeed);
+            return humanoid;
         }
 
         private async void HandleSelectCharacterMessage(MsgSelectCharacter message)
@@ -242,6 +273,10 @@ namespace Content.Server.Preferences.Managers
                 _sawmill.Error($"User {userId} sent a {nameof(MsgUpdateCharacter)} with a null profile in slot {message.Slot}.");
             else
             {
+                // BlackM Start
+                var saved = GetPreferencesOrNull(userId)?.Characters.GetValueOrDefault(message.Slot);
+                message.Profile.PreserveLobbyRolePreferences(saved);
+                // BlackM End
                 await SetProfile(userId, message.Slot, message.Profile);
                 _afkManager.PlayerDidAction(message.MsgChannel);
             }
@@ -394,7 +429,9 @@ namespace Content.Server.Preferences.Managers
                 {
                     PrefsLoaded = true,
                     Prefs = new PlayerPreferences(
-                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.Random()) },
+                        // BlackM // Start
+                        new[] { new KeyValuePair<int, HumanoidCharacterProfile>(0, HumanoidCharacterProfile.RandomForLobby()) },
+                        // BlackM // End
                         0, Color.Transparent, [])
                 };
 
@@ -504,7 +541,9 @@ namespace Content.Server.Preferences.Managers
                     new HashSet<string>(_cfg.GetCVar(CCVars.ICNewAccountSpeciesBlacklist).Split(","));
 
                 //Randomize species and set job priorities from cvar
-                var profile = HumanoidCharacterProfile.Random(speciesToBlacklist);
+                // BlackM // Start
+                var profile = HumanoidCharacterProfile.RandomForLobby(speciesToBlacklist);
+                // BlackM // End
                 profile = profile.WithJobFromCvar(_cfg);
 
                 return await _db.InitPrefsAsync(userId, profile, cancel);

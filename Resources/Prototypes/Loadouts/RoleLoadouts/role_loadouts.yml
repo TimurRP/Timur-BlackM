@@ -2,11 +2,9 @@
 - type: roleLoadout
   id: JobCaptain
   groups:
-  - CaptainHead
-  - CaptainNeck
-  - CaptainJumpsuit
-  - CaptainBackpack
-  - CaptainOuterClothing
+  # // BlackM // Start
+  - BlackMLeatherSatchel
+  # // BlackM // End
   - AssistiveItems
   - Survival
   - Trinkets
@@ -393,13 +391,11 @@
 - type: roleLoadout
   id: JobHeadOfSecurity
   groups:
-  - HeadofSecurityHead
+  # // BlackM // Start
   - HeadofSecurityNeck
-  - HeadofSecurityJumpsuit
-  - SecurityBackpack
+  - KovakBack
   - SecurityBelt
-  - HeadofSecurityOuterClothing
-  - SecurityShoes
+  # // BlackM // End
   - AssistiveItems
   - SurvivalSecurity
   - Trinkets
@@ -409,12 +405,10 @@
 - type: roleLoadout
   id: JobWarden
   groups:
-  - WardenHead
-  - WardenJumpsuit
-  - SecurityBackpack
+  # // BlackM // Start
+  - KovakBack
   - SecurityBelt
-  - WardenOuterClothing
-  - SecurityShoes
+  # // BlackM // End
   - AssistiveItems
   - SurvivalSecurity
   - Trinkets
@@ -424,13 +418,11 @@
 - type: roleLoadout
   id: JobSecurityOfficer
   groups:
-  - SecurityHead
-  - SecurityJumpsuit
-  - SecurityBackpack
-  - SecurityOuterClothing
-  - SecurityShoes
+  # // BlackM // Start
+  - KovakBack
   - SecurityPDA
   - SecurityBelt
+  # // BlackM // End
   - AssistiveItems
   - SurvivalSecurity
   - Trinkets
@@ -455,8 +447,9 @@
 - type: roleLoadout
   id: JobSecurityCadet
   groups:
-  - SecurityCadetJumpsuit
-  - SecurityBackpack
+  # // BlackM // Start
+  - KovakBack
+  # // BlackM // End
   - AssistiveItems
   - SurvivalSecurity
   - Trinkets

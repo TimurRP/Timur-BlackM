@@ -1,0 +1,6 @@
+- type: shader
+  id: BlackMResinDissolve
+  kind: source
+  path: "/Textures/_BlackM/Shaders/resin_dissolve.swsl"
+  params:
+    progress: 0.0

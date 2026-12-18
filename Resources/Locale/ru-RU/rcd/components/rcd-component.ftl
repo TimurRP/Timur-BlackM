@@ -22,7 +22,7 @@ rcd-component-nothing-to-deconstruct-message = Здесь нечего демо�
 rcd-component-tile-obstructed-message = Вы не можете демонтировать клетку, на которой что-то находится!
 
 # Construction
-rcd-component-no-valid-grid = Вы слишком далеко в космосе, чтобы строить здесь!
+rcd-component-no-valid-grid = Вы слишком далеко в вакууме, чтобы строить здесь!
 rcd-component-must-build-on-empty-tile-message = Здесь уже имеется фундамент!
 rcd-component-cannot-build-on-empty-tile-message = Это не может быть построено без фундамента.
 rcd-component-must-build-on-subfloor-message = Это может быть построено только на покрытии!

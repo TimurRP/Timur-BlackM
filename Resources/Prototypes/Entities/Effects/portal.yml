@@ -84,7 +84,7 @@
     range: 6
     volume: -3
     sound:
-      path: /Audio/Ambience/anomaly_scary.ogg
+      path: /Audio/_BlackM/Ambient/Energy/fracture.ogg
 
 # Large, circular gateway portals
 - type: entity

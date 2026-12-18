@@ -199,6 +199,8 @@
     staticPacks:
     - ChemistryStatic
     - SurgeryStatic
+    - ZenCrystalResearchEquipment # BlackM
+    - ZenCrystalLaboratoryEquipment # BlackM
     dynamicPacks:
     - AdvancedTools
     - ScienceEquipment
@@ -260,6 +262,8 @@
     - CargoBoardsStatic
     - MedicalBoardsStatic
     - EngineeringBoardsStatic
+    - ZenCrystalResearchEquipment # BlackM
+    - ZenCrystalLaboratoryEquipment # BlackM
     dynamicPacks:
     - EngineeringBoards
     - CargoBoards

@@ -11,7 +11,7 @@ reagent-name-dr-gibb = доктор Гибб
 reagent-desc-dr-gibb = Восхитительная смесь из 42 различных вкусов.
 
 reagent-name-energy-drink = Ред Булеан
-reagent-desc-energy-drink = Доза энергии! Nanotrasen не несёт ответственности, если у вас вырастут птичьи придатки.
+reagent-desc-energy-drink = Доза энергии! «Чёрная Меза» не несёт ответственности, если у вас вырастут птичьи придатки.
 
 reagent-name-grape-soda = виноградная газировка
 reagent-desc-grape-soda = Это винограааааад!
@@ -35,7 +35,7 @@ reagent-name-root-beer-float = рутбир с мороженым
 reagent-desc-root-beer-float = Рутбир, но теперь с мороженым сверху! Это действительно магнум опус канадских летних напитков.
 
 reagent-name-sol-dry = Сол Драй
-reagent-desc-sol-dry = Сладкая имбирная газировка из космоса!
+reagent-desc-sol-dry = Сладкая имбирная газировка из Зена!
 
 reagent-name-roy-rogers = Рой Роджерс
 reagent-desc-roy-rogers = Убедительное доказательство того, что существует нечто известное, как "слишком сладко".

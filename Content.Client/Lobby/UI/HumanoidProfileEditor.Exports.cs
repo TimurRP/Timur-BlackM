@@ -43,7 +43,9 @@ public sealed partial class HumanoidProfileEditor
             var oldProfile = Profile;
             SetProfile(profile, CharacterSlot);
 
-            IsDirty = !profile.MemberwiseEquals(oldProfile);
+            // BlackM Start
+            IsDirty = Profile != null && !Profile.MemberwiseEquals(oldProfile);
+            // BlackM End
         }
         catch (Exception exc)
         {

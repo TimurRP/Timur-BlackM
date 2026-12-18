@@ -103,7 +103,7 @@ spray-painter-style-locker-atmospherics = Атмос
 spray-painter-style-locker-basic = Обычный
 spray-painter-style-locker-botanist = Ботаник
 spray-painter-style-locker-brigmedic = Бригмедик
-spray-painter-style-locker-captain = Капитан
+spray-painter-style-locker-captain = Руководитель комплекса
 spray-painter-style-locker-ce = СИ
 spray-painter-style-locker-chemical = Химия
 spray-painter-style-locker-clown = Клоун
@@ -113,7 +113,7 @@ spray-painter-style-locker-electrical = Электрический
 spray-painter-style-locker-engineer = Инженер
 spray-painter-style-locker-evac = Эвак ремонт
 spray-painter-style-locker-hop = ГП
-spray-painter-style-locker-hos = ГСБ
+spray-painter-style-locker-hos = глава Ковак
 spray-painter-style-locker-medicine = Медицинский
 spray-painter-style-locker-mime = Мим
 spray-painter-style-locker-paramedic = Парамедик
@@ -184,7 +184,7 @@ spray-painter-style-cratesecure-medical = Медицинский
 spray-painter-style-cratesecure-plasma = Плазма
 spray-painter-style-cratesecure-private = Личный
 spray-painter-style-cratesecure-science = Научный
-spray-painter-style-cratesecure-secgear = Снаряжение СБ
+spray-painter-style-cratesecure-secgear = Снаряжение Ковак
 spray-painter-style-cratesecure-weapon = Оружие
 
 # Canisters

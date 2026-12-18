@@ -3,7 +3,7 @@
 traitor-round-end-codewords = Кодовыми словами были: [color=White]{ $codewords }[/color].
 traitor-round-end-agent-name = предатель
 
-objective-issuer-syndicate = [color=crimson]Синдикат[/color]
+objective-issuer-syndicate = [color=crimson]Вектрон[/color]
 objective-issuer-unknown = [color=white]Неизвестно[/color]
 
 # Shown at the end of a round of Traitor
@@ -16,7 +16,7 @@ traitor-no-one-ready = Нет готовых игроков! Нельзя зап
 ## TraitorDeathMatch
 traitor-death-match-title = Бой насмерть предателей
 traitor-death-match-description = Все — предатели. Все хотят смерти друг друга.
-traitor-death-match-station-is-too-unsafe-announcement = На станции слишком опасно, чтобы продолжать. У вас есть одна минута.
+traitor-death-match-station-is-too-unsafe-announcement = В комплексе слишком опасно, чтобы продолжать. У вас есть одна минута.
 traitor-death-match-end-round-description-first-line = КПК были восстановлены...
 traitor-death-match-end-round-description-entry = КПК { $originalName }, с { $tcBalance } ТК
 
@@ -24,17 +24,17 @@ traitor-death-match-end-round-description-entry = КПК { $originalName }, с {
 
 # TraitorRole
 traitor-role-greeting =
-    Вы — агент организации { $corporation } на задании [color = darkred]Синдиката.[/color].
+    Вы — агент организации { $corporation } на задании [color = darkred]Вектрона.[/color].
     Ваши цели и кодовые слова перечислены в меню персонажа. Воспользуйтесь своим аплинком, чтобы приобрести всё необходимое для выполнения работы.
-    Смерть Nanotrasen!
+    Смерть «Чёрной Мезе»!
 traitor-role-codewords =
     Кодовые слова следующие: [color = lightgray]
     { $codewords }.[/color]
-    Кодовые слова можно использовать в обычном разговоре, чтобы незаметно идентифицировать себя для других агентов Синдиката.
+    Кодовые слова можно использовать в обычном разговоре, чтобы незаметно идентифицировать себя для других агентов Вектрона.
     Прислушивайтесь к ним и храните их в тайне.
 traitor-role-uplink-code =
     Установите рингтон Вашего КПК на [color = lightgray]{ $code }[/color] чтобы заблокировать или разблокировать аплинк.
-    Не забудьте заблокировать его и сменить код, иначе кто угодно из персонала станции сможет обнаружить его!
+    Не забудьте заблокировать его и сменить код, иначе кто угодно из персонала комплекса сможет обнаружить его!
 traitor-role-uplink-implant =
     Ваш имплант аплинк активирован, воспользуйтесь им из хотбара.
     Аплинк надёжно защищён, пока кто-нибудь не извлечёт его из вашего тела.

@@ -483,7 +483,7 @@
   - type: PointLight
     radius: 1.5
     energy: 4.0
-    color: "#b53ca1"
+    color: "#dc894d"
   - type: GuideHelp
     guides:
     - Science
@@ -526,7 +526,7 @@
   - type: PointLight
     radius: 1.5
     energy: 4.0
-    color: "#b53ca1"
+    color: "#dc894d"
   - type: GuideHelp
     guides:
     - AnalysisConsole
@@ -867,7 +867,7 @@
   - type: Computer
     board: CargoRequestScienceComputerCircuitboard
   - type: PointLight
-    color: "#b53ca1"
+    color: "#dc894d"
   - type: AccessReader
     access: [["Research"]]
 

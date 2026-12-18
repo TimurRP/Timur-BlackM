@@ -1,0 +1,79 @@
+- type: entity
+  id: BaseBlackMMapDecor
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Sprite
+    noRot: true
+
+- type: entity
+  id: BaseBlackMMapDecorSolid
+  parent: BaseStructure
+  abstract: true
+  components:
+  - type: InteractionOutline
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Sprite
+    noRot: true
+
+- type: entity
+  id: BlackMDecorPalletStack
+  parent: BaseBlackMMapDecorSolid
+  name: stack of pallets
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_21
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_21
+
+- type: entity
+  id: BlackMDecorBarbedWireFence
+  parent: BaseBlackMMapDecorSolid
+  name: barbed wire fence
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_25
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_25
+
+- type: entity
+  id: BlackMDecorBrickPile
+  parent: BaseBlackMMapDecor
+  name: stack of bricks
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_29
+  - type: Icon
+    sprite: _BlackM/Structures/Decoration/elevator_decor.rsi
+    state: decor_29

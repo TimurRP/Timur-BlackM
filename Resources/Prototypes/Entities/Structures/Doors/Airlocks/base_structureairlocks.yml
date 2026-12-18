@@ -21,7 +21,7 @@
           "/Audio/Weapons/smash.ogg"
   - type: InteractionOutline
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-base.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/basic.rsi # BlackM
     layers:
     - state: closed
       map: ["enum.DoorVisualLayers.Base"]
@@ -86,10 +86,11 @@
     crushDamage:
       types:
         Blunt: 15
+    # BlackM
     openSound:
-      path: /Audio/Machines/airlock_open.ogg
+      path: /Audio/_BlackM/airlock_open.ogg
     closeSound:
-      path: /Audio/Machines/airlock_close.ogg
+      path: /Audio/_BlackM/airlock_close.ogg
     denySound:
       path: /Audio/Machines/airlock_deny.ogg
   - type: Weldable

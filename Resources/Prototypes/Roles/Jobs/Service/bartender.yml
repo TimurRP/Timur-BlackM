@@ -4,9 +4,8 @@
   description: job-description-bartender
   playTimeTracker: JobBartender
   requirements:
-    - !type:DepartmentTimeRequirement
-      department: Service
-      time: 0.5h
+    - !type:OverallPlaytimeRequirement
+      time: 1800
   startingGear: BartenderGear
   icon: "JobIconBartender"
   supervisors: job-supervisors-hop
@@ -23,7 +22,7 @@
   id: BartenderGear
   equipment:
     shoes: ClothingShoesColorBlack
-    id: BartenderPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetService
   #storage:
     #back:

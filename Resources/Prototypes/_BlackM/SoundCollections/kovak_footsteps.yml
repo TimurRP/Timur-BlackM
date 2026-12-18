@@ -1,0 +1,17 @@
+- type: soundCollection
+  id: BlackMKovakWalk
+  files:
+  - /Audio/_BlackM/Kovak/Footsteps/walk_1.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/walk_2.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/walk_3.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/walk_4.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/walk_5.ogg
+
+- type: soundCollection
+  id: BlackMKovakRun
+  files:
+  - /Audio/_BlackM/Kovak/Footsteps/run_1.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/run_2.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/run_3.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/run_4.ogg
+  - /Audio/_BlackM/Kovak/Footsteps/run_5.ogg

@@ -1,0 +1,30 @@
+- type: entity
+  parent: BaseItem
+  id: XenSampleCapsuleGeneric
+  name: Xen sample capsule
+  description: A sealed capsule holding unstable Xen biomaterial.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    layers:
+    - state: vial
+    - state: fill-3
+      color: "#87a85e"
+  - type: Material
+  - type: PhysicalComposition
+    materialComposition:
+      XenCreatureSample: 100
+
+- type: entity
+  parent: XenSampleCapsuleGeneric
+  id: BlackMUndergroundHeadcrabSample
+  name: expedition headcrab sample
+  description: A marked capsule of headcrab tissue for the expedition contract.
+  categories: [ HideSpawnMenu ]
+
+- type: entity
+  parent: XenSampleCapsuleGeneric
+  id: BlackMUndergroundHoundeyeSample
+  name: expedition houndeye sample
+  description: A marked capsule of houndeye tissue for the expedition contract.
+  categories: [ HideSpawnMenu ]

@@ -3,16 +3,10 @@
   name: job-name-qm
   description: job-description-qm
   playTimeTracker: JobQuartermaster
+  whitelisted: true
   requirements:
-    - !type:RoleTimeRequirement
-      role: JobCargoTechnician
-      time: 5h
-    - !type:RoleTimeRequirement
-      role: JobSalvageSpecialist
-      time: 2.5h
-    - !type:DepartmentTimeRequirement
-      department: Cargo
-      time: 10h
+    - !type:OverallPlaytimeRequirement
+      time: 1800
   startingGear: QuartermasterGear
   icon: "JobIconQuarterMaster"
   supervisors: job-supervisors-captain
@@ -35,14 +29,16 @@
 
 - type: startingGear
   id: QuartermasterGear
+  # // BlackM // Start
   equipment:
-    id: QuartermasterPDA
-    ears: ClothingHeadsetQM
-    belt: BoxFolderClipboardThreePapers
+    id: AccessCardHolderQM # BlackM
+    ears: ClothingHeadsetAltCargo
+    belt: BoxFolderClipboard
     pocket1: AppraisalTool
   storage:
     back:
     - Flash
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: QuartermasterChameleonOutfit

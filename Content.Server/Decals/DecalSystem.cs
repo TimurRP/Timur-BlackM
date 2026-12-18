@@ -257,6 +257,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
             return false;
         }
 
+        UpdateWideDecal(gridId, new DecalIndex(chunkIndices, decalId), null); // BlackM
         FreeDecalId(decals, decalId);
         DirtyChunk((chunkEnt.Value.Owner, chunkEnt.Value.Comp, decals));
         return true;
@@ -282,6 +283,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
             return false;
 
         chunk.Comp2.Decals[decalId.Id] = modifyDecal(chunk.Comp2.Decals[decalId.Id]);
+        UpdateWideDecal(gridId, decalId, chunk.Comp2.Decals[decalId.Id]); // BlackM
         DirtyChunk(chunk);
         return true;
     }
@@ -315,6 +317,7 @@ public sealed partial class DecalSystem : SharedDecalSystem
     private void AddDecalWithId(Entity<ChunkEntityComponent, DecalChunkComponent> chunk, ushort id, Decal decal)
     {
         chunk.Comp2.Decals[id] = decal;
+        UpdateWideDecal(chunk.Comp1.Root, new DecalIndex(chunk.Comp1.Chunk, id), decal); // BlackM
 
         if (id <= DecalChunkComponent.MaxServerDecalId)
         {

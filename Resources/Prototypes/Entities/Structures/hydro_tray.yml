@@ -95,7 +95,7 @@
     volume: -9
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/flowing_water_open.ogg
+      path: /Audio/_BlackM/Ambient/Environment/water.ogg
   - type: GuideHelp
     guides:
     - Botany

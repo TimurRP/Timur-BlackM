@@ -188,6 +188,11 @@ public sealed partial class NetworkConfiguratorSystem
         if (!ent.Comp.ActiveDeviceLink.HasValue || !ent.Comp.DeviceLinkTarget.HasValue)
             return;
 
+        // BlackM
+        if (!AccessCheck(ent.Comp.ActiveDeviceLink.Value, args.Actor, ent)
+            || !AccessCheck(ent.Comp.DeviceLinkTarget.Value, args.Actor, ent))
+            return;
+
         _adminLogger.Add(LogType.DeviceLinking,
             LogImpact.Low,
             $"{ToPrettyString(args.Actor):actor} cleared links between {ToPrettyString(ent.Comp.ActiveDeviceLink.Value):subject} and {ToPrettyString(ent.Comp.DeviceLinkTarget.Value):subject2} with {ToPrettyString(ent):tool}");
@@ -216,6 +221,11 @@ public sealed partial class NetworkConfiguratorSystem
     private void OnToggleLinks(Entity<NetworkConfiguratorComponent> ent, ref NetworkConfiguratorLinkToggleMessage args)
     {
         if (!ent.Comp.ActiveDeviceLink.HasValue || !ent.Comp.DeviceLinkTarget.HasValue)
+            return;
+
+        // BlackM
+        if (!AccessCheck(ent.Comp.ActiveDeviceLink.Value, args.Actor, ent)
+            || !AccessCheck(ent.Comp.DeviceLinkTarget.Value, args.Actor, ent))
             return;
 
         if (_deviceLinkSourceQuery.TryComp(ent.Comp.ActiveDeviceLink, out var activeSource)
@@ -249,6 +259,11 @@ public sealed partial class NetworkConfiguratorSystem
     private void OnSaveLinks(Entity<NetworkConfiguratorComponent> ent, ref NetworkConfiguratorLinkSaveMessage args)
     {
         if (!ent.Comp.ActiveDeviceLink.HasValue || !ent.Comp.DeviceLinkTarget.HasValue)
+            return;
+
+        // BlackM
+        if (!AccessCheck(ent.Comp.ActiveDeviceLink.Value, args.Actor, ent)
+            || !AccessCheck(ent.Comp.DeviceLinkTarget.Value, args.Actor, ent))
             return;
 
         if (_deviceLinkSourceQuery.TryComp(ent.Comp.ActiveDeviceLink, out var activeSource)

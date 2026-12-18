@@ -1,0 +1,37 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Made for TimurRP-blackmesa (BlackM), from the supplied press_64_v22.png and press_anim_fx_sheet.png",
+    "size": {
+        "x": 32,
+        "y": 36
+    },
+    "states": [
+        {
+            "name": "icon"
+        },
+        {
+            "name": "base"
+        },
+        {
+            "name": "door-closed"
+        },
+        {
+            "name": "piston"
+        },
+        {
+            "name": "piston-push",
+            "delays": [
+                [
+                    0.20, 0.10, 0.10, 0.10, 0.12, 0.20, 0.12, 0.10, 0.10, 0.15
+                ]
+            ]
+        },
+        {
+            "name": "glass"
+        },
+        {
+            "name": "lights"
+        }
+    ]
+}

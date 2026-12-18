@@ -1,0 +1,29 @@
+- type: entity
+  parent: BaseWall
+  id: WallVaultBlackM
+  name: укреплённая стена хранилища
+  description: Укреплённая стена хранилища. Не может быть разрушена или разобрана
+  suffix: Black Mesa, Indestructible
+  components:
+  - type: Godmode
+  - type: Sprite
+    sprite: Structures/Walls/solid-reinforced.rsi
+  - type: Icon
+    sprite: Structures/Walls/solid-reinforced.rsi
+    state: full
+  - type: IconSmooth
+    key: walls
+    mode: ExtendedCorners
+    base: wall
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+        density: 2000
+  - type: RadiationBlocker
+    resistance: 5

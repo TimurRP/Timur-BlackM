@@ -217,7 +217,15 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     [SubscribeLocalEvent]
     private void OnProjectileHit(EntityUid uid, StaminaDamageOnCollideComponent component, ref ProjectileHitEvent args)
     {
-        OnCollide(uid, component, args.Target);
+        // BlackM
+        if (!args.DeferStaminaDamage)
+            OnCollide(uid, component, args.Target);
+    }
+
+    [SubscribeLocalEvent]
+    private void OnDeferredProjectileStaminaHit(EntityUid uid, StaminaDamageOnCollideComponent component, ref ProjectileStaminaHitEvent args)
+    {
+        OnCollide(uid, component, args.Target, args.PostResistanceReduction);
     }
 
     [SubscribeLocalEvent]
@@ -285,7 +293,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         args.Cost += ent.Comp.RequiredCharge;
     }
 
-    private void OnCollide(EntityUid uid, StaminaDamageOnCollideComponent component, EntityUid target)
+    // BlackM
+    private void OnCollide(EntityUid uid, StaminaDamageOnCollideComponent component, EntityUid target, float postResistanceReduction = 0f)
     {
         // you can't inflict stamina damage on things with no stamina component
         // this prevents stun batons from using up charges when throwing it at lockers or lights
@@ -305,7 +314,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         var hitEvent = new StaminaMeleeHitEvent(toHit);
         RaiseLocalEvent(uid, hitEvent);
 
-        TakeStaminaDamage(target, component.Damage, stamina, uid, sound: component.Sound);
+        // BlackM
+        TakeStaminaDamage(target, component.Damage, stamina, uid, sound: component.Sound, postResistanceReduction: postResistanceReduction);
     }
 
     private void UpdateStaminaVisuals(Entity<StaminaComponent> entity)
@@ -345,27 +355,41 @@ public abstract partial class SharedStaminaSystem : EntitySystem
     }
 
     public void TakeStaminaDamage(EntityUid uid, float value, StaminaComponent? component = null,
-        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null, bool ignoreResist = false)
+        // BlackM
+        EntityUid? source = null, EntityUid? with = null, bool visual = true, SoundSpecifier? sound = null,
+        bool ignoreResist = false, bool fixedAmount = false, float postResistanceReduction = 0f)
     {
         if (!Resolve(uid, ref component, false))
             return;
 
-        var ev = new BeforeStaminaDamageEvent(value);
-        RaiseLocalEvent(uid, ref ev);
-        if (ev.Cancelled)
-            return;
-
-        // Allow stamina resistance to be applied.
-        if (!ignoreResist)
+        // BlackM
+        if (!fixedAmount)
         {
-            value = ev.Value;
+            // BlackM
+            var ev = new BeforeStaminaDamageEvent(value);
+            RaiseLocalEvent(uid, ref ev);
+            if (ev.Cancelled)
+                return;
+
+            // BlackM
+            // Allow stamina resistance to be applied.
+            if (!ignoreResist)
+                value = ev.Value;
+
+            // BlackM
+            value *= UniversalStaminaDamageModifier;
+
+            if (postResistanceReduction > 0f)
+            {
+                value = MathF.Max(0f, value - postResistanceReduction);
+                if (value == 0f)
+                    return;
+            }
+
+            // Have we already reached the point of max stamina damage?
+            if (component.Critical)
+                return;
         }
-
-        value = UniversalStaminaDamageModifier * value;
-
-        // Have we already reached the point of max stamina damage?
-        if (component.Critical)
-            return;
 
         var oldDamage = component.StaminaDamage;
         component.StaminaDamage = MathF.Max(0f, component.StaminaDamage + value);
@@ -394,7 +418,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         {
             if (component.StaminaDamage >= component.CritThreshold)
             {
-                EnterStamCrit(uid, component);
+                // BlackM
+                EnterStamCrit(uid, component, capDamage: !fixedAmount);
             }
         }
         else
@@ -468,7 +493,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         }
     }
 
-    private void EnterStamCrit(EntityUid uid, StaminaComponent? component = null)
+    // BlackM
+    private void EnterStamCrit(EntityUid uid, StaminaComponent? component = null, bool capDamage = true)
     {
         if (!Resolve(uid, ref component) ||
             component.Critical)
@@ -477,7 +503,9 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         }
 
         component.Critical = true;
-        component.StaminaDamage = component.CritThreshold;
+        // BlackM
+        if (capDamage)
+            component.StaminaDamage = component.CritThreshold;
 
         StunSystem.TryUpdateParalyzeDuration(uid, component.StunTime, true);
 

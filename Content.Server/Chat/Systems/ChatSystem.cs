@@ -147,7 +147,17 @@ public sealed partial class ChatSystem : SharedChatSystem
         string? nameOverride = null,
         bool checkRadioPrefix = true,
         bool ignoreActionBlocker = false
-        )
+        ) => SendInGameIc(source, message, desiredType, range, hideLog, shell, player, nameOverride, checkRadioPrefix, ignoreActionBlocker); // BlackM
+
+    // BlackM
+    // Use the ordinary server chat checks, sanitization, range and recipient selection for wheel speech.
+    public void TrySendPhrase(EntityUid source, string message, InGameICChatType type, ICommonSession player, Robust.Shared.Maths.Color? colorOverride)
+        => SendInGameIc(source, message, type, ChatTransmitRange.Normal, false, null, player, null, false, false, colorOverride);
+
+    // BlackM
+    private void SendInGameIc(EntityUid source, string message, InGameICChatType desiredType, ChatTransmitRange range,
+        bool hideLog, IConsoleShell? shell, ICommonSession? player, string? nameOverride, bool checkRadioPrefix,
+        bool ignoreActionBlocker, Robust.Shared.Maths.Color? phraseColor = null)
     {
         if (HasComp<GhostComponent>(source))
         {
@@ -222,13 +232,13 @@ public sealed partial class ChatSystem : SharedChatSystem
         switch (desiredType)
         {
             case InGameICChatType.Speak:
-                SendEntitySpeak(source, message, range, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntitySpeak(source, message, range, nameOverride, hideLog, ignoreActionBlocker, phraseColor); // BlackM
                 break;
             case InGameICChatType.Whisper:
-                SendEntityWhisper(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker);
+                SendEntityWhisper(source, message, range, null, nameOverride, hideLog, ignoreActionBlocker, phraseColor); // BlackM
                 break;
             case InGameICChatType.Emote:
-                SendEntityEmote(source, message, range, nameOverride, hideLog: hideLog, ignoreActionBlocker: ignoreActionBlocker);
+                SendEntityEmoteWithColor(source, message, range, nameOverride, hideLog, true, ignoreActionBlocker, null, phraseColor); // BlackM
                 break;
         }
     }

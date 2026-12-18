@@ -24,7 +24,8 @@
   id: FloorSteelMono
   parent: BaseStationTile
   name: tiles-steel-floor-mono
-  sprite: /Textures/Tiles/Basic/Gray/gray-mono.png
+  sprite: /Textures/_BlackM/Tiles/steel_mono.png # BlackM
+  variants: 4 # BlackM
   footstepSounds:
     collection: FootstepTile
   itemDrop: FloorTileItemSteelMono
@@ -86,7 +87,8 @@
   id: FloorWhite
   parent: BaseStationTile
   name: tiles-white-floor
-  sprite: /Textures/Tiles/Basic/White/white.png
+  sprite: /Textures/_BlackM/Tiles/white.png # BlackM
+  variants: 4 # BlackM
   footstepSounds:
     collection: FootstepTile
   itemDrop: FloorTileItemWhite
@@ -154,7 +156,8 @@
   id: FloorWhitePlastic
   parent: BaseStationTile
   name: tiles-plastic-white-floor
-  sprite: /Textures/Tiles/Basic/White/white-plastic.png
+  sprite: /Textures/_BlackM/Tiles/white_plastic.png # BlackM
+  variants: 4 # BlackM
   footstepSounds:
     collection: FootstepTile
   itemDrop: FloorTileItemWhitePlastic
@@ -164,7 +167,8 @@
   id: FloorDark
   parent: BaseStationTile
   name: tiles-dark-floor
-  sprite: /Textures/Tiles/Basic/Dark/dark.png
+  sprite: /Textures/_BlackM/Tiles/dark.png # BlackM
+  variants: 4 # BlackM
   footstepSounds:
     collection: FootstepTile
   itemDrop: FloorTileItemDark

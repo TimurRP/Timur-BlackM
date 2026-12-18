@@ -1,4 +1,5 @@
 using System.Globalization;
+using Content.Shared._BlackM.Access; // BlackM
 using Content.Shared.Access.Components;
 using Content.Shared.Administration.Logs;
 using Content.Shared.CCVar;
@@ -292,6 +293,9 @@ public abstract partial class SharedIdCardSystem : EntitySystem
     private void UpdateEntityName(EntityUid uid, IdCardComponent? id = null)
     {
         if (!Resolve(uid, ref id))
+            return;
+
+        if (HasComp<AccessCardHolderComponent>(uid)) // BlackM
             return;
 
         var jobSuffix = string.IsNullOrWhiteSpace(id.LocalizedJobTitle) ? string.Empty : $" ({id.LocalizedJobTitle})";

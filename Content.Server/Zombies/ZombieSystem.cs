@@ -1,3 +1,4 @@
+using Content.Server._BlackM.Zombies; // BlackM
 using Content.Shared.NPC.Prototypes;
 using Content.Server.Actions;
 using Content.Server.Body.Systems;
@@ -63,6 +64,7 @@ namespace Content.Server.Zombies
         public override void Initialize()
         {
             base.Initialize();
+            InitializeXenInfection(); // BlackM
 
             SubscribeLocalEvent<ZombieComponent, EmoteEvent>(OnEmote, before:
                 new[] { typeof(VocalSystem), typeof(BodyEmotesSystem) });
@@ -215,9 +217,9 @@ namespace Content.Server.Zombies
             }
         }
 
-        private float GetZombieInfectionChance(EntityUid uid, ZombieComponent zombieComponent)
+        private float GetZombieInfectionChance(EntityUid uid, ZombieComponent zombieComponent, float? baseChance = null) // BlackM
         {
-            var chance = zombieComponent.BaseZombieInfectionChance;
+            var chance = baseChance ?? zombieComponent.BaseZombieInfectionChance; // BlackM
 
             var armorEv = new CoefficientQueryEvent(ProtectiveSlots);
             RaiseLocalEvent(uid, armorEv);
@@ -267,7 +269,14 @@ namespace Content.Server.Zombies
                     _damageable.TryChangeDamage(args.User, entity.Comp.HealingOnBite, true, false);
 
                     // If we cannot infect the living target, the zed will just heal itself.
-                    if (HasComp<ZombieImmuneComponent>(uid) || cannotSpread || !_random.Prob(GetZombieInfectionChance(uid, entity.Comp)))
+                    if (HasComp<ZombieImmuneComponent>(uid) || cannotSpread) // BlackM
+                        continue;
+                    if (HasComp<XenInfectedComponent>(args.User)) // BlackM
+                    {
+                        HandleXenBite(uid, entity.Comp, alive: true, args);
+                        continue;
+                    }
+                    if (!_random.Prob(GetZombieInfectionChance(uid, entity.Comp))) // BlackM
                         continue;
 
                     EnsureComp<PendingZombieComponent>(uid);
@@ -277,6 +286,11 @@ namespace Content.Server.Zombies
                 {
                     if (HasComp<ZombieImmuneComponent>(uid) || cannotSpread)
                         continue;
+                    if (HasComp<XenInfectedComponent>(args.User)) // BlackM
+                    {
+                        HandleXenBite(uid, entity.Comp, alive: false, args);
+                        continue;
+                    }
 
                     // If the target is dead and can be infected, infect.
                     ZombifyEntity(uid);

@@ -58,7 +58,7 @@
     volume: 5
     range: 3
     sound:
-      path: /Audio/Items/rped.ogg
+      path: /Audio/_BlackM/Ambient/Machines/fabricate.ogg
   - type: WiresPanel
   - type: WiresVisuals
   - type: Appearance

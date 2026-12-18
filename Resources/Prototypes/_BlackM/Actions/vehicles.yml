@@ -1,0 +1,103 @@
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarEngine
+  name: Двигатель
+  description: Повернуть ключ — завести или заглушить двигатель.
+  components:
+  - type: Action
+    useDelay: 1.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Vehicles/atv.rsi
+    layers:
+    - state: keys
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:BMCarEngineActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarHorn
+  name: Сигнал
+  description: Посигналить.
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Fun/bikehorn.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:BMCarHornActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarSiren
+  name: Сирена
+  description: Включить или выключить сирену и мигалки.
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: _BlackM/Interface/Actions/vehicle_siren.rsi
+    layers:
+    - state: beacon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:BMCarSirenActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarLights
+  name: Фары
+  description: Включить или выключить фары.
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Objects/Tools/flashlight.rsi
+    layers:
+    - state: flashlight
+      map: ["enum.ActionVisuals.Icon"]
+    - state: flashlight-on
+      map: ["enum.ActionVisuals.IconToggled"]
+      visible: false
+  - type: InstantAction
+    event: !type:BMCarLightsActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarControlMode
+  name: Режим руля
+  description: "Переключить управление: относительно машины (W — газ, S — тормоз/назад, A/D — руль) или относительно экрана."
+  components:
+  - type: Action
+    useDelay: 0.5
+    itemIconStyle: NoItem
+  - type: Sprite
+    layers:
+    - texture: Interface/VerbIcons/rotate_ccw.svg.192dpi.png
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:BMCarControlModeActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBMCarExit
+  name: Выйти из машины
+  description: Открыть дверь и выйти.
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/actions_mecha.rsi
+    layers:
+    - state: mech_eject
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:BMCarExitActionEvent

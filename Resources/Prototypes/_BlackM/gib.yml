@@ -1,0 +1,28 @@
+- type: soundCollection
+  id: BlackMGib
+  files:
+  - /Audio/_BlackM/Gib/gib1.ogg
+  - /Audio/_BlackM/Gib/gib2.ogg
+  - /Audio/_BlackM/Gib/gib3.ogg
+
+- type: soundCollection
+  id: BlackMGibDrops
+  files:
+  - /Audio/_BlackM/Gib/drops1.ogg
+  - /Audio/_BlackM/Gib/drops2.ogg
+
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat6
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Effects/Gib/splat.rsi
+    state: splat6
+
+- type: entity
+  parent: BlackMGibSplatBase
+  id: BlackMGibSplat8
+  components:
+  - type: Sprite
+    sprite: _BlackM/MapImports/_BlackM/Effects/Gib/splat.rsi
+    state: splat8

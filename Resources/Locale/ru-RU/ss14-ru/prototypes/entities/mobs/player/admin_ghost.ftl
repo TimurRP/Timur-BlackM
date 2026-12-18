@@ -12,5 +12,5 @@ ent-ActionAGhostShowCargo = Интерфейс заказа товаров
     .desc = Просмотр интерфейса заказа товаров.
 ent-ActionAGhostShowCrewMonitoring = Интерфейс мониторинга персонала
     .desc = Просмотр интерфейса мониторинга персонала.
-ent-ActionAGhostShowStationRecords = Интерфейс станционного учёта
-    .desc = Просмотр интерфейса станционного учёта.
+ent-ActionAGhostShowStationRecords = Интерфейс комплексного учёта
+    .desc = Просмотр интерфейса комплексного учёта.

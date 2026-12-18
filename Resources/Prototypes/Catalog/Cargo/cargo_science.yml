@@ -6,7 +6,8 @@
   product: CrateArtifactContainer
   cost: 500
   category: cargoproduct-category-name-science
-  group: market
+  # BlackM
+  group: BlackMUnlisted
 
 - type: cargoProduct
   id: HandheldArtifactContainer
@@ -16,7 +17,8 @@
   product: HandheldArtifactContainer
   cost: 500
   category: cargoproduct-category-name-science
-  group: market
+  # BlackM
+  group: BlackMUnlisted
 
 - type: cargoProduct
   id: RandomArtifact
@@ -26,7 +28,8 @@
   product: RandomArtifactSpawner
   cost: 2000
   category: cargoproduct-category-name-science
-  group: market
+  # BlackM
+  group: BlackMUnlisted
 
 - type: cargoProduct
   id: ScienceBiosuit
@@ -56,4 +59,5 @@
   product: CrateStationAiCore
   cost: 10000
   category: cargoproduct-category-name-science
-  group: market
+  # BlackM
+  group: BlackMUnlisted

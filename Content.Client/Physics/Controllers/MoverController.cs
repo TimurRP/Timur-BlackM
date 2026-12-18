@@ -119,7 +119,9 @@ public sealed partial class MoverController : SharedMoverController
         // Logger.Info($"[{_gameTiming.CurTick}/{subTick}] Sprint: {enabled}");
         base.SetSprinting(entity, subTick, walking);
 
-        if (walking && _cfg.GetCVar(CCVars.ToggleWalk))
+        // BlackM // Start
+        if (walking && _cfg.GetCVar(CCVars.ToggleWalk) && !HasComp<Content.Shared._BlackM.Movement.PacedSprintComponent>(entity.Owner))
+        // BlackM // End
             _alerts.ShowAlert(entity.Owner, WalkingAlert, showCooldown: false, autoRemove: false);
         else
             _alerts.ClearAlert(entity.Owner, WalkingAlert);

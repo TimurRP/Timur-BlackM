@@ -44,7 +44,7 @@
     range: 3
     volume: -8
     sound:
-      path: /Audio/Ambience/anomaly_drone.ogg
+      path: /Audio/_BlackM/Ambient/Energy/anomaly.ogg
   - type: GenericVisualizer
     visuals:
       enum.PowerDeviceVisuals.Powered:
@@ -267,7 +267,7 @@
     range: 5
     volume: -6
     sound:
-      path: /Audio/Ambience/Objects/anomaly_generator.ogg
+      path: /Audio/_BlackM/Ambient/Energy/containment.ogg
   - type: Physics
     bodyType: Static
   - type: AnomalyGenerator

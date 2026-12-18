@@ -1,0 +1,156 @@
+- type: entity
+  id: BlackMKovakKevlarPlate
+  parent: BaseItem
+  name: reinforced Kevlar sheet
+  description: Fits BlackM armor vests. Improves piercing resistance and deflection chance.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Fabricator/kevlar.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: BlackMFabricatorUpgrade
+    recipe: BlackMFabKevlar
+    kind: Kevlar
+
+- type: entity
+  id: BaseBlackMFabricatorKit
+  parent: BaseItem
+  abstract: true
+  name: resin upgrade kit
+  components:
+  - type: Sprite
+    sprite: Objects/Tools/upgrade.rsi
+  - type: Item
+    size: Small
+
+- type: entity
+  id: BlackMPistolStabilizer
+  parent: BaseBlackMFabricatorKit
+  name: pistol stabilizer
+  description: Reduces spread by 30% on the Glock 17.
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay-1
+      color: "#42c2e6"
+    - state: overlay-2
+      color: "#15417b"
+    - state: overlay-3
+      color: "#42c2e6"
+  - type: BlackMFabricatorUpgrade
+    recipe: BlackMFabPistolStabilizer
+    kind: Stabilizer
+
+- type: entity
+  id: BlackMSmgStabilizer
+  parent: BaseBlackMFabricatorKit
+  name: SMG stabilizer
+  description: Reduces spread by 30% on the MP5 and MP5k.
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay-1
+      color: "#a6dc51"
+    - state: overlay-2
+      color: "#396626"
+    - state: overlay-3
+      color: "#a6dc51"
+  - type: BlackMFabricatorUpgrade
+    recipe: BlackMFabSmgStabilizer
+    kind: Stabilizer
+
+- type: entity
+  id: BlackMRifleStabilizer
+  parent: BaseBlackMFabricatorKit
+  name: rifle stabilizer
+  description: Reduces spread by 30% on the M16.
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay-1
+      color: "#ffc14a"
+    - state: overlay-2
+      color: "#a55424"
+    - state: overlay-3
+      color: "#ffc14a"
+  - type: BlackMFabricatorUpgrade
+    recipe: BlackMFabRifleStabilizer
+    kind: Stabilizer
+
+- type: entity
+  id: BlackMPistolAutoLoader
+  parent: BaseBlackMFabricatorKit
+  name: pistol speed loader
+  description: Unlocks automatic fire on the Glock 17.
+  components:
+  - type: Sprite
+    layers:
+    - state: base
+    - state: overlay-1
+      color: "#ff7760"
+    - state: overlay-2
+      color: "#9f2737"
+    - state: overlay-3
+      color: "#ff7760"
+  - type: BlackMFabricatorUpgrade
+    recipe: BlackMFabAutoLoader
+    kind: AutoLoader
+
+- type: entity
+  id: BlackMKovakHeavyVest
+  parent: ClothingOuterArmorKovakWarden
+  name: reinforced heavy security vest
+  description: A heavy KOVAK vest reinforced with resin. Slows the wearer and accepts a Kevlar plate.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_heavy_armor.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Armor/kovak_heavy_armor.rsi
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.6666667
+    requireActivated: false
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.60
+        Slash: 0.60
+        Piercing: 0.60
+        Heat: 0.60
+  - type: ExplosionResistance
+    damageCoefficient: 0.60
+  - type: StaminaBallisticArmor
+    stopChance: 0.35
+
+- type: entity
+  id: BlackMKovakHeavyHelmet
+  parent: ClothingHeadHelmetKovakSoldier
+  name: upgraded KOVAK helmet
+  description: A resin-reinforced security helmet with a retractable visor and a squad indicator.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Head/Helmets/kovak_heavy_helmet.rsi
+    state: icon
+  - type: Clothing
+    sprite: _BlackM/Clothing/Head/Helmets/kovak_heavy_helmet.rsi
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.80
+        Slash: 0.80
+        Piercing: 0.90
+
+- type: entity
+  id: BlackMMagazinePistolExtended
+  parent: MagazinePistol
+  name: extended pistol magazine (.35 auto)
+  description: A 24-round pistol magazine.
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 24
+    proto: CartridgePistol

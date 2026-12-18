@@ -65,5 +65,7 @@ public sealed partial class CCVars
     /// </summary>
     [CVarControl(AdminFlags.VarEdit)]
     public static readonly CVarDef<string> LobbyMusicCollection =
-        CVarDef.Create("audio.lobby_music_collection", "LobbyMusic", CVar.REPLICATED | CVar.SERVER);
+        // BlackM Start
+        CVarDef.Create("audio.lobby_music_collection", "BlackMesaLobbyMusic", CVar.REPLICATED | CVar.SERVER);
+        // BlackM End
 }

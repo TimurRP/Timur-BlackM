@@ -82,8 +82,12 @@ namespace Content.Shared.Movement.Components
         public const float SprintingSoundModifier = 3.5f;
         public const float WalkingSoundModifier = 1.5f;
 
+        // BlackM // Start
+        internal bool? SprintOverride;
+
         [ViewVariables]
-        public bool Sprinting => (HeldMoveButtons & MoveButtons.Walk) == 0x0;
+        public bool Sprinting => SprintOverride ?? ((HeldMoveButtons & MoveButtons.Walk) == 0x0);
+        // BlackM // End
 
         [ViewVariables(VVAccess.ReadWrite)]
         public bool CanMove = true;

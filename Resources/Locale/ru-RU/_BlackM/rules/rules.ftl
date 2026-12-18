@@ -1,0 +1,11 @@
+blackm-rules-title = ЧЁРНАЯ МЕЗА
+blackm-rules-page-briefing = Перед сменой
+blackm-rules-page-ooc = OOC-правила
+blackm-rules-feed-unavailable = Видео недоступно
+blackm-rules-previous = Назад
+blackm-rules-ready = Можно подтвердить ознакомление или продолжить чтение.
+blackm-rules-welcome-title = Добро пожаловать!
+blackm-rules-rules-title = Правила
+blackm-rules-continue = Продолжить
+blackm-rules-countdown-compact = Подтверждение через { $seconds } с
+blackm-rules-page-count = { $page } из { $total }

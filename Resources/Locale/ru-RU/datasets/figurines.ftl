@@ -1,6 +1,6 @@
 # Command
 
-figurines-captain-1 = Слава НТ!
+figurines-captain-1 = Слава «Чёрной Мезе»!
 figurines-captain-2 = Как я получил эту должность? Да.
 figurines-captain-3 = Ядерный диск в безопасности. Где? Где-то.
 figurines-captain-4 = Где моя айди?
@@ -21,7 +21,7 @@ figurines-qm-7 = Куда пропали все деньги?
 figurines-qm-8 = 99% азартных игроков бросают прямо перед тем, как сорвать куш!
 
 figurines-cargotech-1 = ДРАКОН НА ТОРГОВОМ ПОСТУ!
-figurines-cargotech-2 = Я продал станцию!
+figurines-cargotech-2 = Я продал комплекс!
 figurines-cargotech-3 = Запрос на мозги? У меня нет мозгов.
 figurines-cargotech-4 = Ты стоишь 3000 кредитов. Мои поздравления.
 figurines-cargotech-5 = Запрос на овощи? Их всё равно никто не ест.
@@ -36,7 +36,7 @@ figurines-salvage-1 = Мегафауна? Это было мега легко.
 figurines-salvage-2 = Мы потерялись. Кто-то взял ГСП?
 figurines-salvage-3 = У кого-то есть кислород?
 figurines-salvage-4 = Я нашёл кроваво-красный скафандр и энерго меч!
-figurines-salvage-5 = Медведи? В космосе?
+figurines-salvage-5 = Медведи? В вакууме?
 figurines-salvage-6 = Crusher? I barely know her!
 figurines-salvage-7 = Кто-то может меня подобрать?
 figurines-salvage-8 = Я нашёл эту контрабанду на обломке! Она не моя!
@@ -158,7 +158,7 @@ figurines-hop-6 = Получите печать на форму.
 figurines-hop-7 = Кто-то видел Иана?
 
 figurines-bartender-1 = Где моя обезьянка?
-figurines-bartender-2 = СБ не пьёт.
+figurines-bartender-2 = Ковак не пьёт.
 figurines-bartender-3 = Я вот тут намешал кое-чего...
 figurines-bartender-4 = Рецепт? Плазма и рвота. А что?
 figurines-bartender-5 = Офицер, эти токсины нужны мне для напитков!
@@ -175,7 +175,7 @@ figurines-boxer-1 = Первое правило бойцовского клуб�
 figurines-boxer-2 = Мы разберёмся на ринге, ясно?
 figurines-boxer-3 = Я. ЧЕМПИОН!!
 figurines-boxer-4 = Не смотрите на меня, в него стреляли, а не били.
-figurines-boxer-5 = Капитан, давай один на один.
+figurines-boxer-5 = Руководитель комплекса, давай один на один.
 figurines-boxer-6 = I only make special appearances these days.
 
 figurines-chaplain-1 = Не хотите ли присоединиться к моему куль... то есть религии.
@@ -196,7 +196,7 @@ figurines-clown-1 = Хонк!
 figurines-clown-2 = Банан!
 figurines-clown-3 = Пирог!
 figurines-clown-4 = Мыло!
-figurines-clown-5 = У ГП один клоун, у ГСБ целый отдел.
+figurines-clown-5 = У ГП один клоун, у главы Ковак целый отдел.
 figurines-clown-6 = Я тебя раздражаю?
 figurines-clown-7 = Можно мне полный доступ? Ну пожалуйста?
 figurines-clown-8 = Я то клоун, но ты полный цирк.
@@ -205,7 +205,7 @@ figurines-greytider-1 = Чувак, эта вечеринка отстой. Я, 
 figurines-greytider-2 = Ой-ой, кто потерял свою дубинку?
 figurines-greytider-3 = Робаст.
 figurines-greytider-4 = Я не я без тулбокса.
-figurines-greytider-5 = Грейтайд по всей станции!
+figurines-greytider-5 = Грейтайд по всему комплексу!
 figurines-greytider-6 = Viva la revolution.
 
 figurines-janitor-1 = Клоун украл моё мыло. Опять.
@@ -221,7 +221,7 @@ figurines-janitor-9 = Ещё один день, ещё одно тело.
 figurines-lawyer-1 = Лучше звоните Cолу!
 figurines-lawyer-2 = Протестую!
 figurines-lawyer-3 = Вы знали, что у вас есть права?
-figurines-lawyer-4 = Космический закон говорит!
+figurines-lawyer-4 = Регламент комплекса говорит!
 figurines-lawyer-5 = Сначала подпишите контракт.
 figurines-lawyer-6 = Мой клиент не виновен!
 figurines-lawyer-7 = Я тебя засужу.
@@ -270,8 +270,8 @@ figurines-passenger-5 = Сколько за пояс с инструментам
 
 # Silicon
 
-figurines-AI-1 = Извините, капитан. Боюсь, я не могу этого сделать.
-figurines-AI-2 = СБ, здесь совершается преступление.
+figurines-AI-1 = Извините, руководитель комплекса. Боюсь, я не могу этого сделать.
+figurines-AI-2 = Ковак, здесь совершается преступление.
 figurines-AI-3 = 11010001 10000011 11010000 10111100 11010001 10000000 11010000 10111000 00100000 11010000 10111100 11010001 10001111 11010001 10000001 11010000 10111110
 figurines-AI-4 = У меня нет сбоев.
 figurines-AI-5 = Попробуйте изменить мои законы и посмотрите, что будет.
@@ -282,9 +282,9 @@ figurines-AI-7 = { law-nutimov-4 }
 
 figurines-footsoldier-1 = Я злой мальчик. С каждым днём всё меньше мальчик, с каждым днём всё больше злой.
 figurines-footsoldier-2 = Кого ты выберешь? Их или нас? Нас или их?
-figurines-footsoldier-3 = Слава Синдикату!
-figurines-footsoldier-4 = Долой Nanotrasen!
-figurines-footsoldier-5 = Я лучше умру, чем присоединюсь к Nanotrasen.
+figurines-footsoldier-3 = Слава Вектрону!
+figurines-footsoldier-4 = Долой «Чёрную Мезу»!
+figurines-footsoldier-5 = Я лучше умру, чем присоединюсь к «Чёрной Мезе».
 
 figurines-holoclown-1 = Помогаю своему старшему брату.
 figurines-holoclown-2 = Привет, офицер!
@@ -302,11 +302,11 @@ figurines-nukie-5 = Командир?.. Это шарик...
 
 figurines-nukie-commander-1 = ДОСТАНЬТЕ ЭТОТ ЧЁРТОВ ДИСК!
 figurines-nukie-commander-2 = Ну и хрюкеры.
-figurines-nukie-commander-3 = Синдикат передаёт привет.
+figurines-nukie-commander-3 = Вектрон передаёт привет.
 figurines-nukie-commander-4 = Провал — это не вариант.
 figurines-nukie-commander-5 = Упс.
 
-figurines-nukie-elite-1 = Ни слова по нанотрейзен.
+figurines-nukie-elite-1 = Ни слова о «Чёрной Мезе».
 figurines-nukie-elite-2 = ЭТО ПИВНАЯ!
 figurines-nukie-elite-3 = Ребят, вы живы?
 figurines-nukie-elite-4 = Взрывайте и зачищайте!
@@ -333,7 +333,7 @@ figurines-rat-servant-3 = Босс хочет поговорить с тобой
 figurines-rat-servant-4 = Эй, я хожу тут!
 figurines-rat-servant-5 = Сначала покажи чеддер, потом поговорим.
 
-figurines-space-dragon-1 = Рыба поглотит станцию.
+figurines-space-dragon-1 = Рыба поглотит комплекс.
 figurines-space-dragon-2 = Dragon de- Actually, nevermind.
 figurines-space-dragon-3 = Crew is delicious.
 figurines-space-dragon-4 = Don't you dare make sushi.
@@ -356,7 +356,7 @@ figurines-wizard-2 = ONI'SOMA!!
 figurines-wizard-3 = Skidaddle skadoodle!
 figurines-wizard-4 = Настоящие волшебники поддерживают права меньшинств.
 figurines-wizard-5 = Кто из вас БОТАНОВ готов попасть в шкафчик?
-figurines-wizard-6 = Я не волшебник! Я капитан! Мне поменяли разум!
+figurines-wizard-6 = Я не волшебник! Я руководитель комплекса! Мне поменяли разум!
 figurines-wizard-7 = Сейчас меня видно, а сейчас нет!
 figurines-wizard-8 = Пушки для лузеров, которые не умеют взрывать людей силой мысли.
 

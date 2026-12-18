@@ -94,6 +94,13 @@
   id: MobHuman
   name: Urist McHands
   components:
+  # BlackM
+  - type: WalkBob
+  - type: CharacterDescription
+  # // BlackM // Start
+  - type: AnonymousIdentity
+  - type: PacedSprint
+  # // BlackM // End
   - type: Butcherable
     spawned:
     - id: FoodMeatHuman

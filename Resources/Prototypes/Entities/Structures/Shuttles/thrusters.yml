@@ -23,7 +23,7 @@
     range: 4
     volume: -4
     sound:
-      path: /Audio/Effects/shuttle_thruster.ogg
+      path: /Audio/_BlackM/Ambient/Machines/jet.ogg
   - type: Transform
     anchored: true
   - type: Physics

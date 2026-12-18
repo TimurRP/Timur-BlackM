@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._BlackM.Headcrab; // BlackM
 using System.Linq;
 using Content.Shared.DisplacementMap;
 using Content.Shared.Inventory.Events;
@@ -118,6 +119,9 @@ public partial class InventorySystem : EntitySystem
     private void OnOpenSlotStorage(OpenSlotStorageNetworkMessage ev, EntitySessionEventArgs args)
     {
         if (args.SenderSession.AttachedEntity is not { Valid: true } uid)
+            return;
+
+        if (HasComp<HeadcrabCapturedComponent>(uid)) // BlackM
             return;
 
         if (TryGetSlotEntity(uid, ev.Slot, out var entityUid) && TryComp<StorageComponent>(entityUid, out var storageComponent))

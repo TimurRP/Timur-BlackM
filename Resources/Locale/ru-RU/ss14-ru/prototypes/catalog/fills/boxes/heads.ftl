@@ -1,4 +1,4 @@
-ent-BoxCaptainCircuitboards = коробочка печатных плат капитана
+ent-BoxCaptainCircuitboards = коробочка печатных плат руководителя комплекса
     .desc = { ent-ToteBase.desc }
 ent-BoxCECircuitboards = коробочка печатных плат СИ
     .desc = { ent-ToteBase.desc }
@@ -8,7 +8,7 @@ ent-BoxHoPCircuitboards = коробочка печатных плат ГП
     .desc = { ent-ToteBase.desc }
 ent-BoxHoPStamps = коробка печатей ГП
     .desc = { ent-BoxStamps.desc }
-ent-BoxHoSCircuitboards = коробочка печатных плат ГСБ
+ent-BoxHoSCircuitboards = коробочка печатных плат главы Ковак
     .desc = { ent-ToteBase.desc }
 ent-BoxQMCircuitboards = коробочка печатных плат КМ
     .desc = { ent-ToteBase.desc }

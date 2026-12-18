@@ -1,4 +1,5 @@
 using Content.Shared.CCVar;
+using Content.Shared._BlackM.CCVar; // BlackM
 using Content.Shared.Chat;
 using Content.Shared.AlertLevel;
 using Content.Shared.Communications;
@@ -11,7 +12,7 @@ namespace Content.Client.Communications.UI;
 
 /// <summary>
 /// The BUI for the communications console.
-/// Handles sending messages back to the server to call the shuttle,
+/// Handles sending messages back to the server to recall the shuttle,
 /// send messages, set the alert level, and set the text on screens.
 /// </summary>
 /// <seealso cref="CommunicationsConsoleComponent"/>
@@ -38,8 +39,10 @@ public sealed partial class CommunicationsConsoleBoundUserInterface(EntityUid ow
         _menu.OnRadioAnnounce += RadioAnnounceButtonPressed;
         _menu.OnScreenBroadcast += ScreenBroadcastButtonPressed;
         _menu.OnAlertLevelChanged += AlertLevelSelected;
-        _menu.OnShuttleCalled += CallShuttle;
-        _menu.OnShuttleRecalled += RecallShuttle;
+        // BlackM: only the other users of this shared menu retain shuttle controls.
+        if (_cfg.GetCVar(BlackMCVars.EmergencyEvacuationEnabled)
+            && EntMan.GetComponent<MetaDataComponent>(Owner).EntityPrototype?.ID != "ComputerComms")
+            _menu.AddShuttleControls(RecallShuttle);
 
         if (EntMan.TryGetComponent<CommunicationsConsoleComponent>(Owner, out var console))
             _menu.SetBroadcastDisplayEntity(console.ScreenDisplayId);
@@ -67,11 +70,6 @@ public sealed partial class CommunicationsConsoleBoundUserInterface(EntityUid ow
     public void ScreenBroadcastButtonPressed(string message)
     {
         SendMessage(new CommunicationsConsoleBroadcastMessage(message));
-    }
-
-    public void CallShuttle()
-    {
-        SendMessage(new CommunicationsConsoleCallEmergencyShuttleMessage());
     }
 
     public void RecallShuttle()

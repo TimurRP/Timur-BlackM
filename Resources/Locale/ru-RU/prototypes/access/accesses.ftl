@@ -1,5 +1,5 @@
 id-card-access-level-command = Командование
-id-card-access-level-captain = Капитан
+id-card-access-level-captain = Руководитель комплекса
 id-card-access-level-head-of-personnel = Глава персонала
 id-card-access-level-cryogenics = Криогеника
 id-card-access-level-emergency-shuttle-repeal = Э.Шаттл Отозвать Все
@@ -16,7 +16,7 @@ id-card-access-level-chief-engineer = Старший инженер
 id-card-access-level-engineering = Инженерный
 id-card-access-level-atmospherics = Атмосферный
 
-id-card-access-level-research-director = Научный руководитель
+id-card-access-level-research-director = { job-name-rd }
 id-card-access-level-research = Научный
 
 id-card-access-level-chief-medical-officer = Главный врач
@@ -42,7 +42,7 @@ id-card-access-level-maintenance = Техобслуживание
 id-card-access-level-external = Внешний
 
 id-card-access-level-nuclear-operative = Ядерный оперативник
-id-card-access-level-syndicate-agent = Агент Синдиката
+id-card-access-level-syndicate-agent = Агент Вектрона
 
 id-card-access-level-central-command = Центральное командование
 

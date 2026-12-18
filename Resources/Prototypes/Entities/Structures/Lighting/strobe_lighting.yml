@@ -13,7 +13,7 @@
     volume: -15
     range: 2
     sound:
-      path: /Audio/Ambience/Objects/light_hum.ogg
+      path: /Audio/_BlackM/Ambient/Lights/fluorescent.ogg
   - type: MeleeSound
     soundGroups:
       Brute:
@@ -129,7 +129,7 @@
     volume: 0
     range: 10
     sound:
-      path: "/Audio/Effects/Lightning/strobe.ogg"
+      path: "/Audio/_BlackM/Ambient/Lights/police.ogg"
 
 - type: entity
   id: PoweredStrobeLightSiren
@@ -140,7 +140,7 @@
     volume: 0
     range: 10
     sound:
-      path: "/Audio/Misc/gamma.ogg"
+      path: "/Audio/_BlackM/Ambient/Lights/gamma.ogg"
 
 - type: entity
   id: PoweredStrobeLightEpsilon
@@ -151,4 +151,4 @@
     volume: 0
     range: 10
     sound:
-      path: "/Audio/Effects/Lightning/strobeepsilon.ogg"
+      path: "/Audio/_BlackM/Ambient/Lights/epsilon.ogg"

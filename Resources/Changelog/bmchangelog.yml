@@ -1,0 +1,1326 @@
+Name: BlackM
+Order: -1
+Entries:
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Удалена вся старая музыка лобби и добавлена новая
+  id: 1
+  time: '2026-04-02T16:52:23.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Выключены из выбора ненужные роли, переименованы роли, изменены иконки
+      ролей
+  id: 2
+  time: '2026-04-02T18:21:20.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Добавление системы Возрождения
+  id: 3
+  time: '2026-04-02T18:59:38.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Revert "Выключены из выбора ненужные роли, переименованы роли, изменены
+      иконки ролей"
+  id: 4
+  time: '2026-04-02T19:03:07.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Обновление иконки(ПР обновление ролей)
+  id: 5
+  time: '2026-04-02T19:04:33.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Revert "Revert "Выключены из выбора ненужные роли, переименованы роли,
+      изменены иконки ролей""
+  id: 6
+  time: '2026-04-02T19:05:30.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Update Kovak gear, ID and PDA sprites
+  id: 7
+  time: '2026-04-03T12:40:51.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Музыка во время файта.
+  id: 8
+  time: '2026-04-03T21:25:49.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Новый режим Black Mesa + выключение антагонистов + удаление старой заглушки
+      блек меса режима
+  id: 9
+  time: '2026-04-04T22:01:13.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Headcrabmob
+  id: 10
+  time: '2026-04-05T11:19:41.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: музыка во время чтения правил
+  id: 11
+  time: '2026-04-06T12:49:15.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Новые правила и иконка BlackMesa
+  id: 12
+  time: '2026-04-07T18:45:06.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Newlobbymenu
+  id: 13
+  time: '2026-04-07T20:56:34.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Hotfixmap
+  id: 14
+  time: '2026-04-08T17:08:21.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Новый звук для включения боевого режима
+  id: 15
+  time: '2026-04-08T17:20:31.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Добавлен NoSlip ко всем существам в игре
+  id: 16
+  time: '2026-04-08T17:48:33.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Рефактор времени на роли + пассажир переименован в персонал без квалификации
+  id: 17
+  time: '2026-04-08T18:16:45.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: теперь есть воздух и давление не убивает постоянно
+  id: 18
+  time: '2026-04-08T19:27:19.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Remove
+    message: Удаление вещей из консоли заказа грузов + волосы скрываются при надевании
+      шлемов + бессмертная стена
+  id: 19
+  time: '2026-04-09T10:30:20.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Изменен спрайт и механика бессмертия у бессмертной* стены
+  id: 20
+  time: '2026-04-10T10:23:33.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Локализация + Включение антагов
+  id: 21
+  time: '2026-04-10T14:25:05.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Система эвакуации через портал
+  id: 22
+  time: '2026-04-10T14:46:27.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Новая карта - ClusterBlackM и квар на то, чтобы использовать стандартный
+      маппул Тимур РП
+  id: 23
+  time: '2026-04-10T15:04:54.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Фикс "Лобби"
+  id: 24
+  time: '2026-04-11T13:46:06.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: 'fix: исправление ошибок YAML Linter'
+  id: 25
+  time: '2026-04-11T14:23:49.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: 'fix: Ошибок "2"'
+  id: 26
+  time: '2026-04-11T15:24:25.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Фиксы BlackM
+  id: 27
+  time: '2026-04-12T10:09:31.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: фикс снаряжения
+  id: 28
+  time: '2026-04-12T10:45:24.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Viewcone system
+  id: 29
+  time: '2026-04-12T18:09:55.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Фикс ыфвф теперь только на людях
+  id: 30
+  time: '2026-04-12T18:40:14.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Fix
+    message: Гайдбуки + рефактор ролей + небольшой фикс карты
+  id: 31
+  time: '2026-04-12T19:22:28.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Убрана гарнитура у всех, кроме командования и ковак
+  id: 32
+  time: '2026-04-12T19:49:59.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Revert "Фикс ыфвф теперь только на людях"
+  id: 33
+  time: '2026-04-12T20:07:21.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Revert "Viewcone system"
+  id: 34
+  time: '2026-04-12T20:07:58.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Elevatoritile
+  id: 35
+  time: '2026-04-20T12:51:32.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Remove
+    message: Remove Cascade Resonance feature and prototypes
+  id: 36
+  time: '2026-04-20T14:02:33.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Carhgooverhaul
+  id: 37
+  time: '2026-04-21T15:26:26.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: 1 Новая композиция в лобби
+  id: 38
+  time: '2026-04-21T15:38:30.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: HEV и Burner
+  id: 39
+  time: '2026-04-23T10:43:00.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Станция -> Комплекс. Чуть изменена локализация меню подключения
+  id: 40
+  time: '2026-04-28T14:49:27.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Изменен бинд спринта, увеличен расход стамины и уменьшено кд между спринтами
+  id: 41
+  time: '2026-04-28T15:36:56.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Remove
+    message: Удалена ненужная система хардкора
+  id: 42
+  time: '2026-04-29T08:45:27.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Система эвакуации через портал
+  id: 43
+  time: '2026-05-02T17:55:01.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Фикс меню с фразами, теперь можно выбирать любой цвет текста
+  id: 44
+  time: '2026-05-03T08:43:08.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Портал телепорта в Zen
+  id: 45
+  time: '2026-05-03T15:06:39.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Новый шейдер
+  id: 46
+  time: '2026-05-03T17:24:57.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Система эффекта эхо
+  id: 47
+  time: '2026-05-04T15:56:36.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Фикс блекаута от портала
+  id: 48
+  time: '2026-05-05T16:24:48.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен новый зен моб "Вортигонт"
+  id: 49
+  time: '2026-05-06T21:27:57.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Реколор спрайтов СБ/РНД
+  id: 50
+  time: '2026-05-07T16:37:41.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: 'Фикс YAML: добавление правила Extended и исправление локализации комп…'
+  id: 51
+  time: '2026-05-08T13:32:35.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен новый прототип радио
+  id: 52
+  time: '2026-05-09T20:29:39.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Remove
+    message: Фикс призрачного бара теперь он будет выключен
+  id: 53
+  time: '2026-05-10T01:04:46.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена новая система удостоверение личности.
+  id: 54
+  time: '2026-05-20T17:50:10.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Небольшой фикс портала + спрайты.
+  id: 55
+  time: '2026-06-27T17:18:48.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: fix tiles
+  id: 56
+  time: '2026-07-06T08:51:36.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Теперь паспорт можно проверять на ошибки.
+  id: 57
+  time: '2026-07-10T18:14:08.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлены тумблеры в настройки для вкл/выкл шейдера/эхо
+  id: 58
+  time: '2026-07-14T04:37:48.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Улучшенна Система PhraseWheel с меню фразами.
+  id: 59
+  time: '2026-07-16T07:11:52.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен завершённый прототип радио.
+  id: 60
+  time: '2026-07-16T10:57:49.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена новая система айди карт.
+  id: 61
+  time: '2026-07-17T15:56:46.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен принтер ключей доступа
+  id: 62
+  time: '2026-07-19T06:42:38.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен респрайт "великолепных" спрайтов....
+  id: 63
+  time: '2026-07-19T06:56:11.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлены тумблеры для настройки BattleMusic.
+  id: 64
+  time: '2026-07-19T09:04:33.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: На паспорта теперь ставиться штампы.
+  id: 65
+  time: '2026-07-19T11:55:54.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Remove
+    message: Из наполнения шкафчиков удалены гарнитуры и удаленные открыватели дверей
+  id: 66
+  time: '2026-07-19T12:59:58.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Kovakloadout
+  id: 67
+  time: '2026-07-19T17:13:00.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Изменён принтер печати ключей доступа.
+  id: 68
+  time: '2026-07-20T10:30:09.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Инициализация одной единственной экспедиции - зен
+  id: 69
+  time: '2026-07-21T11:22:55.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: новый параллакс космоса
+  id: 70
+  time: '2026-07-21T11:52:50.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Теперь все части портала Normal размера
+  id: 71
+  time: '2026-07-21T13:07:32.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: В StartingGear Ковака добавлены их карты.
+  id: 72
+  time: '2026-07-22T09:52:05.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Реворк системы АМС
+  id: 73
+  time: '2026-07-30T12:02:25.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлена проблема бесконечной музыкой BattleMusic.
+  id: 74
+  time: '2026-08-02T07:14:08.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Remove
+    message: Выключены все расы кроме человека.
+  id: 75
+  time: '2026-08-02T07:36:58.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлена одежда ковак.
+  id: 76
+  time: '2026-08-02T08:23:05.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Теперь после анонса HECU, Инфекционные двери открываются.
+  id: 77
+  time: '2026-08-02T09:29:32.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен эффект спавна зен мобов.
+  id: 78
+  time: '2026-08-02T10:43:13.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлены звуки для Announcer.
+  id: 79
+  time: '2026-08-02T13:24:46.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Переписаны книги глав и добавлена книга новичка
+  id: 80
+  time: '2026-08-02T14:06:26.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Fix
+    message: Фикс PriceDecay. Теперь каждый раунд ценник становится начальным, и распространяется
+      на все кристаллы
+  id: 81
+  time: '2026-08-02T14:55:57.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Теперь все анонимы (100% Есть баги но супер мелочные)
+  id: 82
+  time: '2026-08-02T22:16:27.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлен AccessCardHolder.
+  id: 83
+  time: '2026-08-03T16:39:52.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлено событие с G-Man.
+  id: 84
+  time: '2026-08-06T13:42:22.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен случайный фон лобби с анимацией.
+  id: 85
+  time: '2026-08-06T17:41:20.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена система изменения вида призрака.
+  id: 86
+  time: '2026-08-16T12:52:31.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Локализация капитана.
+  id: 87
+  time: '2026-08-20T10:24:26.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Респрайт шлюзов.
+  id: 88
+  time: '2026-08-24T14:37:30.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлён вид лобби.
+  id: 89
+  time: '2026-08-25T13:09:03.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена система голосовых барков.
+  id: 90
+  time: '2026-08-29T17:56:43.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлено подавление барков в некоторых местах.
+  id: 91
+  time: '2026-08-30T07:13:47.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Улучшено меню выбора призрака, добавлены спрайты призраков.
+  id: 92
+  time: '2026-09-03T23:00:51.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен блум на свет ламп.
+  id: 93
+  time: '2026-09-04T18:50:23.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Зен-экспедиции, реворк прототипа.
+  id: 94
+  time: '2026-09-05T00:18:23.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Зен-заражение и переработка РНД-системы.
+  id: 95
+  time: '2026-09-05T15:52:53.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Реворк системы проверки паспортов.
+  id: 96
+  time: '2026-09-06T12:16:10.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Настройки BlackM вынесены в отдельную вкладку.
+  id: 97
+  time: '2026-09-06T15:30:02.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Текст в речевых пузырях теперь печатается по буквам.
+  id: 98
+  time: '2026-09-07T00:19:48.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: '«Экипаж» переименован в «Персонал».'
+  id: 99
+  time: '2026-09-07T00:21:05.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлено мигание названия призрака при наведении в окне кастомизации, добавлен кеш вайтлиста.
+  id: 100
+  time: '2026-09-07T00:39:21.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Мелкие исправления.
+  id: 101
+  time: '2026-09-11T18:10:34.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Книга КПП, книга нового игрока, нерф зомби.
+  id: 102
+  time: '2026-09-13T12:15:53.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена статистика конца раунда.
+  id: 103
+  time: '2026-09-13T13:01:17.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновление систем АМС.
+  id: 104
+  time: '2026-09-21T13:00:50.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: HECU теперь не могут уйти через эвак-лифт.
+  id: 105
+  time: '2026-09-26T15:24:03.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена механика случайной гражданской одежды.
+  id: 106
+  time: '2026-09-28T14:07:27.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлены и улучшены все Зен-мобы.
+  id: 107
+  time: '2026-09-28T23:03:58.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Add
+    message: Добавлена система спавна и копирования модульной карты.
+  id: 108
+  time: '2026-10-01T13:57:43.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен терминал найма персонала.
+  id: 109
+  time: '2026-10-03T09:47:07.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Немного обновлено меню лобби.
+  id: 110
+  time: '2026-10-05T05:50:48.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлено приветствие при спавне на роли.
+  id: 111
+  time: '2026-10-05T05:57:31.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Полностью переделан вид паспорта.
+  id: 112
+  time: '2026-10-06T20:52:50.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Реворк системы лифтов.
+  id: 113
+  time: '2026-10-08T13:58:31.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Колесо фраз теперь действительно колесо.
+  id: 114
+  time: '2026-10-10T00:12:28.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена авторизация через Discord.
+  id: 115
+  time: '2026-10-13T12:12:02.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлены новые достижения и значки игроков.
+  id: 116
+  time: '2026-10-16T22:29:04.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлена визуальная составляющая АМС.
+  id: 117
+  time: '2026-10-16T22:30:20.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: 'Интерфейс призрака: действия вынесены в отдельные кнопки.'
+  id: 118
+  time: '2026-10-17T09:58:23.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлено силовое поле.
+  id: 119
+  time: '2026-10-17T10:33:44.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлены баги карты.
+  id: 120
+  time: '2026-10-17T10:36:51.0000000+00:00'
+- author: NithaRe
+  changes:
+  - type: Tweak
+    message: Балансные правки.
+  id: 121
+  time: '2026-10-17T10:40:07.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Респрайт HUD.
+  id: 122
+  time: '2026-10-24T05:05:38.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлено лобби.
+  id: 123
+  time: '2026-10-24T05:06:45.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлены визуальные эффекты.
+  id: 124
+  time: '2026-10-24T11:56:21.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлена интеграция с Discord.
+  id: 125
+  time: '2026-10-25T22:59:44.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Рации снова есть у всех должностей.
+  id: 126
+  time: '2026-10-29T19:31:32.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Финальные правки лобби.
+  id: 127
+  time: '2026-10-29T19:32:42.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Экспедиции в Зен теперь только через портал.
+  id: 128
+  time: '2026-10-29T19:33:01.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлены речевые пузыри.
+  id: 129
+  time: '2026-10-29T19:35:30.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Респрайт перил, виндоров и медипенов.
+  id: 130
+  time: '2026-10-31T13:13:32.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Обновлён визуал некоторых вещей.
+  id: 131
+  time: '2026-10-31T13:13:50.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлен след от выстрела.
+  id: 132
+  time: '2026-11-01T22:16:59.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Респрайт некоторых объектов.
+  id: 133
+  time: '2026-11-01T22:19:05.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Fix
+    message: Исправлен эффект гиба.
+  id: 134
+  time: '2026-11-03T06:59:04.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлен интерфейс шкалы Зена.
+  id: 135
+  time: '2026-11-03T22:33:01.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: Добавлена система стартового лута.
+  id: 136
+  time: '2026-11-04T01:49:49.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Tweak
+    message: Лифт теперь не телепортирует резко.
+  id: 137
+  time: '2026-11-05T00:36:30.0000000+00:00'
+- author: sweekyl
+  changes:
+  - type: Add
+    message: AMS, достижения и анимации взаимодействия.
+  id: 138
+  time: '2026-11-05T05:10:24.0000000+00:00'
+# PR #150
+- author: sweekyl
+  changes:
+    - type: Tweak
+      message: я ebal.
+  id: 139
+  time: '2026-11-07T08:49:44.0000000+00:00'
+# PR #154
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлена широкая дверь лифта
+    - type: Add
+      message: Система подземн эксп
+    - type: Add
+      message: Добавлены указатели лифта.
+    - type: Add
+      message: Добавлены грузовики в стиле HECU.
+    - type: Tweak
+      message: Обновлена карта хеку.
+  id: 140
+  time: '2026-11-07T13:04:34.0000000+00:00'
+# PR #155
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлен планшет контракта
+    - type: Tweak
+      message: Изменена генерация подкомплекса - теперь они меньше
+    - type: Tweak
+      message: через планшет контракт можно досрочно запустить лифт
+  id: 141
+  time: '2026-11-08T07:29:12.0000000+00:00'
+# PR #156
+- author: sweekyl
+  changes:
+    - type: Tweak
+      message: респрайт дама
+    - type: Tweak
+      message: остальные спрайты теперь чуть темнее
+    - type: Tweak
+      message: респрайт двери лифта
+  id: 142
+  time: '2026-11-08T07:42:34.0000000+00:00'
+# PR #157
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлена машинка
+  id: 143
+  time: '2026-11-08T20:07:40.0000000+00:00'
+# PR #158
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Хеку турель
+    - type: Add
+      message: безрукавка хеку
+    - type: Add
+      message: автоматы с едой
+    - type: Add
+      message: сити сканер
+    - type: Tweak
+      message: респрайт тайлов
+    - type: Tweak
+      message: респрайт зен ресов
+    - type: Fix
+      message: компонент машины
+    - type: Tweak
+      message: реворк wmsg
+    - type: Add
+      message: gear variants
+  id: 144
+  time: '2026-11-09T13:30:56.0000000+00:00'
+# PR #159
+- author: sweekyl
+  changes:
+    - type: Add
+      message: эффекты взрыва
+  id: 145
+  time: '2026-11-09T13:31:28.0000000+00:00'
+# PR #160
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлена система монорельса с вагонеткой!
+    - type: Add
+      message: Добавлены 2 новых трека в лобби.
+    - type: Add
+      message: Добавлено больше декора для маппинга!
+    - type: Add
+      message: Добавлена оверлей система стрельбы - разброс и камера.
+    - type: Add
+      message: Добавлена декаль логотипа фасилити.
+    - type: Add
+      message: Добавлен звук после смерти!
+    - type: Add
+      message: Добавлены роли Black Ops оперативники.
+    - type: Add
+      message: Добавлен новый gamerule - ComplexFog.
+    - type: Tweak
+      message: Теперь в параллакс можно провалится - типо обрыв же.
+    - type: Tweak
+      message: Камерой теперь нельзя вертеть!
+    - type: Tweak
+      message: Изменены звуки - светильников.
+    - type: Tweak
+      message: Отображение eventroles
+    - type: Tweak
+      message: Декали в маппинг UI теперь могут отображать иконки - чтобы не было проблем с большой декалью
+    - type: Fix
+      message: Исправлено проблема с eyetrail!
+    - type: Fix
+      message: Вернул кнопку крика которую губы вырезали.
+    - type: Fix
+      message: Исправлена проблема чата в лобби в одну строчку при большом масштабе UI - Будет убираться превью персонажа в деле.
+    - type: Fix
+      message: Кнопки приоритета теперь как раньше и удобнее.
+  id: 146
+  time: '2026-11-13T06:01:24.0000000+00:00'
+# PR #162
+- author: sweekyl
+  changes:
+    - type: Tweak
+      message: Теперь у всех жилетов есть рикошет.
+    - type: Add
+      message: Добавлена консоль анонсов отделов и портативная рация.
+    - type: Tweak
+      message: Экспедиции в подзменый комплекс стали сложнее.
+    - type: Tweak
+      message: Теперь в конце контракта экспедиции награда автоматическая.
+    - type: Add
+      message: Добавлены коробки с Картами доступа и Паспортами.
+    - type: Tweak
+      message: Теперь можно  выключать эффекты от пуль.
+    - type: Tweak
+      message: Просмотр паспорта для агоста.
+    - type: Tweak
+      message: Событие с туманом 250 --> 120 сек.
+    - type: Fix
+      message: Исправлен спрайт mp5.
+    - type: Fix
+      message: ds аутх без стейта.
+    - type: Fix
+      message: Зен зараженные больше не атакуют людей с хедкрабом на голове.
+    - type: Fix
+      message: Удалены НТ лого из документов.
+    - type: Fix
+      message: У Black Ops повышен шанс рикошета.
+    - type: Fix
+      message: У Black Ops понижена  скорость.
+  id: 147
+  time: '2026-11-14T13:23:13.0000000+00:00'
+# PR #163
+- author: NithaRe
+  changes:
+    - type: Add
+      message: Возможность выжившим наблюдать после эвака на лифте
+    - type: Add
+      message: У носителей хедкрабов теперь есть ночное зрение
+    - type: Add
+      message: В админ призраке теперь видно, кто что пишет
+    - type: Remove
+      message: Удалено веселье!
+    - type: Tweak
+      message: Увеличен разброс пушек на 20%
+    - type: Tweak
+      message: Заменён вендинг СБ на вендинг ковак с ковак шмотками
+    - type: Tweak
+      message: Лечение у заражённых в крите x5 -> x2
+    - type: Tweak
+      message: Поднята цена АМС частей
+    - type: Tweak
+      message: Ускорено накопление зен вмешательства и откат прогресса от каждой вставленной части 20% -> 15%
+    - type: Fix
+      message: Людей в ССД больше не убивает голод
+    - type: Fix
+      message: Резисты хеку порезаны на 20%
+    - type: Fix
+      message: Людей больше не спавнит случайно в капитанской
+  id: 148
+  time: '2026-11-14T13:22:21.0000000+00:00'
+# PR #164
+- author: deleteddata271-ship-it
+  changes:
+    - type: Remove
+      message: Удалены скафы с шкафов атмосии
+    - type: Remove
+      message: Удалены шкафы с азотом
+    - type: Remove
+      message: Удален телепортер у главы научной службы
+    - type: Tweak
+      message: Теперь у носителей хедкрабов есть ночное зрение
+    - type: Tweak
+      message: Сабля и лазерный пистолет капитана заменены на Анаконду
+    - type: Tweak
+      message: Сабля ГСБ заменена на wt550
+  id: 149
+  time: '2026-11-15T15:10:57.0000000+00:00'
+# PR #165
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Персональные цели
+    - type: Add
+      message: Вернул веселье!
+  id: 150
+  time: '2026-11-15T17:22:06.0000000+00:00'
+# PR #166
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлены грузовые лифты для торговли (покупки и продажи карго).
+    - type: Tweak
+      message: Разгрузка лобби от ненужных кнопок и т. д.
+  id: 151
+  time: '2026-11-16T14:10:25.0000000+00:00'
+# PR #168
+- author: sweekyl
+  changes:
+    - type: Tweak
+      message: 'Обновлён плейлист радио: добавлена вся музыка из лобби и изменён спрайт.'
+    - type: Add
+      message: Добавлена настенная аптечка, которая вводит Зен-сыворотку и совсем немного лечит.
+    - type: Add
+      message: Лифтов эвакуации теперь больше, при этом включается только один — без оповещения о его местоположении.
+    - type: Remove
+      message: Убрана точка.
+    - type: Tweak
+      message: Громкость барков была повышена, и в настройках тоже.
+    - type: Tweak
+      message: Личное дело в лобби теперь не масштабируется в зависимости от масштаба UI в настройках, так как чат был перенесён.
+    - type: Tweak
+      message: 'Реворк разброса у винтовок, пистолетов и лазерного оружия: теперь он стал значительно больше.'
+    - type: Tweak
+      message: Оптимизация некоторых систем на клиенте.
+    - type: Tweak
+      message: Эффекты дыма от пуль теперь меньше.
+    - type: Fix
+      message: Исправлены некоторые аирлоки.
+    - type: Fix
+      message: Исправлены проблемы с паспортом и полем, которое пропускает людей — ящики и другие объекты теперь тоже проходят сквозь него.
+    - type: Fix
+      message: Вещи в лифте прибытия и эвакуации теперь тоже переносятся.
+    - type: Fix
+      message: Лобби теперь не пропускает звуки.
+    - type: Remove
+      message: Удалён эффект ударной волны от взрыва.
+    - type: Tweak
+      message: Немного изменён спрайт монорельса.
+    - type: Add
+      message: Добавлена система десантирования по верёвке для HECU и Black Ops.
+  id: 152
+  time: '2026-11-20T02:14:35.0000000+00:00'
+# PR #167
+- author: deleteddata271-ship-it
+  changes:
+    - type: Add
+      message: Добавлена м16
+    - type: Add
+      message: Добавлен кит для хеку
+    - type: Tweak
+      message: Изменен спрайт мп5
+    - type: Tweak
+      message: Изменен спрайт рюкзака HECU
+    - type: Tweak
+      message: Изменен спас-12, чтобы он стал более балансным.
+  id: 153
+  time: '2026-11-20T09:30:14.0000000+00:00'
+# PR #169
+- author: NithaRe
+  changes:
+    - type: Tweak
+      message: Нерф зен вмешательства. Увеличение количества появляющихся существ с зен катализатора
+    - type: Tweak
+      message: Переписан первый пункт правил
+    - type: Fix
+      message: Исправлена проблема, когда правила сервера и геймплейный кусок в них пропускался
+  id: 154
+  time: '2026-11-20T11:17:41.0000000+00:00'
+# PR #172
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлено новые звуки шлюзов.
+    - type: Fix
+      message: молния Вортигонтов больше не атакует своих.
+    - type: Fix
+      message: Крики хаундаев.
+    - type: Fix
+      message: Изменено веселье!
+    - type: Tweak
+      message: У хедкрабов усилен урон по стамине. Хедкрабы теперь могут ходить под шлюзами.
+    - type: Tweak
+      message: Ключи глав теперь нельзя печатать.
+    - type: Tweak
+      message: Если профессия человека - без квалификации, принтер не выдаст чип печати.
+    - type: Tweak
+      message: Время синхронизации АМС 300 ---> 600 секунд.
+    - type: Add
+      message: При запуске амс зен вмешательство подскакивает до 100%
+    - type: Tweak
+      message: Паспорта Глав и Ковака теперь сразу с печатью.
+  id: 155
+  time: '2026-11-21T08:20:46.0000000+00:00'
+# PR #171
+- author: deleteddata271-ship-it
+  changes:
+    - type: Tweak
+      message: Больше нет рпс у хеку
+    - type: Tweak
+      message: М16 получила апгрейд
+    - type: Fix
+      message: Убран арсенал из карты хеку
+  id: 156
+  time: '2026-11-21T11:26:14.0000000+00:00'
+# PR #173
+- author: sweekyl
+  changes:
+    - type: Add
+      message: События для инженеров.
+    - type: Add
+      message: Следы крови.
+  id: 157
+  time: '2026-11-21T11:33:10.0000000+00:00'
+# PR #174
+- author: NithaRe
+  changes:
+    - type: Tweak
+      message: Нерф голода
+    - type: Tweak
+      message: Зен существа приходят одной волной при включении АМС
+  id: 158
+  time: '2026-11-21T11:35:24.0000000+00:00'
+# PR #175
+- author: deleteddata271-ship-it
+  changes:
+    - type: Remove
+      message: Удален скафандр из шкафа бригмеда
+    - type: Tweak
+      message: Добавлены слоты для ковака
+    - type: Tweak
+      message: Противогаз хеку имеет защиту от вспышек
+  id: 159
+  time: '2026-11-25T07:49:38.0000000+00:00'
+# PR #177
+- author: deleteddata271-ship-it
+  changes:
+    - type: Tweak
+      message: Респрайт Гранат
+    - type: Tweak
+      message: Хил мед станции увеличен в 2 раза
+    - type: Tweak
+      message: Станер имеет больший разброс и урон по стамине
+    - type: Remove
+      message: Чумные крысы больше не появляются
+    - type: Remove
+      message: Удален скаф со шкафа парамеда(не будет лишним это сделать даже если удалят)
+  id: 160
+  time: '2026-11-25T07:51:26.0000000+00:00'
+# PR #180
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлены баки ДАМ на 1500 единиц топлива.
+    - type: Add
+      message: Главам добавлен Портативный вещатель в Actions без отдельного предмета.
+    - type: Remove
+      message: Убрана одновременная стрельба из двух оружий.
+    - type: Tweak
+      message: При 100% Зен-вмешательства появляются вортигонты, хедкрабы и хаундаи.
+    - type: Tweak
+      message: После запуска АМС звучит общая тревога, а Зен-существа появляются постепенно в течение минуты.
+    - type: Tweak
+      message: Урон по выносливости от прыжка хедкраба снижен до 20.
+    - type: Fix
+      message: Исправлено отображение в ахелпе.
+    - type: Fix
+      message: Зен-существа больше не могут ездить на лифтах комплекса и экспедиции.
+    - type: Fix
+      message: эвакуация открывается в одной случайной точке, и объявление указывает именно её.
+    - type: Fix
+      message: После захвата хедкрабом в слотах остаётся одна рука.
+  id: 161
+  time: '2026-11-25T11:11:54.0000000+00:00'
+# PR #182
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлена Доставка!
+    - type: Add
+      message: покупка цвета оос и phrasewheel.
+    - type: Remove
+      message: фейд текст после лифта.
+    - type: Tweak
+      message: реколор needs и wmsg
+    - type: Tweak
+      message: настройки шейдера
+    - type: Tweak
+      message: у брони хеку теперь есть рикошет.
+    - type: Fix
+      message: теперь рикошетит от любых частей тела если надет броник.
+  id: 162
+  time: '2026-11-26T14:24:39.0000000+00:00'
+# PR #179
+- author: deleteddata271-ship-it
+  changes:
+    - type: Tweak
+      message: Пофикшена беда со станером
+  id: 163
+  time: '2026-11-26T14:25:22.0000000+00:00'
+# PR #183
+- author: sweekyl
+  changes:
+    - type: Add
+      message: Добавлено меню управления сотрудниками Ковак.
+  id: 164
+  time: '2026-11-26T14:30:50.0000000+00:00'
+# PR #186
+- author: NithaRe
+  changes:
+    - type: Tweak
+      message: Реворк РНД
+  id: 165
+  time: '2026-11-27T10:01:12.0000000+00:00'
+# PR #185
+- author: deleteddata271-ship-it
+  changes:
+    - type: Add
+      message: Глок-17 добавлен в билд  и он заменил мк56
+    - type: Tweak
+      message: Спрайт м16 допилен
+    - type: Tweak
+      message: Заменены звуки у м16, мп5, спас-12.
+  id: 166
+  time: '2026-11-27T11:21:02.0000000+00:00'
+# PR #188
+- author: sweekyl
+  changes:
+    - type: Fix
+      message: фикс локализации.
+  id: 167
+  time: '2026-11-27T21:02:43.0000000+00:00'
+# PR #189
+- author: sweekyl
+  changes:
+    - type: Tweak
+      message: Худ теперь как в HL!
+    - type: Tweak
+      message: Нерф зен тварей в слюни!
+    - type: Add
+      message: Добавлена система заданий для ковак!
+    - type: Tweak
+      message: АМС синхронизация 600 -> 485 сек!
+    - type: Tweak
+      message: Теперь на всех  главах вайтлист!
+    - type: Tweak
+      message: Новый пул карты!
+    - type: Fix
+      message: Исправлена проблема с actions при захвате хедкрабом!
+    - type: Fix
+      message: Бусти кнопка и ссылка!
+  id: 168
+  time: '2026-11-28T03:44:31.0000000+00:00'
+# PR #191
+- author: NithaRe
+  changes:
+    - type: Add
+      message: Терминалы сборки АМС
+    - type: Add
+      message: Книга по выращиванию кристаллов в рнд
+    - type: Tweak
+      message: Бафф научных прорывов
+    - type: Tweak
+      message: Расширены слоты КОВАК
+    - type: Tweak
+      message: Убрана возможность спавна за гражданские профессии.
+    - type: Tweak
+      message: Реворк цен АМС
+  id: 169
+  time: '2026-11-28T11:07:16.0000000+00:00'
+# PR #190
+- author: deleteddata271-ship-it
+  changes:
+    - type: Remove
+      message: Все ушки удалены
+  id: 170
+  time: '2026-11-28T11:10:00.0000000+00:00'

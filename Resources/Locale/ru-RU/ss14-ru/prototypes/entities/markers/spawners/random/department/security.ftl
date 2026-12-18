@@ -1,7 +1,7 @@
-ent-LootSpawnerSecurityBasic = спавнер лут СБ
+ent-LootSpawnerSecurityBasic = спавнер лут Ковак
     .desc = { ent-MarkerBase.desc }
     .suffix = Снаряжение, Простое
-ent-LootSpawnerSecurity = спавнер лут СБ
+ent-LootSpawnerSecurity = спавнер лут Ковак
     .desc = { ent-MarkerBase.desc }
     .suffix = Снаряжение, Лучше
 ent-LootSpawnerArmory = спавнер лут оружейная

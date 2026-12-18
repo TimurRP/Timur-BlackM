@@ -1,0 +1,10 @@
+- type: entity
+  parent: BaseComputerCircuitboard
+  id: ZenResearchConsoleCircuitboard
+  name: Xen research terminal computer board
+  description: A computer printed circuit board for a Xen research terminal.
+  components:
+  - type: Sprite
+    state: cpu_science
+  - type: ComputerBoard
+    prototype: ComputerZenResearchConsole

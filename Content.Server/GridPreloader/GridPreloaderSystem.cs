@@ -49,6 +49,11 @@ public sealed partial class GridPreloaderSystem : SharedGridPreloaderSystem
 
     private void OnPostGameMapLoad(PostGameMapLoad ev)
     {
+        // BlackM // Start
+        if (ServerGameTicker.IsBlackMesaMap(ev.GameMap))
+            return;
+        // BlackM // End
+
         EnsurePreloadedGridMap();
     }
 

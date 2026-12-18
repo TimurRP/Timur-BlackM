@@ -32,3 +32,10 @@
   license: "OFL-1.1"
   copyright: "Copyright 2016 Google LLC. All Rights Reserved."
   source: "https://notofonts.github.io/"
+
+# BlackM Start
+- files: ["NotoSansSC-Regular.ttf"]
+  license: "OFL-1.1"
+  copyright: "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'."
+  source: "http://www.adobe.com/type/"
+# BlackM End

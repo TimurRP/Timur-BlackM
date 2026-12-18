@@ -1,10 +1,10 @@
 ent-AltarBase = алтарь
     .desc = Алтарь богов.
-ent-AltarBaseWood = алтарь Nanotrasen
+ent-AltarBaseWood = алтарь «Чёрная Меза»
     .desc = { ent-AltarBase.desc }
 ent-AltarBaseSteel = { ent-AltarBase }
     .desc = { ent-AltarBase.desc }
-ent-AltarNanotrasen = алтарь Nanotrasen
+ent-AltarNanotrasen = алтарь «Чёрная Меза»
     .desc = { ent-AltarBaseWood.desc }
 ent-AltarChaos = алтарь хаоса
     .desc = { ent-AltarBaseSteel.desc }

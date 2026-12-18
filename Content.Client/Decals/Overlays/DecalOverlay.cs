@@ -9,7 +9,7 @@ using Robust.Shared.Prototypes;
 
 namespace Content.Client.Decals.Overlays
 {
-    public sealed class DecalOverlay : GridOverlay
+    public sealed partial class DecalOverlay : GridOverlay // BlackM
     {
         private readonly SpriteSystem _sprites;
         private readonly IEntityManager _entManager;
@@ -70,6 +70,8 @@ namespace Content.Client.Decals.Overlays
                 }
             }
 
+            CollectWideDecals(owner, gridAABB); // BlackM
+
             if (_decals.Count == 0)
                 return;
 
@@ -88,17 +90,8 @@ namespace Content.Client.Decals.Overlays
 
             foreach (var (_, decal) in _decals)
             {
-                if (!_cachedTextures.TryGetValue(decal.Id, out var cache))
-                {
-                    // Nothing to cache someone messed up
-                    if (!_prototypeManager.TryIndex<DecalPrototype>(decal.Id, out var decalProto))
-                    {
-                        continue;
-                    }
-
-                    cache = (_sprites.Frame0(decalProto.Sprite), decalProto.SnapCardinals);
-                    _cachedTextures[decal.Id] = cache;
-                }
+                if (!TryGetDecalTexture(decal.Id, out var cache)) // BlackM
+                    continue;
 
                 var cardinal = Angle.Zero;
 

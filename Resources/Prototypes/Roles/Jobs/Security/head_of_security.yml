@@ -3,19 +3,10 @@
   name: job-name-hos
   description: job-description-hos
   playTimeTracker: JobHeadOfSecurity
+  whitelisted: true
   requirements:
-    - !type:RoleTimeRequirement
-      role: JobWarden
-      time: 3h
-    - !type:RoleTimeRequirement
-      role: JobDetective
-      time: 1h # knowing how to use the tools is important
-    - !type:RoleTimeRequirement
-      role: JobSecurityOfficer
-      time: 5h
-    - !type:DepartmentTimeRequirement
-      department: Security
-      time: 10h
+    - !type:OverallPlaytimeRequirement
+      time: 1800
   startingGear: HoSGear
   icon: "JobIconHeadOfSecurity"
   supervisors: job-supervisors-captain
@@ -38,18 +29,28 @@
   - !type:AddComponentSpecial
     components:
       - type: CommandStaff
+      - type: SecurityCommander # BlackM
 
 - type: startingGear
   id: HoSGear
+  # // BlackM // Start
   equipment:
     eyes: ClothingEyesGlassesSecurity
-    id: HoSPDA
+    id: AccessCardHolderHoS # BlackM
     ears: ClothingHeadsetAltSecurity
-    pocket1: WeaponPistolMk58
+    head: ClothingHeadHelmetKovakChief
+    pocket1: WeaponPistolBlackMGlock17
+    jumpsuit: ClothingUniformJumpsuitKovakChief
+    outerClothing: ClothingOuterArmorKovakChief
+    neck: ClothingOuterCapeKovakChief
+    shoes: ClothingShoesKovakSoldier
+    gloves: ClothingHandsGlovesCombat
   storage:
     back:
     - Flash
     - MagazinePistol
+    - CombatKnife
+  # // BlackM // End
 
 - type: chameleonOutfit
   id: HeadOfSecurityChameleonOutfit

@@ -160,6 +160,7 @@ namespace Content.Server.Entry
             _rules.Initialize();
             _discordLink.Initialize();
             _discordChatLink.Initialize();
+            Content.Server._BlackM.DiscordAuth.DiscordServices.Initialize(Dependencies); // BlackM
             _euiManager.Initialize();
             _gameMap.Initialize();
             _entSys.GetEntitySystem<ServerGameTicker>().PostInitialize();

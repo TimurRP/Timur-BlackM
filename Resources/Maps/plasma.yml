@@ -140011,7 +140011,7 @@ entities:
       pos: -151.5,-6.5
     - type: AmbientSound
       sound: !type:SoundPathSpecifier
-        path: /Audio/Misc/adminlarm.ogg
+        path: /Audio/_BlackM/Ambient/Lights/alarm.ogg
         params:
           volume: 0
           variation: null

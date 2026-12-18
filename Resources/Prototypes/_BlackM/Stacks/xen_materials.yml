@@ -1,0 +1,28 @@
+- type: stack
+  id: XenOrganicSubstrate
+  name: stack-xen-organic-substrate
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: substrate }
+  spawn: MaterialXenOrganicSubstrate1
+  maxCount: 30
+
+- type: stack
+  id: XenNeuralMass
+  name: stack-xen-neural-mass
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: neural }
+  spawn: MaterialXenNeuralMass1
+  maxCount: 30
+
+- type: stack
+  id: XenResonanceGel
+  name: stack-xen-resonance-gel
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: gel }
+  spawn: MaterialXenResonanceGel1
+  maxCount: 30
+
+- type: stack
+  id: XenCatalyst
+  name: stack-xen-catalyst
+  icon: { sprite: _BlackM/Objects/Materials/xen_materials.rsi, state: catalyst }
+  spawn: MaterialXenCatalyst1
+  maxCount: 30
+

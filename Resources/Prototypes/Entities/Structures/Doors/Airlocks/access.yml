@@ -12,6 +12,11 @@
   id: AirlockServiceLocked
   suffix: Service, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
+  - type: Sprite # BlackM
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/basic.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsService ]
@@ -21,6 +26,11 @@
   id: AirlockLawyerLocked
   suffix: Lawyer, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsLawyer ]
@@ -30,6 +40,11 @@
   id: AirlockTheatreLocked
   suffix: Theatre, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsTheatre ]
@@ -39,6 +54,11 @@
   id: AirlockServiceTheatreLocked
   suffix: Theatre, Locked Theatre-Service
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsServiceTheatre ]
@@ -48,6 +68,11 @@
   id: AirlockChapelLocked
   suffix: Chapel, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsChapel ]
@@ -57,6 +82,11 @@
   id: AirlockJanitorLocked
   suffix: Janitor, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsJanitor ]
@@ -66,6 +96,11 @@
   id: AirlockKitchenLocked
   suffix: Kitchen, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsKitchen ]
@@ -75,6 +110,11 @@
   id: AirlockBarLocked
   suffix: Bar, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsBar ]
@@ -84,6 +124,11 @@
   id: AirlockBarKitchenLocked
   suffix: Bar-Kitchen, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
+  - type: Sprite # BlackM
+    sprite: Structures/Doors/Airlocks/Standard/service-base.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsBarKitchen ]
@@ -215,6 +260,9 @@
   id: AirlockEngineeringLocked
   suffix: Engineering, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsEngineering ]
@@ -332,6 +380,9 @@
   id: AirlockCommandLocked
   suffix: Command, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsCommand ]
@@ -341,6 +392,9 @@
   id: AirlockCaptainLocked
   suffix: Command, Locked Captain
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsCaptain ]
@@ -368,6 +422,9 @@
   id: AirlockHeadOfSecurityLocked
   suffix: Command, Locked HeadOfSecurity
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsHeadOfSecurity ]
@@ -377,6 +434,9 @@
   id: AirlockResearchDirectorLocked
   suffix: Command, Locked ResearchDirector
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsResearchDirector ]
@@ -404,6 +464,9 @@
   id: AirlockSecurityLocked
   suffix: Security, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsSecurity ]
@@ -422,6 +485,9 @@
   id: AirlockBrigLocked
   suffix: Security-Brig, Locked Brig # sec group
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsBrig ]
@@ -440,6 +506,9 @@
   id: AirlockArmoryLocked
   suffix: Security-Armory, Locked Armory # sec group
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsArmory ]
@@ -600,6 +669,11 @@
   id: AirlockJanitorGlassLocked
   suffix: Janitor, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
+  - type: Sprite # BlackM
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/basic.rsi
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsJanitor ]
@@ -735,6 +809,9 @@
   id: AirlockScienceGlassLocked
   suffix: Science, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsResearch ]
@@ -907,6 +984,9 @@
   id: AirlockMaintLocked
   suffix: Maintenance, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsMaintenance ]
@@ -935,7 +1015,7 @@
   id: AirlockMaintSprite
   components:
   - type: Sprite
-    sprite: Structures/Doors/Airlocks/Standard/airlock-maints.rsi
+    sprite: _BlackM/Structures/Doors/Airlocks/Standard/maint.rsi # BlackM
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockSalvageLocked]
@@ -951,11 +1031,19 @@
   parent: [AirlockMaintSprite, AirlockCommandLocked]
   id: AirlockMaintCommandLocked
   suffix: Command-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockEngineeringLocked]
   id: AirlockMaintEngiLocked
   suffix: Engineering-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockAtmosphericsLocked]
@@ -996,6 +1084,10 @@
   parent: [AirlockMaintSprite, AirlockServiceLocked]
   id: AirlockMaintServiceLocked
   suffix: Service-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockTheatreLocked]
@@ -1036,6 +1128,10 @@
   parent: [AirlockMaintSprite, AirlockScienceLocked]
   id: AirlockMaintRnDLocked
   suffix: Science-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockMedicalScienceLocked]
@@ -1046,6 +1142,10 @@
   parent: [AirlockMaintSprite, AirlockSecurityLocked]
   id: AirlockMaintSecLocked
   suffix: Security-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockDetectiveLocked]
@@ -1061,6 +1161,10 @@
   parent: [AirlockMaintSprite, AirlockCaptainLocked]
   id: AirlockMaintCaptainLocked
   suffix: Command-Maint, Locked Captain
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockChiefEngineerLocked]
@@ -1076,11 +1180,19 @@
   parent: [AirlockMaintSprite, AirlockHeadOfSecurityLocked]
   id: AirlockMaintHeadOfSecurityLocked
   suffix: Command-Maint, Locked HeadOfSecurity
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockResearchDirectorLocked]
   id: AirlockMaintResearchDirectorLocked
   suffix: Command-Maint, Locked ResearchDirector
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockQuartermasterLocked]
@@ -1091,6 +1203,10 @@
   parent: [AirlockMaintSprite, AirlockArmoryLocked]
   id: AirlockMaintArmoryLocked
   suffix: Security-Armory-Maint, Locked Armory
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockEVALocked]

@@ -1,0 +1,22 @@
+- files:
+  - close_05.ogg
+  - close_07.ogg
+  - close_10.ogg
+  - close_22.ogg
+  - close_23.ogg
+  - close_28.ogg
+  - distant_05.ogg
+  - distant_16.ogg
+  - distant_18.ogg
+  - distant_22.ogg
+  - distant_25.ogg
+  - distant_28.ogg
+  - medium_05.ogg
+  - medium_20.ogg
+  - medium_22.ogg
+  - medium_24.ogg
+  - medium_26.ogg
+  - medium_28.ogg
+  license: "Custom"
+  copyright: "Abiotic Factor."
+  source: "AbioticFactor_Audio_Export/WAV/Audio/Explosion"

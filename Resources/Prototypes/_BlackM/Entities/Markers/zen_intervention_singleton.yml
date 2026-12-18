@@ -1,0 +1,6 @@
+- type: entity
+  id: ZenInterventionSingletonBlackM
+  name: zen intervention data
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: ZenIntervention

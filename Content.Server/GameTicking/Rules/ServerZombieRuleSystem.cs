@@ -6,6 +6,7 @@ using Content.Shared.GameTicking.Components;
 using Content.Shared.GameTicking.Rules;
 using Content.Shared.GameTicking.Rules.Components;
 using Content.Shared.Zombies;
+using Content.Shared.RoundEnd; // BlackM
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -34,7 +35,8 @@ public sealed partial class ServerZombieRuleSystem : ZombieRuleSystem
         if (healthy.Count == 1) // Only one human left. spooky
             _popup.PopupEntity(Loc.GetString("zombie-alone"), healthy[0], healthy[0]);
 
-        if (GetInfectedFraction(false) > zombieRuleComponent.ZombieShuttleCallPercentage && !_roundEnd.IsRoundEndRequested())
+        if ((zombieRuleComponent.ZombieRoundEndBehavior != RoundEndBehavior.ShuttleCall || _roundEnd.EvacuationAllowed) // BlackM
+            && GetInfectedFraction(false) > zombieRuleComponent.ZombieShuttleCallPercentage && !_roundEnd.IsRoundEndRequested())
         {
             foreach (var station in Station.GetStations())
             {

@@ -15,4 +15,4 @@ cargoproduct-category-name-medical = Медицина
 cargoproduct-category-name-science = Наука
 cargoproduct-category-name-security = Охрана
 cargoproduct-category-name-service = Сервис
-cargoproduct-category-name-space = Космос
+cargoproduct-category-name-space = Снаряжение для экспедиций

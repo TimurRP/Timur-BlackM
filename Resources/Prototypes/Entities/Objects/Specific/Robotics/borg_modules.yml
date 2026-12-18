@@ -2028,7 +2028,7 @@
       range: 6
       volume: -3
       sound:
-        path: /Audio/Ambience/Objects/xenoborg_radioactive.ogg
+        path: /Audio/_BlackM/Ambient/Energy/radiation.ogg
   - type: Tag
     tags:
     - XenoborgModuleHeavy

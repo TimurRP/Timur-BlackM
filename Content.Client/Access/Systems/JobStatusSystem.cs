@@ -1,3 +1,6 @@
+// BlackM // Start
+using Content.Client._BlackM.StatusIcons;
+// BlackM // End
 using Content.Client.Overlays;
 using Content.Shared.Access.Systems;
 using Content.Shared.StatusIcon;
@@ -8,7 +11,9 @@ namespace Content.Client.Access.Systems;
 
 public sealed partial class JobStatusSystem : SharedJobStatusSystem
 {
-    [Dependency] private ShowJobIconsSystem _showJobIcons = default!;
+    // BlackM // Start
+    [Dependency] private AdminGhostStatusSystem _adminGhostIcons = default!;
+    // BlackM // End
     [Dependency] private ShowCrewIconsSystem _showCrewIcons = default!;
 
     private static readonly ProtoId<StatusIconPrototype> CrewBorderIcon = "CrewBorderIcon";
@@ -24,8 +29,10 @@ public sealed partial class JobStatusSystem : SharedJobStatusSystem
     // show the status icons if the player has the correponding HUDs
     private void OnGetStatusIconsEvent(Entity<JobStatusComponent> ent, ref GetStatusIconsEvent ev)
     {
-        if (_showJobIcons.IsActive && ent.Comp.JobStatusIcon != null)
-            ev.StatusIcons.Add(ProtoMan.Index(ent.Comp.JobStatusIcon));
+        // BlackM // Start
+        if (_adminGhostIcons.CanSeeRestrictedIcons && ent.Comp.JobStatusIcon is { } jobIcon)
+            ev.StatusIcons.Add(ProtoMan.Index(jobIcon));
+        // BlackM // End
 
         if (_showCrewIcons.IsActive)
         {

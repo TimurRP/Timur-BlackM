@@ -1112,6 +1112,27 @@ namespace Content.Server.Database.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("age");
 
+                    b.Property<int>("BarkMode")
+                        .HasColumnType("integer")
+                        .HasColumnName("bark_mode");
+
+                    b.Property<float>("BarkPitch")
+                        .HasColumnType("real")
+                        .HasColumnName("bark_pitch");
+
+                    b.Property<string>("BarkProto")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("bark_proto");
+
+                    b.Property<float>("BarkSpeed")
+                        .HasColumnType("real")
+                        .HasColumnName("bark_speed");
+
+                    b.Property<float>("BarkVariation")
+                        .HasColumnType("real")
+                        .HasColumnName("bark_variation");
+
                     b.Property<string>("CharacterName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1131,6 +1152,25 @@ namespace Content.Server.Database.Migrations.Postgres
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("facial_hair_name");
+
+                    // BlackM
+                    b.Property<bool>("AutomaticAppearance")
+                        .HasColumnType("boolean")
+                        .HasColumnName("automatic_appearance");
+
+                    b.Property<string>("GeneralDescription")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("general_description");
+
+                    // BlackM
+                    b.Property<string>("CivilianClothing")
+                        .HasColumnType("text")
+                        .HasColumnName("civilian_clothing");
+
+                    b.Property<int>("CivilianClothingSeed")
+                        .HasColumnType("integer")
+                        .HasColumnName("civilian_clothing_seed");
 
                     b.Property<string>("FlavorText")
                         .IsRequired()

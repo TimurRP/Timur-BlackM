@@ -20,7 +20,7 @@
   id: LawyerGear
   equipment:
     shoes: ClothingShoesBootsLaceup
-    id: LawyerPDA
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetSecurity
   inhand:
     - BriefcaseBrownFilled

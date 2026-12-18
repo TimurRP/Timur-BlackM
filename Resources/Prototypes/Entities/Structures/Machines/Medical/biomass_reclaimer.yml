@@ -16,7 +16,7 @@
     volume: -5
     range: 5
     sound:
-      path: /Audio/Ambience/Objects/reclaimer_ambience.ogg
+      path: /Audio/_BlackM/Ambient/Machines/reclaimer.ogg
   - type: Machine
     board: BiomassReclaimerMachineCircuitboard
   - type: GuideHelp

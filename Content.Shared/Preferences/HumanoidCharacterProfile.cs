@@ -23,6 +23,7 @@ using Robust.Shared.Serialization;
 using Robust.Shared.Utility;
 using Robust.Shared;
 using YamlDotNet.RepresentationModel;
+using Content.Shared._BlackM.SpeechBarks;
 
 namespace Content.Shared.Preferences
 {
@@ -77,6 +78,9 @@ namespace Content.Shared.Preferences
         /// </summary>
         [DataField]
         public string FlavorText { get; set; } = string.Empty;
+        // BlackM
+        [DataField] public bool AutomaticAppearance { get; set; } = true;
+        [DataField] public string GeneralDescription { get; set; } = string.Empty;
 
         /// <summary>
         /// Associated <see cref="SpeciesPrototype"/> for this profile.
@@ -95,6 +99,9 @@ namespace Content.Shared.Preferences
 
         [DataField]
         public Gender Gender { get; private set; } = Gender.Male;
+
+        [DataField]
+        public BarkData Bark { get; set; } = new(); // BlackM bark
 
         /// <summary>
         /// Stores markings, eye colors, etc for the profile.
@@ -144,7 +151,8 @@ namespace Content.Shared.Preferences
             PreferenceUnavailableMode preferenceUnavailable,
             HashSet<ProtoId<AntagPrototype>> antagPreferences,
             HashSet<ProtoId<TraitPrototype>> traitPreferences,
-            Dictionary<string, RoleLoadout> loadouts)
+            Dictionary<string, RoleLoadout> loadouts,
+            BarkData? bark = null) // BlackM - Barks
         {
             Name = name;
             FlavorText = flavortext;
@@ -153,6 +161,7 @@ namespace Content.Shared.Preferences
             Sex = sex;
             Voice = voice;
             Gender = gender;
+            Bark = bark?.Clone() ?? new BarkData(); // BlackM - Barks
             Appearance = appearance;
             SpawnPriority = spawnPriority;
             _jobPriorities = jobPriorities;
@@ -193,6 +202,11 @@ namespace Content.Shared.Preferences
                 new HashSet<ProtoId<TraitPrototype>>(other.TraitPreferences),
                 new Dictionary<string, RoleLoadout>(other.Loadouts))
         {
+            Bark = other.Bark.Clone(); // BlackM bark
+            // BlackM
+            AutomaticAppearance = other.AutomaticAppearance;
+            GeneralDescription = other.GeneralDescription;
+            SetCivilianClothing(other.CivilianClothing, other.CivilianClothingSeed); // BlackM
         }
 
         /// <summary>
@@ -267,6 +281,10 @@ namespace Content.Shared.Preferences
             var pool = prototypeManager.EnumeratePrototypes<SpeciesPrototype>()
                 .Where(x => ignoredSpecies == null ? x.RoundStart : x.RoundStart && !ignoredSpecies.Contains(x.ID))
                 .ToArray();
+            // BlackM Start
+            if (pool.Length == 0)
+                return prototypeManager.Index(DefaultSpecies);
+            // BlackM End
             var species = random.Pick(pool);
             return species;
         }
@@ -349,6 +367,7 @@ namespace Content.Shared.Preferences
             var prototypeManager = IoCManager.Resolve<IPrototypeManager>();
 
             var profile = new HumanoidCharacterProfile();
+            profile.SetCivilianClothing(baseProfile.CivilianClothing, baseProfile.CivilianClothingSeed); // BlackM
             if ((randomizeCfg & RandomizeCfg.Species) != 0)
             {
                 profile.Species = RandomSpecies();
@@ -368,6 +387,7 @@ namespace Content.Shared.Preferences
             profile.Gender = (randomizeCfg & RandomizeCfg.Gender) != 0 ? RandomGender(profile.Sex) : baseProfile.Gender;
             profile.Name = (randomizeCfg & RandomizeCfg.Name) != 0 ? RandomName(speciesProto, profile.Gender) : baseProfile.Name;
             profile.Age = (randomizeCfg & RandomizeCfg.Age) != 0 ? RandomAge(speciesProto) : baseProfile.Age;
+            profile.Bark = baseProfile.Bark.Clone();
 
             profile.Appearance = HumanoidCharacterAppearance.Random(speciesProto, profile.Sex, randomizeCfg, baseProfile.Appearance);
 
@@ -398,6 +418,10 @@ namespace Content.Shared.Preferences
         {
             return new(this) { FlavorText = flavorText };
         }
+
+        // BlackM
+        public HumanoidCharacterProfile WithAutomaticAppearance(bool automatic) => new(this) { AutomaticAppearance = automatic };
+        public HumanoidCharacterProfile WithGeneralDescription(string text) => new(this) { GeneralDescription = text };
 
         public HumanoidCharacterProfile WithAge(int age)
         {
@@ -434,6 +458,13 @@ namespace Content.Shared.Preferences
         {
             return new(this) { SpawnPriority = spawnPriority };
         }
+
+        // BlackM bark start
+        public HumanoidCharacterProfile WithBark(BarkData bark)
+        {
+            return new(this) { Bark = bark };
+        }
+        // BlackM bark end
 
         public HumanoidCharacterProfile WithJobPriorities(IEnumerable<KeyValuePair<ProtoId<JobPrototype>, JobPriority>> jobPriorities)
         {
@@ -626,6 +657,10 @@ namespace Content.Shared.Preferences
             if (!_traitPreferences.SequenceEqual(other._traitPreferences)) return false;
             if (!Loadouts.SequenceEqual(other.Loadouts)) return false;
             if (FlavorText != other.FlavorText) return false;
+            if (!Bark.Equals(other.Bark)) return false; // BlackM bark
+            // BlackM
+            if (AutomaticAppearance != other.AutomaticAppearance || GeneralDescription != other.GeneralDescription) return false;
+            if (CivilianClothing != other.CivilianClothing || CivilianClothingSeed != other.CivilianClothingSeed) return false; // BlackM
             return Appearance.Equals(other.Appearance);
         }
 
@@ -633,6 +668,7 @@ namespace Content.Shared.Preferences
         {
             var configManager = collection.Resolve<IConfigurationManager>();
             var prototypeManager = collection.Resolve<IPrototypeManager>();
+            ValidateCivilianClothing(prototypeManager); // BlackM
 
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
             {
@@ -700,16 +736,10 @@ namespace Content.Shared.Preferences
                 name = GetName(Species, gender);
             }
 
-            string flavortext;
-            var maxFlavorTextLength = configManager.GetCVar(CCVars.MaxFlavorTextLength);
-            if (FlavorText.Length > maxFlavorTextLength)
-            {
-                flavortext = FormattedMessage.RemoveMarkupOrThrow(FlavorText)[..maxFlavorTextLength];
-            }
-            else
-            {
-                flavortext = FormattedMessage.RemoveMarkupOrThrow(FlavorText);
-            }
+            // BlackM
+            var maxFlavorTextLength = Math.Clamp(configManager.GetCVar(CCVars.MaxFlavorTextLength), 0,
+                Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.MaximumTextLength);
+            var flavortext = Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.SanitizeText(FlavorText, maxFlavorTextLength);
 
             var appearance = HumanoidCharacterAppearance.EnsureValid(Appearance, Species, Sex);
 
@@ -759,6 +789,8 @@ namespace Content.Shared.Preferences
 
             Name = name;
             FlavorText = flavortext;
+            // BlackM
+            GeneralDescription = Content.Shared._BlackM.CharacterDescription.AppearanceDescriptionSystem.SanitizeText(GeneralDescription, maxFlavorTextLength);
             Age = age;
             Sex = sex;
             Voice = voice;
@@ -780,6 +812,8 @@ namespace Content.Shared.Preferences
 
             _traitPreferences.Clear();
             _traitPreferences.UnionWith(GetValidTraits(traits, prototypeManager));
+
+            Bark = BarkData.Sanitize(Bark, prototypeManager, configManager); // BlackM bark
 
             // Checks prototypes exist for all loadouts and dump / set to default if not.
             var toRemove = new ValueList<string>();
@@ -879,6 +913,11 @@ namespace Content.Shared.Preferences
             hashCode.Add(_loadouts);
             hashCode.Add(Name);
             hashCode.Add(FlavorText);
+            // BlackM
+            hashCode.Add(AutomaticAppearance);
+            hashCode.Add(GeneralDescription);
+            hashCode.Add(CivilianClothing); // BlackM
+            hashCode.Add(CivilianClothingSeed); // BlackM
             hashCode.Add(Species);
             hashCode.Add(Age);
             hashCode.Add((int)Sex);

@@ -1,5 +1,5 @@
 ent-BaseMobDragon = космический дракон
-    .desc = Летающий левиафан, имеющий мало общего с космическими карпами.
+    .desc = Летающий левиафан, имеющий мало общего с зенскими карпами.
 ent-MobDragon = { ent-BaseMobDragon }
     .desc = { ent-BaseMobDragon.desc }
 ent-MobDragonDungeon = { ent-BaseMobDragon }

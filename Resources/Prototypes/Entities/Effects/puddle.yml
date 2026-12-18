@@ -181,7 +181,7 @@
   - type: ActiveEdgeSpreader
   - type: EdgeSpreader
     id: Puddle
-  - type: StepTrigger
+  # BlackM - type: StepTrigger
   - type: Edible
     edible: Drink
     delay: 3

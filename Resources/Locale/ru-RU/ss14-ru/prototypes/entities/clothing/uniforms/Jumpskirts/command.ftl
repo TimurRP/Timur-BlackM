@@ -1,8 +1,8 @@
-ent-ClothingUniformJumpskirtCaptain = юбка-комбинезон капитана
-    .desc = Синяя юбка-комбинезон с золотыми нашивками, указывающими на звание капитана.
+ent-ClothingUniformJumpskirtCaptain = юбка-комбинезон руководителя комплекса
+    .desc = Синяя юбка-комбинезон с золотыми нашивками, указывающими на должность руководителя комплекса.
 ent-ClothingUniformJumpskirtHoP = юбка-комбинезон главы персонала
     .desc = Довольно безвкусная и невзрачная. Идеально подходит для того, чтобы исчезнуть с лица Вселенной.
 ent-ClothingUniformJumpskirtCommandGeneric = юбка-комбинезон командования
     .desc = Универсальный комбинезон цвета командования, не связанный с каким-либо конкретным отделом.
-ent-ClothingUniformJumpskirtCapFormalDress = торжественное платье капитана
+ent-ClothingUniformJumpskirtCapFormalDress = торжественное платье руководителя комплекса
     .desc = Платье для особых случаев.
