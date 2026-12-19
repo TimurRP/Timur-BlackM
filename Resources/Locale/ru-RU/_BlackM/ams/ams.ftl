@@ -1,5 +1,5 @@
 ent-AmsMachine = антимасс-спектрометр
-    .desc = Гигантская резонансная установка. Установите все шесть компонентов, закрепите их материалами, поднимите рычаги и вкатите в луч тележку с образцом.
+    .desc = Гигантская резонансная установка. Установите все шесть компонентов, закрепите их материалами и вкатите в луч тележку с образцом.
 ent-AmsSampleCart = тележка с образцом
     .desc = Платформа с кристаллом-образцом для антимасс-спектрометра. Вкатите её в луч, чтобы начать синхронизацию.
 ent-AmsXenPortal = портал в Зен
@@ -43,11 +43,7 @@ ams-ui-status-destroyed = Уничтожен
 
 ams-ui-part-missing = Не установлено
 ams-ui-part-reinforce = { $material } { $done }/{ $needed }
-ams-ui-part-secured = Поднимите рычаг
 ams-ui-part-ready = Готово
-ams-ui-lever-tooltip = Рычаг компонента
-ams-ui-lever-on = Вкл
-ams-ui-lever-off = Выкл
 
 ams-ui-sample = Образец:
 ams-ui-sample-missing = не в луче
@@ -56,7 +52,6 @@ ams-ui-sample-locked = зафиксирован
 
 ams-ui-hint-inactive = Вставьте все шесть компонентов в слоты машины.
 ams-ui-hint-reinforce = Закрепите компоненты материалами — нажмите по машине стопкой нужного материала.
-ams-ui-hint-levers = Поднимите рычаги всех компонентов.
 ams-ui-hint-sample = Вкатите тележку с образцом в нижнюю часть луча — на подсвеченный тайл.
 ams-ui-hint-primed = Установка готова к синхронизации.
 ams-ui-hint-synchronizing = Идёт накопление энергии. После синхронизации поле включится само.
@@ -67,7 +62,6 @@ ams-ui-hint-destroyed = Установка разрушена.
 
 ams-ui-btn-need-parts = Установите все компоненты
 ams-ui-btn-need-reinforce = Закрепите все компоненты
-ams-ui-btn-need-levers = Поднимите все рычаги
 ams-ui-btn-need-sample = Вкатите тележку с образцом
 ams-ui-btn-start-sync = Начать синхронизацию
 ams-ui-btn-synchronizing = Синхронизация…
