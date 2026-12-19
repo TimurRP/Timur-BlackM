@@ -25,7 +25,7 @@
     - gc
     - gc_mode
     - cvar
-    - fuckrules
+    # BlackM
     - midipanic
     - replay_recording_start
     - replay_recording_stop
@@ -101,3 +101,4 @@
 - Flags: ADMIN
   Commands:
     - admin_overlay
+    - fuckrules # BlackM
