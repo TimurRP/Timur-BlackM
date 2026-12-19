@@ -9,6 +9,7 @@ using Content.Shared._BlackM.Underground;
 using Content.Shared._BlackM.Elevator;
 using Content.Shared.Chat;
 using Content.Shared.Access.Systems;
+using Content.Shared.Fluids.Components;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
@@ -391,7 +392,6 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         if (!returning)
         {
             var hasPlayer = false;
-            // Do not move a cargo container or seat with an unauthorized passenger still attached to it.
             for (var i = cargo.Count - 1; i >= 0; i--)
             {
                 if (!CanBoardOutbound(cargo[i], owner, out var hasActor))
@@ -442,7 +442,11 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         hasActor = HasComp<ActorComponent>(entity);
         if ((hasActor || TryComp<MindContainerComponent>(entity, out var mind) && mind.HasMind) &&
             !_access.IsAllowed(entity, console))
+        {
+            if (hasActor)
+                Error(entity, entity, "underground-access-lambda-only");
             return false;
+        }
 
         var children = Transform(entity).ChildEnumerator;
         while (children.MoveNext(out var child))
@@ -637,7 +641,8 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
                 var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
                 while (mobs.MoveNext(out var uid, out _, out var xform))
                 {
-                    if (xform.MapUid is { } map && mapsToDelete.Contains(map) && HasComp<ActorComponent>(uid))
+                    if (xform.MapUid is { } map && mapsToDelete.Contains(map) &&
+                        (HasComp<ActorComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind))
                         evacuate.Add(uid);
                 }
                 foreach (var uid in evacuate)
@@ -673,14 +678,15 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         var children = Transform(cabin.Grid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (!run.CabinFixtures.Contains(child) && !TerminatingOrDeleted(child))
+            if (!run.CabinFixtures.Contains(child) && !TerminatingOrDeleted(child) && !HasComp<PuddleComponent>(child))
                 return true;
         }
 
-        var actors = EntityQueryEnumerator<ActorComponent, TransformComponent>();
-        while (actors.MoveNext(out _, out _, out var xform))
+        var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
+        while (mobs.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapUid == cabin.Map)
+            if (xform.MapUid == cabin.Map &&
+                (HasComp<ActorComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind))
                 return true;
         }
         return false;

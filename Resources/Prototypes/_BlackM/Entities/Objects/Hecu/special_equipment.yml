@@ -12,9 +12,9 @@
   - type: Armor
     modifiers:
       coefficients:
-        Blunt: 0.32
-        Slash: 0.32
-        Piercing: 0.32
+        Blunt: 0.58
+        Slash: 0.58
+        Piercing: 0.58
         Heat: 0.76
   - type: ExplosionResistance
     damageCoefficient: 0.92

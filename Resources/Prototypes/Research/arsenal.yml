@@ -2,6 +2,7 @@
 
 - type: technology
   id: SalvageWeapons
+  hidden: true # BlackM
   name: research-technology-salvage-weapons
   icon:
     sprite: Objects/Weapons/Guns/Basic/kinetic_accelerator.rsi
@@ -133,6 +134,7 @@
 
 - type: technology
   id: ConcentratedLaserWeaponry
+  hidden: true # BlackM
   name: research-technology-concentrated-laser-weaponry
   icon:
     sprite: Objects/Weapons/Guns/Battery/laser_cannon.rsi
@@ -171,6 +173,7 @@
 
 - type: technology
   id: BasicShuttleArmament
+  hidden: true # BlackM
   name: research-technology-basic-shuttle-armament
   icon:
     sprite: Structures/Power/cage_recharger.rsi
@@ -232,6 +235,7 @@
 
 - type: technology
   id: AdvancedShuttleWeapon
+  hidden: true # BlackM
   name: research-technology-advanced-shuttle-weapon
   icon:
     sprite: Objects/Weapons/Guns/Ammunition/Magazine/Grenade/grenade_cartridge.rsi

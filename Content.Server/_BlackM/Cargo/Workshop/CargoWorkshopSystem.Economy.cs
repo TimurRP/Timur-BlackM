@@ -14,6 +14,8 @@ namespace Content.Server._BlackM.Cargo.Workshop;
 
 public sealed partial class CargoWorkshopSystem
 {
+    internal const string SupplyProduct = "CargoWorkshopSupplyCrate";
+
     private CargoWorkshopStationComponent EnsureMarket(EntityUid station)
     {
         var data = EnsureComp<CargoWorkshopStationComponent>(station);
@@ -60,7 +62,7 @@ public sealed partial class CargoWorkshopSystem
             _cargo.GetBalanceFromAccount((station, bank), bank.PrimaryAccount) < price)
             return false;
         var id = ++database.NumOrdersCreated;
-        var order = new CargoOrderData(id, "CargoWorkshopSupplyCrate", 1, Name(actor), title, bank.PrimaryAccount) { Approved = true };
+        var order = new CargoOrderData(id, SupplyProduct, 1, Name(actor), title, bank.PrimaryAccount) { Approved = true };
         delivery.Name = title;
         delivery.MarketExpiresAt = data.RefreshAt;
         data.Pending[id] = delivery;

@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Server.Administration.Logs;
+using Content.Server._BlackM.Underground; // BlackM
 using Content.Server.Administration.Managers;
 using Content.Server.EUI;
 using Content.Server.GameTicking.Events;
@@ -315,6 +316,12 @@ public sealed partial class GhostRoleSystem : EntitySystem
     public void RegisterGhostRole(Entity<GhostRoleComponent> role)
     {
         if (_ghostRoles.ContainsValue(role))
+            return;
+
+        // BlackM
+        var registration = new UndergroundGhostRoleRegistrationAttemptEvent();
+        RaiseLocalEvent(role, ref registration);
+        if (registration.Cancelled)
             return;
 
         _ghostRoles[role.Comp.Identifier = GetNextRoleIdentifier()] = role;

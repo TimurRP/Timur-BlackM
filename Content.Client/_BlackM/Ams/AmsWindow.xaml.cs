@@ -38,14 +38,12 @@ public sealed partial class AmsWindow : FancyWindow
 
     public event Action? OnLaunch;
     public event Action<bool>? OnEmergency;
-    public event Action<string>? OnLever;
 
-    private sealed class PartCard(PanelContainer panel, Label state, ProgressBar progress, Button lever)
+    private sealed class PartCard(PanelContainer panel, Label state, ProgressBar progress)
     {
         public readonly PanelContainer Panel = panel;
         public readonly Label State = state;
         public readonly ProgressBar Progress = progress;
-        public readonly Button Lever = lever;
         public Color? Color;
     }
 
@@ -114,16 +112,6 @@ public sealed partial class AmsWindow : FancyWindow
         texts.AddChild(state);
         texts.AddChild(progress);
 
-        var lever = new Button
-        {
-            ToggleMode = true,
-            MinWidth = 58,
-            MinHeight = 28,
-            VerticalAlignment = VAlignment.Center,
-            ToolTip = Loc.GetString("ams-ui-lever-tooltip"),
-        };
-        lever.OnPressed += _ => OnLever?.Invoke(id);
-
         var row = new BoxContainer
         {
             Orientation = BoxContainer.LayoutOrientation.Horizontal,
@@ -132,13 +120,12 @@ public sealed partial class AmsWindow : FancyWindow
         };
         row.AddChild(icon);
         row.AddChild(texts);
-        row.AddChild(lever);
 
         var panel = new PanelContainer { HorizontalExpand = true };
         panel.AddChild(row);
         PartsGrid.AddChild(panel);
 
-        return new PartCard(panel, state, progress, lever);
+        return new PartCard(panel, state, progress);
     }
 
     public void UpdateState(AmsBuiState state)
@@ -169,11 +156,6 @@ public sealed partial class AmsWindow : FancyWindow
                 color = Warning;
                 progress = part.Needed > 0 ? (float) part.Done / part.Needed : 1f;
             }
-            else if (!part.Lever)
-            {
-                text = Loc.GetString("ams-ui-part-secured");
-                color = Info;
-            }
             else
             {
                 text = Loc.GetString("ams-ui-part-ready");
@@ -185,10 +167,6 @@ public sealed partial class AmsWindow : FancyWindow
             card.State.FontColorOverride = color;
             card.State.ToolTip = text;
             card.Progress.Value = progress;
-
-            card.Lever.Pressed = part.Lever;
-            card.Lever.Disabled = !(editable && part.Secured);
-            card.Lever.Text = Loc.GetString(part.Lever ? "ams-ui-lever-on" : "ams-ui-lever-off");
 
             if (card.Color != color)
             {
@@ -309,8 +287,6 @@ public sealed partial class AmsWindow : FancyWindow
             return "ams-ui-btn-need-parts";
         if (s.Parts.Exists(p => !p.Secured))
             return "ams-ui-btn-need-reinforce";
-        if (s.Parts.Exists(p => !p.Lever))
-            return "ams-ui-btn-need-levers";
         return s.RequireSample ? "ams-ui-btn-need-sample" : "ams-ui-btn-start-sync";
     }
 
@@ -320,8 +296,6 @@ public sealed partial class AmsWindow : FancyWindow
             return "ams-ui-hint-inactive";
         if (s.Parts.Exists(p => !p.Secured))
             return "ams-ui-hint-reinforce";
-        if (s.Parts.Exists(p => !p.Lever))
-            return "ams-ui-hint-levers";
         return s.RequireSample ? "ams-ui-hint-sample" : "ams-ui-hint-primed";
     }
 

@@ -100,7 +100,6 @@ public sealed partial class AmsSystem : EntitySystem
     private static readonly SoundPathSpecifier SyncAnnounceSound = new("/Audio/_BlackM/Announcements/announcesync.ogg");
     private static readonly SoundPathSpecifier AnnounceSound = new("/Audio/_BlackM/Announcements/announceams.ogg");
     private static readonly SoundPathSpecifier HecuSound = new("/Audio/_BlackM/Announcements/hecucrack.ogg");
-    private static readonly SoundPathSpecifier LeverSound = new("/Audio/Machines/machine_switch.ogg");
     private static readonly SoundPathSpecifier ReinforceSound = new("/Audio/Items/ratchet.ogg");
 
     private readonly record struct Look(SoundPathSpecifier Sound, float Volume, float Range, string Color, float Energy, float Radius);
@@ -127,7 +126,6 @@ public sealed partial class AmsSystem : EntitySystem
         SubscribeLocalEvent<AmsComponent, EntRemovedFromContainerMessage>(OnPartRemoved);
         SubscribeLocalEvent<AmsComponent, BoundUIOpenedEvent>(OnUiOpened);
         SubscribeLocalEvent<AmsComponent, AmsLaunchButtonMessage>(OnLaunchButton);
-        SubscribeLocalEvent<AmsComponent, AmsLeverMessage>(OnLever);
         SubscribeLocalEvent<AmsComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<AmsComponent, AmsReinforceDoAfterEvent>(OnReinforceDoAfter);
     }
@@ -525,21 +523,6 @@ public sealed partial class AmsSystem : EntitySystem
                 ("left", Needed(ams, slotId) - ams.Reinforced[slotId])), uid, args.User);
         }
 
-        PushUi(uid, ams);
-    }
-
-    private void OnLever(EntityUid uid, AmsComponent ams, AmsLeverMessage args)
-    {
-        if (ams.Status != AmsStatus.Inactive || !ams.PartSlots.Contains(args.Slot))
-            return;
-
-        if (!ams.Levers.Contains(args.Slot) && !IsSecured(uid, ams, args.Slot))
-            return;
-
-        if (!ams.Levers.Add(args.Slot))
-            ams.Levers.Remove(args.Slot);
-
-        _audio.PlayPvs(LeverSound, uid, AudioParams.Default.WithVolume(-2f));
         UpdatePrimed(uid, ams);
         PushUi(uid, ams);
     }
@@ -549,7 +532,7 @@ public sealed partial class AmsSystem : EntitySystem
         var primed = ams.Status == AmsStatus.Inactive;
         foreach (var slotId in ams.PartSlots)
         {
-            if (!IsSecured(uid, ams, slotId) || !ams.Levers.Contains(slotId))
+            if (!IsSecured(uid, ams, slotId))
             {
                 primed = false;
                 break;
@@ -633,7 +616,7 @@ public sealed partial class AmsSystem : EntitySystem
             }
 
             parts.Add(new AmsPartUiData(id, IsInstalled(uid, id), material,
-                ams.Reinforced.GetValueOrDefault(id), needed, ams.Levers.Contains(id)));
+                ams.Reinforced.GetValueOrDefault(id), needed));
         }
 
         var sampleInPlace = ams.Sample != null ||

@@ -1,5 +1,8 @@
 using System.Net;
 using Content.Server.Administration.Logs;
+using Content.Server.Administration.Managers; // BlackM
+using Content.Shared._BlackM.Rules; // BlackM
+using Content.Shared.Administration; // BlackM
 using Content.Server.Database;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
@@ -16,6 +19,7 @@ public sealed partial class RulesManager
     [Dependency] private INetManager _netManager = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IAdminLogManager _adminLog = default!;
+    [Dependency] private IAdminManager _admins = default!; // BlackM
     [Dependency] private IPlayerManager _player = default!;
 
     private static DateTime LastValidReadTime => DateTime.UtcNow - TimeSpan.FromDays(60);
@@ -25,6 +29,8 @@ public sealed partial class RulesManager
         _netManager.Connected += OnConnected;
         _netManager.RegisterNetMessage<SendRulesInformationMessage>();
         _netManager.RegisterNetMessage<RulesAcceptedMessage>(OnRulesAccepted);
+        _netManager.RegisterNetMessage<MsgBlackMAdminRulesSkipped>(); // BlackM
+        _netManager.RegisterNetMessage<MsgBlackMAdminRulesSkipRequested>(OnAdminSkipRequested); // BlackM
     }
 
     private async void OnConnected(object? sender, NetChannelArgs e)
@@ -46,9 +52,23 @@ public sealed partial class RulesManager
 
     private async void OnRulesAccepted(RulesAcceptedMessage message)
     {
+        if (message.FuckRules) // BlackM
+            return;
+
         var date = DateTime.UtcNow;
         await _dbManager.SetLastReadRules(message.MsgChannel.UserId, date);
-        if (message.FuckRules && _player.TryGetSessionById(message.MsgChannel.UserId, out var session))
-            _adminLog.Add(LogType.Connection, LogImpact.Extreme, $"Player {session} used the fuckrules command.");
+    }
+
+    // BlackM
+    private async void OnAdminSkipRequested(MsgBlackMAdminRulesSkipRequested message)
+    {
+        var channel = message.MsgChannel;
+        if (!_player.TryGetSessionById(channel.UserId, out var session) || session.Channel != channel ||
+            !_admins.HasAdminFlag(session, AdminFlags.Admin))
+            return;
+
+        _adminLog.Add(LogType.Connection, LogImpact.Extreme, $"Admin {session} skipped their own rules screen.");
+        _netManager.ServerSendMessage(new MsgBlackMAdminRulesSkipped(), channel);
+        await _dbManager.SetLastReadRules(channel.UserId, DateTime.UtcNow);
     }
 }

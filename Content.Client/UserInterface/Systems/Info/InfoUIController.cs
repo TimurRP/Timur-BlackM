@@ -35,13 +35,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
         _netManager.RegisterNetMessage<SendRulesInformationMessage>(OnRulesInformationMessage);
         _netManager.Disconnect += (_, _) => CloseRulesPopup(); // BlackM
 
-        _consoleHost.RegisterCommand("fuckrules",
-            "",
-            "",
-            (_, _, _) =>
-        {
-            OnAcceptPressed(true);
-        });
+        RulesScene.InitializeAdminShortcut(() => CloseRulesPopup(continueToServer: true)); // BlackM
     }
 
     private void OnRulesInformationMessage(SendRulesInformationMessage message)
@@ -85,9 +79,9 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
         _consoleHost.ExecuteCommand("quit");
     }
 
-    private void OnAcceptPressed(bool fuckRules)
+    private void OnAcceptPressed(bool _) // BlackM
     {
-        var message = new RulesAcceptedMessage() { FuckRules = fuckRules };
+        var message = new RulesAcceptedMessage(); // BlackM
         _netManager.ClientSendMessage(message);
         CloseRulesPopup(continueToServer: true); // BlackM
     }

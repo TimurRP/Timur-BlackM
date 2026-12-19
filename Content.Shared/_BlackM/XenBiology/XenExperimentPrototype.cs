@@ -20,6 +20,11 @@ public sealed partial class XenExperimentPrototype : IPrototype
     [DataField(required: true)]
     public EntProtoId RequiredSample { get; private set; }
 
+    [DataField]
+    public HashSet<EntProtoId> AdditionalSamples { get; private set; } = [];
+
+    public bool AcceptsSample(EntProtoId sample) => sample == RequiredSample || AdditionalSamples.Contains(sample);
+
     [DataField(required: true)]
     public int Reward { get; private set; }
 

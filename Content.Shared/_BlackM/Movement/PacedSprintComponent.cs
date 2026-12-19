@@ -17,19 +17,19 @@ public sealed partial class PacedSprintComponent : Component
     public float TopSpeedFactor = 0.96f;
 
     [DataField]
-    public float StaminaPerSecond = 6f;
-
-    [DataField]
-    public float StopAtDamage = 0.48f;
-
-    [DataField]
-    public float ResumeAtDamage = 0.30f;
+    public float StaminaPerSecond = 12f;
 
     [AutoNetworkedField]
     public bool? SprintActive;
 
     [AutoNetworkedField]
     public bool Winded;
+
+    [AutoNetworkedField]
+    public bool SprintReleaseRequired;
+
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
+    public TimeSpan ExhaustionStandUntil;
 
     [DataField(customTypeSerializer: typeof(TimeOffsetSerializer)), AutoNetworkedField, AutoPausedField]
     public TimeSpan Started;

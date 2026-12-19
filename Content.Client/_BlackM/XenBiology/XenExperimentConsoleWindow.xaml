@@ -1,7 +1,7 @@
 <controls:FancyWindow xmlns="https://spacestation14.io"
                       xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
                       Title="{Loc 'xen-experiment-console-ui-title'}"
-                      MinSize="660 405" SetSize="730 500">
+                      MinSize="690 505" SetSize="765 555">
     <BoxContainer Margin="10 8 10 10" SeparationOverride="10">
         <BoxContainer Orientation="Vertical" SetWidth="230" SeparationOverride="10">
             <ScrollContainer HScrollEnabled="False" VerticalExpand="True">
@@ -24,6 +24,7 @@
         </BoxContainer>
 
         <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="8">
+            <Label Name="PhaseValue" StyleClasses="LabelKeyText"/>
             <TabContainer TabsVisible="False" VerticalExpand="True">
                 <ScrollContainer Name="Details" HScrollEnabled="False">
                     <BoxContainer Orientation="Vertical" Margin="12 10" SeparationOverride="10">
@@ -62,6 +63,7 @@
                                         <Label Text="{Loc 'xen-experiment-console-ui-sample'}" StyleClasses="LabelSubText"/>
                                         <RichTextLabel Name="SampleValue"/>
                                     </BoxContainer>
+                                    <Button Name="SampleSlotButton" MinWidth="99" MinHeight="30" VerticalAlignment="Center" Disabled="True"/>
                                 </BoxContainer>
                             </PanelContainer>
                             <PanelContainer StyleClasses="PanelDark">
@@ -75,12 +77,25 @@
                                         <Label Text="{Loc 'xen-experiment-console-ui-protection'}" StyleClasses="LabelSubText"/>
                                         <Label Name="CapacitorProtectionValue" HorizontalAlignment="Right" StyleClasses="LabelKeyText"/>
                                     </BoxContainer>
+                                    <Button Name="CapacitorSlotButton" MinWidth="99" MinHeight="30" VerticalAlignment="Center" Disabled="True"/>
                                 </BoxContainer>
                             </PanelContainer>
                         </BoxContainer>
                     </BoxContainer>
                 </ScrollContainer>
             </TabContainer>
+            <PanelContainer Name="InterventionPanel" StyleClasses="PanelDark" Visible="False">
+                <BoxContainer Orientation="Vertical" Margin="8 6" SeparationOverride="4">
+                    <Label Text="{Loc 'xen-console-cycle-intervention'}" StyleClasses="LabelKeyText"/>
+                    <RichTextLabel Name="InterventionText"/>
+                    <BoxContainer Name="InterventionButtons" SeparationOverride="6">
+                        <Button Name="StabilizeButton" Text="{Loc 'xen-console-cycle-stabilize'}" ToolTip="{Loc 'xen-console-cycle-stabilize-tooltip'}"
+                                HorizontalExpand="True" MinHeight="30" Disabled="True"/>
+                        <Button Name="AmplifyButton" Text="{Loc 'xen-console-cycle-amplify'}" ToolTip="{Loc 'xen-console-cycle-amplify-tooltip'}"
+                                HorizontalExpand="True" MinHeight="30" Disabled="True"/>
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
             <ProgressBar Name="ExperimentProgress" MinValue="0" MaxValue="1" SetHeight="6" Visible="False"/>
             <RichTextLabel Name="StatusValue" MinHeight="22"/>
             <Button Name="StartButton" Text="{Loc 'xen-experiment-console-ui-start'}" MinHeight="36" Disabled="True"/>

@@ -324,18 +324,24 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
             }
             else
             {
+                var cabinGrid = Transform(uid).GridUid;
                 foreach (var (entity, offset) in trip.Offsets)
                 {
                     if (TerminatingOrDeleted(entity))
                         continue;
 
                     var entityXform = Transform(entity);
-                    if (entityXform.GridUid != Transform(uid).GridUid ||
-                        entityXform.ParentUid != Transform(uid).GridUid || entityXform.Anchored || !CanTransport(entity))
+                    if (entityXform.GridUid == targetXform.GridUid)
+                        continue;
+
+                    if (entityXform.GridUid != cabinGrid || entityXform.Anchored || !CanTransport(entity))
                     {
                         succeeded = false;
                         continue;
                     }
+
+                    if (entityXform.ParentUid != cabinGrid)
+                        continue;
 
                     try
                     {

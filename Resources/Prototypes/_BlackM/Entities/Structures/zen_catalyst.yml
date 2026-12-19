@@ -36,8 +36,9 @@
     zenMobPrototypes:
     - MobXenInfected
   - type: Damageable
+    damageModifierSet: FlimsyGlass
+  - type: Injurable
     damageContainer: StructuralInorganic
-    damageModifierSet: StrongMetallic
   - type: Destructible
     thresholds:
     - trigger:
@@ -88,8 +89,9 @@
     radius: 1.5
     energy: 0.6
   - type: Damageable
-    damageContainer: StructuralInorganic
     damageModifierSet: Glass
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Destructible
     thresholds:
     - trigger:

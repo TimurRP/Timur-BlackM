@@ -12,7 +12,7 @@
   - ClothingOuterHardsuitBurner
   position: -9,-1
   technologyPrerequisites:
-  - AbnormalArtifactManipulation
+  - DeterrenceTechnologies
 
 - type: technology
   id: XenWeaponModification
@@ -31,7 +31,7 @@
   - WeaponRifleLecterMk2
   position: -9,0
   technologyPrerequisites:
-  - AbnormalArtifactManipulation
+  - DeterrenceTechnologies
 
 - type: technology
   id: XenInfectionTreatment
@@ -46,4 +46,4 @@
   - XenInfectionSerumAutoInjector
   position: -8,1
   technologyPrerequisites:
-  - BasicXenoArcheology
+  - AlternativeResearch

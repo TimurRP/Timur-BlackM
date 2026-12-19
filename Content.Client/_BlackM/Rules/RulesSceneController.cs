@@ -1,4 +1,8 @@
+using Content.Client.Administration.Managers;
+using Content.Shared._BlackM.Rules;
+using Content.Shared.Administration;
 using Content.Shared.CCVar;
+using Robust.Client.Console;
 using Robust.Client.Audio;
 using Robust.Client.ResourceManagement;
 using Robust.Client.State;
@@ -7,6 +11,7 @@ using Robust.Client.UserInterface.Controllers;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Audio.Sources;
 using Robust.Shared.Configuration;
+using Robust.Shared.Network;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -18,6 +23,12 @@ public sealed partial class BlackMRulesSceneController : UIController
     [Dependency] private IAudioManager _audio = default!;
     [Dependency] private IResourceCache _resources = default!;
     [Dependency] private IConfigurationManager _config = default!;
+    [Dependency] private IClientAdminManager _admins = default!;
+    [Dependency] private IClientConsoleHost _console = default!;
+    [Dependency] private INetManager _net = default!;
+
+    private const string AdminShortcut = "fuckrules";
+    private bool _shortcutRegistered;
 
     private static readonly ResPath BackgroundTrack = new("/Audio/_BlackM/RulesBriefing/rules_background.ogg");
     private const float BackgroundGain = 0.34f;
@@ -33,6 +44,45 @@ public sealed partial class BlackMRulesSceneController : UIController
         base.Initialize();
         _config.OnValueChanged(CCVars.LobbyMusicEnabled, _ => SyncMusic());
         _config.OnValueChanged(CCVars.LobbyMusicVolume, _ => SyncMusic());
+    }
+
+    internal void InitializeAdminShortcut(Action onSkipped)
+    {
+        _net.RegisterNetMessage<MsgBlackMAdminRulesSkipRequested>();
+        _net.RegisterNetMessage<MsgBlackMAdminRulesSkipped>(_ => onSkipped());
+        _admins.AdminStatusUpdated += RefreshAdminShortcut;
+        _net.Disconnect += (_, _) => SetAdminShortcut(false);
+        RefreshAdminShortcut();
+    }
+
+    private void RefreshAdminShortcut() =>
+        SetAdminShortcut(_net.IsConnected && _admins.HasFlag(AdminFlags.Admin));
+
+    private void SetAdminShortcut(bool available)
+    {
+        if (_shortcutRegistered == available)
+            return;
+
+        _shortcutRegistered = available;
+        if (available)
+        {
+            _console.RegisterCommand(AdminShortcut, Loc.GetString("cmd-fuckrules-desc"),
+                Loc.GetString("cmd-fuckrules-help"), (shell, _, args) =>
+                {
+                    if (args.Length != 0)
+                    {
+                        shell.WriteError(Loc.GetString("cmd-fuckrules-help"));
+                        return;
+                    }
+
+                    if (_net.IsConnected && _admins.HasFlag(AdminFlags.Admin))
+                        _net.ClientSendMessage(new MsgBlackMAdminRulesSkipRequested());
+                });
+        }
+        else
+        {
+            _console.UnregisterCommand(AdminShortcut);
+        }
     }
 
     public void Open(float time, Action quit, Action<bool> accept)

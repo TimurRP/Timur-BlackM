@@ -18,3 +18,12 @@
   - type: NightVision
     relayOverlay: true
     lightingColor: "#808080FF"
+
+- type: entity
+  parent: ClothingHeadHeadcrab
+  id: ClothingHeadHeadcrabAttached
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Clothing
+    clothingVisuals:
+      head: []

@@ -36,8 +36,7 @@ public sealed class SendRulesInformationMessage : NetMessage
 public sealed class RulesAcceptedMessage : NetMessage
 {
     /// <summary>
-    /// Whether or not the player used the "fuckrules" command to skip the rules window countdown.
-    /// If true this will create an admin log and a warning the for the admins to see.
+    /// Legacy client request flag. The server rejects it. // BlackM
     /// </summary>
     public bool FuckRules;
 

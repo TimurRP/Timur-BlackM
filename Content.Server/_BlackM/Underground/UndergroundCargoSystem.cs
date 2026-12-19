@@ -43,29 +43,60 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
             if (child == origin || TerminatingOrDeleted(child))
                 continue;
 
-            var xform = Transform(child);
-            if (xform.ParentUid != grid || xform.Anchored)
-                continue;
-
-            var offset = xform.LocalPosition - marker.LocalPosition;
-            if (MathF.Abs(offset.X) >= halfWidth || MathF.Abs(offset.Y) >= halfWidth)
-                continue;
-
-            if (TryComp<PhysicsComponent>(child, out var physics))
+            if (TryGetBoardingPosition(child, grid, marker.LocalPosition, halfWidth, out _) &&
+                _elevators.CanTransport(child))
             {
-                if (physics.BodyType == BodyType.Static)
-                    continue;
-            }
-            else if (!HasComp<ItemComponent>(child) && !HasComp<MobStateComponent>(child))
-            {
-                continue;
-            }
-
-            if (_elevators.CanTransport(child))
                 cargo.Add(child);
+                continue;
+            }
+
+            if (!TryComp<StrapComponent>(child, out var strap))
+                continue;
+
+            foreach (var rider in strap.BuckledEntities)
+            {
+                if (!TerminatingOrDeleted(rider) &&
+                    TryGetBoardingPosition(rider, grid, marker.LocalPosition, halfWidth, out _) &&
+                    _elevators.CanTransport(rider))
+                {
+                    cargo.Add(rider);
+                }
+            }
         }
 
         return true;
+    }
+
+    private bool TryGetBoardingPosition(EntityUid entity, EntityUid grid, Vector2 center, float halfWidth,
+        out Vector2 position)
+    {
+        position = default;
+        var xform = Transform(entity);
+        if (xform.Anchored ||
+            (TryComp<PhysicsComponent>(entity, out var body)
+                ? body.BodyType == BodyType.Static
+                : !HasComp<ItemComponent>(entity) && !HasComp<MobStateComponent>(entity)))
+        {
+            return false;
+        }
+
+        if (xform.ParentUid == grid)
+        {
+            position = xform.LocalPosition;
+        }
+        else if (xform.GridUid == grid &&
+                 TryComp<BuckleComponent>(entity, out var buckle) &&
+                 buckle.BuckledTo == xform.ParentUid)
+        {
+            position = Vector2.Transform(_transforms.GetWorldPosition(xform), _transforms.GetInvWorldMatrix(grid));
+        }
+        else
+        {
+            return false;
+        }
+
+        var offset = position - center;
+        return MathF.Abs(offset.X) <= halfWidth && MathF.Abs(offset.Y) <= halfWidth;
     }
 
     public UndergroundCargoMoveResult MoveSnapshot(EntityUid origin, EntityUid destination,
@@ -92,16 +123,10 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
                 snapshots.ContainsKey(entity) || !_elevators.CanTransport(entity))
                 return UndergroundCargoMoveResult.Rejected;
 
-            var xform = Transform(entity);
-            var offset = xform.LocalPosition - from.LocalPosition;
-            if (xform.ParentUid != sourceGrid || xform.Anchored ||
-                MathF.Abs(offset.X) >= halfWidth || MathF.Abs(offset.Y) >= halfWidth ||
-                (TryComp<PhysicsComponent>(entity, out var body) && body.BodyType == BodyType.Static))
-            {
+            if (!TryGetBoardingPosition(entity, sourceGrid, from.LocalPosition, halfWidth, out var position))
                 return UndergroundCargoMoveResult.Rejected;
-            }
 
-            snapshots.Add(entity, xform.LocalPosition);
+            snapshots.Add(entity, position);
         }
 
         var moved = new List<EntityUid>();

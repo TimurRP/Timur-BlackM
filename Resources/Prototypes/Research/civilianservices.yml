@@ -206,6 +206,7 @@
 
 - type: technology
   id: BluespaceCargoTransport
+  hidden: true # BlackM
   name: research-technology-bluespace-cargo-transport
   icon:
     sprite: Structures/cargo_telepad.rsi

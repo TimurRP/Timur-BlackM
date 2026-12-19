@@ -107,7 +107,6 @@ public sealed partial class AmsComponent : Component
     public bool Primed;
 
     [ViewVariables] public readonly Dictionary<string, int> Reinforced = new();
-    [ViewVariables] public readonly HashSet<string> Levers = new();
     [ViewVariables] public EntityUid? Sample;
     [ViewVariables] public TimeSpan NextSampleCheck;
 

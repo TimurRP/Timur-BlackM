@@ -281,6 +281,9 @@
   id: AirlockCargoLocked
   suffix: Cargo, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsCargo ]
@@ -317,6 +320,9 @@
   id: AirlockMedicalLocked
   suffix: Medical, Locked
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsMedical ]
@@ -404,6 +410,9 @@
   id: AirlockChiefMedicalOfficerLocked
   suffix: Command, Locked ChiefMedicalOfficer
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsChiefMedicalOfficer ]
@@ -413,6 +422,9 @@
   id: AirlockChiefEngineerLocked
   suffix: Command, Locked ChiefEngineer
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsChiefEngineer ]
@@ -455,6 +467,9 @@
   id: AirlockQuartermasterLocked
   suffix: Command, Locked Quartermaster
   components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
   - type: ContainerFill
     containers:
       board: [ DoorElectronicsQuartermaster ]
@@ -1026,6 +1041,10 @@
   parent: [AirlockMaintSprite, AirlockCargoLocked]
   id: AirlockMaintCargoLocked
   suffix: Cargo-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockCommandLocked]
@@ -1113,6 +1132,10 @@
   parent: [AirlockMaintSprite, AirlockMedicalLocked]
   id: AirlockMaintMedLocked
   suffix: Medical-Maint, Locked
+  components:
+  - type: Door # BlackM
+    bumpOpen: false
+    clickOpen: false
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockMedicalMorgueLocked]
@@ -1170,11 +1193,19 @@
   parent: [AirlockMaintSprite, AirlockChiefEngineerLocked]
   id: AirlockMaintChiefEngineerLocked
   suffix: Command-Maint, Locked ChiefEngineer
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockChiefMedicalOfficerLocked]
   id: AirlockMaintChiefMedicalOfficerLocked
   suffix: Command-Maint, Locked ChiefMedicalOfficer
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockHeadOfSecurityLocked]
@@ -1198,6 +1229,10 @@
   parent: [AirlockMaintSprite, AirlockQuartermasterLocked]
   id: AirlockMaintQuartermasterLocked
   suffix: Command-Maint, Locked Quartermaster
+  components:
+  - type: Door # BlackM
+    bumpOpen: true
+    clickOpen: true
 
 - type: entity
   parent: [AirlockMaintSprite, AirlockArmoryLocked]

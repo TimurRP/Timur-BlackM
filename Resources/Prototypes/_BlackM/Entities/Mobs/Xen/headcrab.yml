@@ -92,5 +92,7 @@
   parent: MobHeadcrabBlackMBase
   id: MobHeadcrabBlackM
   components:
-  - type: XenSampleDrop
-    sample: XenSampleCapsuleHeadcrab
+  - type: XenSampleSource
+    filledCapsulePrototype: XenSampleCapsuleHeadcrab
+    requireDead: true
+    singleUse: true

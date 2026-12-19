@@ -63,83 +63,110 @@
     range: 10
     tracks:
     - name: "88.2 FM — Вещание"
+      loudnessGainDb: -12.5
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track.ogg
     - name: "94.6 FM — Бобруйск"
+      loudnessGainDb: -2.3
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track_2.ogg
     - name: "101.5 FM — Бодрая"
+      loudnessGainDb: -10.8
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track_3.ogg
     - name: "107.9 FM — МУЗ-1"
+      loudnessGainDb: -4.8
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track_4.ogg
     - name: "104.3 FM — МУЗ-2"
+      loudnessGainDb: -10.9
       sound:
        path: /Audio/_BlackM/Radiolist/radio_track_5.ogg
     - name: "102.7 FM — Бодрая-2"
+      loudnessGainDb: -11.8
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track_6.ogg
     - name: "103.5 FM — Бодрая-3"
+      loudnessGainDb: -8.3
       sound:
         path: /Audio/_BlackM/Radiolist/radio_track_7.ogg
     - name: "Радио Чёрной Мезы — Klaxon Beat"
+      loudnessGainDb: -12.0
       sound:
         path: /Audio/Lobby/Klaxon_Beat.ogg
     - name: "Радио Чёрной Мезы — CP Violation"
+      loudnessGainDb: -13.4
       sound:
         path: /Audio/Lobby/CP_Violation.ogg
     - name: "Радио Чёрной Мезы — Phosphor"
+      loudnessGainDb: -16.5
       sound:
         path: /Audio/Lobby/Phosphor.ogg
     - name: "Радио Чёрной Мезы — Anomalous Materials"
+      loudnessGainDb: -18.8
       sound:
         path: /Audio/Lobby/Anomalous_Materials.ogg
     - name: "Радио Чёрной Мезы — Ascension"
+      loudnessGainDb: -19.0
       sound:
         path: /Audio/Lobby/Ascension_v2.ogg
     - name: "Радио Чёрной Мезы — Black Mesa Theme"
+      loudnessGainDb: -19.1
       sound:
         path: /Audio/Lobby/Black_Mesa_Theme.ogg
     - name: "Радио Чёрной Мезы — Catalyst"
+      loudnessGainDb: -16.9
       sound:
         path: /Audio/Lobby/Catalyst.ogg
     - name: "Радио Чёрной Мезы — Forget About Freeman"
+      loudnessGainDb: -21.2
       sound:
         path: /Audio/Lobby/Forget_About_Freeman.ogg
     - name: "Радио Чёрной Мезы — Noisecream Spaceboy"
+      loudnessGainDb: -18.8
       sound:
         path: /Audio/Lobby/Noisecream_Spaceboy.ogg
     - name: "Радио Чёрной Мезы — Neon Fog"
+      loudnessGainDb: -20.9
       sound:
         path: /Audio/Lobby/Neon_Fog.ogg
     - name: "Радио Чёрной Мезы — Office Complex"
+      loudnessGainDb: -20.5
       sound:
         path: /Audio/Lobby/Office_Complex.ogg
     - name: "Радио Чёрной Мезы — On a Rail"
+      loudnessGainDb: -18.9
       sound:
         path: /Audio/Lobby/On_a_Rail_1.ogg
     - name: "Радио Чёрной Мезы — On Little Cat Feet"
+      loudnessGainDb: -8.8
       sound:
         path: /Audio/Lobby/On_Little_Cat_Feet.ogg
     - name: "Радио Чёрной Мезы — Questionable Ethics"
+      loudnessGainDb: -21.8
       sound:
         path: /Audio/Lobby/Questionable_Ethics_1.ogg
     - name: "Радио Чёрной Мезы — Rain on Brick"
+      loudnessGainDb: -19.1
       sound:
         path: /Audio/Lobby/Rain_On_Brick.ogg
     - name: "Радио Чёрной Мезы — Silverpoint"
+      loudnessGainDb: -20.7
       sound:
         path: /Audio/Lobby/Silverpoint.ogg
     - name: "Радио Чёрной Мезы — Snow"
+      loudnessGainDb: -19.8
       sound:
         path: /Audio/Lobby/Snow.ogg
     - name: "Радио Чёрной Мезы — We've Got Hostiles"
+      loudnessGainDb: -21.5
       sound:
         path: /Audio/Lobby/Weve_Got_Hostiles.ogg
     - name: "Радио Чёрной Мезы — You Will Never Know"
+      loudnessGainDb: -19.9
       sound:
         path: /Audio/Lobby/You_Will_Never_Know.ogg
     - name: "Радио Чёрной Мезы — Half-Life 3"
+      loudnessGainDb: -19.8
       sound:
         path: /Audio/Lobby/halflife3.ogg

@@ -19,6 +19,8 @@ public sealed class XenExperimentConsoleBoundUserInterface : BoundUserInterface
 
         _window = this.CreateWindow<XenExperimentConsoleWindow>();
         _window.StartRequested += experimentId => SendMessage(new XenExperimentStartMessage(experimentId));
+        _window.SlotRequested += (capacitor, eject) => SendMessage(new XenExperimentSlotMessage(capacitor, eject));
+        _window.InterventionRequested += amplify => SendMessage(new XenExperimentInterventionMessage(amplify));
     }
 
     protected override void UpdateState(BoundUserInterfaceState state)

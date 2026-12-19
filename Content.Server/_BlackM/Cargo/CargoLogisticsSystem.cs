@@ -839,7 +839,7 @@ public sealed partial class CargoLogisticsSystem : EntitySystem
                     var slot = slots[transfer.Items.Count];
 
                     var bottom = center + (slot - center) * BottomScale;
-                    if (!_cargo.LiftSpawnDelivery(delivery.Order, new EntityCoordinates(grid, bottom), out var item, out var invoice))
+                    if (!_cargo.LiftSpawnDelivery(delivery.Station, delivery.Order, new EntityCoordinates(grid, bottom), out var item, out var invoice))
                     {
                         _cargo.LiftRefund(delivery.Station, delivery.Order, delivery.Remaining, delivery.UnitCost);
                         delivery.Remaining = 0;

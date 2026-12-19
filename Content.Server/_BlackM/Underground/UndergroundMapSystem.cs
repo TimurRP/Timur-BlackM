@@ -70,6 +70,7 @@ public sealed partial class UndergroundMapSystem : EntitySystem
         {
             mapUid = _maps.CreateMap(out var mapId, runMapInit: false);
             _pending.Add(owner, mapUid.Value);
+            EnsureComp<UndergroundExpeditionMapComponent>(mapUid.Value);
             var grid = EnsureComp<MapGridComponent>(mapUid.Value);
             var parallax = EnsureComp<ParallaxComponent>(mapUid.Value);
             parallax.Parallax = "BlackM";

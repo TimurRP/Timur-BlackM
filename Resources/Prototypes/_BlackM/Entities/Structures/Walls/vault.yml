@@ -13,8 +13,11 @@
     state: full
   - type: IconSmooth
     key: walls
-    mode: ExtendedCorners
-    base: wall
+    states:
+    - !type:CardinalCornerSpriteSmoothing
+      mask: [ walls ]
+      altMask: []
+      base: wall
   - type: Fixtures
     fixtures:
       fix1:

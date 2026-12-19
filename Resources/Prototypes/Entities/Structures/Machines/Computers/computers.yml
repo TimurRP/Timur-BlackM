@@ -466,7 +466,7 @@
   - type: UserInterface
     interfaces:
       enum.ResearchConsoleUiKey.Key:
-        type: ResearchConsoleBoundUserInterface
+        type: BlackMResearchConsoleBoundUserInterface # BlackM
       enum.ResearchClientUiKey.Key:
         type: ResearchClientBoundUserInterface
       enum.WiresUiKey.Key:
@@ -767,6 +767,16 @@
     stateScreen: request
   - type: CargoOrderConsole
     removeLimitAccess: [ "Quartermaster" ]
+  - type: CargoOrderBlacklist # BlackM
+    products:
+    - CargoLuxuryHardsuit
+    - ArmoryRifle
+    - ArmoryShotgun
+    - ArmoryLaser
+    - ArmoryPistol
+    - ArmorySmg
+    - ArmoryMosin
+    - SecurityRiot
   - type: ActiveRadio
     channels:
     - Supply

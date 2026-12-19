@@ -4,9 +4,10 @@ ent-LockerQuarterMasterFilled = { ent-LockerQuarterMaster }
 ent-LockerCaptainFilledNoLaser = { ent-LockerCaptain }
     .desc = { ent-LockerCaptain.desc }
     .suffix = Заполненный
+# BlackM
 ent-LockerCaptainFilled = { ent-LockerCaptain }
     .desc = { ent-LockerCaptain.desc }
-    .suffix = Заполненный, Антикварный лазер
+    .suffix = Заполненный, Питон ББ
 ent-LockerCaptainFilledHardsuit = { ent-LockerCaptain }
     .desc = { ent-LockerCaptain.desc }
     .suffix = Заполненный, Скафандр

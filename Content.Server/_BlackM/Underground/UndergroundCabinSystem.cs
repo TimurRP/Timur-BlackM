@@ -22,6 +22,7 @@ public sealed partial class UndergroundCabinSystem : EntitySystem
             return false;
 
         var mapUid = map.Value.Owner;
+        EnsureComp<UndergroundExpeditionMapComponent>(mapUid);
         var mapId = map.Value.Comp.MapId;
         EntityUid? controller = null;
         EntityUid? grid = null;

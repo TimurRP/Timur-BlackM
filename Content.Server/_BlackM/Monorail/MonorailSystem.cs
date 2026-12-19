@@ -13,13 +13,17 @@ using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Pulling.Systems;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
 using Content.Shared.Verbs;
 using Robust.Shared.Audio.Systems;
+using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Placement;
 using Robust.Shared.Player;
@@ -32,6 +36,7 @@ public sealed partial class MonorailSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAmbientSoundSystem _ambient = default!;
@@ -61,6 +66,7 @@ public sealed partial class MonorailSystem : EntitySystem
     private const float SideSlack = 0.15f;
 
     private static readonly TimeSpan CooldownCleanupInterval = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan TumbleMarkerRetention = TimeSpan.FromSeconds(1.25);
 
     private static readonly VerbCategory MonorailVerbCategory = new("monorail-verb-category", null);
 
@@ -70,6 +76,7 @@ public sealed partial class MonorailSystem : EntitySystem
     private readonly List<EntityUid> _children = new();
     private readonly List<EntityUid> _pendingSnap = new();
     private readonly HashSet<Entity<MobStateComponent>> _hitMobs = new();
+    private readonly HashSet<Entity<PhysicsComponent>> _hitBodies = new();
     private readonly Dictionary<EntityUid, TimeSpan> _hitCooldown = new();
     private TimeSpan _nextCooldownCleanup;
 
@@ -706,6 +713,13 @@ public sealed partial class MonorailSystem : EntitySystem
         }
 
         var now = _timing.CurTime;
+        var tumbles = EntityQueryEnumerator<MonorailTumbleComponent>();
+        while (tumbles.MoveNext(out var tumbling, out var tumble))
+        {
+            if (now - tumble.StartedAt >= TumbleMarkerRetention)
+                RemCompDeferred<MonorailTumbleComponent>(tumbling);
+        }
+
         if (_hitCooldown.Count > 0 && now >= _nextCooldownCleanup)
         {
             _nextCooldownCleanup = now + CooldownCleanupInterval;
@@ -723,6 +737,9 @@ public sealed partial class MonorailSystem : EntitySystem
                 continue;
 
             var prevPosition = car.Position;
+            var previousFrame = car.Frame;
+            var prevFramePosition = car.FramePosition;
+            var prevFrameRotation = car.FrameRotation;
             var wasMoving = car.State == MonorailCarState.Moving;
 
             switch (car.State)
@@ -739,12 +756,14 @@ public sealed partial class MonorailSystem : EntitySystem
                     break;
             }
 
-            car.Speed = wasMoving && car.State == MonorailCarState.Moving && frameTime > 0f
-                ? (car.Position - prevPosition) / frameTime
+            var speed = wasMoving && previousFrame == car.Frame && frameTime > 0f &&
+                        Vector2.DistanceSquared(prevFramePosition, car.FramePosition) > 1e-8f
+                ? StopDelta(car, prevPosition, car.Position) / frameTime
                 : 0f;
+            car.Speed = car.State == MonorailCarState.Moving ? speed : 0f;
 
-            if (car.State == MonorailCarState.Moving)
-                UpdateCollisions(uid, car, xform, now);
+            if (speed != 0f)
+                UpdateCollisions(uid, car, xform, prevFramePosition, prevFrameRotation, speed, now);
 
             if (car.State != MonorailCarState.Uninitialized)
                 UpdateRiders(uid, car, xform, now);
@@ -1112,7 +1131,7 @@ public sealed partial class MonorailSystem : EntitySystem
 
     private void TryBoard(EntityUid uid, MonorailCarComponent car, TransformComponent carXform, EntityUid ent)
     {
-        if (ent == uid)
+        if (ent == uid || (_hitCooldown.TryGetValue(ent, out var until) && _timing.CurTime < until))
             return;
 
         var ex = Transform(ent);
@@ -1248,104 +1267,167 @@ public sealed partial class MonorailSystem : EntitySystem
         }
     }
 
-    private void UpdateCollisions(EntityUid uid, MonorailCarComponent car, TransformComponent xform, TimeSpan now)
+    private void UpdateCollisions(EntityUid uid, MonorailCarComponent car, TransformComponent xform,
+        Vector2 previousPosition, float previousRotation, float signedSpeed, TimeSpan now)
     {
-        if (!car.HitEnabled || !car.Frame.IsValid() || TerminatingOrDeleted(car.Frame))
+        var speed = MathF.Abs(signedSpeed);
+        if (!car.HitEnabled || speed < 0.05f || !car.Frame.IsValid() || TerminatingOrDeleted(car.Frame))
             return;
 
-        var speed = MathF.Abs(car.Speed);
-        if (speed < 0.05f)
-            return;
+        var nose = signedSpeed > 0f ? -1f : 1f;
+        var noseOffset = new Vector2(0f, car.BodyHalfExtents.Y * nose);
+        var beforeNose = previousPosition + Rotate(noseOffset, previousRotation);
+        var afterNose = car.FramePosition + Rotate(noseOffset, car.FrameRotation);
+        var center = new EntityCoordinates(car.Frame, (beforeNose + afterNose) * 0.5f);
+        var range = car.BodyHalfExtents.X + 0.6f + Vector2.Distance(beforeNose, afterNose) * 0.5f;
 
-        var nose = car.Speed > 0f ? -1f : 1f;
-        var body = car.BodyHalfExtents;
-        var ahead = car.HitLookahead + speed * car.HitLookaheadTime;
-        var horn = car.HornSound != null ? car.HornRange : 0f;
-        var range = body.Length() + MathF.Max(ahead, horn) + 1f;
+        _hitBodies.Clear();
+        _lookup.GetEntitiesInRange(center, range, _hitBodies, flags: LookupFlags.Uncontained);
+        foreach (var (ent, body) in _hitBodies)
+        {
+            if (ent == uid || TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent) ||
+                (body.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0 ||
+                !TryComp(ent, out TransformComponent? ex) || ex.Anchored || ex.MapID != xform.MapID ||
+                (ex.ParentUid != car.Frame && ex.ParentUid != ex.MapUid) ||
+                _containers.IsEntityOrParentInContainer(ent) || IsRiding(ent, uid) ||
+                (_buckleQuery.TryComp(ent, out var buckle) && buckle.Buckled) ||
+                (_hitCooldown.TryGetValue(ent, out var until) && now < until))
+                continue;
+
+            var isMob = _mobQuery.HasComp(ent);
+            var isItem = _itemQuery.HasComp(ent);
+            if (!body.CanCollide && (isMob || body.Awake ||
+                                     !TryComp<CollisionWakeComponent>(ent, out var wake) || !wake.Enabled))
+                continue;
+            if (!isMob && ((!isItem && !_pullableQuery.HasComp(ent)) || _seatQuery.HasComp(ent) ||
+                           (_pullableQuery.TryComp(ent, out var pullable) && pullable.BeingPulled)))
+                continue;
+
+            var radius = isMob ? MobRadius : isItem ? 0.18f : 0.45f;
+            var inFrame = ToFrameLocal(car.Frame, ex);
+            var previous = Rotate(inFrame - previousPosition, -previousRotation);
+            var current = Rotate(inFrame - car.FramePosition, -car.FrameRotation);
+            if (!CrossedBumper(car.BodyHalfExtents, previous, current, nose, radius))
+                continue;
+
+            _hitCooldown[ent] = now + TimeSpan.FromSeconds(MathF.Max(0.65f, car.HitCooldown));
+            var preferredSide = current.X < 0f ? -1f : 1f;
+            var side = preferredSide;
+            var canShove = TryShoveDirection(uid, car, ent, ex, current, nose, radius, side, out var direction);
+            if (!canShove)
+            {
+                side = -side;
+                canShove = TryShoveDirection(uid, car, ent, ex, current, nose, radius, side, out direction);
+            }
+
+            if (isMob)
+            {
+                HitMob(uid, car, ent, body, ex, speed, now, canShove ? direction : Vector2.Zero, side);
+            }
+            else if (canShove)
+            {
+                var shoveSpeed = Math.Clamp(3f + speed * 1.25f, 3f, 7.5f);
+                _physics.SetLinearVelocity(ent, Vector2.Normalize(direction) * shoveSpeed, body: body);
+            }
+        }
+
+        UpdateHorn(uid, car, xform, nose, now);
+    }
+
+    private static bool CrossedBumper(Vector2 body, Vector2 previous, Vector2 current, float nose, float radius)
+    {
+        var before = previous.Y * nose - body.Y;
+        var after = current.Y * nose - body.Y;
+        if (before < -radius || after > radius || after >= before)
+            return false;
+
+        var fraction = Math.Clamp((before - radius) / (before - after), 0f, 1f);
+        var x = MathHelper.Lerp(previous.X, current.X, fraction);
+        return MathF.Abs(x) <= body.X + radius - SideSlack;
+    }
+
+    private bool TryShoveDirection(EntityUid uid, MonorailCarComponent car, EntityUid target, TransformComponent ex,
+        Vector2 current, float nose, float radius, float side, out Vector2 direction)
+    {
+        var clearance = car.BodyHalfExtents.X + radius + 0.32f;
+        var lateralDistance = MathF.Max(0.45f, MathF.Abs(clearance * side - current.X));
+        direction = CarDirToWorld(car, new Vector2(side * lateralDistance, nose * 0.48f));
+
+        var length = direction.Length();
+        var unit = direction / length;
+        var across = new Vector2(-unit.Y, unit.X);
+        var start = _xform.GetWorldPosition(ex);
+        var ignored = (Car: uid, Target: target);
+        for (var i = -1; i <= 1; i++)
+        {
+            var ray = new CollisionRay(start + across * (i * radius * 0.75f), unit, (int) CollisionGroup.MobMask);
+            if (_physics.IntersectRayWithPredicate(ex.MapID, ray, ignored,
+                    static (hit, state) => hit == state.Car || hit == state.Target, length).Any())
+                return false;
+        }
+
+        return true;
+    }
+
+    private void UpdateHorn(EntityUid uid, MonorailCarComponent car, TransformComponent xform, float nose, TimeSpan now)
+    {
+        if (car.HornSound == null || now < car.NextHorn)
+            return;
 
         _hitMobs.Clear();
-        _lookup.GetEntitiesInRange(xform.Coordinates, range, _hitMobs, flags: LookupFlags.Uncontained);
-
-        var honk = false;
+        var body = car.BodyHalfExtents;
+        _lookup.GetEntitiesInRange(xform.Coordinates, body.Length() + car.HornRange + 1f, _hitMobs,
+            flags: LookupFlags.Uncontained);
         foreach (var mob in _hitMobs)
         {
             var ent = mob.Owner;
-            if (ent == uid || IsRiding(ent, uid))
-                continue;
-
-            var ex = Transform(ent);
-            if (ex.Anchored || ex.MapID != xform.MapID)
-                continue;
-
-            if (_buckleQuery.TryComp(ent, out var buckle) && buckle.Buckled)
+            if (ent == uid || TerminatingOrDeleted(ent) ||
+                !TryComp(ent, out TransformComponent? ex) || ex.Anchored || ex.MapID != xform.MapID ||
+                IsRiding(ent, uid) || (_buckleQuery.TryComp(ent, out var buckle) && buckle.Buckled))
                 continue;
 
             var local = CarLocal(car, ex);
-            if (MathF.Abs(local.X) > body.X + MobRadius - SideSlack)
-                continue;
-
             var along = local.Y * nose;
-            if (along < -body.Y - MobRadius + SideSlack)
+            if (MathF.Abs(local.X) > body.X + MobRadius - SideSlack ||
+                along <= body.Y + MobRadius || along > body.Y + car.HornRange)
                 continue;
 
-            if (along > body.Y + MobRadius + ahead)
-            {
-                if (along <= body.Y + horn)
-                    honk = true;
-
-                continue;
-            }
-
-            if (_hitCooldown.TryGetValue(ent, out var until) && now < until)
-                continue;
-
-            _hitCooldown[ent] = now + TimeSpan.FromSeconds(car.HitCooldown);
-            HitMob(uid, car, ent, ex, local, nose, speed);
-        }
-
-        if (honk && now >= car.NextHorn)
-        {
             car.NextHorn = now + TimeSpan.FromSeconds(car.HornCooldown);
             _audio.PlayPvs(car.HornSound, uid);
+            return;
         }
     }
 
-    private void HitMob(EntityUid uid, MonorailCarComponent car, EntityUid victim, TransformComponent ex,
-        Vector2 local, float nose, float speed)
+    private void HitMob(EntityUid uid, MonorailCarComponent car, EntityUid victim, PhysicsComponent body,
+        TransformComponent transform, float speed, TimeSpan now, Vector2 direction, float side)
     {
-        var body = car.BodyHalfExtents;
-        var side = local.X >= 0f ? 1f : -1f;
         var power = Math.Clamp(speed / MathF.Max(car.MaxSpeed, 0.01f), 0f, 1f);
-        var clearX = body.X + MobRadius + 0.05f;
-        var clearY = body.Y + MobRadius + 0.1f;
-        var along = local.Y * nose;
-
-        if (MathF.Abs(local.X) < clearX && MathF.Abs(local.Y) < clearY)
-        {
-            var toSide = clearX - MathF.Abs(local.X);
-            var toFront = clearY - along;
-            local = toSide <= toFront
-                ? new Vector2(side * clearX, local.Y)
-                : new Vector2(local.X, nose * clearY);
-            MoveToCarLocal(car, victim, ex, local);
-        }
-
         var hard = speed >= car.HitMinSpeed;
         if (hard)
         {
             if (car.HitDamage != null)
                 _damageable.TryChangeDamage(victim, car.HitDamage * power, origin: uid);
 
+            if (TerminatingOrDeleted(victim) || EntityManager.IsQueuedForDeletion(victim))
+                return;
+
             _stun.TryKnockdown(victim, TimeSpan.FromSeconds(car.HitKnockdownTime * (0.5f + 0.5f * power)), true);
         }
 
-        var lateral = CarDirToWorld(car, new Vector2(side, 0f));
-        var forward = CarDirToWorld(car, new Vector2(0f, nose));
-        var latDist = MathF.Max(0.6f, clearX - MathF.Abs(local.X) + 0.6f);
-        var fwdDist = hard ? 0.5f + 1.5f * power : 0.3f;
-        var throwSpeed = hard ? MathF.Max(5f, car.HitThrowSpeed * power) : 4f;
-        _throwing.TryThrow(victim, lateral * latDist + forward * fwdDist, throwSpeed,
-            recoil: false, playSound: false, doSpin: false);
+        var throwSpeed = hard ? Math.Clamp(car.HitThrowSpeed * (0.85f + 0.35f * power), 5.5f, 11f) : 4.8f;
+        if (direction != Vector2.Zero &&
+            _throwing.TryThrow(victim, direction, body, transform, throwSpeed,
+                recoil: false, playSound: false, doSpin: false))
+        {
+            const float maxLaunchSpeed = 11f;
+            if (body.LinearVelocity.LengthSquared() > maxLaunchSpeed * maxLaunchSpeed)
+                _physics.SetLinearVelocity(victim, Vector2.Normalize(body.LinearVelocity) * maxLaunchSpeed, body: body);
+
+            var tumble = EnsureComp<MonorailTumbleComponent>(victim);
+            tumble.StartedAt = now;
+            tumble.Side = side;
+            Dirty(victim, tumble);
+        }
 
         var msg = Loc.GetString(hard ? "monorail-car-hit" : "monorail-car-shove",
             ("target", Identity.Entity(victim, EntityManager)));

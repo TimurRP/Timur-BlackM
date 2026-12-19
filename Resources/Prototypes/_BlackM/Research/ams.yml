@@ -11,4 +11,4 @@
   - unlockDescription: ams-parts-research-reward-description
   position: -2,1
   technologyPrerequisites:
-  - BasicAnomalousResearch
+  - AlternativeResearch

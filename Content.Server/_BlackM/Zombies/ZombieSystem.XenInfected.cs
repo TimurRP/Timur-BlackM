@@ -1,6 +1,7 @@
 using System.Linq;
 using Content.Server._BlackM.Zombies;
 using Content.Shared._BlackM.Zombies;
+using Content.Shared.Alert;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -15,7 +16,10 @@ namespace Content.Server.Zombies;
 
 public sealed partial class ZombieSystem
 {
+    [Dependency] private AlertsSystem _xenAlerts = default!;
     [Dependency] private MobThresholdSystem _xenThresholds = default!;
+
+    private static readonly ProtoId<AlertPrototype> XenPendingInfectionAlert = "BlackMXenPendingInfection";
 
     private static readonly ProtoId<NpcFactionPrototype> XenFaction = "BlackMXen";
     private static readonly float[] XenBiteChances = [0.03f, 0.07f, 0.12f, 0.15f, 0.20f];
@@ -49,6 +53,7 @@ public sealed partial class ZombieSystem
                 _xenThresholds.SetMobStateThreshold(ent, dead.Value * 0.85f, MobState.Dead, thresholds);
         }
 
+        _xenAlerts.ClearAlert(ent.Owner, XenPendingInfectionAlert);
         RemCompDeferred<XenBiteExposureComponent>(ent);
     }
 
@@ -59,6 +64,7 @@ public sealed partial class ZombieSystem
 
         EnsureComp<XenInfectedComponent>(uid);
         EnsureComp<XenInfectedVisualsComponent>(uid);
+        EnsureComp<XenInfectedMovementComponent>(uid);
         if (zombie.BeforeZombifiedProfiles is { Count: > 0 } profiles)
         {
             _visualBody.ApplyProfiles(uid, profiles.ToDictionary(
@@ -76,14 +82,21 @@ public sealed partial class ZombieSystem
 
     private void OnXenZombieRemoved(Entity<ZombieComponent> ent, ref ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(ent))
-            RemCompDeferred<XenInfectedVisualsComponent>(ent);
+        if (TerminatingOrDeleted(ent))
+            return;
+
+        RemCompDeferred<XenInfectedVisualsComponent>(ent);
+        RemCompDeferred<XenInfectedMovementComponent>(ent);
     }
 
     private void OnXenInfectionCleared(Entity<PendingZombieComponent> ent, ref ComponentShutdown args)
     {
-        if (!HasComp<ZombieComponent>(ent) && TryComp<XenBiteExposureComponent>(ent, out var exposure))
-            exposure.Pending = false;
+        if (HasComp<ZombieComponent>(ent) || !TryComp<XenBiteExposureComponent>(ent, out var exposure) || !exposure.Pending)
+            return;
+
+        exposure.Pending = false;
+        if (!TerminatingOrDeleted(ent))
+            _xenAlerts.ClearAlert(ent.Owner, XenPendingInfectionAlert);
     }
 
     private void HandleXenBite(EntityUid target, ZombieComponent zombie, bool alive, MeleeHitEvent args)
@@ -113,5 +126,6 @@ public sealed partial class ZombieSystem
 
         EnsureComp<PendingZombieComponent>(target);
         EnsureComp<ZombifyOnDeathComponent>(target);
+        _xenAlerts.ShowAlert(target, XenPendingInfectionAlert);
     }
 }

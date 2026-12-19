@@ -1,5 +1,6 @@
 - type: entity
-  id: BlackMUndergroundCabinDoor
+  id: BaseBlackMElevatorDoor
+  abstract: true
   parent: BaseMaterialDoor
   name: underground elevator door
   description: A self-contained elevator door.
@@ -19,7 +20,13 @@
       path: /Audio/_BlackM/airlock_close.ogg
 
 - type: entity
-  parent: BlackMUndergroundCabinDoor
+  parent: BaseBlackMElevatorDoor
+  id: BlackMUndergroundCabinDoor
+  components:
+  - type: UndergroundElevatorDoor
+
+- type: entity
+  parent: BaseBlackMElevatorDoor
   id: AirlockElevatorBlackM
   name: дверь лифта
   description: Тяжёлая раздвижная дверь грузового лифта.

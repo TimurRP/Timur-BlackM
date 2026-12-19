@@ -29,13 +29,7 @@ public sealed class AmsEmergencyButtonMessage(bool launch) : BoundUserInterfaceM
 }
 
 [Serializable, NetSerializable]
-public sealed class AmsLeverMessage(string slot) : BoundUserInterfaceMessage
-{
-    public readonly string Slot = slot;
-}
-
-[Serializable, NetSerializable]
-public sealed class AmsPartUiData(string slot, bool installed, string? material, int done, int needed, bool lever)
+public sealed class AmsPartUiData(string slot, bool installed, string? material, int done, int needed)
 {
     public readonly string Slot = slot;
     public readonly bool Installed = installed;
@@ -44,7 +38,6 @@ public sealed class AmsPartUiData(string slot, bool installed, string? material,
 
     public readonly int Done = done;
     public readonly int Needed = needed;
-    public readonly bool Lever = lever;
 
     public bool Secured => Installed && Done >= Needed;
 }
