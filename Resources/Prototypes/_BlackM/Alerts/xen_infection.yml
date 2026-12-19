@@ -1,0 +1,7 @@
+- type: alert
+  id: BlackMXenPendingInfection
+  icons:
+  - sprite: /Textures/_BlackM/Interface/Alerts/xen_pending_infection.rsi
+    state: infected
+  name: alerts-blackm-xen-pending-infection-name
+  description: alerts-blackm-xen-pending-infection-desc
