@@ -2,6 +2,8 @@
   id: IAA
   name: job-name-iaa
   description: job-description-iaa
+  setPreference: false
+  overrideConsoleVisibility: true
   playTimeTracker: JobIAA
   whitelisted: true
   requirements:
