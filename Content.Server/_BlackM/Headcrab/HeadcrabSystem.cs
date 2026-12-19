@@ -65,6 +65,8 @@ public sealed partial class HeadcrabSystem : EntitySystem
     private static readonly ProtoId<NpcFactionPrototype> XenFaction = "BlackMXen";
     private const string CapturedItemsContainer = "blackm-captured-items";
     private const float GrabRange = 1.5f;
+    private const string AttachedHelmet = "ClothingHeadHeadcrabAttached";
+    private readonly HashSet<EntityUid> _checkHeadSlots = new();
 
     private readonly HashSet<EntityUid> _recentlyHit = new();
 
@@ -85,6 +87,11 @@ public sealed partial class HeadcrabSystem : EntitySystem
         SubscribeLocalEvent<HeadcrabCapturedComponent, ComponentShutdown>(OnCapturedShutdown);
         SubscribeLocalEvent<HeadcrabCapturedComponent, HandCountChangedEvent>(OnCapturedHandCountChanged);
         SubscribeLocalEvent<HeadcrabCapturedComponent, MobStateChangedEvent>(OnCapturedMobStateChanged);
+
+        SubscribeLocalEvent<HeadcrabCapturedComponent, ContainerIsInsertingAttemptEvent>(OnInsertInCapturedSlot);
+        SubscribeLocalEvent<HeadcrabCapturedComponent, ContainerIsRemovingAttemptEvent>(OnRemoveFromCapturedSlot);
+        SubscribeLocalEvent<HeadcrabCapturedComponent, EntRemovedFromContainerMessage>(OnCapturedItemRemoved);
+        SubscribeLocalEvent<HeadcrabCapturedComponent, InventoryTemplateUpdated>(OnCapturedTemplateChanged);
 
         SubscribeLocalEvent<TransformSpeechEvent>(OnTransformSpeech);
     }
@@ -201,14 +208,19 @@ public sealed partial class HeadcrabSystem : EntitySystem
 
         var targetPos = _transform.ToMapCoordinates(args.Target);
         EntityUid? targetEnt = null;
+        var bestDistance = float.PositiveInfinity;
 
         foreach (var ent in _lookup.GetEntitiesInRange(targetPos, GrabRange))
         {
             if (ent == uid || !CanCapture(uid, ent))
                 continue;
 
+            var distance = (_transform.GetMapCoordinates(ent).Position - targetPos.Position).LengthSquared();
+            if (distance >= bestDistance)
+                continue;
+
+            bestDistance = distance;
             targetEnt = ent;
-            break;
         }
 
         if (targetEnt == null)
@@ -244,7 +256,7 @@ public sealed partial class HeadcrabSystem : EntitySystem
 
     private void OnAttachDoAfter(EntityUid uid, HeadcrabComponent comp, HeadcrabAttachDoAfterEvent args)
     {
-        if (args.Cancelled || args.Target == null)
+        if (args.Cancelled || args.Handled || args.Target == null || _mobState.IsDead(uid))
             return;
 
         var target = args.Target.Value;
@@ -260,13 +272,14 @@ public sealed partial class HeadcrabSystem : EntitySystem
         if (headwear is { } item && !StashCapturedItem(target, item))
             return;
 
-        if (!_inventory.SpawnItemInSlot(target, "head", "ClothingHeadHeadcrab", silent: true, force: true))
+        if (!_inventory.SpawnItemInSlot(target, "head", AttachedHelmet, silent: true, force: true))
         {
             if (headwear is { } storedItem && _containers.TryGetContainingContainer(storedItem, out var stash))
                 MoveCapturedItem(storedItem, stash, headSlot);
             return;
         }
 
+        args.Handled = true;
         EnsureComp<HeadcrabCapturedComponent>(target);
 
         var rejuvenate = new RejuvenateEvent();
@@ -279,6 +292,8 @@ public sealed partial class HeadcrabSystem : EntitySystem
 
     private void OnCapturedStartup(EntityUid uid, HeadcrabCapturedComponent comp, ComponentStartup args)
     {
+        EnsureComp<HeadcrabCaptureVisualsComponent>(uid);
+        _checkHeadSlots.Add(uid);
         RemComp<Content.Shared._BlackM.SecurityCommand.SecurityCommanderComponent>(uid);
         RemComp<Content.Shared._BlackM.SecurityCommand.SecurityOrderReceiverComponent>(uid);
 
@@ -363,14 +378,68 @@ public sealed partial class HeadcrabSystem : EntitySystem
 
     private void OnCapturedShutdown(EntityUid uid, HeadcrabCapturedComponent comp, ComponentShutdown args)
     {
-        if (!TerminatingOrDeleted(uid))
-            ReleaseCapturedItems(uid);
+        _checkHeadSlots.Remove(uid);
+        if (TerminatingOrDeleted(uid))
+            return;
+
+        RemComp<HeadcrabCaptureVisualsComponent>(uid);
+        if (_inventory.TryGetSlotEntity(uid, "head", out var item) &&
+            MetaData(item.Value).EntityPrototype?.ID == AttachedHelmet)
+            QueueDel(item.Value);
+
+        ReleaseCapturedItems(uid);
     }
 
     private void ReleaseCapturedItems(EntityUid uid)
     {
         if (_containers.TryGetContainer(uid, CapturedItemsContainer, out var stash))
             _containers.EmptyContainer(stash, force: true);
+    }
+
+    private void OnInsertInCapturedSlot(Entity<HeadcrabCapturedComponent> ent, ref ContainerIsInsertingAttemptEvent args)
+    {
+        if (args.Container.ID == "head" && MetaData(args.EntityUid).EntityPrototype?.ID != AttachedHelmet)
+            args.Cancel();
+    }
+
+    private void OnRemoveFromCapturedSlot(Entity<HeadcrabCapturedComponent> ent, ref ContainerIsRemovingAttemptEvent args)
+    {
+        if (args.Container.ID == "head")
+            args.Cancel();
+    }
+
+    private void OnCapturedItemRemoved(Entity<HeadcrabCapturedComponent> ent, ref EntRemovedFromContainerMessage args)
+    {
+        if (args.Container.ID == "head")
+            _checkHeadSlots.Add(ent);
+    }
+
+    private void OnCapturedTemplateChanged(Entity<HeadcrabCapturedComponent> ent, ref InventoryTemplateUpdated args)
+    {
+        _checkHeadSlots.Add(ent);
+    }
+
+    public override void Update(float frameTime)
+    {
+        base.Update(frameTime);
+        if (_checkHeadSlots.Count == 0)
+            return;
+
+        var pending = _checkHeadSlots.ToArray();
+        _checkHeadSlots.Clear();
+        foreach (var body in pending)
+        {
+            if (TerminatingOrDeleted(body) || EntityManager.IsQueuedForDeletion(body) ||
+                !HasComp<HeadcrabCapturedComponent>(body) ||
+                !_inventory.TryGetSlotContainer(body, "head", out var slot, out _))
+                continue;
+
+            if (slot.ContainedEntity is { } item &&
+                (MetaData(item).EntityPrototype?.ID == AttachedHelmet || !StashCapturedItem(body, item)))
+                continue;
+
+            _inventory.SpawnItemInSlot(body, "head", AttachedHelmet, silent: true, force: true);
+        }
     }
 
     private void OnCapturedSpeak(EntityUid uid, HeadcrabCapturedComponent comp, EntitySpokeEvent args)

@@ -68,3 +68,6 @@ public sealed partial class HeadcrabGrabEvent : WorldTargetActionEvent { }
 
 [Serializable, NetSerializable]
 public sealed partial class HeadcrabAttachDoAfterEvent : SimpleDoAfterEvent { }
+
+[RegisterComponent, NetworkedComponent]
+public sealed partial class HeadcrabCaptureVisualsComponent : Component;
