@@ -8,7 +8,10 @@ namespace Content.Client._BlackM.Ghost.Customization;
 
 public sealed partial class GhostCustomizationVisualsSystem : EntitySystem
 {
+    private const string SkinLayer = "blackMGhostSkin";
+
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SpriteSystem _sprites = default!;
 
     public override void Initialize()
     {
@@ -18,16 +21,28 @@ public sealed partial class GhostCustomizationVisualsSystem : EntitySystem
 
     private void OnState(EntityUid uid, GhostCustomizationComponent component, ref AfterAutoHandleStateEvent args)
     {
-        if (!TryComp<SpriteComponent>(uid, out var sprite)
-            || string.IsNullOrEmpty(component.SelectedSprite)
-            || !_proto.TryIndex<GhostSpritePrototype>(component.SelectedSprite, out var proto))
+        if (!TryComp<SpriteComponent>(uid, out var sprite) ||
+            !_sprites.LayerMapTryGet((uid, sprite), "ghostVariant", out var vanilla, false))
+            return;
+
+        var target = (uid, sprite);
+        if (string.IsNullOrEmpty(component.SelectedSprite) || component.SelectedSprite == "GhostDefault" ||
+            !_proto.TryIndex<GhostSpritePrototype>(component.SelectedSprite, out var proto))
         {
+            if (_sprites.LayerMapTryGet(target, SkinLayer, out var previous, false))
+            {
+                _sprites.LayerSetVisible(target, previous, false);
+                _sprites.LayerSetVisible(target, vanilla, true);
+            }
             return;
         }
 
-        sprite.LayerSetSprite(0, proto.Sprite);
-        sprite.LayerSetShader(0, "unshaded");
-        sprite.LayerSetColor(0, proto.SpriteColor);
-        sprite.LayerSetScale(0, proto.Scale);
+        var skin = _sprites.LayerMapReserve(target, SkinLayer);
+        _sprites.LayerSetSprite(target, skin, proto.Sprite);
+        sprite.LayerSetShader(skin, "unshaded");
+        _sprites.LayerSetColor(target, skin, proto.SpriteColor);
+        _sprites.LayerSetScale(target, skin, proto.Scale);
+        _sprites.LayerSetVisible(target, skin, true);
+        _sprites.LayerSetVisible(target, vanilla, false);
     }
 }
