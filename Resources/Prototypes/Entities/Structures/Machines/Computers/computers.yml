@@ -767,6 +767,16 @@
     stateScreen: request
   - type: CargoOrderConsole
     removeLimitAccess: [ "Quartermaster" ]
+  - type: CargoOrderBlacklist # BlackM
+    products:
+    - CargoLuxuryHardsuit
+    - ArmoryRifle
+    - ArmoryShotgun
+    - ArmoryLaser
+    - ArmoryPistol
+    - ArmorySmg
+    - ArmoryMosin
+    - SecurityRiot
   - type: ActiveRadio
     channels:
     - Supply

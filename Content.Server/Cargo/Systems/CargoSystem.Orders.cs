@@ -177,7 +177,7 @@ public sealed partial class CargoSystem
         }
 
         // Invalid order
-        if (!ProtoMan.Resolve(order.Product, out var product))
+        if (IsCargoOrderBlacklisted(ent.Owner, order.Product) || !ProtoMan.Resolve(order.Product, out var product)) // BlackM
         {
             _popup.PopupCursor(Loc.GetString("cargo-console-invalid-product"), args.Actor);
             PlayDenySound(ent);
@@ -403,7 +403,7 @@ public sealed partial class CargoSystem
         var markets = ent.Comp.AllowedGroups.Intersect(db.Markets).ToList();
         foreach (var product in ProtoMan.EnumeratePrototypes<CargoProductPrototype>())
         {
-            if (!markets.Contains(product.Group))
+            if (!markets.Contains(product.Group) || IsCargoOrderBlacklisted(ent.Owner, product.ID)) // BlackM
                 continue;
 
             products.Add(product.ID);
@@ -464,7 +464,7 @@ public sealed partial class CargoSystem
             return;
         }
 
-        if (!ent.Comp.AllowedGroups.Contains(product.Group))
+        if (!ent.Comp.AllowedGroups.Contains(product.Group) || IsCargoOrderBlacklisted(ent.Owner, product.ID)) // BlackM
             return;
 
         var orderId = GenerateOrderId(orderDatabase);
