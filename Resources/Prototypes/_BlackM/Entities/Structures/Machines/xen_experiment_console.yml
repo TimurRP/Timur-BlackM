@@ -15,6 +15,7 @@
           - ScientificCrusherInput
         insertVerbText: xen-experiment-console-insert-sample
         ejectVerbText: xen-experiment-console-eject-sample
+        lockedFailPopup: xen-experiment-console-error-running
         swap: true
         priority: 2
       xen_experiment_capacitor:
@@ -24,6 +25,7 @@
           - XenExperimentCapacitor
         insertVerbText: xen-experiment-console-insert-capacitor
         ejectVerbText: xen-experiment-console-eject-capacitor
+        lockedFailPopup: xen-experiment-console-error-running
         swap: true
         priority: 1
   - type: ContainerContainer

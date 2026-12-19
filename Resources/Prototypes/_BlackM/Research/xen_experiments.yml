@@ -4,6 +4,7 @@
   description: xen-experiment-spectral-crystal-analysis-description
   level: Safe
   requiredSample: XenFossil1
+  additionalSamples: [XenFossil]
   reward: 400
   duration: 10
   minimumStability: 0

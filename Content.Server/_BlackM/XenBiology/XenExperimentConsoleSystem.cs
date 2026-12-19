@@ -62,6 +62,8 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
             {
                 subs.Event<BoundUIOpenedEvent>(OnUiOpened);
                 subs.Event<XenExperimentStartMessage>(OnStartMessage);
+                subs.Event<XenExperimentSlotMessage>(OnSlotMessage);
+                subs.Event<XenExperimentInterventionMessage>(OnInterventionMessage);
             });
     }
 
@@ -137,6 +139,78 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         TryStartExperiment(ent, args.ExperimentId, args.Actor);
     }
 
+    private void OnSlotMessage(Entity<XenExperimentConsoleComponent> ent, ref XenExperimentSlotMessage args)
+    {
+        if (ent.Comp.RunningExperiment != null)
+        {
+            ShowError(ent, args.Actor, "xen-experiment-console-error-running", false);
+            return;
+        }
+
+        var slotId = args.Capacitor ? ent.Comp.CapacitorSlotId : ent.Comp.SampleSlotId;
+        if (!_itemSlots.TryGetSlot(ent.Owner, slotId, out var slot))
+            return;
+
+        if (args.Eject)
+        {
+            if (slot.HasItem && !_itemSlots.TryEjectToHands(ent.Owner, slot, args.Actor))
+                ShowError(ent, args.Actor, "xen-experiment-console-error-slot-eject", false);
+
+            return;
+        }
+
+        if (slot.HasItem)
+        {
+            ShowError(ent, args.Actor, "xen-experiment-console-error-slot-occupied", false);
+            return;
+        }
+
+        if (!_itemSlots.TryInsertFromHand(ent.Owner, slot, args.Actor))
+        {
+            ShowError(ent, args.Actor,
+                args.Capacitor
+                    ? "xen-experiment-console-error-slot-load-capacitor"
+                    : "xen-experiment-console-error-slot-load-sample",
+                false);
+        }
+    }
+
+    private void OnInterventionMessage(Entity<XenExperimentConsoleComponent> ent, ref XenExperimentInterventionMessage args)
+    {
+        if (TryApplyIntervention(ent, args.Amplify))
+            return;
+
+        ShowError(ent, args.Actor, "xen-experiment-console-error-intervention-unavailable", false);
+    }
+
+    public bool TryApplyIntervention(Entity<XenExperimentConsoleComponent> console, bool amplify)
+    {
+        if (console.Comp.RunningExperiment is not { } id ||
+            !_prototype.TryIndex(id, out var experiment) ||
+            !TryComp<ActiveXenExperimentConsoleComponent>(console, out var active) ||
+            !CanIntervene(console, experiment, active))
+        {
+            return false;
+        }
+
+        active.Intervention = amplify ? XenExperimentIntervention.Amplify : XenExperimentIntervention.Stabilize;
+        console.Comp.Stability = Math.Clamp(console.Comp.Stability + (amplify ? -5f : 3f), 0f, MaximumValue);
+        UpdateUserInterface(console);
+        return true;
+    }
+
+    private bool CanIntervene(
+        Entity<XenExperimentConsoleComponent> console,
+        XenExperimentPrototype experiment,
+        ActiveXenExperimentConsoleComponent active)
+    {
+        var duration = experiment.Duration.TotalSeconds;
+        var remaining = (console.Comp.ExperimentEndTime - _timing.CurTime).TotalSeconds;
+        return active.Intervention == XenExperimentIntervention.None &&
+            duration > 0 && remaining >= duration * 0.2 && remaining <= duration * 0.7 &&
+            this.IsPowered(console, EntityManager);
+    }
+
     public bool TryStartExperiment(
         Entity<XenExperimentConsoleComponent> console,
         ProtoId<XenExperimentPrototype> experimentId,
@@ -201,7 +275,7 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         }
 
         var samplePrototype = MetaData(sample).EntityPrototype;
-        if (samplePrototype == null || new EntProtoId(samplePrototype.ID) != experiment.RequiredSample)
+        if (samplePrototype == null || !experiment.AcceptsSample(new EntProtoId(samplePrototype.ID)))
         {
             ShowError(console, user, "xen-experiment-console-error-wrong-sample", quiet);
             return false;
@@ -229,7 +303,8 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         console.Comp.RunningExperiment = experiment.ID;
         console.Comp.ExperimentEndTime = _timing.CurTime + experiment.Duration;
         var active = EnsureComp<ActiveXenExperimentConsoleComponent>(console);
-        active.User = user;
+        active.UiUpdateAccumulator = 0;
+        active.Intervention = XenExperimentIntervention.None;
         active.IncidentChance = Math.Clamp(
             experiment.IncidentChance * GetIncidentChanceMultiplier(console),
             0f,
@@ -292,7 +367,7 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         }
 
         console.Comp.RunningExperiment = null;
-        var incidentOccurred = _random.Prob(active.IncidentChance);
+        var incidentOccurred = _random.Prob(GetEffectiveIncidentChance(active));
         if (incidentOccurred)
         {
             _chat.DispatchStationAnnouncement(
@@ -313,9 +388,8 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         var quality = incidentOccurred
             ? XenExperimentResultQuality.Unstable
             : XenExperimentResultQuality.Analyzed;
-        RecordResult(console, experiment, quality);
-
-        var recordedData = GetRecordedData(experiment.Reward, quality);
+        var recordedData = GetRecordedData(experiment.Reward, quality, active.Intervention);
+        RecordResult(console, experiment, quality, recordedData);
         _popup.PopupEntity(
             Loc.GetString(
                 "xen-experiment-console-completed",
@@ -333,7 +407,8 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         if (console.Comp.RunningExperiment is { } experimentId &&
             _prototype.TryIndex(experimentId, out var experiment))
         {
-            RecordResult(console, experiment, XenExperimentResultQuality.Spoiled);
+            var recordedData = GetRecordedData(experiment.Reward, XenExperimentResultQuality.Spoiled);
+            RecordResult(console, experiment, XenExperimentResultQuality.Spoiled, recordedData);
         }
         else
         {
@@ -479,13 +554,13 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         var data = connected && serverComp != null ? serverComp.Points : 0;
         string? samplePrototype = null;
         string? capacitorPrototype = null;
-        var sampleProcessed = false;
+        XenExperimentResultComponent? result = null;
 
         if (_itemSlots.TryGetSlot(console.Owner, console.Comp.SampleSlotId, out var slot) &&
             slot.Item is { Valid: true } sample)
         {
             samplePrototype = MetaData(sample).EntityPrototype?.ID;
-            sampleProcessed = HasComp<XenExperimentResultComponent>(sample);
+            TryComp(sample, out result);
         }
 
         if (_itemSlots.TryGetSlot(console.Owner, console.Comp.CapacitorSlotId, out var capacitorSlot) &&
@@ -498,6 +573,20 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
             ? 0
             : Math.Max(0, (int) Math.Ceiling((console.Comp.ExperimentEndTime - _timing.CurTime).TotalSeconds));
 
+        var intervention = XenExperimentIntervention.None;
+        var canIntervene = false;
+        var effectiveIncidentChance = 0f;
+        var estimatedRecordedData = 0;
+        if (console.Comp.RunningExperiment is { } experimentId &&
+            _prototype.TryIndex(experimentId, out var experiment) &&
+            TryComp<ActiveXenExperimentConsoleComponent>(console, out var active))
+        {
+            intervention = active.Intervention;
+            canIntervene = CanIntervene(console, experiment, active);
+            effectiveIncidentChance = GetEffectiveIncidentChance(active);
+            estimatedRecordedData = GetRecordedData(experiment.Reward, XenExperimentResultQuality.Analyzed, intervention);
+        }
+
         _userInterface.SetUiState(
             console.Owner,
             XenExperimentConsoleUiKey.Key,
@@ -505,19 +594,26 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
                 data,
                 console.Comp.Stability,
                 samplePrototype,
-                sampleProcessed,
+                result != null,
                 capacitorPrototype,
                 GetIncidentChanceMultiplier(console),
                 console.Comp.RunningExperiment?.Id,
                 remainingSeconds,
                 this.IsPowered(console, EntityManager),
-                connected));
+                connected,
+                canIntervene,
+                effectiveIncidentChance,
+                estimatedRecordedData,
+                intervention,
+                result?.Quality,
+                result?.RecordedData ?? 0));
     }
 
     private void RecordResult(
         Entity<XenExperimentConsoleComponent> console,
         XenExperimentPrototype experiment,
-        XenExperimentResultQuality quality)
+        XenExperimentResultQuality quality,
+        int recordedData)
     {
         if (!_itemSlots.TryGetSlot(console.Owner, console.Comp.SampleSlotId, out var slot) ||
             slot.Item is not { Valid: true } sample)
@@ -529,7 +625,7 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         var result = EnsureComp<XenExperimentResultComponent>(sample);
         result.Experiment = experiment.ID;
         result.Quality = quality;
-        result.RecordedData = GetRecordedData(experiment.Reward, quality);
+        result.RecordedData = recordedData;
         var baseMaterialAmount = TryComp<ScientificCrusherInputComponent>(sample, out var input)
             ? Math.Max(1, input.MaterialAmount)
             : 1;
@@ -555,7 +651,22 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         _itemSlots.SetLock(console.Owner, console.Comp.SampleSlotId, false);
     }
 
-    private static int GetRecordedData(int reward, XenExperimentResultQuality quality)
+    private static float GetEffectiveIncidentChance(ActiveXenExperimentConsoleComponent active)
+    {
+        var chance = active.Intervention switch
+        {
+            XenExperimentIntervention.Stabilize => active.IncidentChance * 0.55f,
+            XenExperimentIntervention.Amplify => active.IncidentChance * 1.3f + 0.07f,
+            _ => active.IncidentChance
+        };
+
+        return Math.Clamp(chance, 0f, 1f);
+    }
+
+    private static int GetRecordedData(
+        int reward,
+        XenExperimentResultQuality quality,
+        XenExperimentIntervention intervention = XenExperimentIntervention.None)
     {
         var multiplier = quality switch
         {
@@ -565,7 +676,14 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
             _ => 0f
         };
 
-        return (int) Math.Round(reward * multiplier);
+        var interventionMultiplier = intervention switch
+        {
+            XenExperimentIntervention.Stabilize => 0.85f,
+            XenExperimentIntervention.Amplify => 1.25f,
+            _ => 1f
+        };
+
+        return (int) Math.Round(reward * multiplier * interventionMultiplier);
     }
 
     private float GetIncidentChanceMultiplier(Entity<XenExperimentConsoleComponent> console)

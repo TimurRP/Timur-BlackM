@@ -24,6 +24,8 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
     private int _selectedIndex;
 
     public event Action<string>? StartRequested;
+    public event Action<bool, bool>? SlotRequested;
+    public event Action<bool>? InterventionRequested;
 
     public XenExperimentConsoleWindow()
     {
@@ -89,10 +91,30 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
                 StartRequested?.Invoke(_experiments[_selectedIndex].ID);
         };
 
+        SampleSlotButton.OnPressed += _ => RequestSlot(false);
+        CapacitorSlotButton.OnPressed += _ => RequestSlot(true);
+        StabilizeButton.OnPressed += _ => RequestIntervention(false);
+        AmplifyButton.OnPressed += _ => RequestIntervention(true);
+
         if (_experiments.Count > 0)
             SelectExperiment(0);
 
         RefreshSelectedExperiment();
+    }
+
+    private void RequestSlot(bool capacitor)
+    {
+        if (_state is not { RunningExperiment: null } state)
+            return;
+
+        var occupied = capacitor ? state.CapacitorPrototype != null : state.SamplePrototype != null;
+        SlotRequested?.Invoke(capacitor, occupied);
+    }
+
+    private void RequestIntervention(bool amplify)
+    {
+        if (_state is { RunningExperiment: not null, CanIntervene: true })
+            InterventionRequested?.Invoke(amplify);
     }
 
     private static string ShortName(XenExperimentPrototype experiment) =>
@@ -116,6 +138,13 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
             : -1;
         if (index >= 0 && index != _selectedIndex)
             SelectExperiment(index);
+        else if (state.RunningExperiment == null && !state.SampleProcessed &&
+                 state.SamplePrototype is { } sample && previous?.SamplePrototype != sample)
+        {
+            var sampleIndex = _experiments.FindIndex(experiment => experiment.AcceptsSample(new EntProtoId(sample)));
+            if (sampleIndex >= 0 && sampleIndex != _selectedIndex)
+                SelectExperiment(sampleIndex);
+        }
 
         var duration = index >= 0 ? (float) _experiments[index].Duration.TotalSeconds : 0f;
         ExperimentProgress.Visible = duration > 0;
@@ -137,7 +166,6 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
         ExperimentTitle.ToolTip = fullName;
         ExperimentName.Visible = fullName != ExperimentTitle.Text;
         ExperimentName.SetMessage(fullName);
-        RewardValue.Text = Loc.GetString("xen-experiment-console-ui-reward-value", ("reward", experiment.Reward));
         DurationValue.Text = Loc.GetString("xen-experiment-console-ui-cycle", ("seconds", (int) experiment.Duration.TotalSeconds));
         MinimumStabilityValue.Text = Percent(experiment.MinimumStability);
         ShowItem(RequiredSampleValue, RequiredSampleIcon, experiment.RequiredSample.Id);
@@ -145,23 +173,70 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
 
     private void RefreshSelectedExperiment()
     {
+        var running = _state?.RunningExperiment != null;
+        RefreshCycleControls(running);
         foreach (var button in _buttons)
-            button.Disabled = _state?.RunningExperiment != null;
+            button.Disabled = running;
 
         if (_experiments.Count == 0)
             return;
 
         var experiment = _experiments[_selectedIndex];
-        var risk = experiment.IncidentChance * (_state?.IncidentChanceMultiplier ?? 1f);
+        var risk = _state is { RunningExperiment: not null } cycle
+            ? cycle.EffectiveIncidentChance
+            : experiment.IncidentChance * (_state?.IncidentChanceMultiplier ?? 1f);
+        var reward = _state is { RunningExperiment: not null } active
+            ? active.EstimatedRecordedData
+            : experiment.Reward;
         IncidentRiskValue.Text = Percent(Math.Clamp(risk, 0f, 1f) * 100f);
+        RewardValue.Text = Loc.GetString("xen-experiment-console-ui-reward-value", ("reward", reward));
 
         StartButton.Disabled = !CanStart(experiment, out var status);
+        StartButton.Visible = !running && _state?.SampleProcessed != true;
         StatusValue.SetMessage(status);
+    }
+
+    private void RefreshCycleControls(bool running)
+    {
+        PhaseValue.Text = Loc.GetString(running
+            ? "xen-console-cycle-phase-run"
+            : _state?.SampleProcessed == true ? "xen-console-cycle-phase-unload" : "xen-console-cycle-phase-prepare");
+
+        UpdateSlotButton(SampleSlotButton, _state?.SamplePrototype != null, running);
+        UpdateSlotButton(CapacitorSlotButton, _state?.CapacitorPrototype != null, running);
+
+        InterventionPanel.Visible = running;
+        if (_state is not { RunningExperiment: not null } active)
+            return;
+
+        var chosen = active.Intervention != XenExperimentIntervention.None;
+        var actionable = active.CanIntervene && !chosen;
+        InterventionButtons.Visible = !chosen;
+        StabilizeButton.Disabled = AmplifyButton.Disabled = !actionable;
+        var key = active.Intervention switch
+        {
+            XenExperimentIntervention.Stabilize => "xen-console-cycle-stabilized",
+            XenExperimentIntervention.Amplify => "xen-console-cycle-amplified",
+            _ when actionable => "xen-console-cycle-choice-open",
+            _ => "xen-console-cycle-choice-wait",
+        };
+        InterventionText.SetMessage(Loc.GetString(key));
+    }
+
+    private void UpdateSlotButton(Button button, bool occupied, bool running)
+    {
+        button.Disabled = _state == null || running;
+        button.Text = Loc.GetString(running
+            ? "xen-console-cycle-slot-locked"
+            : occupied ? "xen-console-cycle-slot-eject" : "xen-console-cycle-slot-load");
+        button.ToolTip = Loc.GetString(running
+            ? "xen-console-cycle-slot-locked-tooltip"
+            : occupied ? "xen-console-cycle-slot-eject-tooltip" : "xen-console-cycle-slot-load-tooltip");
     }
 
     private static string Percent(float value)
     {
-        return Loc.GetString("xen-experiment-console-ui-percent-value", ("value", MathF.Round(value, 1)));
+        return Loc.GetString("xen-experiment-console-ui-percent-value", ("value", value.ToString("0.#")));
     }
 
     private void ShowItem(RichTextLabel label, TextureRect icon, string? id, string emptyText = "")
@@ -214,11 +289,13 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
 
         if (_state.SampleProcessed)
         {
-            status = Loc.GetString("xen-experiment-console-ui-status-processed-sample");
+            status = _state.ResultQuality is { } quality
+                ? Loc.GetString(GetResultKey(quality), ("data", _state.ResultRecordedData))
+                : Loc.GetString("xen-console-cycle-result");
             return false;
         }
 
-        if (new EntProtoId(_state.SamplePrototype) != experiment.RequiredSample)
+        if (!experiment.AcceptsSample(new EntProtoId(_state.SamplePrototype)))
         {
             status = Loc.GetString("xen-experiment-console-ui-status-wrong-sample");
             return false;
@@ -230,7 +307,7 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
             return false;
         }
 
-        status = Loc.GetString("xen-experiment-console-ui-status-ready");
+        status = Loc.GetString("xen-console-cycle-ready");
         return true;
     }
 
@@ -240,6 +317,13 @@ public sealed partial class XenExperimentConsoleWindow : FancyWindow
             ? Loc.GetString(experiment.Name)
             : experimentId;
     }
+
+    private static string GetResultKey(XenExperimentResultQuality quality) => quality switch
+    {
+        XenExperimentResultQuality.Analyzed => "xen-console-cycle-result-analyzed",
+        XenExperimentResultQuality.Unstable => "xen-console-cycle-result-unstable",
+        _ => "xen-console-cycle-result-spoiled",
+    };
 
     private static string GetLevelKey(XenExperimentLevel level)
     {

@@ -63,6 +63,27 @@ public sealed class XenExperimentStartMessage(string experimentId) : BoundUserIn
 }
 
 [Serializable, NetSerializable]
+public sealed class XenExperimentSlotMessage(bool capacitor, bool eject) : BoundUserInterfaceMessage
+{
+    public readonly bool Capacitor = capacitor;
+    public readonly bool Eject = eject;
+}
+
+[Serializable, NetSerializable]
+public sealed class XenExperimentInterventionMessage(bool amplify) : BoundUserInterfaceMessage
+{
+    public readonly bool Amplify = amplify;
+}
+
+[Serializable, NetSerializable]
+public enum XenExperimentIntervention : byte
+{
+    None,
+    Stabilize,
+    Amplify
+}
+
+[Serializable, NetSerializable]
 public sealed class XenExperimentConsoleBoundUserInterfaceState(
     int data,
     float stability,
@@ -73,7 +94,13 @@ public sealed class XenExperimentConsoleBoundUserInterfaceState(
     string? runningExperiment,
     int remainingSeconds,
     bool powered,
-    bool connected) : BoundUserInterfaceState
+    bool connected,
+    bool canIntervene,
+    float effectiveIncidentChance,
+    int estimatedRecordedData,
+    XenExperimentIntervention intervention,
+    XenExperimentResultQuality? resultQuality,
+    int resultRecordedData) : BoundUserInterfaceState
 {
     public readonly int Data = data;
     public readonly float Stability = stability;
@@ -85,4 +112,10 @@ public sealed class XenExperimentConsoleBoundUserInterfaceState(
     public readonly int RemainingSeconds = remainingSeconds;
     public readonly bool Powered = powered;
     public readonly bool Connected = connected;
+    public readonly bool CanIntervene = canIntervene;
+    public readonly float EffectiveIncidentChance = effectiveIncidentChance;
+    public readonly int EstimatedRecordedData = estimatedRecordedData;
+    public readonly XenExperimentIntervention Intervention = intervention;
+    public readonly XenExperimentResultQuality? ResultQuality = resultQuality;
+    public readonly int ResultRecordedData = resultRecordedData;
 }

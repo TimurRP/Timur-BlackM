@@ -1,17 +1,53 @@
 - type: entity
+  abstract: true
   parent: XenSampleCapsuleGeneric
+  id: BaseXenLaboratoryCapsule
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Chemistry/vial.rsi
+    layers:
+    - state: vial
+    - state: fill-3
+      color: "#87a85e"
+      map: [xen_sample_fill]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.XenExperimentResultVisuals.Quality:
+        xen_sample_fill:
+          Analyzed: { color: "#64d98a" }
+          Unstable: { color: "#e0c958" }
+          Spoiled: { color: "#7d8580" }
+
+- type: entity
+  parent: BaseXenLaboratoryCapsule
   id: XenSampleCapsuleHeadcrab
   name: headcrab sample capsule
   description: A capsule of parasitic Xen tissue.
+  components:
+  - type: ScientificCrusherInput
+    points: 250
+    incidentChance: 0.05
+    materialStack: XenCrystalConcentrate
 
 - type: entity
-  parent: XenSampleCapsuleGeneric
+  parent: BaseXenLaboratoryCapsule
   id: XenSampleCapsuleHoundeye
   name: houndeye sample capsule
   description: A capsule of resonant Xen tissue.
+  components:
+  - type: ScientificCrusherInput
+    points: 400
+    incidentChance: 0.08
+    materialStack: XenRedSample
 
 - type: entity
-  parent: XenSampleCapsuleGeneric
+  parent: BaseXenLaboratoryCapsule
   id: XenSampleCapsuleVortigaunt
   name: vortigaunt sample capsule
   description: A capsule of highly reactive Xen tissue.
+  components:
+  - type: ScientificCrusherInput
+    points: 650
+    incidentChance: 0.12
+    materialStack: XenRedSample
