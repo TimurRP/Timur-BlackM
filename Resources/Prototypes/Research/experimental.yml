@@ -14,6 +14,7 @@
 
 - type: technology
   id: BasicAnomalousResearch
+  hidden: true # BlackM
   name: research-technology-basic-anomalous-research
   icon:
     sprite: Objects/Specific/Research/anomalyscanner.rsi
@@ -30,6 +31,7 @@
 
 - type: technology
   id: BasicXenoArcheology
+  hidden: true # BlackM
   name: research-technology-basic-xenoarcheology
   icon:
     sprite: Structures/Machines/artifact_analyzer.rsi
@@ -56,6 +58,7 @@
 
 - type: technology
   id: MagnetsTech
+  hidden: true # BlackM
   name: research-technology-magnets-tech
   icon:
     sprite: Clothing/Shoes/Boots/magboots-science.rsi
@@ -69,6 +72,7 @@
 
 - type: technology
   id: AnomalyCoreHarnessing
+  hidden: true # BlackM
   name: research-technology-anomaly-harnessing
   icon:
     sprite: Objects/Weapons/Melee/gorilla.rsi
@@ -83,6 +87,7 @@
 
 - type: technology
   id: AbnormalArtifactManipulation
+  hidden: true # BlackM
   name: research-technology-abnormal-artifact-manipulation
   icon:
     sprite: Structures/Machines/artifact_crusher.rsi
@@ -95,6 +100,7 @@
 
 - type: technology
   id: AdvancedAnomalyResearch
+  hidden: true # BlackM
   name: research-technology-advanced-anomaly-research
   icon:
     sprite: Structures/Machines/anomaly_sync.rsi

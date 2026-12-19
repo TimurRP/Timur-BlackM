@@ -2,6 +2,7 @@
 
 - type: technology
   id: SalvageEquipment
+  hidden: true # BlackM
   name: research-technology-salvage-equipment
   icon:
     sprite: Objects/Tools/handdrill.rsi
@@ -18,6 +19,7 @@
 
 - type: technology
   id: SpaceScanning
+  hidden: true # BlackM
   name: research-technology-space-scanning
   icon:
     sprite: Objects/Tools/handheld_mass_scanner.rsi
@@ -89,6 +91,7 @@
 
 - type: technology
   id: AtmosphericTech
+  hidden: true # BlackM
   name: research-technology-atmospheric-tech
   icon:
     sprite: Structures/Piping/Atmospherics/thermomachine.rsi
@@ -123,6 +126,7 @@
 
 - type: technology
   id: Shuttlecraft
+  hidden: true # BlackM
   name: research-technology-shuttlecraft
   icon:
     sprite: Structures/Shuttles/gyroscope.rsi
@@ -138,6 +142,7 @@
 
 - type: technology
   id: AdvancedAtmospherics
+  hidden: true # BlackM
   name: research-technology-advanced-atmospherics
   icon:
     sprite: Objects/Devices/Holoprojectors/atmos.rsi
@@ -171,6 +176,7 @@
 
 - type: technology
   id: MassExcavation
+  hidden: true # BlackM
   name: research-technology-excavation
   icon:
     sprite: Objects/Tools/handdrilldiamond.rsi
@@ -188,6 +194,7 @@
 
 - type: technology
   id: BluespaceStorage
+  hidden: true # BlackM
   name: research-technology-bluespace-storage
   icon:
     sprite: Clothing/Back/Backpacks/holding.rsi
