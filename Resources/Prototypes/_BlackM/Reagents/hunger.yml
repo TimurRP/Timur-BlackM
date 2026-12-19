@@ -1,0 +1,18 @@
+- type: reagent
+  id: BlackMStarvagen
+  name: reagent-name-blackm-starvagen
+  desc: reagent-desc-blackm-starvagen
+  physicalDesc: reagent-physical-desc-cloudy
+  group: Biological
+  color: "#98724B"
+
+- type: entity
+  parent: Solution
+  id: BlackMStarvagenReservoir
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Solution
+    id: blackm-hunger-reservoir
+    solution:
+      maxVol: 12
+      canReact: false
