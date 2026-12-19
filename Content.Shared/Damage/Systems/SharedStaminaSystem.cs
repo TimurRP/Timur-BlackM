@@ -124,6 +124,9 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         if (!Resolve(uid, ref component))
             return 0f;
 
+        if (UsesSprintRecovery(component)) // BlackM
+            return component.StaminaDamage;
+
         var curTime = Timing.CurTime;
         var pauseTime = _metadata.GetPauseTime(uid);
         return MathF.Max(0f, component.StaminaDamage - MathF.Max(0f, (float)(curTime - (component.NextUpdate + pauseTime)).TotalSeconds * component.Decay));
@@ -138,6 +141,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
         }
 
         entity.Comp.StaminaDamage = 0;
+        entity.Comp.SprintFatigueOnly = false; // BlackM
         AdjustStatus(entity.Owner);
         RemComp<ActiveStaminaComponent>(entity);
         _status.TryRemoveStatusEffect(entity, StaminaLow);
@@ -393,6 +397,8 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         var oldDamage = component.StaminaDamage;
         component.StaminaDamage = MathF.Max(0f, component.StaminaDamage + value);
+        if (component.StaminaDamage > oldDamage || component.StaminaDamage <= 0f) // BlackM
+            component.SprintFatigueOnly = false;
 
         // Reset the decay cooldown upon taking damage.
         if (oldDamage < component.StaminaDamage)
@@ -416,7 +422,7 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
         if (!component.Critical)
         {
-            if (component.StaminaDamage >= component.CritThreshold)
+            if (component.StaminaDamage >= component.CritThreshold && !UsesSprintRecovery(component)) // BlackM
             {
                 // BlackM
                 EnterStamCrit(uid, component, capDamage: !fixedAmount);
@@ -474,19 +480,21 @@ public abstract partial class SharedStaminaSystem : EntitySystem
 
             // Shouldn't need to consider paused time as we're only iterating non-paused stamina components.
             var nextUpdate = comp.NextUpdate;
+            var sprintRecovery = UsesSprintRecovery(comp); // BlackM
 
-            if (nextUpdate > curTime)
+            if (nextUpdate > curTime || (sprintRecovery && IsMovingSprint(uid))) // BlackM
                 continue;
 
             // Handle exiting critical condition and restoring stamina damage
             if (comp.Critical)
                 ExitStamCrit(uid, comp);
 
-            comp.NextUpdate += TimeSpan.FromSeconds(1f);
+            comp.NextUpdate = (sprintRecovery ? curTime : comp.NextUpdate) + StaminaRecoveryInterval; // BlackM
+            var recoveryMultiplier = sprintRecovery ? 2f : 1f; // BlackM
 
             TakeStaminaDamage(
                 uid,
-                comp.AfterCritical ? -comp.Decay * comp.AfterCritDecayMultiplier : -comp.Decay, // Recover faster after crit
+                comp.AfterCritical ? -comp.Decay * comp.AfterCritDecayMultiplier : -comp.Decay * recoveryMultiplier, // BlackM
                 comp);
 
             Dirty(uid, comp);

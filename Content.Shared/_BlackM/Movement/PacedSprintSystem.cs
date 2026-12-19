@@ -9,6 +9,7 @@ using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Pulling.Components;
 using Content.Shared.Movement.Systems;
 using Content.Shared.Standing;
+using Content.Shared.Stunnable;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameStates;
@@ -32,9 +33,13 @@ public sealed partial class PacedSprintSystem : VirtualController
     [Dependency] private SharedGravitySystem _gravity = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private StandingStateSystem _standing = default!;
+    [Dependency] private SharedStunSystem _stun = default!;
 
     private static readonly TimeSpan StartSoundCooldown = TimeSpan.FromSeconds(1.15);
     private static readonly TimeSpan CostInterval = TimeSpan.FromSeconds(0.25);
+    private static readonly TimeSpan ExhaustionStun = TimeSpan.FromSeconds(2.5);
+    private static readonly TimeSpan ExhaustionStandWindow = TimeSpan.FromSeconds(0.4);
+    private static readonly TimeSpan ExhaustionStandDelay = TimeSpan.FromSeconds(0.12);
 
     public override void Initialize()
     {
@@ -42,6 +47,9 @@ public sealed partial class PacedSprintSystem : VirtualController
         base.Initialize();
 
         SubscribeLocalEvent<PacedSprintComponent, MoveInputEvent>(OnInput);
+        SubscribeLocalEvent<PacedSprintComponent, GetStandUpTimeEvent>(OnGetStandUpTime);
+        SubscribeLocalEvent<PacedSprintComponent, KnockedDownEvent>(OnKnockedDown);
+        SubscribeLocalEvent<PacedSprintComponent, StunnedEvent>(OnStunned);
         SubscribeLocalEvent<PacedSprintComponent, AfterAutoHandleStateEvent>(OnState);
         SubscribeLocalEvent<PacedSprintComponent, ComponentShutdown>(OnShutdown);
     }
@@ -64,6 +72,31 @@ public sealed partial class PacedSprintSystem : VirtualController
             return;
 
         UpdateGait(ent, args.Entity.Comp, false);
+    }
+
+    private void OnGetStandUpTime(Entity<PacedSprintComponent> ent, ref GetStandUpTimeEvent args)
+    {
+        if (ent.Comp.ExhaustionStandUntil > _timing.CurTime && args.DoAfterTime > ExhaustionStandDelay)
+            args.DoAfterTime = ExhaustionStandDelay;
+    }
+
+    private void OnKnockedDown(Entity<PacedSprintComponent> ent, ref KnockedDownEvent args)
+    {
+        ClearExhaustionStand(ent);
+    }
+
+    private void OnStunned(Entity<PacedSprintComponent> ent, ref StunnedEvent args)
+    {
+        ClearExhaustionStand(ent);
+    }
+
+    private void ClearExhaustionStand(Entity<PacedSprintComponent> ent)
+    {
+        if (_timing.ApplyingState || ent.Comp.ExhaustionStandUntil == TimeSpan.Zero)
+            return;
+
+        ent.Comp.ExhaustionStandUntil = TimeSpan.Zero;
+        Dirty(ent);
     }
 
     public override void UpdateBeforeSolve(bool prediction, float frameTime)
@@ -92,7 +125,14 @@ public sealed partial class PacedSprintSystem : VirtualController
         }
 
         var buttons = SharedMoverController.GetNormalizedMovement(mover.HeldMoveButtons);
-        if ((buttons & MoveButtons.Walk) == 0 || (buttons & MoveButtons.AnyDirection) == 0 ||
+        var sprintHeld = (buttons & MoveButtons.Walk) != 0;
+        if (!sprintHeld && sprint.SprintReleaseRequired)
+        {
+            sprint.SprintReleaseRequired = false;
+            Dirty(ent);
+        }
+
+        if (!sprintHeld || (buttons & MoveButtons.AnyDirection) == 0 ||
             !mover.CanMove || !TryComp<StaminaComponent>(uid, out var stamina) ||
             !TryComp<PhysicsComponent>(uid, out var body) || !CanRun(uid, body))
         {
@@ -100,30 +140,37 @@ public sealed partial class PacedSprintSystem : VirtualController
             return;
         }
 
-        var limit = stamina.CritThreshold * sprint.StopAtDamage;
-        var winded = stamina.Critical || stamina.StaminaDamage >= limit ||
-                     sprint.Winded && stamina.StaminaDamage > stamina.CritThreshold * sprint.ResumeAtDamage;
-        if (sprint.Winded != winded)
+        var cost = sprint.StaminaPerSecond * (float) CostInterval.TotalSeconds;
+        var remaining = stamina.CritThreshold - stamina.StaminaDamage;
+        if (sprint.Winded && !sprint.SprintReleaseRequired && !stamina.Critical && remaining >= cost)
         {
-            sprint.Winded = winded;
+            sprint.Winded = false;
             Dirty(ent);
         }
 
-        SetGait(ent, mover, !winded);
-        if (winded || !charge || _timing.CurTime < sprint.NextCost || body.LinearVelocity.LengthSquared() < 0.01f)
+        var canSprint = !sprint.Winded && !stamina.Critical && remaining > 0f;
+        SetGait(ent, mover, canSprint);
+        if (!canSprint || !charge || _timing.CurTime < sprint.NextCost || !HasSprintVelocity(body))
             return;
 
-        var cost = sprint.StaminaPerSecond * (float) CostInterval.TotalSeconds;
-        _stamina.SpendSprintStamina((uid, stamina), MathF.Min(cost, limit - stamina.StaminaDamage));
+        var exhausted = _stamina.SpendSprintStamina((uid, stamina), cost);
         var overdue = _timing.CurTime - sprint.NextCost;
         sprint.NextCost = (overdue <= _timing.TickPeriod ? sprint.NextCost : _timing.CurTime) + CostInterval;
-        if (stamina.StaminaDamage >= limit)
+        if (exhausted)
         {
             sprint.Winded = true;
+            sprint.SprintReleaseRequired = true;
             SetGait(ent, mover, false);
+            if (_stun.TryUpdateParalyzeDuration(uid, ExhaustionStun, visualized: true))
+                sprint.ExhaustionStandUntil = _timing.CurTime + ExhaustionStun + ExhaustionStandWindow;
         }
 
         Dirty(ent);
+    }
+
+    internal static bool HasSprintVelocity(PhysicsComponent body)
+    {
+        return body.LinearVelocity.LengthSquared() >= 0.01f;
     }
 
     private bool CanRun(EntityUid uid, PhysicsComponent body)
