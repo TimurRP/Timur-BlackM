@@ -41,4 +41,7 @@ public sealed partial class MusicRadioTrack
 
     [DataField(required: true)]
     public SoundSpecifier Sound = default!;
+
+    [DataField]
+    public float LoudnessGainDb;
 }

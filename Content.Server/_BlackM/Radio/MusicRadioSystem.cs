@@ -153,7 +153,7 @@ public sealed partial class MusicRadioSystem : EntitySystem
             uid,
             AudioParams.Default
                 .WithLoop(false)
-                .WithVolume(radio.Volume)
+                .WithVolume(radio.Volume + track.LoudnessGainDb * 0.5f)
                 .WithMaxDistance(radio.Range));
 
         if (stream == null)
