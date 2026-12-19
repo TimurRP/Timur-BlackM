@@ -1,5 +1,4 @@
 using System.Numerics;
-using Content.Client._BlackM.Viewport;
 using Content.Client.Viewport;
 using Content.Shared.CCVar;
 using Robust.Client.UserInterface;
@@ -17,11 +16,7 @@ namespace Content.Client.UserInterface.Controls
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private ViewportManager _vpManager = default!;
 
-        // The map editor keeps its original 21-tile presentation limit.
-        private const int LegacyViewportMaximumWidth = 21;
-
         public ScalingViewport Viewport { get; }
-        public bool UseAdaptiveWidth { get; set; }
 
         public MainViewport()
         {
@@ -60,25 +55,10 @@ namespace Content.Client.UserInterface.Controls
             var fixedFactor = _cfg.GetCVar(CCVars.ViewportFixedScaleFactor);
             var verticalFit = _cfg.GetCVar(CCVars.ViewportVerticalFit);
             var filterMode = _cfg.GetCVar(CCVars.ViewportScalingFilterMode);
-            var legacyVerticalFit = !UseAdaptiveWidth && stretch && verticalFit;
-            var adaptive = UseAdaptiveWidth && stretch && verticalFit;
-            var maximumWidth = _cfg.GetCVar(CCVars.ViewportMaximumWidth);
-            if (!UseAdaptiveWidth)
-                maximumWidth = Math.Min(maximumWidth, LegacyViewportMaximumWidth);
-
-            var (size, fitHeight) = GameplayViewportSizing.Select(
-                PixelSize,
-                _cfg.GetCVar(CCVars.ViewportMinimumWidth),
-                maximumWidth,
-                legacyVerticalFit ? maximumWidth : _cfg.GetCVar(CCVars.ViewportWidth),
-                adaptive);
-            if (Viewport.ViewportSize != size)
-                Viewport.ViewportSize = size;
 
             if (stretch)
             {
-                // An integer stretch snap can add side margins even when the adaptive width fills the control.
-                var snapFactor = adaptive ? null : CalcSnappingFactor();
+                var snapFactor = CalcSnappingFactor();
                 if (snapFactor == null)
                 {
                     // Did not find a snap, enable stretching.
@@ -89,9 +69,7 @@ namespace Content.Client.UserInterface.Controls
                         "bilinear" => ScalingViewportStretchMode.Bilinear,
                         _ => ScalingViewportStretchMode.Nearest
                     };
-                    Viewport.IgnoreDimension = fitHeight || legacyVerticalFit
-                        ? ScalingViewportIgnoreDimension.Horizontal
-                        : ScalingViewportIgnoreDimension.None;
+                    Viewport.IgnoreDimension = verticalFit ? ScalingViewportIgnoreDimension.Horizontal : ScalingViewportIgnoreDimension.None;
 
                     if (renderScaleUp)
                     {
