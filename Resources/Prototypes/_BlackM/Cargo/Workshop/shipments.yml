@@ -47,9 +47,15 @@
       workshop-shipment: !type:Container
   - type: StaticPrice
     price: 0
-  - type: Tag
-    tags:
-    - Crate
+
+- type: cargoProduct
+  id: CargoWorkshopSupplyCrate
+  icon:
+    sprite: Structures/Storage/Crates/generic.rsi
+    state: icon
+  product: CargoWorkshopSupplyCrate
+  group: BlackMUnlisted
+  cost: 0
 
 - type: entity
   parent: CrateGeneric
