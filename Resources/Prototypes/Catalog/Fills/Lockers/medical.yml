@@ -114,11 +114,10 @@
         tableId: LockerFillChemistry
 
 - type: entityTable
-  id: LockerFillParamedic
+  id: LockerFillParamedic # BlackM
   table: !type:AllSelector
     children:
     - id: ClothingEyesHudMedical
-    - id: ClothingOuterHardsuitVoidParamed
     - id: ClothingBeltMedicalEMTFilled
     - id: JetInjector
     - id: HandheldHealthAnalyzer
