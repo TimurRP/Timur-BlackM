@@ -66,7 +66,7 @@
     - state: newbie
   - type: GuideHelp
     guides:
-    - Newbie
+    - NewPlayer
 
 - type: entity
   id: BookCheckpointWorker

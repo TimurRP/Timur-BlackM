@@ -12,8 +12,7 @@
       highPressureMultiplier: 0.02
       lowPressureMultiplier: 1000
     - type: TemperatureProtection
-      heatingCoefficient: 0.0005
-      coolingCoefficient: 0.001
+      coefficient: 0.0005
     - type: ExplosionResistance
       damageCoefficient: 0.3
     - type: FireProtection
