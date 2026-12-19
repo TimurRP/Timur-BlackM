@@ -83,5 +83,7 @@
   parent: MobHoundeyeBlackMBase
   id: MobHoundeyeBlackM
   components:
-  - type: XenSampleDrop
-    sample: XenSampleCapsuleHoundeye
+  - type: XenSampleSource
+    filledCapsulePrototype: XenSampleCapsuleHoundeye
+    requireDead: true
+    singleUse: true

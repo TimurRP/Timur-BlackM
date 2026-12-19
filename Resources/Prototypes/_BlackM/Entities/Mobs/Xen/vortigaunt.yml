@@ -93,8 +93,10 @@
   parent: MobVortigauntBlackMBase
   id: MobVortigauntBlackM
   components:
-  - type: XenSampleDrop
-    sample: XenSampleCapsuleVortigaunt
+  - type: XenSampleSource
+    filledCapsulePrototype: XenSampleCapsuleVortigaunt
+    requireDead: true
+    singleUse: true
 
 - type: entity
   name: спавнер вортигонта

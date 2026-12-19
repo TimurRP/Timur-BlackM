@@ -17,6 +17,15 @@ public sealed partial class XenSampleSourceComponent : Component
     [DataField]
     public TimeSpan SampleCooldown = TimeSpan.FromMinutes(2);
 
+    [DataField]
+    public bool RequireDead;
+
+    [DataField]
+    public bool SingleUse;
+
+    [DataField]
+    public bool SampleTaken;
+
     [ViewVariables(VVAccess.ReadWrite)]
     public TimeSpan NextSampleTime = TimeSpan.Zero;
 }
@@ -85,4 +94,19 @@ public enum XenExperimentResultVisuals : byte
 }
 
 [Serializable, NetSerializable]
-public sealed partial class XenSampleExtractDoAfterEvent : SimpleDoAfterEvent;
+public sealed partial class XenSampleExtractDoAfterEvent : DoAfterEvent
+{
+    [DataField]
+    public NetEntity Vial;
+
+    private XenSampleExtractDoAfterEvent()
+    {
+    }
+
+    public XenSampleExtractDoAfterEvent(NetEntity vial)
+    {
+        Vial = vial;
+    }
+
+    public override DoAfterEvent Clone() => new XenSampleExtractDoAfterEvent(Vial);
+}
