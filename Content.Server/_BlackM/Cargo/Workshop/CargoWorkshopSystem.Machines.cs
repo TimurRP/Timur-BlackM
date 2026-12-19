@@ -6,6 +6,7 @@ using Content.Shared.Conveyor;
 using Content.Server.Power.Components;
 using Robust.Shared.Containers;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 
@@ -37,14 +38,14 @@ public sealed partial class CargoWorkshopSystem
     {
         feeder = default;
         var beltPosition = Port(ent, new Vector2(0, -1));
+        if (!TryComp<MapGridComponent>(beltPosition.EntityId, out var grid))
+            return false;
+
         var towardsMachine = _transform.GetWorldRotation(ent.Owner).RotateVec(Vector2.UnitY);
-        foreach (var uid in _lookup.GetEntitiesInRange(beltPosition, 0.1f))
+        foreach (var uid in _maps.GetAnchoredEntities(beltPosition.EntityId, grid, beltPosition))
         {
-            var transform = Transform(uid);
-            if (transform.ParentUid != beltPosition.EntityId || !transform.Anchored ||
-                Vector2.DistanceSquared(transform.LocalPosition, beltPosition.Position) > 0.0025f ||
-                !TryComp<ConveyorComponent>(uid, out var belt) || !belt.Powered || belt.Speed <= 0 ||
-                belt.State == ConveyorState.Off)
+            if (!TryComp<ConveyorComponent>(uid, out var belt) || !belt.Powered || belt.Speed <= 0 ||
+                belt.State == ConveyorState.Off || TerminatingOrDeleted(uid))
                 continue;
             var rotation = _transform.GetWorldRotation(uid) + belt.Angle;
             if (belt.State == ConveyorState.Reverse)
@@ -57,17 +58,46 @@ public sealed partial class CargoWorkshopSystem
         return false;
     }
 
-    private bool TouchesFeeder(EntityUid item, EntityUid feeder)
+    private readonly HashSet<EntityUid> _intakeCandidates = new();
+
+    private void IntakeFromFeeder(Entity<CargoWorkshopMachineComponent> ent, EntityUid feeder)
     {
-        if (!TryComp<FixturesComponent>(item, out var fixtures))
-            return false;
-        var contacts = _physics.GetContacts((item, fixtures));
+        var inputContainer = Input(ent);
+        var capacity = Math.Clamp(ent.Comp.InputCapacity, 1, 32);
+        if (inputContainer.ContainedEntities.Count >= capacity ||
+            !TryComp<FixturesComponent>(feeder, out var fixtures))
+            return;
+
+        var input = Port(ent, new Vector2(0, -ent.Comp.InputOffset));
+        var forward = Transform(ent.Owner).LocalRotation.RotateVec(Vector2.UnitY);
+        var across = new Vector2(forward.Y, -forward.X);
+        _intakeCandidates.Clear();
+        var contacts = _physics.GetContacts((feeder, fixtures));
         while (contacts.MoveNext(out var contact))
         {
-            if (contact.IsTouching && contact.OtherEnt(item) == feeder)
-                return true;
+            if (!contact.IsTouching)
+                continue;
+
+            var item = contact.OtherEnt(feeder);
+            if (item == ent.Owner || !TryComp(item, out TransformComponent? transform) ||
+                transform.ParentUid != input.EntityId || transform.Anchored)
+                continue;
+
+            var offset = transform.LocalPosition - input.Position;
+            if (Vector2.Dot(offset, forward) is < -0.55f or > 0.6f ||
+                MathF.Abs(Vector2.Dot(offset, across)) > 0.45f)
+                continue;
+
+            _intakeCandidates.Add(item);
         }
-        return false;
+
+        foreach (var item in _intakeCandidates)
+        {
+            if (inputContainer.ContainedEntities.Count >= capacity)
+                break;
+
+            TryInsert(ent, item);
+        }
     }
 
     private bool FreePort(EntityUid machine, EntityCoordinates coordinates)
@@ -92,18 +122,9 @@ public sealed partial class CargoWorkshopSystem
         }
         if (ent.Comp.Enabled && ent.Comp.Automatic)
         {
-            var input = Port(ent, new Vector2(0, -ent.Comp.InputOffset));
             if (TryGetFeeder(ent, out var feeder))
-            {
-                foreach (var item in _lookup.GetEntitiesInRange(input, 0.18f))
-                {
-                    if (Transform(item).ParentUid != input.EntityId || Transform(item).Anchored ||
-                        item == ent.Owner || !TouchesFeeder(item, feeder))
-                        continue;
-                    if (TryInsert(ent, item))
-                        break;
-                }
-            }
+                IntakeFromFeeder(ent, feeder);
+
             FlushOne(ent);
         }
         if (ent.Comp.Kind is WorkshopMachineKind.Sorter or WorkshopMachineKind.Buffer)
