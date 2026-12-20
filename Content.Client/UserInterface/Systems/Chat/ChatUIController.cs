@@ -212,7 +212,7 @@ public sealed partial class ChatUIController : UIController
             InputCmdHandler.FromDelegate(_ => FocusChannel(ChatSelectChannel.Admin)));
 
         _input.SetInputCommand(ContentKeyFunctions.FocusRadio,
-            InputCmdHandler.FromDelegate(_ => FocusChannel(ChatSelectChannel.Radio)));
+            InputCmdHandler.FromDelegate(_ => FocusLegacyRadioDraft())); // BlackM
 
         _input.SetInputCommand(ContentKeyFunctions.FocusDeadChat,
             InputCmdHandler.FromDelegate(_ => FocusChannel(ChatSelectChannel.Dead)));
@@ -562,7 +562,7 @@ public sealed partial class ChatUIController : UIController
             CanSendChannels |= ChatSelectChannel.Admin;
         }
 
-        SelectableChannels = CanSendChannels;
+        SelectableChannels = CanSendChannels & ~ChatSelectChannel.Radio; // BlackM
 
         // Necessary so that we always have a channel to fall back to.
         DebugTools.Assert((CanSendChannels & ChatSelectChannel.OOC) != 0, "OOC must always be available");
@@ -694,6 +694,8 @@ public sealed partial class ChatUIController : UIController
     public void UpdateSelectedChannel(ChatBox box)
     {
         var (prefixChannel, _, radioChannel) = SplitInputContents(box.ChatInput.Input.Text.ToLower());
+        if (UpdateLegacyRadioSelection(box, prefixChannel)) // BlackM
+            return; // BlackM
 
         if (prefixChannel == ChatSelectChannel.None)
             box.ChatInput.ChannelSelector.UpdateChannelSelectButton(box.SelectedChannel, null);

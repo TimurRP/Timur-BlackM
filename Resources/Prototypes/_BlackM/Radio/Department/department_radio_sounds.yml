@@ -1,0 +1,5 @@
+- type: soundCollection
+  id: BlackMDepartmentRadioIdle
+  files:
+    - /Audio/_BlackM/DepartmentRadio/idle_1.ogg
+    - /Audio/_BlackM/DepartmentRadio/idle_2.ogg

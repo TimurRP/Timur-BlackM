@@ -1,0 +1,184 @@
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioEngineering
+  name: engineering radio
+  components:
+  - type: Sprite
+    state: engineering
+  - type: Item
+    heldPrefix: engineering
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyEngineering
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioUnkeyed
+  name: unkeyed radio
+  components:
+  - type: Sprite
+    state: common
+  - type: Item
+    heldPrefix: common
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioCommand
+  name: command radio
+  components:
+  - type: Sprite
+    state: command
+  - type: Item
+    heldPrefix: command
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyCommand
+
+- type: entity
+  parent: EncryptionKeyService
+  id: BlackMEncryptionKeyRadioServiceHead
+  name: service and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Service
+    - Command
+    defaultChannel: Service
+
+- type: entity
+  parent: BlackMDepartmentRadioService
+  id: BlackMDepartmentRadioServiceHead
+  name: service head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioServiceHead
+
+- type: entity
+  parent: EncryptionKeyCargo
+  id: BlackMEncryptionKeyRadioCargoHead
+  name: supply and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Supply
+    - Command
+    defaultChannel: Supply
+
+- type: entity
+  parent: BlackMDepartmentRadioCargo
+  id: BlackMDepartmentRadioCargoHead
+  name: supply head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioCargoHead
+
+- type: entity
+  parent: EncryptionKeySecurity
+  id: BlackMEncryptionKeyRadioSecurityHead
+  name: KOVAK security and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Security
+    - Command
+    defaultChannel: Security
+
+- type: entity
+  parent: BlackMDepartmentRadioSecurity
+  id: BlackMDepartmentRadioSecurityHead
+  name: KOVAK security head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioSecurityHead
+
+- type: entity
+  parent: EncryptionKeyScience
+  id: BlackMEncryptionKeyRadioScienceHead
+  name: science and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Science
+    - Command
+    defaultChannel: Science
+
+- type: entity
+  parent: BlackMDepartmentRadioScience
+  id: BlackMDepartmentRadioScienceHead
+  name: science head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioScienceHead
+
+- type: entity
+  parent: EncryptionKeyMedical
+  id: BlackMEncryptionKeyRadioMedicalHead
+  name: medical and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Medical
+    - Command
+    defaultChannel: Medical
+
+- type: entity
+  parent: BlackMDepartmentRadioMedical
+  id: BlackMDepartmentRadioMedicalHead
+  name: medical head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioMedicalHead
+
+- type: entity
+  parent: EncryptionKeyEngineering
+  id: BlackMEncryptionKeyRadioEngineeringHead
+  name: engineering and command encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Engineering
+    - Command
+    defaultChannel: Engineering
+
+- type: entity
+  parent: BlackMDepartmentRadioEngineering
+  id: BlackMDepartmentRadioEngineeringHead
+  name: engineering head's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioEngineeringHead
+
+- type: entity
+  parent: EncryptionKeyCommand
+  id: BlackMEncryptionKeyRadioCaptain
+  name: director's Command and KOVAK key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Command
+    - Security
+    defaultChannel: Command
+
+- type: entity
+  parent: BlackMDepartmentRadioCommand
+  id: BlackMDepartmentRadioCaptain
+  name: director's radio
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioCaptain
