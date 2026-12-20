@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "@sweekyl discord",
+  "size": {
+    "x": 12,
+    "y": 10
+  },
+  "states": [
+    {
+      "name": "transmitting",
+      "delays": [
+        [0.12, 0.12, 0.12, 0.12]
+      ]
+    }
+  ]
+}

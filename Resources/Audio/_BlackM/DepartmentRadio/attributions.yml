@@ -1,0 +1,19 @@
+- files: ["send.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied S_Radio_GateKeeper_StartTalk.wav"
+
+- files: ["receive.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied S_Radio_GateKeeper_EndTalk.wav"
+
+- files: ["idle_1.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied S_Radio_GateKeeper_Passive.wav"
+
+- files: ["idle_2.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied radio_static.ogg"
