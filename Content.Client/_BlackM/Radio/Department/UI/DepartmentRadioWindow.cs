@@ -1,8 +1,11 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.Resources;
+using Content.Client.Stylesheets;
 using Content.Shared._BlackM.Radio;
 using Content.Shared.Radio;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
@@ -11,26 +14,44 @@ using Robust.Shared.Timing;
 
 namespace Content.Client._BlackM.Radio;
 
-public sealed partial class DepartmentRadioWindow : DefaultWindow
+public sealed partial class DepartmentRadioWindow : BaseWindow
 {
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private IResourceCache _resources = default!;
 
     public event Action<string, string>? Transmit;
     public event Action<string>? SetCallsign;
     public event Action<bool>? SetPinned;
     internal event Action<float>? InitialStateWait;
 
-    private const float BackgroundOpacity = 0.78f;
-    private const float OverlayOpacity = 0.17f;
     private const float CallsignReplyTimeout = 5f;
+    private const string ScreenFace = "/Fonts/_BlackM/Rules/IBMPlexSans-SemiBold.ttf";
+    private const string FrontPath = "/Textures/_BlackM/Interface/DepartmentRadio/radio_front.png";
+    private static readonly Vector2 ArtSize = new(480, 960);
+    private static readonly UIBox2 LcdHole = new(72, 417, 444, 753);
+    private static readonly UIBox2 LcdContents = new(80, 425, 436, 745);
+    private static readonly UIBox2 PinBounds = new(120, 780, 180, 810);
+    private static readonly UIBox2 SettingsBounds = new(210, 780, 270, 810);
+    private static readonly UIBox2 CloseBounds = new(300, 780, 360, 810);
+    private static readonly UIBox2 TransmitBounds = new(120, 840, 390, 900);
+    private static readonly Color LcdBackground = Color.FromHex("#101C15");
+    private static readonly Color LcdInk = Color.FromHex("#E0ECD9");
+    private static readonly Color LcdMuted = Color.FromHex("#A3B8AA");
 
     private readonly List<string> _channels = new();
     private readonly Dictionary<string, string> _channelKeys = new(StringComparer.Ordinal);
     private readonly List<DepartmentRadioLine> _visibleHistory = new();
     private RichTextLabel? _emptyHistory;
-    private readonly RoundedChannelButton _channel = new() { Name = "RadioChannel", HorizontalExpand = true, Disabled = true };
-    private readonly Button _pin = new() { Name = "RadioPin", Disabled = true };
-    private readonly BoxContainer _history = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 6 };
+    private readonly ChannelSelector _channel = new() { Name = "RadioChannel", HorizontalExpand = true, Disabled = true };
+    private readonly Button _pin = new() { Name = "RadioPin", Disabled = true, Text = "P" };
+    private readonly Button _settingsButton = new() { Name = "RadioSettings", Text = "…" };
+    private readonly Button _close = new() { Name = "RadioClose", Text = "×" };
+    private readonly Button _hardwareSend = new() { Name = "RadioHardwareSend", Disabled = true };
+    private readonly BoxContainer _lcd = new() { Name = "RadioLcd", Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4, RectClipContent = true };
+    private readonly BoxContainer _composer = new() { SeparationOverride = 4 };
+    private readonly BoxContainer _settings = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 5 };
+    private readonly ScrollContainer _channelMenu = new() { Name = "RadioChannelMenu", HScrollEnabled = false };
+    private readonly BoxContainer _history = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 4 };
     private readonly FeedScroll _feed = new() { Name = "RadioHistory", HorizontalExpand = true, VerticalExpand = true, HScrollEnabled = false };
     private readonly LineEdit _input = new() { Name = "RadioInput", HorizontalExpand = true, Editable = false };
     private readonly Button _send = new() { Name = "RadioSend", Disabled = true };
@@ -40,9 +61,24 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
     private readonly Button _aliasClear = new() { Name = "RadioAliasClear", Disabled = true };
     private readonly Label _aliasCurrent = new() { Name = "RadioAliasCurrent" };
     private readonly RichTextLabel _aliasStatus = new() { Name = "RadioAliasStatus", HorizontalExpand = true };
-    private readonly Dictionary<Control, StyleBox> _themeSources = new();
-    private readonly PanelContainer? _frame;
-    private readonly PanelContainer? _header;
+    private readonly Texture _front;
+    private readonly Font _lcdFont;
+    private readonly Stylesheet _richStyle;
+    private Vector2 _measuredViewport;
+    private RadioPage _page;
+
+    public string? Title
+    {
+        get => _lcd.ToolTip;
+        set => _lcd.ToolTip = value;
+    }
+
+    private enum RadioPage : byte
+    {
+        Chat,
+        Channels,
+        Settings
+    }
     private bool _hasRadioState;
     private bool _isPinned;
     private string _callsign = string.Empty;
@@ -52,41 +88,90 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
     public DepartmentRadioWindow()
     {
         IoCManager.InjectDependencies(this);
-        _frame = Children.OfType<PanelContainer>().FirstOrDefault(panel => panel.HasStyleClass(StyleClassWindowPanel));
-        _header = Contents.Parent?.Children.OfType<PanelContainer>().FirstOrDefault(panel => panel.HasStyleClass(StyleClassWindowHeader));
-        MinSize = new Vector2(365, 266);
-        SetSize = new Vector2(436, 370);
-        ApplyRoundedButton(_send);
-        ApplyRoundedButton(_aliasApply);
-        ApplyRoundedButton(_aliasClear);
-        ApplyRoundedButton(_pin);
-        RoundCloseButton();
-        var root = new BoxContainer
-        {
-            Orientation = BoxContainer.LayoutOrientation.Vertical,
-            SeparationOverride = 6,
-            HorizontalExpand = true,
-            VerticalExpand = true,
-        };
-        Contents.AddChild(root);
+        _front = _resources.GetResource<TextureResource>(FrontPath).Texture;
+        _lcdFont = _resources.GetFont(ScreenFace, 11);
+        _richStyle = new Stylesheet([Robust.Client.UserInterface.StylesheetHelpers.Element<RichTextLabel>().Prop(Label.StylePropertyFont, _lcdFont)]);
+        MouseFilter = MouseFilterMode.Stop;
+        Resizable = false;
 
-        var heading = new BoxContainer { SeparationOverride = 8 };
-        heading.AddChild(new Label { Text = Loc.GetString("blackm-dept-radio-ui-channel") });
-        heading.AddChild(_channel);
+        AddChild(_lcd);
+        AddChild(_pin);
+        AddChild(_settingsButton);
+        AddChild(_close);
+        AddChild(_hardwareSend);
+
+        PrepareHardware(_pin);
+        PrepareHardware(_settingsButton);
+        PrepareHardware(_close);
+        PrepareHardware(_hardwareSend);
         _pin.OnPressed += _ =>
         {
             if (_hasRadioState)
                 SetPinned?.Invoke(!_isPinned);
         };
+        _settingsButton.ToolTip = Loc.GetString("blackm-dept-radio-ui-settings");
+        _settingsButton.OnPressed += _ => ShowPage(_page == RadioPage.Settings ? RadioPage.Chat : RadioPage.Settings);
+        _close.ToolTip = Loc.GetString("blackm-dept-radio-ui-close");
+        _close.OnPressed += _ => Close();
+        _hardwareSend.ToolTip = Loc.GetString("blackm-dept-radio-ui-send");
+        _hardwareSend.OnPressed += _ => Send();
         RefreshPinControl();
-        heading.AddChild(_pin);
-        root.AddChild(heading);
 
-        var alias = new BoxContainer { SeparationOverride = 5 };
-        alias.AddChild(new Label { Text = Loc.GetString("blackm-dept-radio-ui-callsign") });
+        _channel.Label.FontOverride = _lcdFont;
+        _channel.Label.ClipText = true;
+        _channel.Text = Loc.GetString("blackm-dept-radio-ui-no-channel");
+        _channel.OnPressed += _ => ShowPage(_page == RadioPage.Channels ? RadioPage.Chat : RadioPage.Channels);
+        _channel.ItemSelected += id =>
+        {
+            _channel.Select(id);
+            RefreshKeyIcon();
+            RefreshComposer();
+            ShowPage(RadioPage.Chat);
+        };
+        _channelMenu.AddChild(_channel.Options);
+        _lcd.AddChild(_channel);
+
+        ConfigureComposer();
+        ConfigureSettings();
+
+        var body = new Control { VerticalExpand = true, RectClipContent = true };
+        _feed.AddChild(_history);
+        body.AddChild(_feed);
+        body.AddChild(_channelMenu);
+        body.AddChild(_settings);
+        _lcd.AddChild(body);
+        _lcd.AddChild(_composer);
+        ShowPage(RadioPage.Chat);
+    }
+
+    private void ConfigureComposer()
+    {
+        StyleInput(_input);
+        _input.PlaceHolder = Loc.GetString("blackm-dept-radio-ui-input");
+        _input.IsValid = value => value.Length <= DepartmentRadioComponent.MaxMessageLength;
+        ApplyRoundedButton(_send);
+        _send.Label.FontOverride = _lcdFont;
+        _send.Text = "›";
+        _send.ToolTip = Loc.GetString("blackm-dept-radio-ui-send");
+        _send.MinWidth = 23;
+        _input.OnTextChanged += _ => RefreshComposer();
+        _input.OnTextEntered += _ => Send();
+        _send.OnPressed += _ => Send();
+        _composer.AddChild(_input);
+        _composer.AddChild(_send);
+    }
+
+    private void ConfigureSettings()
+    {
+        StyleInput(_aliasInput);
         _aliasInput.PlaceHolder = Loc.GetString("blackm-dept-radio-ui-callsign-placeholder");
         _aliasInput.ToolTip = Loc.GetString("blackm-dept-radio-ui-callsign-rules");
         _aliasInput.IsValid = value => value.Length <= DepartmentRadioComponent.MaxCallsignLength;
+
+        ApplyRoundedButton(_aliasApply);
+        ApplyRoundedButton(_aliasClear);
+        _aliasApply.Label.FontOverride = _lcdFont;
+        _aliasClear.Label.FontOverride = _lcdFont;
         _aliasApply.Text = Loc.GetString("blackm-dept-radio-ui-callsign-apply");
         _aliasClear.Text = Loc.GetString("blackm-dept-radio-ui-callsign-clear");
         _aliasInput.OnTextChanged += _ =>
@@ -104,50 +189,122 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
             ApplyCallsign(string.Empty);
             RefreshCallsignControls();
         };
-        alias.AddChild(_aliasInput);
-        alias.AddChild(_aliasApply);
-        alias.AddChild(_aliasClear);
-        root.AddChild(alias);
-        var aliasDetails = new BoxContainer { SeparationOverride = 8, MinHeight = 17 };
+
+        var field = new BoxContainer { SeparationOverride = 4 };
+        field.AddChild(_aliasInput);
+        _settings.AddChild(new Label
+        {
+            Text = Loc.GetString("blackm-dept-radio-ui-callsign"),
+            FontOverride = _lcdFont,
+            FontColorOverride = LcdInk,
+        });
+        _settings.AddChild(field);
+
+        var actions = new BoxContainer { SeparationOverride = 4 };
+        actions.AddChild(_aliasApply);
+        actions.AddChild(_aliasClear);
+        _settings.AddChild(actions);
+
+        _aliasCurrent.FontOverride = _lcdFont;
+        _aliasCurrent.FontColorOverride = LcdMuted;
         _aliasCurrent.Text = Loc.GetString("blackm-dept-radio-ui-callsign-current-none");
-        aliasDetails.AddChild(_aliasCurrent);
-        aliasDetails.AddChild(_aliasStatus);
-        root.AddChild(aliasDetails);
-
-        var panel = new PanelContainer
-        {
-            HorizontalExpand = true,
-            VerticalExpand = true,
-            PanelOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.FromHex("#171B20").WithAlpha(OverlayOpacity),
-                ContentMarginLeftOverride = 6,
-                ContentMarginRightOverride = 6,
-                ContentMarginTopOverride = 5,
-                ContentMarginBottomOverride = 5,
-            },
-        };
-        _feed.AddChild(_history);
-        panel.AddChild(_feed);
-        root.AddChild(panel);
-
-        var composer = new BoxContainer { SeparationOverride = 5 };
-        _input.PlaceHolder = Loc.GetString("blackm-dept-radio-ui-input");
-        _input.IsValid = value => value.Length <= DepartmentRadioComponent.MaxMessageLength;
-        _send.Text = Loc.GetString("blackm-dept-radio-ui-send");
-        _channel.OnItemSelected += args =>
-        {
-            _channel.SelectId(args.Id);
-            RefreshKeyIcon();
-            RefreshComposer();
-        };
-        _input.OnTextChanged += _ => RefreshComposer();
-        _input.OnTextEntered += _ => Send();
-        _send.OnPressed += _ => Send();
-        composer.AddChild(_input);
-        composer.AddChild(_send);
-        root.AddChild(composer);
+        _aliasStatus.Stylesheet = _richStyle;
+        _settings.AddChild(_aliasCurrent);
+        _settings.AddChild(_aliasStatus);
     }
+
+    private void StyleInput(LineEdit edit)
+    {
+        edit.MinHeight = 22;
+        edit.Stylesheet = new Stylesheet([Robust.Client.UserInterface.StylesheetHelpers.Element<LineEdit>()
+            .Prop(Label.StylePropertyFont, _lcdFont)
+            .Prop(Label.StylePropertyFontColor, LcdInk)]);
+        edit.StyleBoxOverride = new StyleBoxFlat
+        {
+            BackgroundColor = Color.FromHex("#253B2D"),
+            BorderColor = Color.FromHex("#4D6956"),
+            BorderThickness = new Thickness(1),
+            ContentMarginLeftOverride = 5,
+            ContentMarginRightOverride = 5,
+        };
+    }
+
+    private void ShowPage(RadioPage page)
+    {
+        _page = page;
+        _feed.Visible = page == RadioPage.Chat;
+        _composer.Visible = page == RadioPage.Chat;
+        _channelMenu.Visible = page == RadioPage.Channels;
+        _settings.Visible = page == RadioPage.Settings;
+        _settingsButton.Pressed = page == RadioPage.Settings;
+    }
+
+    private static UIBox2 ArtRect(UIBox2 rect, Vector2 view)
+    {
+        var scale = view / ArtSize;
+        return new UIBox2(rect.Left * scale.X, rect.Top * scale.Y, rect.Right * scale.X, rect.Bottom * scale.Y);
+    }
+
+    private Vector2 CurrentViewport()
+    {
+        var size = (Parent ?? UserInterfaceManager.WindowRoot).Size;
+        return size.X > 0 && size.Y > 0 ? size : new Vector2(1280, 720);
+    }
+
+    protected override Vector2 MeasureOverride(Vector2 availableSize)
+    {
+        _measuredViewport = CurrentViewport();
+        var viewport = Vector2.Min(_measuredViewport, availableSize);
+        var room = Vector2.Max(new Vector2(1), viewport - new Vector2(20));
+        var scale = MathF.Min(.625f, MathF.Min(room.X / ArtSize.X, room.Y / ArtSize.Y));
+        var size = ArtSize * scale;
+        _lcd.Measure(ArtRect(LcdContents, size).Size);
+        _pin.Measure(ArtRect(PinBounds, size).Size);
+        _settingsButton.Measure(ArtRect(SettingsBounds, size).Size);
+        _close.Measure(ArtRect(CloseBounds, size).Size);
+        _hardwareSend.Measure(ArtRect(TransmitBounds, size).Size);
+        return size;
+    }
+
+    protected override Vector2 ArrangeOverride(Vector2 finalSize)
+    {
+        _lcd.Arrange(ArtRect(LcdContents, finalSize));
+        _pin.Arrange(ArtRect(PinBounds, finalSize));
+        _settingsButton.Arrange(ArtRect(SettingsBounds, finalSize));
+        _close.Arrange(ArtRect(CloseBounds, finalSize));
+        _hardwareSend.Arrange(ArtRect(TransmitBounds, finalSize));
+        return finalSize;
+    }
+
+    protected override void Draw(DrawingHandleScreen handle)
+    {
+        base.Draw(handle);
+        handle.DrawTextureRect(_front, PixelSizeBox);
+        handle.DrawRect(ArtRect(LcdHole, PixelSize), LcdBackground);
+    }
+
+    protected override bool HasPoint(Vector2 point)
+    {
+        if (!base.HasPoint(point) || Width <= 0 || Height <= 0)
+            return false;
+
+        var art = point / Size * ArtSize;
+        if (art.Y >= 630)
+            return art.X >= 30 && art.X < 450;
+        if (art.Y >= 420)
+            return true;
+        if (art.Y >= 330)
+            return art.X >= 30 && art.X < 450;
+        if (art.Y >= 270)
+            return art.X >= 60 && art.X < 450;
+        return (art.X >= 90 && art.X < 150) ||
+               (art.Y >= 180 && art.X >= 210 && art.X < 300) ||
+               (art.Y >= 150 && art.X >= 330 && art.X < 450) ||
+               (art.Y >= 210 && art.X >= 60 && art.X < 150);
+    }
+
+    protected override DragMode GetDragModeFor(Vector2 relativeMousePos)
+        => relativeMousePos.Y < ArtRect(LcdHole, Size).Top && HasPoint(relativeMousePos) ? DragMode.Move : DragMode.None;
 
     public void UpdateRadio(DepartmentRadioState state)
     {
@@ -178,12 +335,14 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
             for (var i = 0; i < _channels.Count; i++)
             {
                 var channel = _channels[i];
-                _channel.AddChannel(ChannelName(channel), i, KeyPrototype(channel));
+                _channel.AddChannel(ChannelName(channel), i, KeyPrototype(channel), _lcdFont);
             }
             if (_channels.Count == 0)
-                _channel.AddItem(Loc.GetString("blackm-dept-radio-ui-no-channel"));
+                _channel.AddChannel(Loc.GetString("blackm-dept-radio-ui-no-channel"), 0, null, _lcdFont);
             _channel.Select(Math.Max(0, old == null ? 0 : _channels.IndexOf(old)));
             _channel.Disabled = _channels.Count < 2;
+            if (_channel.Disabled && _page == RadioPage.Channels)
+                ShowPage(RadioPage.Chat);
             RefreshKeyIcon();
         }
 
@@ -204,13 +363,13 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
 
             if (_emptyHistory == null)
             {
-                _emptyHistory = new RichTextLabel { HorizontalExpand = true };
+                _emptyHistory = new RichTextLabel { HorizontalExpand = true, Stylesheet = _richStyle };
                 _history.AddChild(_emptyHistory);
             }
 
             var emptyText = Loc.GetString(_channels.Count == 0 ? "blackm-dept-radio-ui-insert-key" : "blackm-dept-radio-ui-empty");
             if (_emptyHistory.Text != emptyText)
-                _emptyHistory.SetMessage(emptyText, Color.LightGray);
+                _emptyHistory.SetMessage(emptyText, LcdMuted);
             return;
         }
 
@@ -241,7 +400,7 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
         for (var i = keep; i < lines.Count; i++)
         {
             var line = lines[i];
-            var row = new BoxContainer { SeparationOverride = 8, HorizontalExpand = true };
+            var row = new BoxContainer { SeparationOverride = 5, HorizontalExpand = true };
             row.AddChild(new HistoryPortraitSlot(line, _feed));
             var copy = new BoxContainer
             {
@@ -249,12 +408,12 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
                 HorizontalExpand = true,
                 SeparationOverride = 0,
             };
-            var name = new RichTextLabel { HorizontalExpand = true };
-            var color = _prototypes.TryIndex<RadioChannelPrototype>(line.Channel, out var proto) ? proto.Color : Color.LightGray;
+            var name = new RichTextLabel { HorizontalExpand = true, Stylesheet = _richStyle };
+            var color = _prototypes.TryIndex<RadioChannelPrototype>(line.Channel, out var proto) ? Color.InterpolateBetween(proto.Color, LcdInk, .55f) : LcdMuted;
             name.SetMessage(Loc.GetString("blackm-dept-radio-ui-sender", ("sender", line.Sender), ("channel", ChannelName(line.Channel))), color);
             copy.AddChild(name);
-            var text = new RichTextLabel { HorizontalExpand = true };
-            text.SetMessage(line.Text);
+            var text = new RichTextLabel { HorizontalExpand = true, Stylesheet = _richStyle };
+            text.SetMessage(line.Text, LcdInk);
             copy.AddChild(text);
             row.AddChild(copy);
             _history.AddChild(row);
@@ -278,10 +437,25 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
     }
 
     private static bool SamePortrait(DepartmentRadioPortrait? a, DepartmentRadioPortrait? b)
-        => ReferenceEquals(a, b) ||
-           (a != null && b != null && a.Sex == b.Sex && a.Skin == b.Skin && a.Eyes == b.Eyes &&
-            a.Hair == b.Hair && a.HairColor == b.HairColor && a.FacialHair == b.FacialHair &&
-            a.FacialHairColor == b.FacialHairColor);
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a == null || b == null || a.Species != b.Species || a.ShowFace != b.ShowFace ||
+            a.Equipment.Count != b.Equipment.Count || !a.Body.SequenceEqual(b.Body))
+            return false;
+
+        for (var index = 0; index < a.Equipment.Count; index++)
+        {
+            var left = a.Equipment[index];
+            var right = b.Equipment[index];
+            if (left.Order != right.Order || left.Slot != right.Slot || left.Prototype != right.Prototype ||
+                left.Rsi != right.Rsi || left.Offset != right.Offset || left.Toggled != right.Toggled ||
+                left.ToggleColor != right.ToggleColor || !left.Layers.SequenceEqual(right.Layers))
+                return false;
+        }
+
+        return true;
+    }
 
     public void UpdateCallsignStatus(DepartmentRadioCallsignStatus status)
     {
@@ -340,14 +514,16 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
         base.FrameUpdate(args);
         InitialStateWait?.Invoke(args.DeltaSeconds);
 
-        if (_frame != null && CloneThemeStyle(_frame, PanelContainer.StylePropertyPanel, BackgroundOpacity) is { } frame)
-            _frame.PanelOverride = frame;
-        if (_header != null && CloneThemeStyle(_header, PanelContainer.StylePropertyPanel, OverlayOpacity) is { } header)
-            _header.PanelOverride = header;
-        if (CloneThemeStyle(_input, LineEdit.StylePropertyStyleBox, OverlayOpacity) is { } input)
-            _input.StyleBoxOverride = input;
-        if (CloneThemeStyle(_aliasInput, LineEdit.StylePropertyStyleBox, OverlayOpacity) is { } aliasInput)
-            _aliasInput.StyleBoxOverride = aliasInput;
+        if (Parent is { } parent)
+        {
+            var viewport = CurrentViewport();
+            if (viewport != _measuredViewport)
+                InvalidateMeasure();
+
+            var position = Vector2.Clamp(Position, Vector2.Zero, Vector2.Max(Vector2.Zero, parent.Size - Size));
+            if (position != Position)
+                LayoutContainer.SetPosition(this, position);
+        }
 
         if (_pendingCallsign == null || (_callsignWait -= args.DeltaSeconds) > 0)
             return;
@@ -355,25 +531,6 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
         _pendingCallsign = null;
         ShowCallsignStatus("blackm-dept-radio-ui-callsign-timeout", warning: true);
         RefreshCallsignControls();
-    }
-
-    private StyleBox? CloneThemeStyle(Control control, string property, float opacity)
-    {
-        if (!control.TryGetStyleProperty<StyleBox>(property, out var source) ||
-            (_themeSources.TryGetValue(control, out var cached) && ReferenceEquals(source, cached)))
-            return null;
-
-        _themeSources[control] = source;
-        return source switch
-        {
-            StyleBoxTexture patch => new StyleBoxTexture(patch) { Modulate = patch.Modulate.WithAlpha(patch.Modulate.A * opacity) },
-            StyleBoxFlat fill => new StyleBoxFlat(fill)
-            {
-                BackgroundColor = fill.BackgroundColor.WithAlpha(fill.BackgroundColor.A * opacity),
-                BorderColor = fill.BorderColor.WithAlpha(fill.BorderColor.A * opacity),
-            },
-            _ => null,
-        };
     }
 
     private string? SelectedChannel()
@@ -394,7 +551,7 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
     {
         _pin.Disabled = !_hasRadioState;
         _pin.Pressed = _isPinned;
-        _pin.Text = Loc.GetString(_isPinned ? "blackm-dept-radio-ui-unpin" : "blackm-dept-radio-ui-pin");
+        _pin.Label.FontColorOverride = _isPinned ? Color.FromHex("#254C20") : Color.FromHex("#1E2628");
         _pin.ToolTip = Loc.GetString(_isPinned ? "blackm-dept-radio-ui-pin-active-tip" : "blackm-dept-radio-ui-pin-tip");
     }
 
@@ -402,6 +559,7 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
     {
         _input.Editable = SelectedChannel() != null;
         _send.Disabled = !_input.Editable || string.IsNullOrWhiteSpace(_input.Text);
+        _hardwareSend.Disabled = _send.Disabled;
     }
 
     private void Send()
@@ -414,68 +572,102 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
         Transmit?.Invoke(channel, text);
         _input.Text = string.Empty;
         RefreshComposer();
+        if (_page != RadioPage.Chat)
+            ShowPage(RadioPage.Chat);
         _input.GrabKeyboardFocus();
     }
 
-    private static void ApplyRoundedButton(ContainerButton button)
+    private static void ApplyRoundedButton(Button button)
     {
         button.ModulateSelfOverride = Color.White;
         button.StyleBoxOverride = new RoundedRadioBox(button);
-        if (button is Button textButton)
-            textButton.Label.FontColorOverride = Color.FromHex("#E2E8EE");
-        else if (button.Children.OfType<BoxContainer>().FirstOrDefault()?.Children.OfType<Label>().FirstOrDefault() is { } label)
-            label.FontColorOverride = Color.FromHex("#E2E8EE");
+        button.Label.FontColorOverride = LcdInk;
     }
 
-    private void RoundCloseButton()
+    private void PrepareHardware(Button button)
     {
-        if (_header?.Children.OfType<BoxContainer>().FirstOrDefault() is not { } caption ||
-            caption.Children.OfType<TextureButton>().FirstOrDefault(button => button.HasStyleClass(StyleClassWindowCloseButton)) is not { } close)
-            return;
-
-        var surround = new PanelContainer
-        {
-            MinSize = new Vector2(23, 20),
-            VerticalAlignment = VAlignment.Center,
-            MouseFilter = MouseFilterMode.Ignore,
-            PanelOverride = new RoundedRadioBox(close, compact: true),
-        };
-
-        caption.RemoveChild(close);
-        surround.AddChild(close);
-        caption.AddChild(surround);
+        button.ModulateSelfOverride = Color.White;
+        button.StyleBoxOverride = new HardwareHighlight(button);
+        button.Label.FontOverride = _lcdFont;
+        button.Label.FontColorOverride = Color.FromHex("#1E2628");
+        button.Label.VerticalAlignment = VAlignment.Center;
     }
 
-    private sealed class RoundedChannelButton : OptionButton
+    private sealed class HardwareHighlight(BaseButton button) : StyleBox
+    {
+        protected override void DoDraw(DrawingHandleScreen handle, UIBox2 box, float uiScale)
+        {
+            var tint = button.DrawMode switch
+            {
+                BaseButton.DrawModeEnum.Pressed => Color.FromHex("#92C97099"),
+                BaseButton.DrawModeEnum.Hover => Color.FromHex("#DCE8D64D"),
+                _ => Color.Transparent,
+            };
+            if (tint.A > 0)
+                handle.DrawRect(box, tint);
+        }
+    }
+
+    private sealed class ChannelSelector : Button
     {
         private readonly EntityPrototypeView _selectedKey = KeyIcon("RadioSelectedKeyIcon");
-        private EntProtoId? _nextOptionKey;
+        private readonly Label _arrow = new() { Text = "▾", VerticalAlignment = VAlignment.Center, FontColorOverride = LcdMuted };
+        private readonly List<string> _labels = new();
         private EntProtoId? _currentKey;
 
-        public RoundedChannelButton()
+        public readonly BoxContainer Options = new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = 3 };
+        public int SelectedId { get; private set; }
+        public int ItemCount => _labels.Count;
+        public event Action<int>? ItemSelected;
+
+        public ChannelSelector()
         {
             ApplyRoundedButton(this);
-            if (OptionsScroll.Parent?.Children.OfType<PanelContainer>().FirstOrDefault() is { } backdrop)
-                backdrop.PanelOverride = new RoundedRadioBox();
-            if (Children.OfType<BoxContainer>().FirstOrDefault() is { } selected)
-            {
-                _selectedKey.Visible = false;
-                selected.AddChild(_selectedKey);
-                _selectedKey.SetPositionInParent(0);
-            }
+            _selectedKey.Visible = false;
+            Label.HorizontalExpand = true;
+            Label.Align = Label.AlignMode.Left;
+            RemoveChild(Label);
+            var line = new BoxContainer { SeparationOverride = 4, MouseFilter = MouseFilterMode.Ignore };
+            line.AddChild(_selectedKey);
+            line.AddChild(Label);
+            line.AddChild(_arrow);
+            AddChild(line);
         }
 
-        public void AddChannel(string name, int id, EntProtoId? key)
+        public void Clear()
         {
-            _nextOptionKey = key;
-            try
+            _labels.Clear();
+            Options.RemoveAllChildren();
+            SelectedId = 0;
+        }
+
+        public void AddChannel(string name, int id, EntProtoId? key, Font font)
+        {
+            _labels.Add(name);
+            var button = new Button { Name = "RadioChannelOption", Text = name };
+            ApplyRoundedButton(button);
+            button.Label.FontOverride = font;
+            button.Label.Align = Label.AlignMode.Left;
+            if (key is { } prototype)
             {
-                AddItem(name, id);
+                var icon = KeyIcon("RadioOptionKeyIcon");
+                icon.SetPrototype(prototype);
+                var row = new BoxContainer { SeparationOverride = 4, MouseFilter = MouseFilterMode.Ignore };
+                button.RemoveChild(button.Label);
+                button.Label.HorizontalExpand = true;
+                row.AddChild(icon);
+                row.AddChild(button.Label);
+                button.AddChild(row);
             }
-            finally
-            {
-                _nextOptionKey = null;
-            }
+            button.OnPressed += _ => ItemSelected?.Invoke(id);
+            Options.AddChild(button);
+        }
+
+        public void Select(int id)
+        {
+            SelectedId = id;
+            Text = _labels[id];
+            _arrow.Visible = _labels.Count > 1;
         }
 
         public void SetSelectedKey(EntProtoId? key)
@@ -488,73 +680,54 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
             _selectedKey.Visible = key != null;
         }
 
-        public override void ButtonOverride(Button button)
-        {
-            ApplyRoundedButton(button);
-            if (_nextOptionKey is not { } key)
-                return;
-
-            var row = new BoxContainer { SeparationOverride = 4 };
-            var icon = KeyIcon("RadioOptionKeyIcon");
-            icon.SetPrototype(key);
-            button.RemoveChild(button.Label);
-            button.Label.HorizontalExpand = true;
-            button.Label.Align = Label.AlignMode.Left;
-            row.AddChild(icon);
-            row.AddChild(button.Label);
-            button.AddChild(row);
-        }
-
         private static EntityPrototypeView KeyIcon(string name) => new()
         {
             Name = name,
-            MinSize = new Vector2(20),
-            MaxSize = new Vector2(20),
-            Margin = new Thickness(0, 0, 4, 0),
+            MinSize = new Vector2(17),
+            MaxSize = new Vector2(17),
             MouseFilter = MouseFilterMode.Ignore,
             VerticalAlignment = VAlignment.Center,
             Stretch = SpriteView.StretchMode.None,
-            Scale = new Vector2(.96f),
+            Scale = new Vector2(.8f),
             OverrideDirection = Direction.South,
         };
     }
 
-    private sealed class RoundedRadioBox(BaseButton? button = null, bool compact = false) : StyleBox
+    private sealed class RoundedRadioBox(BaseButton button) : StyleBox
     {
         private const int PointsPerCorner = 5;
         private const int PointCount = PointsPerCorner * 4;
 
-        private static readonly Color Idle = Color.FromHex("#364957");
-        private static readonly Color Hover = Color.FromHex("#4F6474");
-        private static readonly Color Pressed = Color.FromHex("#223646");
-        private static readonly Color Disabled = Color.FromHex("#2B353D");
-        private static readonly Color Menu = Color.FromHex("#232B32");
-        private static readonly Color CloseHover = Color.FromHex("#713A37");
-        private static readonly Color Edge = Color.FromHex("#90A2AF");
-        private static readonly Color Focus = Color.FromHex("#B2D0E6");
+        private static readonly Color Idle = Color.FromHex("#263D2F");
+        private static readonly Color Hover = Color.FromHex("#496251");
+        private static readonly Color Pressed = Color.FromHex("#354D39");
+        private static readonly Color Disabled = Color.FromHex("#203026");
+
+
+        private static readonly Color Edge = Color.FromHex("#91AB93");
+        private static readonly Color Focus = Color.FromHex("#B7D9AE");
         private static readonly Vector2[] Directions = ArcDirections();
         private readonly Vector2[] _outer = new Vector2[PointCount];
         private readonly Vector2[] _inner = new Vector2[PointCount];
         private readonly Vector2[] _ring = new Vector2[(PointCount + 1) * 2];
 
         protected override float GetDefaultContentMargin(Margin margin)
-            => button == null || compact ? 0 : margin is Margin.Left or Margin.Right ? 7 : 3;
+            => margin is Margin.Left or Margin.Right ? 5 : 2;
 
         protected override void DoDraw(DrawingHandleScreen handle, UIBox2 box, float uiScale)
         {
-            var radius = Math.Min((compact ? 5f : 6f) * uiScale, Math.Min(box.Width, box.Height) / 2);
+            var radius = Math.Min(4f * uiScale, Math.Min(box.Width, box.Height) / 2);
             if (radius <= 0)
                 return;
 
-            var mode = button?.DrawMode ?? BaseButton.DrawModeEnum.Normal;
-            var focused = button is { Disabled: false } &&
-                          (button.HasKeyboardFocus() || button.UserInterfaceManager.ControlFocused == button);
-            var fill = button == null ? Menu.WithAlpha(.94f) : mode switch
+            var mode = button.DrawMode;
+            var focused = !button.Disabled && (button.HasKeyboardFocus() || button.UserInterfaceManager.ControlFocused == button);
+            var fill = mode switch
             {
-                BaseButton.DrawModeEnum.Hover => (compact ? CloseHover : Hover).WithAlpha(.84f),
+                BaseButton.DrawModeEnum.Hover => Hover.WithAlpha(.93f),
                 BaseButton.DrawModeEnum.Pressed => Pressed.WithAlpha(.95f),
                 BaseButton.DrawModeEnum.Disabled => Disabled.WithAlpha(.62f),
-                _ => Idle.WithAlpha(compact ? .38f : .7f),
+                _ => Idle.WithAlpha(.9f),
             };
             var stroke = focused ? Focus : Edge.WithAlpha(mode switch
             {
@@ -612,7 +785,7 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
 
     private sealed class HistoryPortraitSlot : Control
     {
-        private static readonly Vector2 SizeHint = new(36, 24);
+        private static readonly Vector2 SizeHint = new(30, 20);
         private readonly Control _viewport;
         private DepartmentRadioLine? _line;
 
@@ -642,7 +815,13 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
                 return;
 
             _line = null;
-            AddChild(new DepartmentRadioPortraitControl(line));
+            var portrait = new DepartmentRadioPortraitControl(line)
+            {
+                SetSize = SizeHint,
+                MinSize = SizeHint,
+                MaxSize = SizeHint,
+            };
+            AddChild(portrait);
         }
     }
 
@@ -651,6 +830,7 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
         private const float TailTolerance = 2f;
         private readonly VScrollBar _vertical;
         private bool _showLatest;
+        private float? _lastFollowedOffset;
 
         public FeedScroll()
         {
@@ -678,18 +858,28 @@ public sealed partial class DepartmentRadioWindow : DefaultWindow
 
         protected override Vector2 ArrangeOverride(Vector2 finalSize)
         {
-            var follow = _showLatest || AtTail;
+            var follow = _showLatest || AtTail ||
+                         _lastFollowedOffset is { } followed && MathF.Abs(VScrollTarget - followed) <= TailTolerance;
             _showLatest = false;
             var size = base.ArrangeOverride(finalSize);
             if (!follow)
+            {
+                _lastFollowedOffset = null;
                 return size;
+            }
 
-            var end = End;
-            if (MathF.Abs(VScroll - end) <= .01f && MathF.Abs(VScrollTarget - end) <= .01f)
-                return size;
+            for (var pass = 0; pass < 3; pass++)
+            {
+                var end = End;
+                if (MathF.Abs(VScroll - end) <= .01f && MathF.Abs(VScrollTarget - end) <= .01f)
+                    break;
 
-            SetScrollValue(new Vector2(0, end));
-            return base.ArrangeOverride(finalSize);
+                SetScrollValue(new Vector2(0, end));
+                size = base.ArrangeOverride(finalSize);
+            }
+
+            _lastFollowedOffset = VScrollTarget;
+            return size;
         }
     }
 }

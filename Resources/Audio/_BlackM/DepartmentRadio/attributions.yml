@@ -1,19 +1,49 @@
+- files: ["open.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied открытие рации.ogg"
+
+- files: ["close.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied закрытие рации.ogg"
+
 - files: ["send.ogg"]
   license: "LicenseRef-Unspecified"
   copyright: "Original author and license not supplied."
-  source: "User-supplied S_Radio_GateKeeper_StartTalk.wav"
+  source: "User-supplied отправка.ogg"
 
 - files: ["receive.ogg"]
   license: "LicenseRef-Unspecified"
   copyright: "Original author and license not supplied."
-  source: "User-supplied S_Radio_GateKeeper_EndTalk.wav"
+  source: "User-supplied звук получения сообещия.ogg"
+
+- files: ["static.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied шум в рандомный момент и пока сообщение активно.ogg"
 
 - files: ["idle_1.ogg"]
   license: "LicenseRef-Unspecified"
   copyright: "Original author and license not supplied."
-  source: "User-supplied S_Radio_GateKeeper_Passive.wav"
+  source: "User-supplied рандомный шум/s_order_radiochirp_01.wav"
 
 - files: ["idle_2.ogg"]
   license: "LicenseRef-Unspecified"
   copyright: "Original author and license not supplied."
-  source: "User-supplied radio_static.ogg"
+  source: "User-supplied рандомный шум/s_order_radiochirp_02.wav"
+
+- files: ["idle_3.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied рандомный шум/s_order_radiochirp_03.wav"
+
+- files: ["idle_4.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied рандомный шум/s_order_radiochirp_04.wav"
+
+- files: ["idle_5.ogg"]
+  license: "LicenseRef-Unspecified"
+  copyright: "Original author and license not supplied."
+  source: "User-supplied рандомный шум/s_order_radiochirp_05.wav"

@@ -1,4 +1,4 @@
-using Content.Shared.Humanoid;
+using System.Numerics;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._BlackM.Radio;
@@ -17,16 +17,23 @@ public enum DepartmentRadioUiKey : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class DepartmentRadioPortrait
+public sealed class DepartmentRadioPortrait(string? species, bool showFace,
+    List<DepartmentRadioPortraitLayer> body, List<DepartmentRadioPortraitEquipment> equipment)
 {
-    public Sex Sex;
-    public Color Skin;
-    public Color Eyes;
-    public string? Hair;
-    public Color HairColor;
-    public string? FacialHair;
-    public Color FacialHairColor;
+    public readonly string? Species = species;
+    public readonly bool ShowFace = showFace;
+    public readonly List<DepartmentRadioPortraitLayer> Body = body;
+    public readonly List<DepartmentRadioPortraitEquipment> Equipment = equipment;
 }
+
+[Serializable, NetSerializable]
+public sealed record DepartmentRadioPortraitLayer(
+    int Order, string? Rsi, string? State, string? Texture, Color Tint, Vector2 Offset, Vector2 Scale, Angle Rotation);
+
+[Serializable, NetSerializable]
+public sealed record DepartmentRadioPortraitEquipment(
+    int Order, string Slot, string? Prototype, string? Rsi, Vector2 Offset,
+    bool Toggled, Color? ToggleColor, List<DepartmentRadioPortraitLayer> Layers);
 
 [Serializable, NetSerializable]
 public sealed class DepartmentRadioLine(string channel, string sender, string text, NetEntity? source, DepartmentRadioPortrait? portrait)

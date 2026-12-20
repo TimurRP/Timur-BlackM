@@ -6,6 +6,8 @@
                 <Label Text="{Loc 'ui-options-blackm-audio-label'}" StyleClasses="LabelKeyText"/>
                 <ui:OptionSlider Name="SliderVolumeMusicRadio" Title="{Loc 'ui-options-radio-music-volume'}" />
 
+                <Button Name="RadioToastPositionEdit" Text="{Loc 'blackm-radio-toast-position-edit'}" HorizontalAlignment="Left"/>
+
                 <Label Text="{Loc 'ui-options-blackm-graphics-label'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="DefaultAtmosphereShaderCheckBox" Text="{Loc 'ui-options-default-atmosphere-shader'}" />
                 <ui:OptionSlider Name="AtmosphereStrengthSlider" Title="{Loc 'ui-options-atmosphere-strength'}" />

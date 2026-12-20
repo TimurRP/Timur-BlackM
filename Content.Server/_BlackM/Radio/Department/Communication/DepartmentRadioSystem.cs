@@ -33,12 +33,17 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
     [Dependency] private RadioSfxSystem _sfx = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
 
-    private static readonly SoundSpecifier SendSound = new SoundPathSpecifier("/Audio/_BlackM/DepartmentRadio/send.ogg");
-    private static readonly SoundSpecifier ReceiveSound = new SoundPathSpecifier("/Audio/_BlackM/DepartmentRadio/receive.ogg");
+    private static readonly SoundSpecifier SendSound = new SoundCollectionSpecifier("BlackMDepartmentRadioSend");
+    private static readonly SoundSpecifier ReceiveSound = new SoundCollectionSpecifier("BlackMDepartmentRadioReceive");
+    private static readonly SoundSpecifier OpenSound = new SoundCollectionSpecifier("BlackMDepartmentRadioOpen");
+    private static readonly SoundSpecifier CloseSound = new SoundCollectionSpecifier("BlackMDepartmentRadioClose");
+    private static readonly SoundSpecifier ActiveNoise = new SoundCollectionSpecifier("BlackMDepartmentRadioActiveNoise");
     private static readonly SoundSpecifier IdleSound = new SoundCollectionSpecifier("BlackMDepartmentRadioIdle");
+    private static readonly TimeSpan ActiveNoiseInterval = TimeSpan.FromSeconds(4.1);
     private const int HistoryCapacity = 32;
 
     private readonly Dictionary<EntityUid, Device> _devices = new();
+    private readonly Dictionary<EntityUid, TimeSpan> _nextActiveNoise = new();
     private TimeSpan _nextSweep;
     private MsgChatMessage? _lastPacket;
     private DepartmentRadioLine? _lastLine;
@@ -50,6 +55,7 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
         public TimeSpan NextIdle;
         public TimeSpan NextSend;
         public EntityUid? PinnedOwner;
+        public EntityUid? AudibleViewer;
     }
 
     public override void Initialize()
@@ -150,6 +156,13 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
 
         RaiseNetworkEvent(new DepartmentRadioInitialStateEvent(GetNetEntity(uid), GetNetEntity(user),
             BuildViewerState(uid, user)), actor.PlayerSession);
+
+        var device = State(uid);
+        if (device.AudibleViewer != user)
+        {
+            device.AudibleViewer = user;
+            _sfx.PlayDepartmentSound(OpenSound, actor.PlayerSession, -8f);
+        }
     }
 
     private void OnRequest(EntityUid uid, DepartmentRadioComponent component, DepartmentRadioRequestStateMessage args)
@@ -253,15 +266,7 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
                 if (voice.VoiceName != Name(sender))
                     showPortrait = false;
             }
-            if (showPortrait && signed)
-                showPortrait = !HasObscuringFacewear(sender);
-            else if (showPortrait)
-            {
-                var visibility = new Content.Shared.IdentityManagement.Components.SeeIdentityAttemptEvent();
-                RaiseLocalEvent(sender, visibility);
-                showPortrait = !visibility.Cancelled && visibility.NameOverride == null;
-            }
-            var portrait = showPortrait ? CapturePortrait(sender) : null;
+            var portrait = showPortrait ? CapturePortrait(sender, !HasObscuringFacewear(sender)) : null;
             _lastLine = new DepartmentRadioLine(args.Channel.ID, GetPublicCallsign(sender),
                 signed ? _typed!.Text : args.Message, null, portrait);
         }
@@ -285,7 +290,15 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
 
         var own = args.MessageSource == holder;
         if (!own || signed || !HasComp<HeadsetComponent>(args.RadioSource))
+        {
             _sfx.PlayDepartmentSound(own ? SendSound : ReceiveSound, session, own ? -7f : -9f);
+            var now = _timing.CurTime;
+            if (!_nextActiveNoise.TryGetValue(holder, out var nextNoise) || nextNoise <= now)
+            {
+                _nextActiveNoise[holder] = now + ActiveNoiseInterval;
+                _sfx.PlayDepartmentSound(ActiveNoise, session, -4f);
+            }
+        }
     }
 
     private bool TryFindHolder(EntityUid uid, out EntityUid holder,
@@ -323,7 +336,7 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
                 !TryFindHolder(uid, out _, out var actor))
                 continue;
 
-            _sfx.PlayDepartmentSound(IdleSound, actor.PlayerSession, -15f);
+            _sfx.PlayDepartmentSound(IdleSound, actor.PlayerSession, -9f);
         }
     }
 }

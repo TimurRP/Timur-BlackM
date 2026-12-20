@@ -1,34 +1,27 @@
+using System.Linq;
 using System.Numerics;
-using Content.Client._BlackM.WelcomeMessage;
+using Content.Client.Toggleable;
 using Content.Shared._BlackM.Radio;
-using Content.Shared.Humanoid;
-using Content.Shared.Humanoid.Markings;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
-using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Radio;
 
 public sealed class DepartmentRadioPortraitControl : Control
 {
-    private static readonly Vector2i CropOrigin = new(7, 0);
-    private static readonly Vector2i CropSize = new(18, 12);
     private static readonly Vector2 IconSize = new(36, 24);
-    private readonly List<(Texture Texture, Color Color)> _layers = new();
-    private readonly IEntityManager _entities;
-    private readonly EntityUid? _source;
-    private readonly SpriteView? _live;
+    private static readonly Vector2 FrameSize = new(20, 13.333334f);
+    private static readonly Vector2 FrameOrigin = new(6, 0);
+    private static readonly ResPath TextureRoot = new("/Textures");
+    private const float PixelsPerMeter = 32f;
+    private readonly List<(Texture Texture, DepartmentRadioPortraitLayer Layer)> _draw = new();
 
     public DepartmentRadioPortraitControl(DepartmentRadioLine line)
     {
-        _entities = IoCManager.Resolve<IEntityManager>();
-        var sprites = _entities.System<SpriteSystem>();
-        var prototypes = IoCManager.Resolve<IPrototypeManager>();
-
         Name = "RadioPortrait";
         SetSize = IconSize;
         MinSize = IconSize;
@@ -37,73 +30,105 @@ public sealed class DepartmentRadioPortraitControl : Control
         MouseFilter = MouseFilterMode.Ignore;
         RectClipContent = true;
 
+        var resources = IoCManager.Resolve<IResourceCache>();
+        var prototypes = IoCManager.Resolve<IPrototypeManager>();
+        var factory = IoCManager.Resolve<IComponentFactory>();
         var portrait = line.Portrait;
-        var head = portrait?.Sex == Sex.Female ? "head_f" : "head_m";
-        AddLayer(new SpriteSpecifier.Rsi(new("/Textures/Mobs/Species/Human/parts.rsi"), head),
-            portrait?.Skin ?? Color.FromHex("#9199A4"));
+        var layers = new List<(DepartmentRadioPortraitLayer Layer, RSI? DefaultRsi, bool SpeciesVariants)>();
+        if (portrait?.ShowFace == true)
+        {
+            foreach (var layer in portrait.Body)
+                layers.Add((layer, null, false));
+        }
+        else
+        {
+            layers.Add((new DepartmentRadioPortraitLayer(0, "Mobs/Species/Human/parts.rsi", "head_m", null,
+                Color.FromHex("#9199A4"), Vector2.Zero, Vector2.One, Angle.Zero), null, false));
+        }
+
         if (portrait != null)
         {
-            AddLayer(new SpriteSpecifier.Rsi(new("/Textures/Mobs/Customization/eyes.rsi"), "eyes"), portrait.Eyes);
-            AddMarking(portrait.Hair, portrait.HairColor);
-            AddMarking(portrait.FacialHair, portrait.FacialHairColor);
-        }
-
-        if (line.Source is { } net && _entities.TryGetEntity(net, out var uid) &&
-            _entities.HasComponent<HumanoidProfileComponent>(uid) && _entities.HasComponent<SpriteComponent>(uid))
-        {
-            _source = uid;
-            _live = new SpriteView(uid, _entities)
+            foreach (var item in portrait.Equipment)
             {
-                OverrideDirection = Direction.South,
-                Scale = new Vector2(2),
-                Stretch = SpriteView.StretchMode.None,
-                MouseFilter = MouseFilterMode.Ignore,
-                Visible = CanShowLive(),
-            };
-            AddChild(_live);
+                EntityPrototype? prototype = null;
+                if (item.Prototype is { } id)
+                    prototypes.TryIndex(id, out prototype);
+                var baseRsi = LoadRsi(item.Rsi);
+                if (baseRsi == null && prototype?.TryComp(out SpriteComponent? sprite, factory) == true)
+                    baseRsi = sprite.BaseRSI;
+
+                foreach (var layer in item.Layers)
+                    layers.Add((layer, baseRsi, true));
+
+                if (!item.Toggled || prototype == null || !prototype.TryComp(out ToggleableVisualsComponent? toggle, factory))
+                    continue;
+
+                if (!toggle.ClothingVisuals.TryGetValue($"{item.Slot}-{portrait.Species}", out var visuals) &&
+                    !toggle.ClothingVisuals.TryGetValue(item.Slot, out visuals))
+                    continue;
+
+                foreach (var layer in visuals.Take(12))
+                {
+                    if (layer.Visible == false || layer.CopyToShaderParameters != null)
+                        continue;
+                    var visual = new DepartmentRadioPortraitLayer(item.Order, layer.RsiPath, layer.State, layer.TexturePath,
+                        item.ToggleColor ?? layer.Color ?? Color.White, item.Offset + (layer.Offset ?? Vector2.Zero),
+                        layer.Scale ?? Vector2.One, layer.Rotation ?? Angle.Zero);
+                    layers.Add((visual, baseRsi, true));
+                }
+            }
         }
 
-        void AddLayer(SpriteSpecifier.Rsi spec, Color tint)
+        foreach (var (layer, baseRsi, speciesVariants) in layers.OrderBy(layer => layer.Layer.Order))
         {
-            var frame = sprites.Frame0(spec);
-            _layers.Add((WelcomeMessageSystem.CropPortrait(frame, CropOrigin, CropSize), tint));
+            if (layer.Texture is { } texturePath)
+            {
+                if (resources.TryGetResource<TextureResource>(TextureRoot / new ResPath(texturePath), out var texture))
+                    _draw.Add((texture.Texture, layer));
+                continue;
+            }
+
+            var rsi = layer.Rsi == null ? baseRsi : LoadRsi(layer.Rsi) ?? baseRsi;
+            if (rsi == null || layer.State is not { } state)
+                continue;
+
+            if (speciesVariants && portrait?.Species is { } species && !state.EndsWith(species, StringComparison.Ordinal) &&
+                rsi.TryGetState($"{state}-{species}", out var speciesState))
+                _draw.Add((speciesState.Frame0, layer));
+            else if (rsi.TryGetState(state, out var baseState))
+                _draw.Add((baseState.Frame0, layer));
         }
 
-        void AddMarking(string? id, Color tint)
+        RSI? LoadRsi(string? path)
         {
-            if (id == null || !prototypes.TryIndex<MarkingPrototype>(id, out var marking))
-                return;
-
-            foreach (var layer in marking.Sprites)
-                AddLayer(layer.Sprite, tint);
+            return path != null && resources.TryGetResource<RSIResource>(TextureRoot / new ResPath(path), out var resource)
+                ? resource.RSI
+                : null;
         }
-    }
-
-    private bool CanShowLive()
-    {
-        return _source is { } uid && _entities.TryGetComponent(uid, out MetaDataComponent? meta) &&
-               !meta.Deleted && (meta.Flags & MetaDataFlags.Detached) == 0;
-    }
-
-    protected override void FrameUpdate(FrameEventArgs args)
-    {
-        base.FrameUpdate(args);
-        if (_live != null)
-            _live.Visible = CanShowLive();
-    }
-
-    protected override Vector2 ArrangeOverride(Vector2 finalSize)
-    {
-        if (_live is { Visible: true })
-            _live.Arrange(UIBox2.FromDimensions(new Vector2(-14, 0), new Vector2(64)));
-        return finalSize;
     }
 
     protected override void Draw(DrawingHandleScreen handle)
     {
-        if (_live is { Visible: true })
+        var scale = MathF.Min(PixelWidth / FrameSize.X, PixelHeight / FrameSize.Y);
+        if (scale <= 0)
             return;
-        foreach (var (texture, tint) in _layers)
-            handle.DrawTextureRect(texture, PixelSizeBox, tint);
+
+        var center = (new Vector2(16) - FrameOrigin) * scale;
+        center += (PixelSize - FrameSize * scale) * 0.5f;
+        foreach (var (texture, layer) in _draw)
+        {
+            var position = center + layer.Offset * new Vector2(1, -1) * (PixelsPerMeter * scale);
+            var size = (Vector2) texture.Size * Vector2.Abs(layer.Scale) * scale;
+            var oldTransform = handle.GetTransform();
+            if (layer.Rotation != Angle.Zero || layer.Scale.X < 0 || layer.Scale.Y < 0)
+            {
+                var flip = new Vector2(layer.Scale.X < 0 ? -1 : 1, layer.Scale.Y < 0 ? -1 : 1);
+                handle.SetTransform(Matrix3x2.CreateScale(flip, position) *
+                    Matrix3x2.CreateRotation(-(float) layer.Rotation.Theta, position) * oldTransform);
+            }
+
+            handle.DrawTextureRect(texture, UIBox2.FromDimensions(position - size * 0.5f, size), layer.Tint);
+            handle.SetTransform(oldTransform);
+        }
     }
 }

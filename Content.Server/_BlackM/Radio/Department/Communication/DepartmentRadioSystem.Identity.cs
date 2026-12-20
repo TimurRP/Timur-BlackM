@@ -36,6 +36,7 @@ public sealed partial class DepartmentRadioSystem
     private void OnRadioRoundCleanup(RoundRestartCleanupEvent args)
     {
         ClearRadioPins();
+        _nextActiveNoise.Clear();
         _radioNumbers.Clear();
         _radioCallsigns.Clear();
         _radioCallsignOwners.Clear();

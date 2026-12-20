@@ -18,6 +18,11 @@
   - type: Item
     sprite: _BlackM/Objects/Devices/department_radio.rsi
     size: Small
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt
+    sprite: _BlackM/Objects/Devices/department_radio.rsi
   - type: UserInterface
     interfaces:
       enum.DepartmentRadioUiKey.Key:
@@ -35,6 +40,12 @@
     state: service
   - type: Item
     heldPrefix: service
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: service-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:
@@ -49,6 +60,12 @@
     state: cargo
   - type: Item
     heldPrefix: cargo
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: cargo-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:
@@ -63,6 +80,12 @@
     state: security
   - type: Item
     heldPrefix: security
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: security-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:
@@ -77,6 +100,12 @@
     state: science
   - type: Item
     heldPrefix: science
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: science-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:
@@ -91,6 +120,12 @@
     state: medical
   - type: Item
     heldPrefix: medical
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: medical-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:

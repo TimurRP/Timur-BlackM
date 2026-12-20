@@ -7,6 +7,12 @@
     state: engineering
   - type: Item
     heldPrefix: engineering
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: engineering-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:
@@ -21,6 +27,12 @@
     state: common
   - type: Item
     heldPrefix: common
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: common-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
 
 - type: entity
   parent: BaseBlackMDepartmentRadio
@@ -31,6 +43,12 @@
     state: command
   - type: Item
     heldPrefix: command
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: command-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
   - type: EntityTableContainerFill
     containers:
       key_slots:

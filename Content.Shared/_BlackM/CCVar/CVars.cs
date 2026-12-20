@@ -93,6 +93,12 @@ public sealed class BlackMCVars
     public static readonly CVarDef<float> RadioSfxVolume =
         CVarDef.Create("blackm.radio_sfx_volume", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<float> RadioToastPositionX =
+        CVarDef.Create("blackm.radio_toast_position_x", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RadioToastPositionY =
+        CVarDef.Create("blackm.radio_toast_position_y", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<float> RadioDistortionChance =
         CVarDef.Create("blackm.radio_distortion_chance", 0.03f, CVar.SERVERONLY);
 

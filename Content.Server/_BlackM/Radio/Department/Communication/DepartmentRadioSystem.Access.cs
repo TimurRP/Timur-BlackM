@@ -41,7 +41,7 @@ public sealed partial class DepartmentRadioSystem
 
         return IsPinnedBy(radio, user) &&
             _inventory.TryGetSlotContainer(user, containing.ID, out var slotContainer, out var slot) &&
-            ReferenceEquals(containing, slotContainer) && (slot.SlotFlags & SlotFlags.POCKET) != 0;
+            ReferenceEquals(containing, slotContainer) && (slot.SlotFlags & (SlotFlags.POCKET | SlotFlags.BELT)) != 0;
     }
 
     private bool CanOperate(EntityUid uid, EntityUid user)
@@ -67,8 +67,18 @@ public sealed partial class DepartmentRadioSystem
 
     private void OnRadioUiClosed(EntityUid uid, DepartmentRadioComponent component, BoundUIClosedEvent args)
     {
-        if (Equals(args.UiKey, DepartmentRadioUiKey.Key) && IsPinnedBy(uid, args.Actor))
-            State(uid).PinnedOwner = null;
+        if (!Equals(args.UiKey, DepartmentRadioUiKey.Key) || !_devices.TryGetValue(uid, out var device))
+            return;
+
+        if (device.PinnedOwner == args.Actor)
+            device.PinnedOwner = null;
+
+        if (device.AudibleViewer != args.Actor)
+            return;
+
+        device.AudibleViewer = null;
+        if (TryComp<ActorComponent>(args.Actor, out var actor) && actor.PlayerSession.AttachedEntity == args.Actor)
+            _sfx.PlayDepartmentSound(CloseSound, actor.PlayerSession, -8f);
     }
 
     private void QueueRadioAccessCheck(EntityUid uid)
