@@ -8,15 +8,21 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.GameTicking;
 using Content.Shared.Ghost.Components;
 using Content.Shared.IdentityManagement;
+using Content.Shared.Item;
 using Content.Shared.Maps;
+using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Parallax;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Content.Shared.Tag;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Misc;
+using Content.Shared.Zombies;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
@@ -48,6 +54,11 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private TagSystem _tag = default!;
     [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private MobThresholdSystem _thresholds = default!;
+    [Dependency] private CollisionWakeSystem _collisionWake = default!;
+    [Dependency] private SharedJointSystem _joints = default!;
+    [Dependency] private SharedUserInterfaceSystem _ui = default!;
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(0.2);
     private static readonly TimeSpan CleanupInterval = TimeSpan.FromSeconds(30);
@@ -73,12 +84,15 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         new(0f, -EdgeTolerance),
     };
 
-    private readonly Dictionary<EntityUid, TimeSpan> _overVoid = new();
+    private readonly Dictionary<EntityUid, (EntityUid? Map, TimeSpan Since)> _overVoid = new();
     private readonly Dictionary<EntityUid, EntityCoordinates> _lastSafe = new();
     private readonly HashSet<string> _parallaxes = new();
     private readonly List<EntityUid> _buffer = new();
+    private readonly List<EntityUid> _expiredResting = new();
+    private readonly HashSet<EntityUid> _releaseResting = new();
     private List<Entity<MapGridComponent>> _grids = new();
 
+    private EntityQuery<TransformComponent> _xforms;
     private TimeSpan _nextCheck;
     private TimeSpan _nextCleanup;
     private bool _enabled;
@@ -90,7 +104,11 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
     {
         base.Initialize();
 
+        _xforms = GetEntityQuery<TransformComponent>();
         SubscribeLocalEvent<RoundRestartCleanupEvent>(_ => Reset());
+        SubscribeLocalEvent<BlackMVoidFallingComponent, MoveEvent>(OnRestingMoved);
+        SubscribeLocalEvent<BlackMVoidFallingComponent, MobStateChangedEvent>(OnRestingMobStateChanged);
+        SubscribeLocalEvent<BlackMVoidFallingComponent, ComponentRemove>(OnFallingRemoved);
 
         Subs.CVar(_cfg, VoidFallCVars.VoidFallEnabled, v => _enabled = v, true);
         Subs.CVar(_cfg, VoidFallCVars.VoidFallLethal, v => _lethal = v, true);
@@ -104,18 +122,43 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        ReleaseResting();
 
         _buffer.Clear();
+        _expiredResting.Clear();
         var falling = EntityQueryEnumerator<BlackMVoidFallingComponent>();
         while (falling.MoveNext(out var uid, out var comp))
         {
-            if (comp.EndTime <= now)
+            if (comp.Resting)
+            {
+                if (comp.RestingExpiresAt is { } expires && expires <= now)
+                    _expiredResting.Add(uid);
+
+                continue;
+            }
+
+            if (FallComplete(comp, now) || !_xforms.TryComp(uid, out var xform) ||
+                !TryComp<PhysicsComponent>(uid, out var body) || !CanKeepFalling(uid, comp, xform, body))
                 _buffer.Add(uid);
         }
 
+        foreach (var uid in _expiredResting)
+            ExpireResting(uid, now);
+
         foreach (var uid in _buffer)
         {
-            Land(uid);
+            if (!TryComp<BlackMVoidFallingComponent>(uid, out var comp) ||
+                !_xforms.TryComp(uid, out var xform) ||
+                !TryComp<PhysicsComponent>(uid, out var body) ||
+                !CanKeepFalling(uid, comp, xform, body))
+            {
+                RemComp<BlackMVoidFallingComponent>(uid);
+                Forget(uid);
+                continue;
+            }
+
+            if (FallComplete(comp, now))
+                Land(uid, comp);
         }
 
         if (now >= _nextCleanup)
@@ -130,29 +173,49 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         _nextCheck = now + CheckInterval;
 
         _buffer.Clear();
-        var query = EntityQueryEnumerator<MobStateComponent, TransformComponent, PhysicsComponent>();
-        while (query.MoveNext(out var uid, out _, out var xform, out var body))
+        var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent, PhysicsComponent>();
+        while (mobs.MoveNext(out var uid, out _, out var xform, out var body))
+            CheckFall(uid, xform, body, looseItem: false, now);
+
+        var items = EntityQueryEnumerator<ItemComponent, TransformComponent, PhysicsComponent>();
+        while (items.MoveNext(out var uid, out _, out var xform, out var body))
         {
-            if (!IsVoidMap(xform.MapUid) || !CanFall(uid, xform, body) || IsSupported(uid, xform))
-            {
-                _overVoid.Remove(uid);
-                continue;
-            }
-
-            if (!_overVoid.TryGetValue(uid, out var since))
-            {
-                _overVoid[uid] = now;
-                continue;
-            }
-
-            if (now - since >= Grace)
-                _buffer.Add(uid);
+            if (!HasComp<MobStateComponent>(uid))
+                CheckFall(uid, xform, body, looseItem: true, now);
         }
 
         foreach (var uid in _buffer)
         {
-            StartFalling(uid);
+            if (_xforms.TryComp(uid, out var xform) && TryComp<PhysicsComponent>(uid, out var body))
+                StartFalling(uid, xform, body, !HasComp<MobStateComponent>(uid));
         }
+    }
+
+    private void CheckFall(EntityUid uid, TransformComponent xform, PhysicsComponent body, bool looseItem, TimeSpan now)
+    {
+        if (HasComp<BlackMVoidFallingComponent>(uid))
+            return;
+
+        if (!IsVoidMap(xform.MapUid) || !CanFall(uid, xform, body, looseItem))
+        {
+            Forget(uid);
+            return;
+        }
+
+        if (IsSupported(uid, xform))
+        {
+            _overVoid.Remove(uid);
+            return;
+        }
+
+        if (!_overVoid.TryGetValue(uid, out var candidate) || candidate.Map != xform.MapUid)
+        {
+            _overVoid[uid] = (xform.MapUid, now);
+            return;
+        }
+
+        if (now - candidate.Since >= Grace)
+            _buffer.Add(uid);
     }
 
     public bool IsVoidMap(EntityUid? map)
@@ -166,13 +229,25 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         return TryComp<ParallaxComponent>(uid, out var parallax) && _parallaxes.Contains(parallax.Parallax);
     }
 
-    private bool CanFall(EntityUid uid, TransformComponent xform, PhysicsComponent body)
+    private bool CanFall(EntityUid uid, TransformComponent xform, PhysicsComponent body, bool looseItem)
     {
-        if (xform.Anchored || Paused(uid) || HasComp<BlackMVoidFallingComponent>(uid))
+        if (xform.Anchored || Paused(uid) || TerminatingOrDeleted(uid) || _container.IsEntityOrParentInContainer(uid))
             return false;
 
-        if (body.BodyStatus == BodyStatus.InAir || _container.IsEntityOrParentInContainer(uid))
+        if (body.BodyStatus == BodyStatus.InAir)
             return false;
+
+        if (looseItem)
+        {
+            if (!HasComp<ItemComponent>(uid) || HasComp<TetheredComponent>(uid) ||
+                (body.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0 ||
+                TryComp<ProjectileComponent>(uid, out var projectile) && !projectile.OnlyCollideWhenShot)
+                return false;
+        }
+        else if (!HasComp<MobStateComponent>(uid))
+        {
+            return false;
+        }
 
         if (HasComp<GhostComponent>(uid) ||
             HasComp<ThrownItemComponent>(uid) ||
@@ -186,19 +261,47 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         return !TryComp<BuckleComponent>(uid, out var buckle) || !buckle.Buckled;
     }
 
-    private bool IsSupported(EntityUid uid, TransformComponent xform)
-    {
-        if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
-            return false;
+    private bool CanKeepFalling(EntityUid uid, BlackMVoidFallingComponent comp, TransformComponent xform, PhysicsComponent body) =>
+        xform.MapUid == comp.SourceMap && IsVoidMap(xform.MapUid) &&
+        CanFall(uid, xform, body, comp.LooseItem) && !IsSupported(uid, xform, remember: false);
 
+    private bool IsSupported(EntityUid uid, TransformComponent xform, bool remember = true)
+    {
+        if (xform.GridUid is { } gridUid && TryComp<MapGridComponent>(gridUid, out var grid))
+        {
+            var coords = xform.ParentUid == gridUid
+                ? xform.Coordinates
+                : _transform.ToCoordinates(gridUid, _transform.GetMapCoordinates(uid, xform));
+
+            for (var i = 0; i < Probes.Length; i++)
+            {
+                var tile = _map.CoordinatesToTile(gridUid, grid, coords.Offset(Probes[i]));
+                if (!HasFloor(gridUid, grid, tile))
+                    continue;
+
+                if (i == 0 && remember)
+                    _lastSafe[uid] = _map.GridTileToLocal(gridUid, grid, tile);
+
+                return true;
+            }
+
+            return false;
+        }
+
+        var position = _transform.GetMapCoordinates(uid, xform);
         for (var i = 0; i < Probes.Length; i++)
         {
-            var tile = _map.CoordinatesToTile(gridUid, grid, xform.Coordinates.Offset(Probes[i]));
-            if (!HasFloor(gridUid, grid, tile))
+            var probe = new MapCoordinates(position.Position + Probes[i], position.MapId);
+            if (!_map.TryFindGridAt(probe, out var supportUid, out var support))
                 continue;
 
-            if (i == 0)
-                _lastSafe[uid] = _map.GridTileToLocal(gridUid, grid, tile);
+            var local = _transform.ToCoordinates(supportUid, probe);
+            var tile = _map.CoordinatesToTile(supportUid, support, local);
+            if (!HasFloor(supportUid, support, tile))
+                continue;
+
+            if (i == 0 && remember)
+                _lastSafe[uid] = _map.GridTileToLocal(supportUid, support, tile);
 
             return true;
         }
@@ -221,15 +324,27 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         return false;
     }
 
-    private void StartFalling(EntityUid uid)
+    private void StartFalling(EntityUid uid, TransformComponent xform, PhysicsComponent body, bool looseItem)
     {
         _overVoid.Remove(uid);
+        if (HasComp<BlackMVoidFallingComponent>(uid) || !IsVoidMap(xform.MapUid) ||
+            !CanFall(uid, xform, body, looseItem) || IsSupported(uid, xform))
+            return;
 
         var comp = EnsureComp<BlackMVoidFallingComponent>(uid);
         comp.EndTime = _timing.CurTime + comp.Duration;
+        comp.SourceMap = xform.MapUid;
+        comp.LooseItem = looseItem;
+        comp.BreaksAtImpact = !looseItem && _lethal;
         Dirty(uid, comp);
 
         _physics.SetLinearVelocity(uid, Vector2.Zero);
+        if (looseItem)
+        {
+            _physics.SetAngularVelocity(uid, 0f);
+            return;
+        }
+
         _audio.PlayPvs(FallSound, uid);
 
         if (_random.Prob(Math.Clamp(_screamChance, 0f, 1f)))
@@ -240,17 +355,28 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         _popup.PopupEntity(message, uid, PopupType.MediumCaution);
     }
 
-    private void Land(EntityUid uid)
-    {
-        RemComp<BlackMVoidFallingComponent>(uid);
+    private static bool FallComplete(BlackMVoidFallingComponent comp, TimeSpan now) =>
+        now >= (comp.BreaksAtImpact ? comp.ImpactAt : comp.EndTime);
 
+    private void Land(EntityUid uid, BlackMVoidFallingComponent comp)
+    {
         if (TerminatingOrDeleted(uid))
             return;
 
-        if (_lethal || !TryGetSafeSpot(uid, out var safe))
+        var looseItem = comp.LooseItem;
+        if (looseItem ? _lethal : comp.BreaksAtImpact)
         {
-            _popup.PopupCoordinates(Loc.GetString("blackm-void-fall-gone", ("name", Identity.Entity(uid, EntityManager))),
-                Transform(uid).Coordinates, PopupType.LargeCaution);
+            Settle(uid, comp);
+            return;
+        }
+
+        if (!TryGetSafeSpot(uid, out var safe))
+        {
+            if (!looseItem)
+            {
+                _popup.PopupCoordinates(Loc.GetString("blackm-void-fall-gone", ("name", Identity.Entity(uid, EntityManager))),
+                    Transform(uid).Coordinates, PopupType.LargeCaution);
+            }
             Forget(uid);
             QueueDel(uid);
             return;
@@ -258,7 +384,14 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
 
         _transform.SetCoordinates(uid, safe);
         _transform.AttachToGridOrMap(uid);
+        RemComp<BlackMVoidFallingComponent>(uid);
         _physics.SetLinearVelocity(uid, Vector2.Zero);
+
+        if (looseItem)
+        {
+            _physics.SetAngularVelocity(uid, 0f);
+            return;
+        }
 
         if (_damage > 0f)
             _damageable.TryChangeDamage(uid, new DamageSpecifier(_proto.Index(BluntDamage), _damage));
@@ -271,17 +404,84 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
         _popup.PopupEntity(message, uid, PopupType.Medium);
     }
 
+    private void OnRestingMoved(Entity<BlackMVoidFallingComponent> ent, ref MoveEvent args)
+    {
+        if (!ent.Comp.Resting || args.OnlyRotation || TerminatingOrDeleted(ent.Owner))
+            return;
+
+        var position = _transform.GetMapCoordinates(ent.Owner, args.Component);
+        var original = ent.Comp.RestingLocation;
+        if (position.MapId != original.MapId || Vector2.DistanceSquared(position.Position, original.Position) > 0.0004f)
+            _releaseResting.Add(ent.Owner);
+    }
+
+    private void OnRestingMobStateChanged(Entity<BlackMVoidFallingComponent> ent, ref MobStateChangedEvent args)
+    {
+        if (ent.Comp.Resting && args.NewMobState != MobState.Dead)
+            _releaseResting.Add(ent.Owner);
+    }
+
+    private void ReleaseResting()
+    {
+        if (_releaseResting.Count == 0)
+            return;
+
+        _buffer.Clear();
+        _buffer.AddRange(_releaseResting);
+        _releaseResting.Clear();
+        foreach (var uid in _buffer)
+        {
+            if (TerminatingOrDeleted(uid) || !TryComp<BlackMVoidFallingComponent>(uid, out var comp) || !comp.Resting)
+                continue;
+
+            var needsRescue = !comp.LooseItem &&
+                TryComp<MobStateComponent>(uid, out var state) && state.CurrentState != MobState.Dead &&
+                _xforms.TryComp(uid, out var xform) && xform.MapUid == comp.SourceMap && !IsSupported(uid, xform);
+
+            RemComp<BlackMVoidFallingComponent>(uid);
+            Forget(uid);
+            if (!needsRescue || !TryGetSafeSpot(uid, out var safe))
+                continue;
+
+            _transform.SetCoordinates(uid, safe);
+            _transform.AttachToGridOrMap(uid);
+        }
+    }
+
+    private void OnFallingRemoved(Entity<BlackMVoidFallingComponent> ent, ref ComponentRemove args)
+    {
+        var uid = ent.Owner;
+        if (TerminatingOrDeleted(uid))
+            return;
+
+        if (ent.Comp.RestoreAllowRevives)
+            _thresholds.SetAllowRevives(uid, true);
+
+        if (ent.Comp.PreviousBodyType is not { } type ||
+            !TryComp<PhysicsComponent>(uid, out var body))
+            return;
+
+        _physics.SetBodyType(uid, type, body: body);
+        _physics.SetCanCollide(uid, ent.Comp.PreviouslyCollidable, body: body);
+        if (ent.Comp.RestoreCollisionWake && TryComp<CollisionWakeComponent>(uid, out var wake))
+            _collisionWake.SetEnabled(uid, true, wake);
+    }
+
     private bool TryGetSafeSpot(EntityUid uid, out EntityCoordinates coords)
     {
+        var mapPos = _transform.GetMapCoordinates(uid);
         if (_lastSafe.Remove(uid, out coords) &&
             !TerminatingOrDeleted(coords.EntityId) &&
             TryComp<MapGridComponent>(coords.EntityId, out var lastGrid) &&
-            HasFloor(coords.EntityId, lastGrid, _map.CoordinatesToTile(coords.EntityId, lastGrid, coords)))
+            Transform(coords.EntityId).MapID == mapPos.MapId)
         {
-            return true;
+            var tile = _map.CoordinatesToTile(coords.EntityId, lastGrid, coords);
+            if (HasFloor(coords.EntityId, lastGrid, tile) &&
+                (!_map.TryGetTileRef(coords.EntityId, lastGrid, tile, out var tileRef) ||
+                 tileRef.Tile.IsEmpty || !_turf.IsTileBlocked(tileRef, CollisionGroup.Impassable)))
+                return true;
         }
 
-        var mapPos = _transform.GetMapCoordinates(uid);
         var box = Box2.CenteredAround(mapPos.Position, new Vector2(SafeSearchRadius * 2f));
         var best = float.MaxValue;
         var found = false;
@@ -351,6 +551,8 @@ public sealed partial class BlackMVoidFallSystem : SharedBlackMVoidFallSystem
 
     private void Reset()
     {
+        _expiredResting.Clear();
+        _releaseResting.Clear();
         _overVoid.Clear();
         _lastSafe.Clear();
     }
