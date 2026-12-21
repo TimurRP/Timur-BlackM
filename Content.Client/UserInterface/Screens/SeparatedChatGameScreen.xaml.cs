@@ -38,13 +38,16 @@ public sealed partial class SeparatedChatGameScreen : InGameScreen
     private void ResizeActionContainer()
     {
         float indent = 20;
-        Actions.ActionsContainer.MaxGridWidth = ViewportContainer.Size.X - indent;
+        // BlackM
+        Actions.ActionsContainer.MaxWidth = float.PositiveInfinity;
+        Actions.ActionsContainer.MaxGridWidth = MathF.Max(1f, ViewportContainer.Size.X - indent);
     }
 
     public override ChatBox ChatBox => GetWidget<ChatBox>()!;
 
     public override void SetChatSize(Vector2 size)
     {
-        ScreenContainer.ResizeMode = SplitContainer.SplitResizeMode.RespectChildrenMinSize;
+        // BlackM
+        ScreenContainer.RestoreFraction(size.X);
     }
 }

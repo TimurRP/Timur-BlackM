@@ -6,7 +6,8 @@ namespace Content.Client.UserInterface.Systems.Hotbar.Widgets;
 public sealed class SplitHotbarStrip : ScrollContainer
 {
     internal const float EdgeInset = 5f;
-    private bool _wasOverflowing;
+    private float _contentWidth;
+    private float _handCenter;
     private float _arrangedWidth;
     private (float Left, float Right) _insets = (EdgeInset, EdgeInset);
 
@@ -18,6 +19,8 @@ public sealed class SplitHotbarStrip : ScrollContainer
         LayoutContainer.SetGrowHorizontal(this, LayoutContainer.GrowDirection.Constrain);
         LayoutContainer.SetGrowVertical(this, LayoutContainer.GrowDirection.Begin);
     }
+
+    protected override bool HasPoint(Vector2 point) => false;
 
     internal void ReserveSides(float left, float right)
     {
@@ -39,28 +42,32 @@ public sealed class SplitHotbarStrip : ScrollContainer
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
-        if (!MathHelper.CloseTo(_arrangedWidth, finalSize.X))
+        var resized = !MathHelper.CloseTo(_arrangedWidth, finalSize.X);
+        if (resized)
         {
             _arrangedWidth = finalSize.X;
             InvalidateMeasure();
         }
 
         var result = base.ArrangeOverride(finalSize);
-        var width = 0f;
         foreach (var child in Children)
         {
-            if (child is HotbarGui hotbar)
-            {
-                width = hotbar.DesiredSize.X;
-                break;
-            }
+            if (child is not HotbarGui hotbar)
+                continue;
+
+            var width = hotbar.DesiredSize.X;
+            var hands = hotbar.HandContainer;
+            var center = HScroll + hotbar.Position.X + hands.GlobalPosition.X - hotbar.GlobalPosition.X
+                + hands.Width * 0.5f;
+            if (width > finalSize.X + 0.01f &&
+                (resized || !MathHelper.CloseTo(width, _contentWidth) || !MathHelper.CloseTo(center, _handCenter)))
+                HScroll = Math.Clamp(center - finalSize.X * 0.5f, 0f, width - finalSize.X);
+
+            _contentWidth = width;
+            _handCenter = center;
+            break;
         }
 
-        var overflow = width > finalSize.X + 0.01f;
-        if (overflow && !_wasOverflowing)
-            HScrollTarget = (width - finalSize.X) / 2f;
-
-        _wasOverflowing = overflow;
         return result;
     }
 }

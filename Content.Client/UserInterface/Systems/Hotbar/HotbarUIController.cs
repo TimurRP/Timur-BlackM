@@ -55,12 +55,12 @@ public sealed class HotbarUIController : UIController
         }
 
         _hands?.ReloadHands();
-        _inventory?.ReloadSlots();
 
         //todo move this over to its own hellhole
         var inventory = UIManager.ActiveScreen.GetWidget<InventoryGui>();
         if (inventory == null)
         {
+            _inventory?.ReloadSlots(); // BlackM
             return;
         }
 
@@ -71,6 +71,9 @@ public sealed class HotbarUIController : UIController
         }
 
         _inventory?.RegisterInventoryBarContainer(inventory.InventoryHotbar);
+        // BlackM
+        _inventory?.RegisterInventoryButton(inventory.InventoryButton);
+        _inventory?.ReloadSlots();
     }
 
     private static IEnumerable<ItemSlotButtonContainer> GetAllItemSlotContainers(Control gui)
