@@ -21,6 +21,7 @@ public sealed partial class BlackMTab : Control
         IoCManager.InjectDependencies(this);
 
 
+        Control.AddOptionCheckBox(BlackMCVars.SectorsAmbientMusicEnabled, SectorsAmbientMusicCheckBox);
         var musicRadioVolume = Control.AddOptionPercentSlider(
             BlackMCVars.MusicRadioVolume,
             SliderVolumeMusicRadio);

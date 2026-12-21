@@ -4,6 +4,8 @@
         <ScrollContainer VerticalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="8 8 8 8">
                 <Label Text="{Loc 'ui-options-blackm-audio-label'}" StyleClasses="LabelKeyText"/>
+                <CheckBox Name="SectorsAmbientMusicCheckBox" Text="{Loc 'ui-options-blackm-ambient-music'}"
+                          ToolTip="{Loc 'ui-options-blackm-ambient-music-tooltip'}" />
                 <ui:OptionSlider Name="SliderVolumeMusicRadio" Title="{Loc 'ui-options-radio-music-volume'}" />
 
                 <Button Name="RadioToastPositionEdit" Text="{Loc 'blackm-radio-toast-position-edit'}" HorizontalAlignment="Left"/>

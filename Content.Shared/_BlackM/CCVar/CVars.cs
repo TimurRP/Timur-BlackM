@@ -72,6 +72,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<float> MusicRadioVolume =
         CVarDef.Create("blackm.music_radio_volume", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> SectorsAmbientMusicEnabled =
+        CVarDef.Create("blackm.ambient_music_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> DiscordAuthEnabled =
         CVarDef.Create("discord_auth.enabled", false, CVar.SERVER | CVar.REPLICATED);
 
