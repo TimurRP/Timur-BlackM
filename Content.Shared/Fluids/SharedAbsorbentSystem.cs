@@ -51,7 +51,19 @@ public abstract partial class SharedAbsorbentSystem : EntitySystem
 
     private void OnAfterInteract(Entity<AbsorbentComponent> ent, ref AfterInteractEvent args)
     {
-        if (!args.CanReach || args.Handled || args.Target is not { } target)
+        if (!args.CanReach || args.Handled)
+            return;
+
+        // BlackM
+        var floor = new AbsorbentFloorMopEvent(args.User, args.Target, args.ClickLocation);
+        RaiseLocalEvent(ent.Owner, ref floor);
+        if (floor.Handled)
+        {
+            args.Handled = true;
+            return;
+        }
+
+        if (args.Target is not { } target)
             return;
 
         Mop(ent, args.User, target);
