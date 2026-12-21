@@ -120,6 +120,7 @@
         - Research
         - Robotics
         - LambdaCorps
+        - BlackMUndergroundExpedition
 
 - type: entity
   id: BadgeLambdaCorpsStaff
@@ -130,6 +131,7 @@
         - Research
         - Maintenance
         - LambdaCorps
+        - BlackMUndergroundExpedition
 
 - type: entity
   id: AccessCardHolderLambdaCorps
@@ -278,6 +280,7 @@
         - ResearchDirector
         - Research
         - LambdaCorps
+        - BlackMUndergroundExpedition
         - Robotics
         - Command
       examineColor: "#b432e6"

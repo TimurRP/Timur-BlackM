@@ -35,10 +35,10 @@
       shader: unshaded
   - type: UndergroundConsole
   - type: AccessReader
-    access: [[LambdaCorps]]
+    access: [[BlackMUndergroundExpedition]]
     breakOnAccessBreaker: false
   - type: ActivatableUIRequiresAccess
-    popupMessage: underground-access-lambda-only
+    popupMessage: underground-access-denied
   - type: ActivatableUI
     key: enum.UndergroundConsoleUiKey.Key
   - type: UserInterface

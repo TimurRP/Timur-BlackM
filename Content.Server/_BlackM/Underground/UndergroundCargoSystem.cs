@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Server._BlackM.Elevator;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Item;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Pulling.Components;
@@ -9,6 +10,7 @@ using Content.Shared.Movement.Pulling.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 
 namespace Content.Server._BlackM.Underground;
 
@@ -23,6 +25,7 @@ public enum UndergroundCargoMoveResult : byte
 public sealed partial class UndergroundCargoSystem : EntitySystem
 {
     [Dependency] private SharedTransformSystem _transforms = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private PullingSystem _pulling = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
     [Dependency] private BlackMElevatorSystem _elevators = default!;
@@ -30,13 +33,14 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
     public bool TryCollect(EntityUid origin, float halfWidth, out List<EntityUid> cargo)
     {
         cargo = new List<EntityUid>();
-        if (TerminatingOrDeleted(origin) || halfWidth <= 0f || halfWidth > 1.5f)
+        if (TerminatingOrDeleted(origin) || !float.IsFinite(halfWidth) || halfWidth <= 0f || halfWidth > 1.5f)
             return false;
 
         var marker = Transform(origin);
-        if (marker.GridUid is not { } grid || marker.ParentUid != grid)
+        if (marker.GridUid is not { } grid || marker.ParentUid != grid || TerminatingOrDeleted(grid))
             return false;
 
+        var seen = new HashSet<EntityUid>();
         var children = Transform(grid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
@@ -46,7 +50,8 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
             if (TryGetBoardingPosition(child, grid, marker.LocalPosition, halfWidth, out _) &&
                 _elevators.CanTransport(child))
             {
-                cargo.Add(child);
+                if (seen.Add(child))
+                    cargo.Add(child);
                 continue;
             }
 
@@ -57,7 +62,7 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
             {
                 if (!TerminatingOrDeleted(rider) &&
                     TryGetBoardingPosition(rider, grid, marker.LocalPosition, halfWidth, out _) &&
-                    _elevators.CanTransport(rider))
+                    _elevators.CanTransport(rider) && seen.Add(rider))
                 {
                     cargo.Add(rider);
                 }
@@ -72,7 +77,7 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
     {
         position = default;
         var xform = Transform(entity);
-        if (xform.Anchored ||
+        if (xform.Anchored || HasComp<GhostComponent>(entity) ||
             (TryComp<PhysicsComponent>(entity, out var body)
                 ? body.BodyType == BodyType.Static
                 : !HasComp<ItemComponent>(entity) && !HasComp<MobStateComponent>(entity)))
@@ -103,7 +108,7 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
         IReadOnlyCollection<EntityUid> cargo, float halfWidth)
     {
         if (TerminatingOrDeleted(origin) || TerminatingOrDeleted(destination) ||
-            halfWidth <= 0f || halfWidth > 1.5f)
+            !float.IsFinite(halfWidth) || halfWidth <= 0f || halfWidth > 1.5f)
         {
             return UndergroundCargoMoveResult.Rejected;
         }
@@ -111,7 +116,8 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
         var from = Transform(origin);
         var to = Transform(destination);
         if (from.GridUid is not { } sourceGrid || from.ParentUid != sourceGrid ||
-            to.GridUid is not { } targetGrid || to.ParentUid != targetGrid)
+            to.GridUid is not { } targetGrid || to.ParentUid != targetGrid ||
+            TerminatingOrDeleted(sourceGrid) || TerminatingOrDeleted(targetGrid))
         {
             return UndergroundCargoMoveResult.Rejected;
         }
@@ -144,6 +150,10 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
                 moved.Add(entity);
                 var offset = original - from.LocalPosition;
                 _transforms.SetCoordinates(entity, new EntityCoordinates(targetGrid, to.LocalPosition + offset));
+                if (Transform(entity).ParentUid != targetGrid)
+                    throw new InvalidOperationException($"Underground cargo {ToPrettyString(entity)} did not reach the destination grid.");
+                if (TryComp<PhysicsComponent>(entity, out var body))
+                    _physics.SetLinearVelocity(entity, Vector2.Zero, body: body);
             }
 
             return UndergroundCargoMoveResult.Moved;
@@ -164,6 +174,7 @@ public sealed partial class UndergroundCargoSystem : EntitySystem
                 try
                 {
                     _transforms.SetCoordinates(entity, new EntityCoordinates(sourceGrid, snapshots[entity]));
+                    rolledBack &= Transform(entity).ParentUid == sourceGrid;
                 }
                 catch (Exception rollbackError)
                 {
