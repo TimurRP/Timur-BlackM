@@ -1,0 +1,203 @@
+- type: fieldManualTopic
+  id: dam
+  category: engineering
+  order: 10
+  title: field-manual-topic-dam
+  summary: field-manual-topic-dam-summary
+  steps:
+  - field-manual-topic-dam-step1
+  - field-manual-topic-dam-step2
+  - field-manual-topic-dam-step3
+  tip: field-manual-topic-dam-tip
+  icons:
+  - BlackMStandaloneAME
+  - AmeJar
+  - CableHV
+
+- type: fieldManualTopic
+  id: elevator
+  category: engineering
+  order: 20
+  title: field-manual-topic-elevator
+  summary: field-manual-topic-elevator-summary
+  steps:
+  - field-manual-topic-elevator-step1
+  - field-manual-topic-elevator-step2
+  - field-manual-topic-elevator-step3
+  tip: field-manual-topic-elevator-tip
+  icons:
+  - AirlockElevatorBlackM
+  - BlackMElevatorOneWayBoardDispatcher
+
+- type: fieldManualTopic
+  id: ams
+  category: science
+  order: 10
+  title: field-manual-topic-ams
+  summary: field-manual-topic-ams-summary
+  steps:
+  - field-manual-topic-ams-step1
+  - field-manual-topic-ams-step2
+  - field-manual-topic-ams-step3
+  tip: field-manual-topic-ams-tip
+  icons:
+  - AmsMachine
+  - AmsPartCore
+  - AmsSampleCart
+
+- type: fieldManualTopic
+  id: fabricator
+  category: science
+  order: 20
+  title: field-manual-topic-fabricator
+  summary: field-manual-topic-fabricator-summary
+  steps:
+  - field-manual-topic-fabricator-step1
+  - field-manual-topic-fabricator-step2
+  - field-manual-topic-fabricator-step3
+  tip: field-manual-topic-fabricator-tip
+  icons:
+  - ComputerAmsCoilFabricator
+  - ComputerAmsPartsOrders
+  - AmsPartCoil
+
+- type: fieldManualTopic
+  id: xen
+  category: science
+  order: 30
+  title: field-manual-topic-xen
+  summary: field-manual-topic-xen-summary
+  steps:
+  - field-manual-topic-xen-step1
+  - field-manual-topic-xen-step2
+  - field-manual-topic-xen-step3
+  tip: field-manual-topic-xen-tip
+  icons:
+  - ComputerXenExperimentConsole
+  - XenExperimentCapacitorMk1
+  - MachineScientificCrusher
+
+- type: fieldManualTopic
+  id: crystals
+  category: science
+  order: 40
+  title: field-manual-topic-crystals
+  summary: field-manual-topic-crystals-summary
+  steps:
+  - field-manual-topic-crystals-step1
+  - field-manual-topic-crystals-step2
+  - field-manual-topic-crystals-step3
+  tip: field-manual-topic-crystals-tip
+  icons:
+  - MachineZenCrystalChamber
+  - MachineZenCrystalResonator
+  - ZenCrystal
+
+- type: fieldManualTopic
+  id: research
+  category: science
+  order: 50
+  title: field-manual-topic-research
+  summary: field-manual-topic-research-summary
+  steps:
+  - field-manual-topic-research-step1
+  - field-manual-topic-research-step2
+  - field-manual-topic-research-step3
+  tip: field-manual-topic-research-tip
+  icons:
+  - ComputerResearchAndDevelopment
+  - ResearchAndDevelopmentServer
+
+- type: fieldManualTopic
+  id: cargo
+  category: logistics
+  order: 10
+  title: field-manual-topic-cargo
+  summary: field-manual-topic-cargo-summary
+  steps:
+  - field-manual-topic-cargo-step1
+  - field-manual-topic-cargo-step2
+  - field-manual-topic-cargo-step3
+  tip: field-manual-topic-cargo-tip
+  icons:
+  - ComputerCargoOrders
+  - ComputerCargoOrdersEngineering
+
+- type: fieldManualTopic
+  id: workshop
+  category: logistics
+  order: 20
+  title: field-manual-topic-workshop
+  summary: field-manual-topic-workshop-summary
+  steps:
+  - field-manual-topic-workshop-step1
+  - field-manual-topic-workshop-step2
+  - field-manual-topic-workshop-step3
+  tip: field-manual-topic-workshop-tip
+  icons:
+  - CargoWorkshopTerminal
+  - CargoWorkshopDisassembler
+  - CargoWorkshopPackingStation
+
+- type: fieldManualTopic
+  id: zen-supply
+  category: logistics
+  order: 30
+  title: field-manual-topic-zen-supply
+  summary: field-manual-topic-zen-supply-summary
+  steps:
+  - field-manual-topic-zen-supply-step1
+  - field-manual-topic-zen-supply-step2
+  - field-manual-topic-zen-supply-step3
+  tip: field-manual-topic-zen-supply-tip
+  icons:
+  - ComputerZenResearchConsole
+  - MachineZenCrystalResonator
+
+- type: fieldManualTopic
+  id: expedition
+  category: operations
+  order: 10
+  title: field-manual-topic-expedition
+  summary: field-manual-topic-expedition-summary
+  steps:
+  - field-manual-topic-expedition-step1
+  - field-manual-topic-expedition-step2
+  - field-manual-topic-expedition-step3
+  tip: field-manual-topic-expedition-tip
+  icons:
+  - BlackMUndergroundConsole
+  - BlackMUndergroundHeadcrabSample
+  - BlackMUndergroundHoundeyeSample
+
+- type: fieldManualTopic
+  id: evac
+  category: operations
+  order: 20
+  title: field-manual-topic-evac
+  summary: field-manual-topic-evac-summary
+  steps:
+  - field-manual-topic-evac-step1
+  - field-manual-topic-evac-step2
+  - field-manual-topic-evac-step3
+  tip: field-manual-topic-evac-tip
+  icons:
+  - BlackMElevatorBoardDispatcher
+  - AirlockElevatorBlackM
+  - AmsMachine
+
+- type: fieldManualTopic
+  id: resin
+  category: logistics
+  order: 40
+  title: field-manual-topic-resin
+  summary: field-manual-topic-resin-summary
+  steps:
+  - field-manual-topic-resin-step1
+  - field-manual-topic-resin-step2
+  - field-manual-topic-resin-step3
+  tip: field-manual-topic-resin-tip
+  icons:
+  - BlackMFabricator
+  - BlackMResin
+  - BlackMResinCollector

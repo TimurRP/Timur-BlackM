@@ -1,0 +1,48 @@
+- type: fieldManualTopic
+  id: freight-lifts
+  category: logistics
+  order: 50
+  title: field-manual-topic-freight-lifts
+  summary: field-manual-topic-freight-lifts-summary
+  steps:
+  - field-manual-topic-freight-lifts-step1
+  - field-manual-topic-freight-lifts-step2
+  - field-manual-topic-freight-lifts-step3
+  tip: field-manual-topic-freight-lifts-tip
+  icons:
+  - BlackMHeavyCargoImport
+  - BlackMHeavyCargoExport
+  - ComputerCargoOrders
+
+- type: fieldManualTopic
+  id: delivery-drone
+  category: logistics
+  order: 60
+  title: field-manual-topic-delivery-drone
+  summary: field-manual-topic-delivery-drone-summary
+  steps:
+  - field-manual-topic-delivery-drone-step1
+  - field-manual-topic-delivery-drone-step2
+  - field-manual-topic-delivery-drone-step3
+  tip: field-manual-topic-delivery-drone-tip
+  icons:
+  - ComputerCargoDelivery
+  - CargoDeliveryDrone
+  - CrateCargoDelivery
+  - CargoDeliveryPointEngineering
+
+- type: fieldManualTopic
+  id: food-vendors
+  category: logistics
+  order: 70
+  title: field-manual-topic-food-vendors
+  summary: field-manual-topic-food-vendors-summary
+  steps:
+  - field-manual-topic-food-vendors-step1
+  - field-manual-topic-food-vendors-step2
+  - field-manual-topic-food-vendors-step3
+  tip: field-manual-topic-food-vendors-tip
+  icons:
+  - BlackMFoodVendorRations
+  - BlackMFoodVendorSnacks
+  - BlackMFoodVendorDrinks

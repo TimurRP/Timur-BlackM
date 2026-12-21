@@ -20,6 +20,8 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
     private RulesPopup? _rulesPopup;
     private BlackMRulesSceneController RulesScene => UIManager.GetUIController<BlackMRulesSceneController>(); // BlackM
     private RulesAndInfoWindow? _infoWindow;
+    internal bool RulesInformationReceived { get; private set; } // BlackM
+    internal bool HasOpenRulesPrompt => _rulesPopup != null || RulesScene.IsOpen; // BlackM
 
     private static readonly ProtoId<GuideEntryPrototype> DefaultRuleset = "DefaultRuleset";
 
@@ -33,7 +35,11 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
 
         _netManager.RegisterNetMessage<RulesAcceptedMessage>();
         _netManager.RegisterNetMessage<SendRulesInformationMessage>(OnRulesInformationMessage);
-        _netManager.Disconnect += (_, _) => CloseRulesPopup(); // BlackM
+        _netManager.Disconnect += (_, _) => // BlackM
+        {
+            RulesInformationReceived = false; // BlackM
+            CloseRulesPopup();
+        };
 
         RulesScene.InitializeAdminShortcut(() => CloseRulesPopup(continueToServer: true)); // BlackM
     }
@@ -41,6 +47,7 @@ public sealed partial class InfoUIController : UIController, IOnStateExited<Game
     private void OnRulesInformationMessage(SendRulesInformationMessage message)
     {
         RulesEntryId = message.CoreRules;
+        RulesInformationReceived = true; // BlackM
 
         if (message.ShouldShowRules)
             ShowRules(message.PopupTime);

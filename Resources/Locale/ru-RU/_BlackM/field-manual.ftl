@@ -1,0 +1,17 @@
+field-manual-window = Руководство BlackM
+field-manual-home = Содержание
+field-manual-back = Назад
+field-manual-forward = Вперёд
+field-manual-search = Поиск по статьям
+field-manual-search-hint = Поиск по названию, предмету или действию. Enter откроет первый результат.
+field-manual-category-engineering = Инженерия
+field-manual-category-science = Наука
+field-manual-category-logistics = Производство
+field-manual-category-operations = Операции
+field-manual-welcome = Содержание
+field-manual-intro = Раскрой раздел слева и выбери статью или найди оборудование через поиск.
+field-manual-actions = Порядок действий
+field-manual-tip = Примечание
+field-manual-assets = Оборудование
+field-manual-empty = Ничего не найдено
+field-manual-empty-hint = Попробуй одно слово: кабель, Зен или фабрикатор.

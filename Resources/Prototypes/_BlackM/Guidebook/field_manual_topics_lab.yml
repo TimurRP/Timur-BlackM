@@ -1,0 +1,232 @@
+- type: fieldManualTopic
+  id: dam-grid
+  category: engineering
+  order: 15
+  title: field-manual-topic-dam-grid
+  summary: field-manual-topic-dam-grid-summary
+  steps:
+  - field-manual-topic-dam-grid-step1
+  - field-manual-topic-dam-grid-step2
+  - field-manual-topic-dam-grid-step3
+  tip: field-manual-topic-dam-grid-tip
+  icons:
+  - BlackMStandaloneAME
+  - CableHV
+  - AmeJarHighCapacity
+
+- type: fieldManualTopic
+  id: engineering-breakdowns
+  category: engineering
+  order: 30
+  title: field-manual-topic-engineering-breakdowns
+  summary: field-manual-topic-engineering-breakdowns-summary
+  steps:
+  - field-manual-topic-engineering-breakdowns-step1
+  - field-manual-topic-engineering-breakdowns-step2
+  - field-manual-topic-engineering-breakdowns-step3
+  tip: field-manual-topic-engineering-breakdowns-tip
+  icons:
+  - APCBasic
+  - Screwdriver
+  - Wirecutter
+  - Multitool
+  - ClothingHandsGlovesColorYellow
+
+- type: fieldManualTopic
+  id: ams-emergency
+  category: science
+  order: 15
+  title: field-manual-topic-ams-emergency
+  summary: field-manual-topic-ams-emergency-summary
+  steps:
+  - field-manual-topic-ams-emergency-step1
+  - field-manual-topic-ams-emergency-step2
+  - field-manual-topic-ams-emergency-step3
+  tip: field-manual-topic-ams-emergency-tip
+  icons:
+  - AmsMachine
+  - AmsSampleCart
+  - BlackMElevatorBoardDispatcher
+
+- type: fieldManualTopic
+  id: crystal-apparatus
+  category: science
+  order: 41
+  title: field-manual-topic-crystal-apparatus
+  summary: field-manual-topic-crystal-apparatus-summary
+  steps:
+  - field-manual-topic-crystal-apparatus-step1
+  - field-manual-topic-crystal-apparatus-step2
+  - field-manual-topic-crystal-apparatus-step3
+  - field-manual-topic-crystal-apparatus-step4
+  tip: field-manual-topic-crystal-apparatus-tip
+  icons:
+  - MachineZenCrystalChamber
+  - ZenCrystalScanner
+  - ZenCrystalHeater
+  - ZenCrystalDischarger
+  - Multitool
+
+- type: fieldManualTopic
+  id: crystal-growth
+  category: science
+  order: 42
+  title: field-manual-topic-crystal-growth
+  summary: field-manual-topic-crystal-growth-summary
+  steps:
+  - field-manual-topic-crystal-growth-step1
+  - field-manual-topic-crystal-growth-step2
+  - field-manual-topic-crystal-growth-step3
+  - field-manual-topic-crystal-growth-step4
+  tip: field-manual-topic-crystal-growth-tip
+  icons:
+  - MachineZenCrystalChamber
+  - ZenCrystalScraper
+  - ZenMineralGrowthMedium
+  - ZenOrganicGrowthMedium
+
+- type: fieldManualTopic
+  id: crystal-runaway
+  category: science
+  order: 43
+  title: field-manual-topic-crystal-runaway
+  summary: field-manual-topic-crystal-runaway-summary
+  steps:
+  - field-manual-topic-crystal-runaway-step1
+  - field-manual-topic-crystal-runaway-step2
+  - field-manual-topic-crystal-runaway-step3
+  - field-manual-topic-crystal-runaway-step4
+  tip: field-manual-topic-crystal-runaway-tip
+  icons:
+  - MachineZenCrystalChamber
+  - ZenCrystalCooler
+  - ZenCrystalStabilizer
+  - ZenCrystalCoolantCartridge
+
+- type: fieldManualTopic
+  id: crystal-resonator
+  category: science
+  order: 44
+  title: field-manual-topic-crystal-resonator
+  summary: field-manual-topic-crystal-resonator-summary
+  steps:
+  - field-manual-topic-crystal-resonator-step1
+  - field-manual-topic-crystal-resonator-step2
+  - field-manual-topic-crystal-resonator-step3
+  - field-manual-topic-crystal-resonator-step4
+  tip: field-manual-topic-crystal-resonator-tip
+  icons:
+  - MachineZenCrystalResonator
+  - ZenCrystalSample
+  - ResearchAndDevelopmentServer
+
+- type: fieldManualTopic
+  id: xen-sampling
+  category: science
+  order: 31
+  title: field-manual-topic-xen-sampling
+  summary: field-manual-topic-xen-sampling-summary
+  steps:
+  - field-manual-topic-xen-sampling-step1
+  - field-manual-topic-xen-sampling-step2
+  - field-manual-topic-xen-sampling-step3
+  tip: field-manual-topic-xen-sampling-tip
+  icons:
+  - XenSampleExtractor
+  - ChemistryEmptyVial
+  - XenSampleCapsuleHeadcrab
+
+- type: fieldManualTopic
+  id: xen-crusher
+  category: science
+  order: 32
+  title: field-manual-topic-xen-crusher
+  summary: field-manual-topic-xen-crusher-summary
+  steps:
+  - field-manual-topic-xen-crusher-step1
+  - field-manual-topic-xen-crusher-step2
+  - field-manual-topic-xen-crusher-step3
+  - field-manual-topic-xen-crusher-step4
+  tip: field-manual-topic-xen-crusher-tip
+  icons:
+  - MachineScientificCrusher
+  - XenFossil
+  - XenSampleCapsuleHeadcrab
+
+- type: fieldManualTopic
+  id: xen-capacitors
+  category: science
+  order: 33
+  title: field-manual-topic-xen-capacitors
+  summary: field-manual-topic-xen-capacitors-summary
+  steps:
+  - field-manual-topic-xen-capacitors-step1
+  - field-manual-topic-xen-capacitors-step2
+  - field-manual-topic-xen-capacitors-step3
+  tip: field-manual-topic-xen-capacitors-tip
+  icons:
+  - XenExperimentCapacitorMk1
+  - XenExperimentCapacitorMk2
+  - XenExperimentCapacitorMk3
+
+- type: fieldManualTopic
+  id: xen-serum
+  category: science
+  order: 34
+  title: field-manual-topic-xen-serum
+  summary: field-manual-topic-xen-serum-summary
+  steps:
+  - field-manual-topic-xen-serum-step1
+  - field-manual-topic-xen-serum-step2
+  - field-manual-topic-xen-serum-step3
+  tip: field-manual-topic-xen-serum-tip
+  icons:
+  - XenInfectionSerumAutoInjector
+  - ComputerZenResearchConsole
+
+- type: fieldManualTopic
+  id: hev
+  category: science
+  order: 35
+  title: field-manual-topic-hev
+  summary: field-manual-topic-hev-summary
+  steps:
+  - field-manual-topic-hev-step1
+  - field-manual-topic-hev-step2
+  - field-manual-topic-hev-step3
+  tip: field-manual-topic-hev-tip
+  icons:
+  - SuitStorageHEVFilled
+  - ClothingOuterHardsuitHEV
+  - ClothingHeadHelmetHardsuitHEV
+
+- type: fieldManualTopic
+  id: wall-medkit
+  category: operations
+  order: 30
+  title: field-manual-topic-wall-medkit
+  summary: field-manual-topic-wall-medkit-summary
+  steps:
+  - field-manual-topic-wall-medkit-step1
+  - field-manual-topic-wall-medkit-step2
+  - field-manual-topic-wall-medkit-step3
+  tip: field-manual-topic-wall-medkit-tip
+  icons:
+  - WallMedkit
+  - WallMedkitRefill
+  - CrateWallMedkitRefill
+
+- type: fieldManualTopic
+  id: crit-crawl
+  category: operations
+  order: 35
+  title: field-manual-topic-crit-crawl
+  summary: field-manual-topic-crit-crawl-summary
+  steps:
+  - field-manual-topic-crit-crawl-step1
+  - field-manual-topic-crit-crawl-step2
+  - field-manual-topic-crit-crawl-step3
+  tip: field-manual-topic-crit-crawl-tip
+  icons:
+  - Medkit
+  - Bloodpack
