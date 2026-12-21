@@ -264,7 +264,7 @@ namespace Content.Server.GameTicking
 
             DoSpawn(player, character, station, jobId, silent, out var mob, out var jobPrototype, out var jobName);
 
-            if (lateJoin && !silent)
+            if (lateJoin && !silent && !SuppressBlackMesaArrivalAnnouncement(station)) // BlackM
             {
                 if (jobPrototype.JoinNotifyCrew)
                 {

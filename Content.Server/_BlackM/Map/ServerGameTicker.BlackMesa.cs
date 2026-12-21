@@ -15,6 +15,9 @@ public sealed partial class ServerGameTicker
 
     internal bool IsBlackMesaRound => IsBlackMesaMap(_gameMapManager.GetSelectedMap());
 
+    private bool SuppressBlackMesaArrivalAnnouncement(EntityUid station)
+        => TryComp(station, out MetaDataComponent? metadata) && metadata.EntityPrototype?.ID == "BlackMesaStation";
+
     private ProtoId<JobPrototype>? GetBlackMesaDevOverflowJob(EntityUid station, HashSet<ProtoId<JobPrototype>> restrictedRoles)
     {
         if (LobbyEnabled || station == EntityUid.Invalid || _gameMapManager.GetSelectedMap()?.ID != BlackMesaDevMap.Id)

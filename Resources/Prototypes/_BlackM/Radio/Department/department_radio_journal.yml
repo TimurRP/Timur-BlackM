@@ -1,0 +1,19 @@
+- type: entity
+  parent: BaseItem
+  id: BlackMDepartmentRadioJournal
+  name: announcement journal
+  description: A handheld journal for reading received facility announcements.
+  components:
+  - type: AnnouncementJournal
+  - type: Sprite
+    sprite: _BlackM/Objects/Devices/department_radio_journal.rsi
+    layers:
+    - state: icon
+      scale: "0.83, 0.83"
+  - type: Item
+    size: Small
+    sprite: _BlackM/Objects/Devices/department_radio_journal.rsi
+  - type: UserInterface
+    interfaces:
+      enum.AnnouncementJournalUiKey.Key:
+        type: AnnouncementJournalBoundUserInterface

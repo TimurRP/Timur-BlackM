@@ -20,6 +20,8 @@ public sealed partial class DepartmentRadioStartingGearSystem : EntitySystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private SharedStorageSystem _storage = default!;
 
+    private static readonly EntProtoId Journal = "BlackMDepartmentRadioJournal";
+
     public override void Initialize()
     {
         base.Initialize();
@@ -32,12 +34,16 @@ public sealed partial class DepartmentRadioStartingGearSystem : EntitySystem
         if (args.JobId is not { } job ||
             !TryComp(args.Station, out MetaDataComponent? station) ||
             station.EntityPrototype?.ID != "BlackMesaStation" ||
-            !HasComp<InventoryComponent>(args.Mob) ||
-            StartingRadio(job) is not { } prototype)
+            !HasComp<InventoryComponent>(args.Mob))
             return;
 
-        RemoveStartingHeadsets(args.Mob);
-        GiveRadio(args.Mob, prototype);
+        if (StartingRadio(job) is { } prototype)
+        {
+            RemoveStartingHeadsets(args.Mob);
+            GiveStartingItem(args.Mob, prototype);
+        }
+
+        GiveStartingItem(args.Mob, Journal);
     }
 
     private void RemoveStartingHeadsets(EntityUid mob)
@@ -101,40 +107,43 @@ public sealed partial class DepartmentRadioStartingGearSystem : EntitySystem
         };
     }
 
-    private void GiveRadio(EntityUid mob, EntProtoId prototype)
+    private void GiveStartingItem(EntityUid mob, EntProtoId prototype)
     {
-        var radio = SpawnAtPosition(prototype, Transform(mob).Coordinates);
+        var item = SpawnAtPosition(prototype, Transform(mob).Coordinates);
         if (_inventory.TryGetSlotEntity(mob, "back", out var backpack) &&
             TryComp<StorageComponent>(backpack, out var storage) &&
-            _storage.Insert(backpack.Value, radio, out _, storageComp: storage, playSound: false))
+            _storage.Insert(backpack.Value, item, out _, storageComp: storage, playSound: false))
             return;
 
-        if (TryPutInPocket(mob, radio, "pocket1") || TryPutInPocket(mob, radio, "pocket2") ||
-            _hands.TryPickupAnyHand(mob, radio, checkActionBlocker: false, animate: false))
+        if (TryPutInPocket(mob, item, "pocket1") || TryPutInPocket(mob, item, "pocket2") ||
+            _hands.TryPickupAnyHand(mob, item, checkActionBlocker: false, animate: false))
             return;
 
         if (HasComp<BlackMArrivalDriveRiderComponent>(mob))
         {
-            QueueDel(radio);
-            EnsureComp<DepartmentRadioPendingGearComponent>(mob).Radio = prototype;
+            QueueDel(item);
+            EnsureComp<DepartmentRadioPendingGearComponent>(mob).Items.Add(prototype);
         }
     }
 
-    private bool TryPutInPocket(EntityUid mob, EntityUid radio, string pocket)
+    private bool TryPutInPocket(EntityUid mob, EntityUid item, string pocket)
     {
         return !_inventory.TryGetSlotEntity(mob, pocket, out _) &&
-               _inventory.TryEquip(mob, radio, pocket, silent: true);
+               _inventory.TryEquip(mob, item, pocket, silent: true);
     }
 
     private void OnArrivalFinished(Entity<DepartmentRadioPendingGearComponent> ent, ref StartingLootArrivalFinishedEvent args)
     {
         var mob = ent.Owner;
-        var radio = ent.Comp.Radio;
+        var items = ent.Comp.Items;
         RemComp<DepartmentRadioPendingGearComponent>(mob);
         Timer.Spawn(0, () =>
         {
-            if (!TerminatingOrDeleted(mob))
-                GiveRadio(mob, radio);
+            if (TerminatingOrDeleted(mob))
+                return;
+
+            foreach (var item in items)
+                GiveStartingItem(mob, item);
         });
     }
 }
@@ -142,5 +151,5 @@ public sealed partial class DepartmentRadioStartingGearSystem : EntitySystem
 [RegisterComponent]
 public sealed partial class DepartmentRadioPendingGearComponent : Component
 {
-    public EntProtoId Radio;
+    public readonly List<EntProtoId> Items = new();
 }

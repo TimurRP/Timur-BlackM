@@ -1,8 +1,12 @@
 using Content.Client._BlackM.WelcomeMessage;
 using Content.Client.Resources;
+using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._BlackM.Announcement;
+using Content.Shared.Chat;
 using Robust.Client.GameObjects;
 using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
+using Robust.Shared.Utility;
 
 namespace Content.Client._BlackM.Announcement;
 
@@ -10,10 +14,13 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
 {
     [Dependency] private IResourceCache _res = default!;
     [Dependency] private WelcomeMessageSystem _welcome = default!;
+    [Dependency] private IUserInterfaceManager _ui = default!;
 
     private const string FallbackPortrait = "/Textures/_BlackM/Interface/welcome_portrait.png";
+    private const string ConsolePortrait = "/Textures/_BlackM/Interface/Announcement/announcement_console.png";
 
     private const float EntityWaitSeconds = 1.5f;
+    private const float ViewportWaitSeconds = 3f;
     private const int MaxQueue = 6;
 
     private readonly Queue<AnnouncementBroadcastEvent> _queue = new();
@@ -29,12 +36,13 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
     private void OnMessage(AnnouncementBroadcastEvent ev)
     {
         if (!_welcome.InGameplay)
+        {
+            DeliverChatFallback(ev);
             return;
+        }
 
         while (_queue.Count >= MaxQueue)
-        {
-            _queue.Dequeue();
-        }
+            DeliverChatFallback(_queue.Dequeue());
 
         _queue.Enqueue(ev);
     }
@@ -46,7 +54,7 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
         UpdateAmsHud();
         if (!_welcome.InGameplay)
         {
-            Reset();
+            Reset(deliverFallback: true);
             return;
         }
 
@@ -64,36 +72,59 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
 
         _pendingWait += frameTime;
 
+        var ev = _pending;
         EntityUid? speaker = null;
-        if (_pending.Speaker is { } netSpeaker &&
-            TryGetEntity(netSpeaker, out var uid) &&
-            HasComp<SpriteComponent>(uid.Value))
+        if (!ev.UseConsoleIcon && ev.Speaker is { } netSpeaker)
         {
-            speaker = uid.Value;
+            if (TryGetEntity(netSpeaker, out var uid) && uid is { } entity && HasComp<SpriteComponent>(entity))
+                speaker = entity;
+
+            if (speaker == null && _pendingWait < EntityWaitSeconds)
+                return;
         }
 
-        if (speaker == null && _pendingWait < EntityWaitSeconds)
-            return;
+        var portrait = ev.UseConsoleIcon && _res.TryGetResource<TextureResource>(ConsolePortrait, out var consoleIcon)
+            ? consoleIcon.Texture
+            : speaker == null
+                ? WelcomeMessageSystem.CropPortrait(_res.GetTexture(FallbackPortrait), new Vector2i(4, 0), new Vector2i(24, 18))
+                : null;
 
-        var ev = _pending;
-        _pending = null;
-
-        var portrait = speaker == null
-            ? WelcomeMessageSystem.CropPortrait(_res.GetTexture(FallbackPortrait), new Vector2i(4, 0), new Vector2i(24, 18))
-            : null;
-        _welcome.Present(new HudMessage(
-            ev.Sender,
-            ev.Title,
-            ev.Text,
-            portrait,
-            speaker,
-            ev.Duration,
-            ChannelColor: ev.Accent));
+        if (_welcome.Present(new HudMessage(ev.Sender, ev.Title, ev.Text, portrait, speaker, ev.Duration,
+            ChannelColor: ev.Accent), playTransitionSounds: !ev.UseConsoleIcon))
+        {
+            _pending = null;
+        }
+        else if ((ev.UseConsoleIcon || ev.FallbackWrapped != null) && _pendingWait >= ViewportWaitSeconds)
+        {
+            DeliverChatFallback(ev);
+            _pending = null;
+        }
     }
 
-    private void Reset()
+    private void DeliverChatFallback(AnnouncementBroadcastEvent ev)
+    {
+        if (!ev.UseConsoleIcon && ev.FallbackWrapped == null)
+            return;
+
+        var wrapped = ev.FallbackWrapped ?? Loc.GetString("chat-manager-sender-announcement-wrap-message",
+            ("sender", FormattedMessage.EscapeText(ev.Sender)),
+            ("message", FormattedMessage.EscapeText(ev.Text)));
+        var chat = new ChatMessage(ChatChannel.Radio, ev.Text, wrapped, default, null, colorOverride: ev.Accent);
+        _ui.GetUIController<ChatUIController>().ProcessChatMessage(chat, speechBubble: false);
+    }
+
+    private void Reset(bool deliverFallback = false)
     {
         ClearAmsHud();
+        if (deliverFallback)
+        {
+            if (_pending is { } pending)
+                DeliverChatFallback(pending);
+
+            while (_queue.TryDequeue(out var queued))
+                DeliverChatFallback(queued);
+        }
+
         _pending = null;
         _pendingWait = 0f;
         _queue.Clear();

@@ -101,7 +101,7 @@ public sealed partial class WelcomeMessageSystem : EntitySystem
         _pendingWelcome = ev;
     }
 
-    public bool Present(HudMessage msg)
+    public bool Present(HudMessage msg, bool playTransitionSounds = true)
     {
         if (!InGameplay || GetParent() is not { } parent)
             return false;
@@ -113,7 +113,7 @@ public sealed partial class WelcomeMessageSystem : EntitySystem
         }
 
         var control = new WelcomeMessageControl(msg, GetFonts(), parent.Width, parent.UIScale);
-        control.PlaySound += PlayWelcomeSound;
+        control.PlaySound += playTransitionSounds ? PlayWelcomeSound : PlayTypingSound;
 
         parent.AddChild(control);
         LayoutContainer.SetAnchorPreset(control, LayoutContainer.LayoutPreset.CenterLeft);
@@ -159,6 +159,12 @@ public sealed partial class WelcomeMessageSystem : EntitySystem
         return texture is AtlasTexture atlas
             ? new AtlasTexture(atlas.SourceTexture, region.Translated(atlas.SubRegion.TopLeft))
             : new AtlasTexture(texture, region);
+    }
+
+    private void PlayTypingSound(WelcomeSound kind)
+    {
+        if (kind == WelcomeSound.Type)
+            PlayWelcomeSound(kind);
     }
 
     private void PlayWelcomeSound(WelcomeSound kind)

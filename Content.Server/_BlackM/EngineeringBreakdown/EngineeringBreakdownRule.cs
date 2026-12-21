@@ -1,12 +1,11 @@
 using System.Linq;
 using System.Text;
 using Content.Server.Cargo.Systems;
-using Content.Server.Chat.Managers;
+using Content.Server.Chat.Systems;
 using Content.Server.StationEvents.Events;
 using Content.Shared._BlackM.EngineeringBreakdown;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
-using Content.Shared.Chat;
 using Content.Shared.Random.Helpers;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Station.Components;
@@ -22,7 +21,7 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
 {
     [Dependency] private BreakdownSystem _breakdown = default!;
     [Dependency] private CargoSystem _cargo = default!;
-    [Dependency] private IChatManager _chatManager = default!;
+    [Dependency] private ChatSystem _chat = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
 
     public override void Initialize()
@@ -102,7 +101,7 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
         comp.NextReminder = Timing.CurTime + comp.ReminderInterval;
 
         Announce(comp, Loc.GetString(comp.TargetsAnnouncement, ("list", BuildList(comp.Targets))),
-            comp.TargetsSound, comp.AnnouncementColor);
+            comp.TargetsSound, comp.AnnouncementColor, eventRule: uid);
     }
 
     protected override void ActiveTick(EntityUid uid, EngineeringBreakdownRuleComponent comp, GameRuleComponent gameRule, float frameTime)
@@ -185,7 +184,7 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
                 if (paid > 0)
                     message.Append('\n').Append(Loc.GetString("engineering-breakdown-announcement-reward", ("amount", paid)));
 
-                Announce(comp, message.ToString(), comp.SuccessSound, comp.SuccessColor);
+                Announce(comp, message.ToString(), comp.SuccessSound, comp.SuccessColor, eventRule: uid, eventCompleted: true);
             }
         }
         else
@@ -214,7 +213,7 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
                     message.Append('\n').Append(Loc.GetString("engineering-breakdown-announcement-reward-partial", ("amount", paid)));
             }
 
-            Announce(comp, message.ToString(), comp.FailureSound, comp.FailureColor);
+            Announce(comp, message.ToString(), comp.FailureSound, comp.FailureColor, eventRule: uid, eventCompleted: true);
         }
 
         GameTicker.EndGameRule(uid);
@@ -258,15 +257,14 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
         return sb.ToString();
     }
 
-    private void Announce(EngineeringBreakdownRuleComponent comp, string message, SoundSpecifier? sound, Color color, bool onlyEngineers = false)
+    private void Announce(EngineeringBreakdownRuleComponent comp, string message, SoundSpecifier? sound, Color color,
+        bool onlyEngineers = false, EntityUid? eventRule = null, bool eventCompleted = false)
     {
         var filter = Filter.Empty().AddWhere(GameTicker.UserHasJoinedGame);
         if (onlyEngineers)
             filter.RemoveWhere(s => s.AttachedEntity is not { } mob || !_breakdown.IsActiveEngineer(mob));
 
-        var sender = Loc.GetString(comp.Sender);
-        var wrapped = Loc.GetString("chat-manager-sender-announcement-wrap-message", ("sender", sender), ("message", message));
-        _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, FormattedMessage.RemoveMarkupPermissive(message), wrapped, default, false, true, color);
+        _chat.DispatchBlackMFormattedAnnouncement(filter, message, Loc.GetString(comp.Sender), color, eventRule, eventCompleted);
         if (sound != null)
             Audio.PlayGlobal(sound, filter, true);
     }

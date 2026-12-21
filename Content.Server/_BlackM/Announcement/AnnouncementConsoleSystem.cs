@@ -310,24 +310,44 @@ public sealed partial class AnnouncementConsoleSystem : EntitySystem
         }
 
         var hudSender = job.Length == 0 ? name : $"{name}\n{job}";
-        var ev = new AnnouncementBroadcastEvent(GetNetEntity(user), hudSender, title, text, channel.Accent, duration);
-        Timer.Spawn(DeliveryDelay, () =>
-        {
-            var alive = recipients
-                .Where(s => s.Status == SessionStatus.InGame && s.AttachedEntity != null)
-                .ToList();
-
-            if (alive.Count > 0)
-                RaiseNetworkEvent(ev, Filter.Empty().AddPlayers(alive));
-        });
-
         var wrapped = Loc.GetString("blackm-announce-chat-wrap",
             ("color", channel.Accent.ToHex()),
             ("channel", FormattedMessage.EscapeText(channelName)),
             ("sender", FormattedMessage.EscapeText(sender)),
             ("message", FormattedMessage.EscapeText(text)));
-        _chat.ChatMessageToMany(ChatChannel.Radio, text, wrapped, user, false, true,
-            recipients.Select(s => s.Channel));
+        var ev = new AnnouncementBroadcastEvent(GetNetEntity(user), hudSender, title, text, channel.Accent, duration,
+            fallbackWrapped: wrapped);
+        _chat.ChatMessageToManyFiltered(Filter.Empty(), ChatChannel.Radio, text, wrapped, user,
+            hideChat: false, recordReplay: true, colorOverride: null);
+
+        Timer.Spawn(DeliveryDelay, () =>
+        {
+            var popupRecipients = Filter.Empty();
+            var chatRecipients = Filter.Empty();
+            foreach (var session in recipients)
+            {
+                if (session.Status == SessionStatus.Disconnected)
+                    continue;
+
+                if (session.Status == SessionStatus.InGame && session.AttachedEntity is { } mob)
+                {
+                    if (mob == user || CanReceive(mob, channel))
+                        popupRecipients.AddPlayer(session);
+                }
+                else
+                {
+                    chatRecipients.AddPlayer(session);
+                }
+            }
+
+            if (popupRecipients.Count > 0)
+                RaiseNetworkEvent(ev, popupRecipients, recordReplay: false);
+
+            if (chatRecipients.Count > 0)
+                _chat.ChatMessageToManyFiltered(chatRecipients, ChatChannel.Radio, text, wrapped,
+                    TerminatingOrDeleted(user) ? default : user, hideChat: false, recordReplay: false, colorOverride: null);
+        });
+        EntityManager.System<AnnouncementJournalSystem>().Record(hudSender, title, text, channel.Accent, recipients);
 
         _adminLog.Add(LogType.Chat, LogImpact.Medium,
             $"{ToPrettyString(user):user} made an announcement on channel {channel.ID} via {ToPrettyString(ent.Owner):entity}: {text}");
