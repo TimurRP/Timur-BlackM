@@ -1,0 +1,12 @@
+cmd-customhairadmin-desc = Просмотреть пользовательские причёски и управлять правом рисования.
+cmd-customhairadmin-help = customhairadmin [точный ник аккаунта или UUID]
+hair-mod-status-ready = Готово к работе.
+hair-mod-status-loading = Загрузка…
+hair-mod-status-busy = Предыдущая операция ещё выполняется. Повторите запрос.
+hair-mod-status-limited = Слишком много запросов. Попробуйте чуть позже.
+hair-mod-status-invalid = Проверьте поисковый запрос, причину и срок.
+hair-mod-status-not-found = Такой аккаунт не найден или ник неоднозначен. Укажите точный UUID.
+hair-mod-status-denied = У вас нет прав на эту операцию.
+hair-mod-status-conflict = Запись изменилась. Обновите её и попробуйте снова.
+hair-mod-status-failed = Не удалось выполнить операцию. Проверьте журнал сервера.
+hair-mod-status-done = Изменение сохранено.

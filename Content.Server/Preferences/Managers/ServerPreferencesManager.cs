@@ -228,6 +228,10 @@ namespace Content.Server.Preferences.Managers
                 ? new ProtoId<CivilianClothingSetPrototype>(id)
                 : (ProtoId<CivilianClothingSetPrototype>?) null;
             humanoid.SetCivilianClothing(clothing, profile.CivilianClothingSeed);
+            // BlackM
+            if (profile.CustomHairStyle is {} style && style.PreferenceId == profile.PreferenceId)
+                humanoid.SetCustomHairStyle(new Content.Shared._BlackM.CustomHair.HairStyleInfo(style.Id, style.Name,
+                    style.BaseMarking, style.AssetHash, style.Revision));
             return humanoid;
         }
 
@@ -293,10 +297,16 @@ namespace Content.Server.Preferences.Managers
             if (slot < 0 || slot >= MaxCharacterSlots)
                 return;
 
-            var curPrefs = prefsData.Prefs!;
             var session = _playerManager.GetSessionById(userId);
-
             profile.EnsureValid(session, _dependencies);
+            // BlackM
+            var ownedStyle = profile.Species == "Human" && profile.CustomHairStyleId is {} styleId && ShouldStorePrefs(session.Channel.AuthType)
+                ? await _db.GetHairStyleAsync(userId, styleId)
+                : null;
+            profile.SetCustomHairStyle(ownedStyle);
+            if (!_cachedPlayerPrefs.TryGetValue(userId, out var currentPrefs) || !ReferenceEquals(currentPrefs, prefsData))
+                return;
+            var curPrefs = prefsData.Prefs!;
 
             var profiles = new Dictionary<int, HumanoidCharacterProfile>(curPrefs.Characters)
             {

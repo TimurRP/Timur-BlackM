@@ -1,0 +1,131 @@
+<hair:CustomHairWindow xmlns="https://spacestation14.io"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal"
+                       xmlns:hair="clr-namespace:Content.Client._BlackM.CustomHair"
+                       xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+                       SetSize="1056 614" MinSize="550 370" MouseFilter="Stop" RectClipContent="True">
+    <PanelContainer>
+        <PanelContainer.PanelOverride>
+            <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Panel}" BorderColor="{x:Static terminal:LobbyPalette.Border}" BorderThickness="1" />
+        </PanelContainer.PanelOverride>
+        <BoxContainer Orientation="Vertical" SeparationOverride="0">
+            <PanelContainer Name="Header" MouseFilter="Ignore">
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Raised}" BorderColor="{x:Static terminal:LobbyPalette.Border}" BorderThickness="0 0 0 1" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Horizontal" Margin="10 4" MinHeight="30" SeparationOverride="14" MouseFilter="Ignore">
+                    <Label Text="{Loc 'custom-hair-title'}" StyleClasses="LabelTerminalBlackM" ClipText="False" HorizontalExpand="True" VerticalAlignment="Center" FontColorOverride="{x:Static terminal:LobbyPalette.Text}" />
+                    <Label Text="{Loc 'custom-hair-spec'}" StyleClasses="LabelTerminalBlackM" ClipText="False" VerticalAlignment="Center" FontColorOverride="{x:Static terminal:LobbyPalette.Muted}" />
+                    <Button Name="CloseEditor" Text="{Loc 'custom-hair-close'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" MinWidth="77" />
+                </BoxContainer>
+            </PanelContainer>
+            <ScrollContainer Name="OuterScroll" HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True" VScrollEnabled="True">
+                <BoxContainer Orientation="Vertical" Margin="10 7" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="2">
+                    <BoxContainer Orientation="Horizontal" Margin="1 0 1 6" SeparationOverride="7">
+                        <Label Text="{Loc 'custom-hair-name'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                        <LineEdit Name="NameEdit" StyleClasses="LineEditTerminalBlackM" PlaceHolder="{Loc 'custom-hair-name-hint'}" MinWidth="132" HorizontalExpand="True" />
+                        <Label Text="{Loc 'custom-hair-template'}" StyleClasses="LabelTerminalBlackM" ClipText="False" Margin="12 0 0 0" />
+                        <OptionButton Name="TemplateSelect" StyleClasses="JobButtonTerminalBlackM" RectClipContent="True" SetWidth="195" />
+                        <Button Name="UseTemplateButton" Text="{Loc 'custom-hair-use-template'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-use-template-tip'}" MinWidth="138" />
+                    </BoxContainer>
+                    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="12">
+                        <BoxContainer Orientation="Vertical" SetWidth="344" SeparationOverride="5">
+                            <Label Text="{Loc 'custom-hair-tools'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Button Name="PencilButton" ToolTip="{Loc 'custom-hair-pencil-tip'}" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="EraserButton" ToolTip="{Loc 'custom-hair-eraser-tip'}" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="FillButton" ToolTip="{Loc 'custom-hair-fill-tip'}" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="EyedropperButton" ToolTip="{Loc 'custom-hair-eyedropper-tip'}" ToggleMode="True" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Button Name="UndoButton" ToolTip="{Loc 'custom-hair-undo-tip'}" HorizontalExpand="True" />
+                                <Button Name="RedoButton" ToolTip="{Loc 'custom-hair-redo-tip'}" HorizontalExpand="True" />
+                                <Button Name="CancelDraftButton" ToolTip="{Loc 'custom-hair-reset-tip'}" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <Label Text="{Loc 'custom-hair-palette'}" StyleClasses="LabelTerminalBlackM" Margin="0 6 0 0" />
+                            <GridContainer Name="PaletteGrid" Columns="8" HSeparationOverride="3" VSeparationOverride="3" HorizontalAlignment="Left" ToolTip="{Loc 'custom-hair-palette-tip'}" />
+                            <Label Text="{Loc 'custom-hair-presets'}" StyleClasses="LabelTerminalBlackM" Margin="0 6 0 0" />
+                            <BoxContainer Name="Presets" Orientation="Horizontal" SeparationOverride="3" />
+                            <ColorSelectorSliders Name="ColorPicker" Margin="0 3 0 0" RectClipContent="True" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <PanelContainer Name="ColorPreview" MinSize="26 26" VerticalAlignment="Center" MouseFilter="Ignore" />
+                                <Button Name="AddColorButton" Text="{Loc 'custom-hair-add-color'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-add-color-tip'}" HorizontalExpand="True" />
+                                <Button Name="SetColorButton" Text="{Loc 'custom-hair-set-color'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-set-color-tip'}" HorizontalExpand="True" />
+                            </BoxContainer>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" MinWidth="300" SeparationOverride="5">
+                            <Label Text="{Loc 'custom-hair-direction'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="2">
+                                <Button Name="SouthButton" Text="{Loc 'custom-hair-south'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="NorthButton" Text="{Loc 'custom-hair-north'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="WestButton" Text="{Loc 'custom-hair-west'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToggleMode="True" HorizontalExpand="True" />
+                                <Button Name="EastButton" Text="{Loc 'custom-hair-east'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToggleMode="True" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <PanelContainer HorizontalExpand="True" VerticalExpand="True" MinSize="258 258">
+                                <PanelContainer.PanelOverride>
+                                    <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Background}" BorderColor="{x:Static terminal:LobbyPalette.Border}" BorderThickness="1" />
+                                </PanelContainer.PanelOverride>
+                                <hair:HairCanvas Name="Canvas" Margin="2" MinSize="252 252" HorizontalExpand="True" VerticalExpand="True" RectClipContent="True" />
+                            </PanelContainer>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Button Name="GridButton" ToolTip="{Loc 'custom-hair-grid-tip'}" ToggleMode="True" />
+                                <Control HorizontalExpand="True" />
+                                <Button Name="ZoomOutButton" ToolTip="{Loc 'custom-hair-zoom-out'}" />
+                                <Label Name="ZoomLabel" StyleClasses="LabelTerminalBlackM" MinWidth="38" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Button Name="ZoomInButton" ToolTip="{Loc 'custom-hair-zoom-in'}" />
+                            </BoxContainer>
+                        </BoxContainer>
+                        <BoxContainer Orientation="Vertical" Name="LibraryPanel" MinWidth="302" SeparationOverride="5">
+                            <Label Text="{Loc 'custom-hair-preview'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                            <PanelContainer MinSize="232 154">
+                                <PanelContainer.PanelOverride>
+                                    <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Background}" BorderColor="{x:Static terminal:LobbyPalette.Border}" BorderThickness="1" />
+                                </PanelContainer.PanelOverride>
+                                <hair:HairDraftPreview Name="DraftPreview" MinSize="230 152" HorizontalExpand="True" RectClipContent="True" />
+                            </PanelContainer>
+                            <Label Text="{Loc 'custom-hair-transfer'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Label Text="{Loc 'custom-hair-source'}" StyleClasses="LabelTerminalBlackM" ClipText="False" />
+                                <OptionButton Name="CopySource" StyleClasses="JobButtonTerminalBlackM" RectClipContent="True" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Button Name="CopyButton" ToolTip="{Loc 'custom-hair-copy-tip'}" HorizontalExpand="True" />
+                                <Button Name="MirrorButton" ToolTip="{Loc 'custom-hair-mirror-tip'}" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <Control MinHeight="4" MouseFilter="Ignore" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Label Text="{Loc 'custom-hair-gallery'}" StyleClasses="LabelTerminalBlackM" ClipText="False" HorizontalExpand="True" />
+                                <Label Name="GalleryCount" StyleClasses="LabelTerminalBlackM" VerticalAlignment="Center" FontColorOverride="{x:Static terminal:LobbyPalette.Muted}" />
+                            </BoxContainer>
+                            <OptionButton Name="GallerySelect" StyleClasses="JobButtonTerminalBlackM" RectClipContent="True" SetWidth="302" />
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                                <Button Name="NewButton" Text="{Loc 'custom-hair-new'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" HorizontalExpand="True" />
+                                <Button Name="LoadButton" Text="{Loc 'custom-hair-load'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" HorizontalExpand="True" />
+                                <Button Name="DeleteButton" Text="{Loc 'custom-hair-delete'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" HorizontalExpand="True" />
+                            </BoxContainer>
+                            <Button Name="ClearStyleButton" Text="{Loc 'custom-hair-clear-style'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-clear-style-tip'}" HorizontalExpand="True" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </ScrollContainer>
+            <BoxContainer Orientation="Horizontal" Name="ConfirmBar" Visible="False" Margin="10 3" SeparationOverride="5">
+                <Label Name="ConfirmLabel" HorizontalExpand="True" VerticalAlignment="Center" ClipText="False" FontColorOverride="{x:Static terminal:LobbyPalette.Text}" />
+                <Button Name="ConfirmButton" Text="{Loc 'custom-hair-confirm'}" StyleClasses="AccentButtonTerminalBlackM" ClipText="False" MinWidth="100" />
+                <Button Name="RejectButton" Text="{Loc 'custom-hair-reject'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" MinWidth="57" />
+            </BoxContainer>
+            <PanelContainer>
+                <PanelContainer.PanelOverride>
+                    <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Raised}" BorderColor="{x:Static terminal:LobbyPalette.Border}" BorderThickness="0 1 0 0" />
+                </PanelContainer.PanelOverride>
+                <BoxContainer Orientation="Vertical" Margin="10 3" SeparationOverride="2">
+                    <Label Name="StatusLabel" HorizontalExpand="True" StyleClasses="LabelTerminalBlackM" FontColorOverride="{x:Static terminal:LobbyPalette.Muted}" VerticalAlignment="Center" ClipText="True" />
+                    <BoxContainer Orientation="Horizontal" Align="End" SeparationOverride="6">
+                        <Button Name="SaveAsButton" Text="{Loc 'custom-hair-save-as'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-save-as-tip'}" MinWidth="80" />
+                    <Button Name="SaveButton" Text="{Loc 'custom-hair-save'}" StyleClasses="ButtonTerminalBlackM" ClipText="False" MinWidth="90" />
+                    <Button Name="ApplyButton" Text="{Loc 'custom-hair-apply'}" StyleClasses="AccentButtonTerminalBlackM" ClipText="False" ToolTip="{Loc 'custom-hair-apply-tip'}" MinWidth="94" />
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+    </PanelContainer>
+</hair:CustomHairWindow>

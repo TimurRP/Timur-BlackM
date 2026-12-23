@@ -297,6 +297,7 @@ namespace Content.Server.Database
                 .Property(p => p.Type)
                 .HasDefaultValue(HwidType.Legacy);
 
+            CustomHairModel.Configure(modelBuilder); // BlackM
             ModelBan.OnModelCreating(modelBuilder);
             ModelCustomVoteLog.OnModelCreating(modelBuilder);
         }
@@ -321,6 +322,10 @@ namespace Content.Server.Database
         public int SelectedCharacterSlot { get; set; }
         public string AdminOOCColor { get; set; } = null!;
         public List<string> ConstructionFavorites { get; set; } = new();
+        public bool CustomHairBanned { get; set; } // BlackM
+        public bool CustomHairGranted { get; set; } // BlackM
+        public DateTime? CustomHairBanUntilUtc { get; set; } // BlackM
+        public string? CustomHairBanReason { get; set; } // BlackM
         public List<Profile> Profiles { get; } = new();
     }
 
@@ -334,6 +339,8 @@ namespace Content.Server.Database
         public bool AutomaticAppearance { get; set; } = true;
         public string GeneralDescription { get; set; } = string.Empty;
         // BlackM
+        public Guid? CustomHairStyleId { get; set; } // BlackM
+        public CustomHairStyle? CustomHairStyle { get; set; } // BlackM
         public string? CivilianClothing { get; set; } = "CivilianClothingCasual";
         public int CivilianClothingSeed { get; set; }
         public int Age { get; set; }

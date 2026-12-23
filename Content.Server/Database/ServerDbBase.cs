@@ -23,7 +23,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server.Database
 {
-    public abstract class ServerDbBase
+    public abstract partial class ServerDbBase // BlackM
     {
         private readonly ISawmill _opsLog;
         public event Action<DatabaseNotification>? OnNotificationReceived;
@@ -45,6 +45,7 @@ namespace Content.Server.Database
 
             return await db.DbContext
                 .Preference
+                .Include(p => p.Profiles).ThenInclude(h => h.CustomHairStyle) // BlackM
                 .Include(p => p.Profiles).ThenInclude(h => h.Jobs)
                 .Include(p => p.Profiles).ThenInclude(h => h.Antags)
                 .Include(p => p.Profiles).ThenInclude(h => h.Traits)
@@ -113,6 +114,10 @@ namespace Content.Server.Database
                 .SingleOrDefault(h => h.Slot == slot);
 
             var newProfile = ConvertProfiles(humanoid, slot, oldProfile);
+            // BlackM
+            newProfile.CustomHairStyleId = humanoid.Species == "Human" && humanoid.CustomHairStyleId is { } styleId &&
+                await HairLibrary(db.DbContext, userId).AnyAsync(s => s.Id == styleId)
+                ? styleId : null;
             if (oldProfile == null)
             {
                 var prefs = await db.DbContext

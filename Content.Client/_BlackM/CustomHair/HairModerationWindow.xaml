@@ -1,0 +1,72 @@
+<ui:FancyWindow xmlns="https://spacestation14.io"
+                xmlns:ui="clr-namespace:Content.Client.UserInterface.Controls"
+                Title="{Loc 'hair-mod-ui-title'}" SetSize="900 604" MinSize="560 370">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+            <Label Text="{Loc 'hair-mod-ui-search-label'}" />
+            <LineEdit Name="Query" HorizontalExpand="True" PlaceHolder="{Loc 'hair-mod-ui-search-placeholder'}" ToolTip="{Loc 'hair-mod-ui-search-tip'}" />
+            <Button Name="Search" Text="{Loc 'hair-mod-ui-search'}" />
+        </BoxContainer>
+        <ui:Separator StyleClasses="LowDivider" />
+        <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True" VScrollEnabled="True">
+            <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="10" Margin="0 0 4 2">
+                <BoxContainer Orientation="Vertical" SetWidth="208" SeparationOverride="5">
+                    <Label StyleClasses="LabelHeading" Text="{Loc 'hair-mod-ui-accounts'}" />
+                    <ItemList Name="Authors" MinHeight="200" VerticalExpand="True" ItemSeparation="2" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="4">
+                        <Button Name="PrevPage" Text="‹" ToolTip="{Loc 'hair-mod-ui-prev'}" MinWidth="36" />
+                        <Label Name="PageLabel" Align="Center" HorizontalExpand="True" />
+                        <Button Name="NextPage" Text="›" ToolTip="{Loc 'hair-mod-ui-next'}" MinWidth="36" />
+                    </BoxContainer>
+                </BoxContainer>
+                <ui:Separator StyleClasses="LowDivider" Orientation="Vertical" />
+                <BoxContainer Orientation="Vertical" MinWidth="568" HorizontalExpand="True" SeparationOverride="4">
+                    <Label Name="Account" HorizontalExpand="True" ClipText="True" Text="{Loc 'hair-mod-ui-select-account'}" />
+                    <ui:Separator StyleClasses="LowDivider" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                        <Label Name="AccessState" HorizontalExpand="True" ClipText="True" />
+                        <Button Name="Grant" Text="{Loc 'hair-mod-ui-grant'}" Disabled="True" />
+                        <Button Name="Revoke" Text="{Loc 'hair-mod-ui-revoke'}" Disabled="True" />
+                    </BoxContainer>
+                    <Label Name="BanState" HorizontalExpand="True" ClipText="True" />
+                    <Label Name="BanDetails" StyleClasses="LabelSubText" HorizontalExpand="True" ClipText="True" />
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="6">
+                        <Label Text="{Loc 'hair-mod-ui-reason'}" />
+                        <LineEdit Name="BanReason" HorizontalExpand="True" PlaceHolder="{Loc 'hair-mod-ui-ban-placeholder'}" />
+                    </BoxContainer>
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="5">
+                        <Label Text="{Loc 'hair-mod-ui-minutes'}" />
+                        <SpinBox Name="BanMinutes" MinWidth="105" Value="60" />
+                        <CheckBox Name="Permanent" Text="{Loc 'hair-mod-ui-permanent'}" />
+                        <Control HorizontalExpand="True" />
+                        <Button Name="Ban" Text="{Loc 'hair-mod-ui-ban'}" Disabled="True" />
+                        <Button Name="Unban" Text="{Loc 'hair-mod-ui-unban'}" Disabled="True" />
+                    </BoxContainer>
+                    <ui:Separator StyleClasses="LowDivider" Margin="0 5" />
+                    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="10">
+                        <BoxContainer Orientation="Vertical" MinWidth="182" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="4">
+                            <Label StyleClasses="LabelHeading" Text="{Loc 'hair-mod-ui-styles'}" />
+                            <ItemList Name="Styles" MinHeight="148" VerticalExpand="True" ItemSeparation="2" />
+                            <Button Name="DeleteStyle" Text="{Loc 'hair-mod-ui-delete'}" Disabled="True" />
+                        </BoxContainer>
+                        <BoxContainer Orientation="Vertical" MinWidth="264" HorizontalExpand="True" SeparationOverride="4">
+                            <Label StyleClasses="LabelHeading" Text="{Loc 'hair-mod-ui-preview'}" />
+                            <BoxContainer Name="StyleViews" Orientation="Horizontal" MinSize="256 120" HorizontalExpand="True" VerticalAlignment="Top" SeparationOverride="2" />
+                        </BoxContainer>
+                    </BoxContainer>
+                    <BoxContainer Name="ConfirmBar" Orientation="Vertical" Visible="False" SeparationOverride="4">
+                        <ui:Separator StyleClasses="LowDivider" Margin="0 2" />
+                        <Label Name="ConfirmText" HorizontalExpand="True" ClipText="True" />
+                        <LineEdit Name="DeleteReason" HorizontalExpand="True" PlaceHolder="{Loc 'hair-mod-ui-delete-reason'}" />
+                        <BoxContainer Orientation="Horizontal" Align="End" SeparationOverride="6">
+                            <Button Name="CancelAction" Text="{Loc 'hair-mod-ui-cancel'}" />
+                            <Button Name="ConfirmAction" Text="{Loc 'hair-mod-ui-confirm-delete'}" />
+                        </BoxContainer>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+        </ScrollContainer>
+        <ui:Separator StyleClasses="LowDivider" />
+        <Label Name="Status" StyleClasses="LabelSubText" ClipText="True" HorizontalExpand="True" Text="{Loc 'hair-mod-ui-loading'}" />
+    </BoxContainer>
+</ui:FancyWindow>

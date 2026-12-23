@@ -206,6 +206,7 @@ namespace Content.Shared.Preferences
             // BlackM
             AutomaticAppearance = other.AutomaticAppearance;
             GeneralDescription = other.GeneralDescription;
+            CopyCustomHairStyle(other); // BlackM
             SetCivilianClothing(other.CivilianClothing, other.CivilianClothingSeed); // BlackM
         }
 
@@ -380,6 +381,7 @@ namespace Content.Shared.Preferences
                     profile.Species = baseProfile.Species;
                 }
             }
+            profile.CopyCustomHairStyle(baseProfile); // BlackM
             var speciesProto = prototypeManager.Index(profile.Species);
 
             profile.Sex = (randomizeCfg & RandomizeCfg.Sex) != 0 ? RandomSex(speciesProto) : baseProfile.Sex;
@@ -660,6 +662,7 @@ namespace Content.Shared.Preferences
             if (!Bark.Equals(other.Bark)) return false; // BlackM bark
             // BlackM
             if (AutomaticAppearance != other.AutomaticAppearance || GeneralDescription != other.GeneralDescription) return false;
+            if (CustomHairStyleId != other.CustomHairStyleId) return false; // BlackM
             if (CivilianClothing != other.CivilianClothing || CivilianClothingSeed != other.CivilianClothingSeed) return false; // BlackM
             return Appearance.Equals(other.Appearance);
         }
@@ -668,6 +671,7 @@ namespace Content.Shared.Preferences
         {
             var configManager = collection.Resolve<IConfigurationManager>();
             var prototypeManager = collection.Resolve<IPrototypeManager>();
+            if (Species != "Human") SetCustomHairStyle(null); // BlackM
             ValidateCivilianClothing(prototypeManager); // BlackM
 
             if (!prototypeManager.TryIndex(Species, out var speciesPrototype) || speciesPrototype.RoundStart == false)
@@ -917,6 +921,7 @@ namespace Content.Shared.Preferences
             hashCode.Add(AutomaticAppearance);
             hashCode.Add(GeneralDescription);
             hashCode.Add(CivilianClothing); // BlackM
+            hashCode.Add(CustomHairStyleId); // BlackM
             hashCode.Add(CivilianClothingSeed); // BlackM
             hashCode.Add(Species);
             hashCode.Add(Age);
