@@ -1,0 +1,30 @@
+light_mode unshaded;
+
+highp float grainAt(highp vec2 point)
+{
+    highp vec3 seed = fract(vec3(point.xyx) * 0.1031);
+    seed += dot(seed, seed.yzx + 33.33);
+    return fract((seed.x + seed.y) * seed.z);
+}
+
+void fragment()
+{
+    highp vec2 pixel = floor(UV / TEXTURE_PIXEL_SIZE);
+    highp float frame = floor(TIME * 12.0);
+    highp float tracking = fract(TIME * 0.36);
+    highp float band = 1.0 - smoothstep(0.0, 0.031, abs(UV.y - tracking));
+    highp float rowNoise = grainAt(vec2(pixel.y, frame)) - 0.5;
+
+    highp vec2 sampleUv = UV;
+    highp vec2 fringe = vec2(0.7 * TEXTURE_PIXEL_SIZE.x, 0.0);
+    highp vec3 color = vec3(zTexture(sampleUv - fringe).r,
+                            zTexture(sampleUv).g,
+                            zTexture(sampleUv + fringe).b);
+    color = zToSrgb(vec4(color, 1.0)).rgb;
+
+    highp float grain = grainAt(pixel + frame * vec2(13.73, 27.17)) - 0.5;
+    highp float scanline = 1.0 - 0.12 * mod(pixel.y, 2.0);
+    color = color * (scanline - 0.07 * band) + 0.026 * band + 0.086 * grain + 0.022 * rowNoise;
+
+    COLOR = zFromSrgb(vec4(clamp(color, 0.0, 1.0), 1.0));
+}

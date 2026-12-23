@@ -1,3 +1,4 @@
+using Content.Client._BlackM.Lobby.Terminal;
 using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Roles;
@@ -90,8 +91,8 @@ public sealed partial class HumanoidProfileEditor
                 {
                     PanelOverride = new StyleBoxFlat
                     {
-                        BackgroundColor = Stylesheets.StyleNano.TerminalGreenDim.WithAlpha(0.3f),
-                        BorderColor = Stylesheets.StyleNano.TerminalGreenDim,
+                        BackgroundColor = LobbyPalette.Panel,
+                        BorderColor = LobbyPalette.Border,
                         BorderThickness = new Thickness(0, 0, 0, 1),
                     },
                     Children =

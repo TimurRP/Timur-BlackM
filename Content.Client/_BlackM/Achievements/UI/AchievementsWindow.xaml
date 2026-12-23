@@ -1,4 +1,5 @@
 <pui:PassportFramelessWindow xmlns="https://spacestation14.io"
+    xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal"
                              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                              xmlns:pui="clr-namespace:Content.Client._BlackM.Passport.UI"
                              xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
@@ -17,7 +18,7 @@
                         StyleClasses="ButtonTerminalBlackM"/>
             </BoxContainer>
 
-            <PanelContainer MinHeight="2" MaxHeight="2"><PanelContainer.PanelOverride><gfx:StyleBoxFlat BackgroundColor="#805019" /></PanelContainer.PanelOverride></PanelContainer>
+            <PanelContainer MinHeight="2" MaxHeight="2"><PanelContainer.PanelOverride><gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Border}" /></PanelContainer.PanelOverride></PanelContainer>
 
             
             <PanelContainer Name="StripPanel">

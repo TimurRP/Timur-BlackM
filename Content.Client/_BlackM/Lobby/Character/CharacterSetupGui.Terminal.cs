@@ -1,6 +1,7 @@
 using Content.Client._BlackM.Lobby.Terminal;
 using Content.Client.Stylesheets;
 using Robust.Client.Graphics;
+using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
 
 namespace Content.Client.Lobby.UI;
@@ -16,14 +17,17 @@ public sealed partial class CharacterSetupGui
         _editor.InitializeTerminal();
         BackgroundPanel.PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = StyleNano.TerminalBlack.WithAlpha(0.94f),
-            BorderColor = StyleNano.TerminalGreenDim,
+            BackgroundColor = LobbyPalette.Background,
+            BorderColor = LobbyPalette.Border,
             BorderThickness = new Thickness(1),
         };
         _createNewCharacterButton.AddStyleClass(StyleNano.StyleClassButtonTerminalBlackM);
         TerminalSounds.Attach(_createNewCharacterButton);
         _editor.TabContainer.OnTabChanged += _ => SelectSection();
         RebuildSections();
+        var typography = new LobbyTypography(IoCManager.Resolve<IResourceCache>());
+        typography.Apply(this);
+        TitleLabel.FontOverride = typography.Title;
         TerminalSounds.AttachAll(this);
     }
 

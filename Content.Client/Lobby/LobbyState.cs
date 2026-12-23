@@ -62,7 +62,7 @@ namespace Content.Client.Lobby
                 : lobbyNameCvar;
 
             var width = _cfg.GetCVar(CCVars.ServerLobbyRightPanelWidth);
-            Lobby.RightSide.SetWidth = width;
+            Lobby.SetChatWidth(width); // BlackM
 
             UpdateLobbyUi();
 

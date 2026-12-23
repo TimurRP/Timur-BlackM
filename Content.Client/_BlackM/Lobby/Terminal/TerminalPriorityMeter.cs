@@ -15,15 +15,15 @@ public sealed partial class TerminalPriorityMeter : Control
 
     private static readonly Color[] LevelColors =
     {
-        Color.FromHex("#9C6B55"),
-        Color.FromHex("#C48327"),
-        Color.FromHex("#E89B23"),
-        Color.FromHex("#FFC857"),
+        LobbyPalette.StrongBorder,
+        LobbyPalette.Muted,
+        LobbyPalette.Accent,
+        LobbyPalette.Text,
     };
 
-    private static readonly Color HoverColor = Color.FromHex("#FFB52E");
-    private static readonly Color SelectedText = Color.FromHex("#FFD166");
-    private static readonly Color IdleText = Color.FromHex("#D4A04D");
+    private static readonly Color HoverColor = LobbyPalette.Focus;
+    private static readonly Color SelectedText = LobbyPalette.Text;
+    private static readonly Color IdleText = LobbyPalette.Muted;
 
     [Dependency] private IResourceCache _cache = default!;
     private readonly Font _font;
@@ -39,7 +39,7 @@ public sealed partial class TerminalPriorityMeter : Control
     public TerminalPriorityMeter()
     {
         IoCManager.InjectDependencies(this);
-        _font = TerminalFonts.Bold(_cache, 9);
+        _font = LobbyTypography.CreateBodyFont(_cache, 10);
         MouseFilter = MouseFilterMode.Stop;
         VerticalAlignment = VAlignment.Center;
     }
@@ -132,8 +132,8 @@ public sealed partial class TerminalPriorityMeter : Control
             var hovered = i == _hover;
             var lit = i == 0 ? _selected == 0 : _selected > 0 && i <= _selected;
 
-            handle.DrawRect(rect, lit ? level.WithAlpha(selected ? 0.32f : 0.16f) : StyleNano.TerminalBlack);
-            handle.DrawRect(rect, selected ? level : hovered ? HoverColor : StyleNano.TerminalGreenDim, false);
+            handle.DrawRect(rect, lit ? level.WithAlpha(selected ? 0.32f : 0.16f) : LobbyPalette.Background);
+            handle.DrawRect(rect, selected ? level : hovered ? HoverColor : LobbyPalette.Border, false);
             if (selected)
             {
                 var inner = new UIBox2(rect.Left + s, rect.Top + s, rect.Right - s, rect.Bottom - s);

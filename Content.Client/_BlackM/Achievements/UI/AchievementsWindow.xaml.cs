@@ -1,3 +1,4 @@
+using Content.Client._BlackM.Lobby.Terminal;
 using System.Numerics;
 using Content.Client._BlackM.Passport.UI;
 using Content.Client.Stylesheets;
@@ -28,12 +29,12 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
     private const float SlotSize = 72f;
     private const float ColumnWidth = 414f;
 
-    private static readonly Color CardBg         = Color.FromHex("#17100AE8");
-    private static readonly Color CardBgLocked   = Color.FromHex("#0D0A06E8");
-    private static readonly Color CardBgSelected = Color.FromHex("#1C2114F0");
-    private static readonly Color BorderLocked   = Color.FromHex("#3A3020");
-    private static readonly Color TextDim        = Color.FromHex("#8C8064");
-    private static readonly Color MaxWarn        = Color.FromHex("#D0763A");
+    private static readonly Color CardBg         = LobbyPalette.Raised;
+    private static readonly Color CardBgLocked   = LobbyPalette.Panel;
+    private static readonly Color CardBgSelected = LobbyPalette.Selected;
+    private static readonly Color BorderLocked   = LobbyPalette.Border;
+    private static readonly Color TextDim        = LobbyPalette.Muted;
+    private static readonly Color MaxWarn        = LobbyPalette.Warning;
 
     private enum Filter : byte { All, Earned, Locked, Passport }
 
@@ -76,12 +77,12 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
 
         HintLabel.SetMessage(FormattedMessage.FromUnformatted(
             Loc.GetString("blackm-achievements-hint", ("max", AchievementsConst.MaxBadges))));
-        HintLabel.Modulate = new Color(1f, 1f, 1f, 0.6f);
+        HintLabel.Modulate = LobbyPalette.Muted;
 
         StripPanel.PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = Color.FromHex("#0B0805E8"),
-            BorderColor = Color.FromHex("#805019"),
+            BackgroundColor = LobbyPalette.Background,
+            BorderColor = LobbyPalette.Border,
             BorderThickness = new Thickness(1),
         };
 
@@ -220,7 +221,7 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
         {
             MinSize = new Vector2(0, 1),
             HorizontalExpand = true,
-            PanelOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#805019").WithAlpha(0.5f) },
+            PanelOverride = new StyleBoxFlat { BackgroundColor = LobbyPalette.Border.WithAlpha(0.5f) },
         });
 
         var columns = new BoxContainer
@@ -302,7 +303,7 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
         var nameLabel = new Label { Text = name, HorizontalExpand = true, ClipText = true, VAlign = Label.VAlignMode.Center };
         nameLabel.StyleClasses.Add("LabelTerminalBlackM");
         if (!unlocked)
-            nameLabel.Modulate = new Color(1f, 1f, 1f, 0.6f);
+            nameLabel.FontColorOverride = LobbyPalette.Muted;
         top.AddChild(nameLabel);
 
         card.Toggle = new Button
@@ -319,7 +320,7 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
 
         var descLabel = new RichTextLabel { HorizontalExpand = true };
         descLabel.SetMessage(FormattedMessage.FromUnformatted(desc));
-        descLabel.Modulate = unlocked ? Color.White : new Color(1f, 1f, 1f, 0.55f);
+        descLabel.Modulate = unlocked ? LobbyPalette.Text : LobbyPalette.Muted;
         info.AddChild(descLabel);
 
         info.AddChild(CreateProgress(proto, current, unlocked));
@@ -351,14 +352,14 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
                 MinSize = new Vector2(0, 8),
                 HorizontalExpand = true,
                 VerticalAlignment = Control.VAlignment.Center,
-                BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#2B1C0A") },
-                ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Color.FromHex("#FFB52E") },
+                BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = LobbyPalette.Field },
+                ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = LobbyPalette.Accent },
             });
             label.FontColorOverride = TextDim;
         }
         else if (unlocked)
         {
-            label.FontColorOverride = Color.FromHex("#FFB52E");
+            label.FontColorOverride = LobbyPalette.Accent;
         }
         else
         {
@@ -390,7 +391,7 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
         card.Panel.PanelOverride = new StyleBoxFlat
         {
             BackgroundColor = !card.Unlocked ? CardBgLocked : selected ? CardBgSelected : CardBg,
-            BorderColor = !card.Unlocked ? BorderLocked : selected ? Color.FromHex("#FFB52E") : Color.FromHex("#805019"),
+            BorderColor = !card.Unlocked ? BorderLocked : selected ? LobbyPalette.Accent : LobbyPalette.Border,
             BorderThickness = new Thickness(selected ? 2 : 1),
         };
 
@@ -456,8 +457,8 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
                 MouseFilter = MouseFilterMode.Stop,
                 PanelOverride = new StyleBoxFlat
                 {
-                    BackgroundColor = filled ? Color.FromHex("#1A1A10F0") : Color.FromHex("#0A0805C0"),
-                    BorderColor = filled ? Color.FromHex("#FFB52E") : BorderLocked,
+                    BackgroundColor = filled ? LobbyPalette.Raised : LobbyPalette.Background,
+                    BorderColor = filled ? LobbyPalette.Accent : BorderLocked,
                     BorderThickness = new Thickness(1),
                 },
             };
@@ -496,7 +497,7 @@ public sealed partial class AchievementsWindow : PassportFramelessWindow
                     VAlign = Label.VAlignMode.Center,
                     HorizontalExpand = true,
                     VerticalExpand = true,
-                    FontColorOverride = BorderLocked,
+                    FontColorOverride = LobbyPalette.DisabledText,
                 };
                 slot.AddChild(num);
             }

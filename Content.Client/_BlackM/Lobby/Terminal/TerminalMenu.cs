@@ -47,7 +47,7 @@ public sealed partial class TerminalMenu : BoxContainer
             {
                 Text = title.ToUpperInvariant(),
                 FontOverride = TerminalFonts.Bold(_cache, 13),
-                FontColorOverride = StyleNano.TerminalGreen,
+                FontColorOverride = LobbyPalette.Text,
                 VerticalAlignment = VAlignment.Center,
                 MouseFilter = MouseFilterMode.Ignore,
             });

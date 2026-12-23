@@ -32,7 +32,7 @@
             </BoxContainer>
             <PanelContainer MinHeight="1">
                 <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#80501948" />
+                    <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Line}" />
                 </PanelContainer.PanelOverride>
             </PanelContainer>
             <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="0">
@@ -41,7 +41,7 @@
                 </ScrollContainer>
                 <PanelContainer MinWidth="1">
                     <PanelContainer.PanelOverride>
-                        <gfx:StyleBoxFlat BackgroundColor="#80501948" />
+                        <gfx:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.Line}" />
                     </PanelContainer.PanelOverride>
                 </PanelContainer>
                 <BoxContainer Name="CharEditor" Orientation="Vertical" HorizontalExpand="True"

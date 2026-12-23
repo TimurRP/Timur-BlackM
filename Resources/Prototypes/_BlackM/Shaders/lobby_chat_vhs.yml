@@ -1,0 +1,4 @@
+- type: shader
+  id: BlackMLobbyChatVhs
+  kind: source
+  path: /Textures/_BlackM/Shaders/lobby_chat_vhs.swsl

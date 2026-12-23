@@ -1,0 +1,26 @@
+light_mode unshaded;
+
+void fragment()
+{
+    highp vec2 px = TEXTURE_PIXEL_SIZE;
+    highp float tracking = 1.0 - smoothstep(0.0, 0.045, abs(UV.y - fract(TIME * 0.29)));
+    highp vec2 sampleUv = UV + vec2(0.22 * tracking * px.x, 0.0);
+    highp vec4 glyph = zTexture(sampleUv);
+
+    highp vec2 diagonal = 1.25 * px;
+    highp vec2 opposite = vec2(diagonal.x, -diagonal.y);
+    highp vec4 nearGlow = (zTexture(sampleUv + diagonal) + zTexture(sampleUv - diagonal)
+                          + zTexture(sampleUv + opposite) + zTexture(sampleUv - opposite)) * 0.25;
+
+    highp vec2 horizontal = vec2(2.7 * px.x, 0.0);
+    highp vec2 vertical = vec2(0.0, 2.7 * px.y);
+    highp vec4 farGlow = (zTexture(sampleUv + horizontal) + zTexture(sampleUv - horizontal)
+                         + zTexture(sampleUv + vertical) + zTexture(sampleUv - vertical)) * 0.25;
+
+    highp float row = floor(UV.y / px.y);
+    highp float scanline = 1.0 - 0.25 * mod(row, 2.0);
+    highp vec4 glow = (0.29 * nearGlow + 0.13 * farGlow) * (1.0 - glyph.a);
+    highp float opacity = glyph.a + glow.a;
+    highp vec3 light = glyph.rgb * (scanline + 0.05 * tracking) + glow.rgb;
+    COLOR = vec4(clamp(light / max(opacity, 0.001), 0.0, 1.0), opacity);
+}

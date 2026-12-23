@@ -15,11 +15,11 @@ public sealed class MarkingTerminalSheetlet : Sheetlet<PalettedStylesheet>
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
         var font = TerminalFonts.Bold(ResCache, 11);
-        var amber = StyleNano.TerminalGreen;
-        var edge = StyleNano.TerminalGreenDim;
-        var warmWhite = Color.FromHex("#FFE7B0");
+        var accent = LobbyPalette.Accent;
+        var edge = LobbyPalette.Border;
+        var text = LobbyPalette.Text;
 
-        StyleRule RowButton(string state, string background, Color border)
+        StyleRule RowButton(string state, Color background, Color border)
         {
             return E<BoxContainer>().Class(Editor)
                 .ParentOf(E<Button>().Class(StyleNano.StyleClassButtonTerminalBlackM).Pseudo(state))
@@ -31,31 +31,31 @@ public sealed class MarkingTerminalSheetlet : Sheetlet<PalettedStylesheet>
         [
             E<TabContainer>().Class(Editor, StyleNano.StyleClassTabContainerTerminalBlackM)
                 .Font(font)
-                .Prop(TabContainer.StylePropertyPanelStyleBox, Field("#100C07", edge.WithAlpha(0.6f), 2, 2))
-                .Prop(TabContainer.StylePropertyTabStyleBox, Field("#49300F", amber, 6, 4))
-                .Prop(TabContainer.StylePropertyTabStyleBoxInactive, Field("#19120A", edge, 6, 4))
-                .Prop(TabContainer.stylePropertyTabFontColor, warmWhite)
-                .Prop(TabContainer.StylePropertyTabFontColorInactive, Color.FromHex("#D0B987")),
+                .Prop(TabContainer.StylePropertyPanelStyleBox, Field(LobbyPalette.Panel, LobbyPalette.Border, 2, 2))
+                .Prop(TabContainer.StylePropertyTabStyleBox, Field(LobbyPalette.Selected, accent, 6, 4))
+                .Prop(TabContainer.StylePropertyTabStyleBoxInactive, Field(LobbyPalette.Field, edge, 6, 4))
+                .Prop(TabContainer.stylePropertyTabFontColor, text)
+                .Prop(TabContainer.StylePropertyTabFontColorInactive, LobbyPalette.Muted),
             E<LineEdit>().Class(Editor, StyleNano.StyleClassLineEditTerminalBlackM)
-                .Prop(LineEdit.StylePropertyStyleBox, Field("#201507", edge, 9, 5))
-                .Prop(LineEdit.StylePropertyCursorColor, amber)
+                .Prop(LineEdit.StylePropertyStyleBox, Field(LobbyPalette.Field, edge, 9, 5))
+                .Prop(LineEdit.StylePropertyCursorColor, accent)
                 .Prop(LineEdit.StylePropertySelectionColor, edge.WithAlpha(0.8f))
                 .Font(font)
-                .FontColor(warmWhite),
+                .FontColor(text),
             E<LineEdit>().Class(Editor).Pseudo(LineEdit.StylePseudoClassPlaceholder)
-                .FontColor(Color.FromHex("#CCA86E")),
+                .FontColor(LobbyPalette.Muted),
             E<PanelContainer>().Class(Preview)
-                .Panel(Field("#322619", edge, 0, 0)),
-            RowButton(ContainerButton.StylePseudoClassNormal, "#211709", edge.WithAlpha(0.76f)),
-            RowButton(ContainerButton.StylePseudoClassHover, "#39250D", amber),
-            RowButton(ContainerButton.StylePseudoClassPressed, "#55320D", amber),
-            RowButton(ContainerButton.StylePseudoClassDisabled, "#140F09", edge.WithAlpha(0.3f)),
+                .Panel(Field(LobbyPalette.Raised, edge, 0, 0)),
+            RowButton(ContainerButton.StylePseudoClassNormal, LobbyPalette.Field, edge),
+            RowButton(ContainerButton.StylePseudoClassHover, LobbyPalette.Hover, accent),
+            RowButton(ContainerButton.StylePseudoClassPressed, LobbyPalette.Selected, accent),
+            RowButton(ContainerButton.StylePseudoClassDisabled, LobbyPalette.Panel, LobbyPalette.Border),
         ];
     }
 
-    private static StyleBoxFlat Field(string background, Color border, int x, int y)
+    private static StyleBoxFlat Field(Color background, Color border, int x, int y)
     {
-        return new StyleBoxFlat(Color.FromHex(background))
+        return new StyleBoxFlat(background)
         {
             BorderColor = border,
             BorderThickness = new Thickness(1),

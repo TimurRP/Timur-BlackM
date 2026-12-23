@@ -1,0 +1,4 @@
+- type: shader
+  id: BlackMLobbyPortraitVhs
+  kind: source
+  path: /Textures/_BlackM/Shaders/lobby_portrait_vhs.swsl

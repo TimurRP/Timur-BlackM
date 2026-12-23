@@ -1,9 +1,11 @@
 <PanelContainer
     xmlns="https://spacestation14.io"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client">
     <PanelContainer.PanelOverride>
-        <graphics:StyleBoxFlat BackgroundColor="#0B0804A8"
-                               BorderColor="#80501948" BorderThickness="1"
+        <graphics:StyleBoxFlat BackgroundColor="{x:Static terminal:LobbyPalette.PanelOverlay}"
+                               BorderColor="{x:Static terminal:LobbyPalette.Line}" BorderThickness="1"
                                ContentMarginTopOverride="10"
                                ContentMarginBottomOverride="10"
                                ContentMarginLeftOverride="10"
