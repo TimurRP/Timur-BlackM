@@ -8,6 +8,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<bool> EmergencyEvacuationEnabled =
         CVarDef.Create("blackm.emergency_evacuation_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
+    public static readonly CVarDef<bool> AnnounceCrewArrivals =
+        CVarDef.Create("blackm.announce_crew_arrivals", false, CVar.SERVERONLY);
+
     public static readonly CVarDef<int> GhostRespawnDelay =
         CVarDef.Create("blackm.ghost_respawn_delay", 600, CVar.SERVERONLY);
 
