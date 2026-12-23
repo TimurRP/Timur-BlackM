@@ -11,7 +11,7 @@
         amount: 6
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: syringe
 
 - type: entity
@@ -27,7 +27,7 @@
         amount: 9
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: pillbox
 
 - type: entity
@@ -59,7 +59,7 @@
         amount: 4
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: sterile
 
 - type: entity
@@ -75,7 +75,7 @@
         amount: 4
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: latex
 
 - type: entity
@@ -91,7 +91,7 @@
         amount: 4
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: nitrile
 
 - type: entity
@@ -107,7 +107,7 @@
         amount: 4
   - type: Sprite
     layers:
-      - state: box
+      - state: box_medical # Corvax-Resprite
       - state: bodybags
   - type: Storage # TODO cardboard boxes shouldn't have whitelisting
     whitelist:
