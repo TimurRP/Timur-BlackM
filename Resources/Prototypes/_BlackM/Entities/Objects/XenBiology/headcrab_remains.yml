@@ -1,0 +1,12 @@
+- type: entity
+  id: SpentHeadcrab
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/XenBiology/headcrab_remains.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: Tag
+    tags:
+    - Trash

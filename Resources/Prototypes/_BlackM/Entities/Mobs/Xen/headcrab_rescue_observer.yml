@@ -1,0 +1,18 @@
+- type: entity
+  id: HeadcrabRescueObserver
+  name: наблюдатель
+  save: false
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: HeadcrabRescueObserver
+  - type: Eye
+    drawFov: true
+  - type: ContentEye
+    maxZoom: 1,1
+  - type: Input
+    context: "human"
+  - type: MindContainer
+    ghostOnShutdown: false
+  - type: BlockMovement
+    blockInteraction: true
+    blockUse: true
