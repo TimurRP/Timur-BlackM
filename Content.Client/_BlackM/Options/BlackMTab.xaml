@@ -3,6 +3,11 @@
     <BoxContainer Orientation="Vertical">
         <ScrollContainer VerticalExpand="True">
             <BoxContainer Orientation="Vertical" Margin="8 8 8 8">
+                <Label Text="{Loc 'ui-options-chat-heading'}" StyleClasses="LabelKeyText"/>
+                <ui:OptionDropDown Name="ChatMode" Title="{Loc 'ui-options-chat-mode'}" />
+                <ui:OptionSlider Name="ChatDelay" Title="{Loc 'ui-options-chat-delay'}" />
+                <ui:OptionSlider Name="ChatOpacity" Title="{Loc 'ui-options-chat-opacity'}" />
+
                 <Label Text="{Loc 'ui-options-blackm-audio-label'}" StyleClasses="LabelKeyText"/>
                 <CheckBox Name="SectorsAmbientMusicCheckBox" Text="{Loc 'ui-options-blackm-ambient-music'}"
                           ToolTip="{Loc 'ui-options-blackm-ambient-music-tooltip'}" />

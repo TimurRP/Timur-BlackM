@@ -1,3 +1,4 @@
+using Content.Client._BlackM.Chat;
 using Content.Client._BlackM.Radio;
 using Content.Client.Options.UI;
 using Content.Shared._BlackM.CCVar;
@@ -15,11 +16,24 @@ public sealed partial class BlackMTab : Control
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IEntityManager _entities = default!;
 
+    private float? _chatSaveDelay;
+
     public BlackMTab()
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
 
+
+        Control.AddOptionDropDown(ChatCVars.Modern, ChatMode, new OptionDropDownCVar<bool>.ValueOption[]
+        {
+            new(true, Loc.GetString("ui-options-chat-mode-modern")),
+            new(false, Loc.GetString("ui-options-chat-mode-classic")),
+        }).ImmediateValueChanged += value => SetChatOption(ChatCVars.Modern, value);
+        Control.AddOptionSlider(ChatCVars.Delay, ChatDelay, 3, 30,
+            (_, value) => Loc.GetString("ui-options-chat-seconds", ("seconds", value)))
+            .ImmediateValueChanged += value => SetChatOption(ChatCVars.Delay, value);
+        Control.AddOptionPercentSlider(ChatCVars.Opacity, ChatOpacity)
+            .ImmediateValueChanged += value => SetChatOption(ChatCVars.Opacity, value);
 
         Control.AddOptionCheckBox(BlackMCVars.SectorsAmbientMusicEnabled, SectorsAmbientMusicCheckBox);
         var musicRadioVolume = Control.AddOptionPercentSlider(
@@ -48,8 +62,39 @@ public sealed partial class BlackMTab : Control
         Control.Initialize();
     }
 
+    private void SetChatOption<T>(CVarDef<T> cvar, T value) where T : notnull
+    {
+        if (EqualityComparer<T>.Default.Equals(_cfg.GetCVar(cvar), value))
+            return;
+
+        _cfg.SetCVar(cvar, value);
+        _chatSaveDelay = 0.35f;
+    }
+
+    private void FlushChatOptions()
+    {
+        if (_chatSaveDelay == null)
+            return;
+
+        _chatSaveDelay = null;
+        _cfg.SaveToFile();
+    }
+
+    protected override void ExitedTree()
+    {
+        FlushChatOptions();
+        base.ExitedTree();
+    }
+
     protected override void FrameUpdate(FrameEventArgs args)
     {
+        if (_chatSaveDelay is { } remaining)
+        {
+            _chatSaveDelay = remaining - args.DeltaSeconds;
+            if (_chatSaveDelay <= 0f)
+                FlushChatOptions();
+        }
+
         base.FrameUpdate(args);
         UpdateRadioToastPlacementButton();
     }

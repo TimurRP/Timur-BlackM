@@ -7,6 +7,32 @@ public sealed class SeparatedHudSplit : SplitContainer
 {
     private float _fraction = 0.67f;
     private bool _restore = true;
+    private bool _viewportOnly;
+    private bool _sidebarVisible;
+    private SplitResizeMode _sidebarResizeMode;
+
+    internal void SetViewportOnly(bool enabled)
+    {
+        if (_viewportOnly == enabled || Splits is not { } panes)
+            return;
+
+        _viewportOnly = enabled;
+        if (enabled)
+        {
+            _sidebarVisible = panes.Second.Visible;
+            _sidebarResizeMode = ResizeMode;
+            panes.Second.Visible = false;
+            ResizeMode = SplitResizeMode.NotResizable;
+        }
+        else
+        {
+            panes.Second.Visible = _sidebarVisible;
+            ResizeMode = _sidebarResizeMode;
+            _restore = true;
+        }
+
+        InvalidateMeasure();
+    }
 
     public SeparatedHudSplit()
     {
@@ -33,6 +59,12 @@ public sealed class SeparatedHudSplit : SplitContainer
 
     protected override Vector2 MeasureOverride(Vector2 availableSize)
     {
+        if (_viewportOnly && First is { } viewport)
+        {
+            viewport.Measure(availableSize);
+            return viewport.DesiredSize;
+        }
+
         if (Splits is not { } panes || !float.IsFinite(availableSize.X))
             return base.MeasureOverride(availableSize);
 
@@ -45,6 +77,12 @@ public sealed class SeparatedHudSplit : SplitContainer
 
     protected override Vector2 ArrangeOverride(Vector2 finalSize)
     {
+        if (_viewportOnly && First is { } viewport)
+        {
+            viewport.Arrange(UIBox2.FromDimensions(Vector2.Zero, finalSize));
+            return finalSize;
+        }
+
         if (finalSize.X > 0f)
         {
             var left = GetLeftWidth(finalSize.X);
