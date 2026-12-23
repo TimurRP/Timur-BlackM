@@ -517,6 +517,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
 
         // For consistency with wide attacks stuff needs damageable.
         if (Deleted(target) ||
+            AvoidsTacticalMelee(target, user, component, session) || // BlackM
             !HasComp<DamageableComponent>(target) ||
             !TryComp(target, out TransformComponent? targetXform) ||
             // Not in LOS.
@@ -631,6 +632,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
         var damage = GetDamage(meleeUid, user, component);
         var resistanceBypass = GetResistanceBypass(meleeUid, user, component);
         var entities = GetEntitySet(ev.Entities);
+        entities.RemoveWhere(entity => AvoidsTacticalMelee(entity, user, component, session, userPos, direction, userXform.MapID)); // BlackM
 
         if (entities.Count == 0)
         {

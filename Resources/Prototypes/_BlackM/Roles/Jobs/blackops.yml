@@ -30,6 +30,8 @@
     implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
+    - type: ActionGrant
+      actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
     - type: Tag
       tags:
       - CanPilot
@@ -60,6 +62,8 @@
     implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
+    - type: ActionGrant
+      actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
     - type: Tag
       tags:
       - CanPilot
@@ -90,6 +94,8 @@
     implants: [ MindShieldImplant ]
   - !type:AddComponentSpecial
     components:
+    - type: ActionGrant
+      actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
     - type: Tag
       tags:
       - CanPilot

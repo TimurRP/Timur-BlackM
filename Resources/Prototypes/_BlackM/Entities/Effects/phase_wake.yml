@@ -1,0 +1,25 @@
+- type: entity
+  id: EffectPhaseDebrisBase
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Effects/phase_debris.rsi
+    drawdepth: BelowMobs
+    noRot: true
+  - type: Tag
+    tags:
+    - HideContextMenu
+
+- type: entity
+  id: PhaseEchoPixels
+  parent: EffectPhaseDebrisBase
+  name: scattered silhouette
+  components:
+  - type: Sprite
+    layers:
+    - state: pixels
+      color: "#717273E5"
+      loop: false
+  - type: TimedDespawn
+    lifetime: 0.4
