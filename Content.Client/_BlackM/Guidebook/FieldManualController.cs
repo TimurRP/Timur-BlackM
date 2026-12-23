@@ -6,6 +6,7 @@ using Content.Client.UserInterface.Systems.Info;
 using Content.Client.UserInterface.Systems.MenuBar.Widgets;
 using Content.Shared._BlackM.Guidebook;
 using Robust.Client.Player;
+using Robust.Client.State;
 using Robust.Client.UserInterface.Controllers;
 using Robust.Shared.Configuration;
 using Robust.Shared.Timing;
@@ -16,6 +17,7 @@ public sealed partial class FieldManualController : UIController, IOnStateExited
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private IPlayerManager _players = default!;
+    [Dependency] private IStateManager _states = default!;
     [Dependency] private JobRequirementsManager _playtime = default!;
 
     private static readonly TimeSpan NewPlayerLimit = TimeSpan.FromMinutes(60);
@@ -24,12 +26,15 @@ public sealed partial class FieldManualController : UIController, IOnStateExited
 
     public void QueueAutoOpen()
     {
-        _autoPending = true;
+        _autoPending = _states.CurrentState is LobbyState;
     }
 
     public void Toggle()
     {
         if (UIManager.GetUIController<InfoUIController>().HasOpenRulesPrompt)
+            return;
+
+        if (_states.CurrentState is not (LobbyState or GameplayState))
             return;
 
         if (_window?.IsOpen == true)
@@ -50,7 +55,16 @@ public sealed partial class FieldManualController : UIController, IOnStateExited
     public override void FrameUpdate(FrameEventArgs args)
     {
         base.FrameUpdate(args);
-        if (!_autoPending || !_playtime.HasReceivedPlaytime || _players.LocalSession is not { } session)
+        if (!_autoPending)
+            return;
+
+        if (_states.CurrentState is not LobbyState)
+        {
+            _autoPending = false;
+            return;
+        }
+
+        if (!_playtime.HasReceivedPlaytime || _players.LocalSession is not { } session)
             return;
 
         var info = UIManager.GetUIController<InfoUIController>();
