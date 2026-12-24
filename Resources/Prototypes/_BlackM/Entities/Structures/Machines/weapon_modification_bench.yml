@@ -32,6 +32,9 @@
       - Ingot
   - type: AccessReader
     access: [["Research"]]
+  - type: ActivatableUIRequiresAccess
+    popupMessage: research-console-no-access-popup
+  - type: CardControlledInterface
 
 - type: entity
   id: WeaponModificationBenchMachineCircuitboard

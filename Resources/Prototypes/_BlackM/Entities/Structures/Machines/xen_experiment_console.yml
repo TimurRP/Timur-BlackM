@@ -52,6 +52,9 @@
     board: XenExperimentConsoleCircuitboard
   - type: AccessReader
     access: [["Research"]]
+  - type: ActivatableUIRequiresAccess
+    popupMessage: research-console-no-access-popup
+  - type: CardControlledInterface
   - type: PointLight
     radius: 1.5
     energy: 1.6

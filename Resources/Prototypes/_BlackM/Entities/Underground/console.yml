@@ -35,7 +35,7 @@
       shader: unshaded
   - type: UndergroundConsole
   - type: AccessReader
-    access: [[BlackMUndergroundExpedition]]
+    access: [[Research]]
     breakOnAccessBreaker: false
   - type: ActivatableUIRequiresAccess
     popupMessage: underground-access-denied
