@@ -22,6 +22,7 @@ public sealed class StyleNano : Sheetlet<PalettedStylesheet>
     public const string StyleClassActionButtonTerminalBlackM = "ActionButtonTerminalBlackM";
     public const string StyleClassAccentButtonTerminalBlackM = "AccentButtonTerminalBlackM";
     public const string StyleClassOptionsTerminalBlackM = "OptionsTerminalBlackM";
+    public const string StyleClassHairEditorButton = "HairEditorButton";
 
     public override StyleRule[] GetRules(PalettedStylesheet sheet, object config)
     {
@@ -46,6 +47,12 @@ public sealed class StyleNano : Sheetlet<PalettedStylesheet>
                 Box(LobbyPalette.Selected, LobbyPalette.Focus, 12, 5, new Thickness(2)),
                 Box(LobbyPalette.Panel, LobbyPalette.Border, 12, 5)),
             Caption(StyleClassButtonTerminalBlackM, LobbyPalette.Text),
+
+            .. States<ContainerButton>(StyleClassHairEditorButton,
+                Box(LobbyPalette.Field, LobbyPalette.Text, 10, 2, new Thickness(2)),
+                Box(LobbyPalette.Hover, LobbyPalette.Accent, 10, 2, new Thickness(2)),
+                Box(LobbyPalette.Selected, LobbyPalette.Focus, 10, 2, new Thickness(2)),
+                Box(LobbyPalette.Field, LobbyPalette.StrongBorder, 10, 2, new Thickness(2))),
 
             .. States<Button>(StyleClassIconButtonTerminalBlackM,
                 Box(LobbyPalette.Field, LobbyPalette.Border, 5, 4),

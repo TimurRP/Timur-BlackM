@@ -1,4 +1,4 @@
-custom-hair-open = Нарисовать волосы
+custom-hair-open = Редактор волос
 custom-hair-title = > РЕДАКТОР ПРИЧЁСКИ
 custom-hair-spec = sponsor
 custom-hair-close = Закрыть

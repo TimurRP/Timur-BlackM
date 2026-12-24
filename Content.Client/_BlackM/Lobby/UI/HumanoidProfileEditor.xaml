@@ -124,7 +124,10 @@
                             <BoxContainer Margin="10" HorizontalExpand="True" Orientation="Vertical" Name="CivilianClothingContainer">
                                 <Label Text="{Loc 'blackm-civilian-clothing-label'}" StyleClasses="LabelTerminalBlackM"/>
                                 <RichTextLabel Text="{Loc 'blackm-civilian-clothing-description'}" Margin="0 2 0 6" HorizontalExpand="True"/>
-                                <GridContainer Name="CivilianClothingGrid" Columns="4" HSeparationOverride="8" VSeparationOverride="8" HorizontalExpand="True" />
+                                <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" SeparationOverride="10">
+                                    <GridContainer Name="CivilianClothingGrid" Columns="4" HSeparationOverride="8" VSeparationOverride="8" />
+                                    <hair:HairEditorLauncher Name="HairLauncher" HorizontalExpand="True" />
+                                </BoxContainer>
                             </BoxContainer>
                             <BoxContainer Margin="10" Orientation="Vertical">
                                 <Label Text="{Loc 'humanoid-profile-editor-eyes-label'}" />
@@ -165,7 +168,6 @@
                     </ScrollContainer>
                 </BoxContainer>
                 <BoxContainer Name="MarkingsTab" Orientation="Vertical" Margin="10">
-                    <hair:HairEditorLauncher Name="HairLauncher" Margin="0 0 0 4" HorizontalExpand="True" />
                     <humanoid:MarkingPicker Name="Markings" HorizontalExpand="True" VerticalExpand="True" />
                 </BoxContainer>
             </TabContainer>

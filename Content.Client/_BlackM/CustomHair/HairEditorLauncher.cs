@@ -1,3 +1,5 @@
+using System.Numerics;
+using Content.Client._BlackM.Lobby.Terminal;
 using Content.Client.Stylesheets;
 using Content.Shared._BlackM.CustomHair;
 using Content.Shared.Preferences;
@@ -8,7 +10,20 @@ namespace Content.Client._BlackM.CustomHair;
 
 public sealed class HairEditorLauncher : BoxContainer
 {
-    private readonly Button _open = new() { Name = "OpenHairEditor", HorizontalExpand = true };
+    private readonly ContainerButton _open = new()
+    {
+        Name = "OpenHairEditor",
+        MinHeight = 48,
+        HorizontalExpand = true,
+        StyleClasses = { ContainerButton.StyleClassButton, StyleNano.StyleClassHairEditorButton },
+    };
+    private readonly Label _caption = new()
+    {
+        Text = Loc.GetString("custom-hair-open"),
+        VerticalAlignment = VAlignment.Center,
+        MouseFilter = MouseFilterMode.Ignore,
+        StyleClasses = { LobbyTypography.HeadingClass },
+    };
     private readonly Button _normal = new() { Name = "UseStockHair" };
     private IEntityManager? _entities;
     private CustomHairClientSystem? _network;
@@ -21,9 +36,25 @@ public sealed class HairEditorLauncher : BoxContainer
 
     public HairEditorLauncher()
     {
-        Orientation = LayoutOrientation.Horizontal;
+        Orientation = LayoutOrientation.Vertical;
         SeparationOverride = 5;
-        _open.AddStyleClass(StyleNano.StyleClassButtonTerminalBlackM);
+        var content = new BoxContainer
+        {
+            HorizontalAlignment = HAlignment.Center,
+            VerticalAlignment = VAlignment.Center,
+            MouseFilter = MouseFilterMode.Ignore,
+            SeparationOverride = 6,
+        };
+        content.AddChild(new TextureRect
+        {
+            TexturePath = "/Textures/_BlackM/Interface/Icons/lobby-boosty.svg.png",
+            SetSize = new Vector2(34, 44),
+            CanShrink = true,
+            Stretch = TextureRect.StretchMode.KeepAspectCentered,
+            MouseFilter = MouseFilterMode.Ignore,
+        });
+        content.AddChild(_caption);
+        _open.AddChild(content);
         _normal.AddStyleClass(StyleNano.StyleClassButtonTerminalBlackM);
         _normal.Text = Loc.GetString("custom-hair-use-standard");
         _open.OnPressed += _ => Open();
@@ -100,8 +131,8 @@ public sealed class HairEditorLauncher : BoxContainer
         var hasLibrary = _network != null && _network.Styles.Count > 0;
         _open.Visible = human;
         _open.Disabled = !human || (!allowed && !hasLibrary);
-        _open.Text = Loc.GetString(allowed || !hasLibrary ? "custom-hair-open" : "custom-hair-owned-library");
-        _open.ToolTip = allowed ? null : Loc.GetString("custom-hair-requires-access");
+        _caption.FontColorOverride = _open.Disabled ? LobbyPalette.Muted : LobbyPalette.Text;
+        _open.ToolTip = allowed ? null : Loc.GetString(hasLibrary ? "custom-hair-owned-library" : "custom-hair-requires-access");
         _normal.Visible = human && _shown?.CustomHairStyleId != null;
     }
 
