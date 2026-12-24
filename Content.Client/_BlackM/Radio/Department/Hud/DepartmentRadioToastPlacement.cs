@@ -13,6 +13,7 @@ internal sealed class DepartmentRadioToastPlacement : Control
     private readonly PanelContainer _tools;
     private readonly Func<(float Right, float Width, float Bottom)> _defaultPlacement;
     private readonly Action<Vector2?> _finish;
+    private (float Right, float Width, float Bottom) _lastDefaultPlacement;
     private Vector2 _position;
     private Vector2 _startPointer;
     private Vector2 _grab;
@@ -98,6 +99,12 @@ internal sealed class DepartmentRadioToastPlacement : Control
             DefaultCursorShape = CursorShape.Hand,
         };
 
+    internal void UpdateDefaultPlacement()
+    {
+        if (_position == DepartmentRadioToastSystem.AutomaticToastPosition && _lastDefaultPlacement != _defaultPlacement())
+            InvalidateArrange();
+    }
+
     protected override Vector2 MeasureOverride(Vector2 availableSize)
         => Vector2.Zero;
 
@@ -108,6 +115,7 @@ internal sealed class DepartmentRadioToastPlacement : Control
             return finalSize;
 
         var legacy = _defaultPlacement();
+        _lastDefaultPlacement = legacy;
         var automatic = _position == DepartmentRadioToastSystem.AutomaticToastPosition;
         var normalWidth = DepartmentRadioToastSystem.ResolveToastWidth(play.Size);
         var width = automatic && legacy.Width >= DepartmentRadioToastPanel.MinimumWidth

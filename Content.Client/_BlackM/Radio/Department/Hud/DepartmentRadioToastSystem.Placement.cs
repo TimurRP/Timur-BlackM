@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client._BlackM.NeedsHud;
 using Content.Client.Gameplay;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Content.Shared._BlackM.CCVar;
 using Robust.Client.UserInterface;
@@ -58,7 +59,12 @@ public sealed partial class DepartmentRadioToastSystem
 
         if (GetPlacementContext() is not { } context || _placementViewer != context.Viewer ||
             placement.Parent != context.Screen || placement.Viewport != context.Parent)
+        {
             CloseToastPositionEdit();
+            return;
+        }
+
+        placement.UpdateDefaultPlacement();
     }
 
     private void FinishToastPositionEdit(Vector2? position)
@@ -118,7 +124,15 @@ public sealed partial class DepartmentRadioToastSystem
         if (screen.GetWidget<VitalsHud>()?.ShelfTopPixels is {} shelf)
             bottom = MathF.Min(bottom, (shelf - parent.GlobalPixelPosition.Y) / parent.UIScale);
 
-        return (right, width, bottom - Edge);
+        if (screen is InGameScreen game && game.ChatBox.ModernPresentation?.VisibleChatContent is
+            { Width: > 0f, Height: > 0f } chat)
+        {
+            var chatPosition = chat.GlobalPosition - origin;
+            if (right > chatPosition.X - Edge && right - width < chatPosition.X + chat.Width + Edge)
+                bottom = MathF.Min(bottom, chatPosition.Y);
+        }
+
+        return (right, width, Math.Clamp(bottom - Edge, 0f, MathF.Max(0f, parent.Height - Edge)));
     }
 
     private readonly record struct PlacementContext(UIScreen Screen, LayoutContainer Parent, HotbarGui Hotbar,

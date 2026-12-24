@@ -89,6 +89,10 @@ internal sealed class ModernChatHost : Control, IEntityLinkClickHandler
         _chat.ChatInput.FilterButton.Popup.Stylesheet = _filterSheet == null ? Stylesheet : _type.Extend(_filterSheet);
     }
 
+    internal Control? VisibleChatContent => _editor.VisibleInTree
+        ? _editor
+        : _feed.VisibleInTree && _feed.ChildCount > 0 && _feed.Modulate.A > 0f ? _feed : null;
+
     public FormattedMessage ProjectTypography(FormattedMessage message) => ChatTypography.Project(message);
 
     public void Open()
