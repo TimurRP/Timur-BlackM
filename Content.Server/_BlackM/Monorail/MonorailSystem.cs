@@ -64,6 +64,8 @@ public sealed partial class MonorailSystem : EntitySystem
     private const float MobRadius = 0.35f;
 
     private const float SideSlack = 0.15f;
+    private const float CollisionSweepStep = 0.15f;
+    private const float CollisionSkin = 0.03f;
 
     private static readonly TimeSpan CooldownCleanupInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan TumbleMarkerRetention = TimeSpan.FromSeconds(1.25);
@@ -77,6 +79,9 @@ public sealed partial class MonorailSystem : EntitySystem
     private readonly List<EntityUid> _pendingSnap = new();
     private readonly HashSet<Entity<MobStateComponent>> _hitMobs = new();
     private readonly HashSet<Entity<PhysicsComponent>> _hitBodies = new();
+    private readonly List<(Vector2 Position, float Rotation)> _collisionPoses = new();
+    private HashSet<EntityUid> _nextHitContacts = new();
+    private Dictionary<EntityUid, Vector2> _nextCollisionPositions = new();
     private readonly Dictionary<EntityUid, TimeSpan> _hitCooldown = new();
     private TimeSpan _nextCooldownCleanup;
 
@@ -756,14 +761,20 @@ public sealed partial class MonorailSystem : EntitySystem
                     break;
             }
 
-            var speed = wasMoving && previousFrame == car.Frame && frameTime > 0f &&
-                        Vector2.DistanceSquared(prevFramePosition, car.FramePosition) > 1e-8f
-                ? StopDelta(car, prevPosition, car.Position) / frameTime
-                : 0f;
+            var travel = wasMoving && previousFrame == car.Frame ? car.Position - prevPosition : 0f;
+            if (wasMoving && previousFrame == car.Frame && car.Loop && travel < 0f)
+                travel += car.Length;
+
+            var speed = frameTime > 0f ? travel / frameTime : 0f;
             car.Speed = car.State == MonorailCarState.Moving ? speed : 0f;
 
             if (speed != 0f)
-                UpdateCollisions(uid, car, xform, prevFramePosition, prevFrameRotation, speed, now);
+                UpdateCollisions(uid, car, xform, prevPosition, prevFramePosition, prevFrameRotation, travel, speed, frameTime, now);
+            else if (car.State != MonorailCarState.Moving)
+            {
+                car.HitContacts.Clear();
+                car.CollisionPositions.Clear();
+            }
 
             if (car.State != MonorailCarState.Uninitialized)
                 UpdateRiders(uid, car, xform, now);
@@ -1268,70 +1279,214 @@ public sealed partial class MonorailSystem : EntitySystem
     }
 
     private void UpdateCollisions(EntityUid uid, MonorailCarComponent car, TransformComponent xform,
-        Vector2 previousPosition, float previousRotation, float signedSpeed, TimeSpan now)
+        float previousRoutePosition, Vector2 previousPosition, float previousRotation,
+        float travel, float signedSpeed, float frameTime, TimeSpan now)
     {
         var speed = MathF.Abs(signedSpeed);
         if (!car.HitEnabled || speed < 0.05f || !car.Frame.IsValid() || TerminatingOrDeleted(car.Frame))
+        {
+            car.HitContacts.Clear();
+            car.CollisionPositions.Clear();
             return;
+        }
 
         var nose = signedSpeed > 0f ? -1f : 1f;
-        var noseOffset = new Vector2(0f, car.BodyHalfExtents.Y * nose);
-        var beforeNose = previousPosition + Rotate(noseOffset, previousRotation);
-        var afterNose = car.FramePosition + Rotate(noseOffset, car.FrameRotation);
-        var center = new EntityCoordinates(car.Frame, (beforeNose + afterNose) * 0.5f);
-        var range = car.BodyHalfExtents.X + 0.6f + Vector2.Distance(beforeNose, afterNose) * 0.5f;
+        BuildCollisionSweep(car, previousRoutePosition, previousPosition, previousRotation, travel);
+        var frameRotation = (float) _xform.GetWorldRotation(car.Frame).Theta;
+        var center = new EntityCoordinates(car.Frame, previousPosition);
+        var range = car.BodyHalfExtents.Length() + MathF.Abs(travel) + 2f;
 
         _hitBodies.Clear();
-        _lookup.GetEntitiesInRange(center, range, _hitBodies, flags: LookupFlags.Uncontained);
+        _nextHitContacts.Clear();
+        _nextCollisionPositions.Clear();
+        _lookup.GetEntitiesInRange(center, range, _hitBodies, flags: LookupFlags.Uncontained | LookupFlags.Approximate);
         foreach (var (ent, body) in _hitBodies)
         {
             if (ent == uid || TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent) ||
                 (body.BodyType & (BodyType.Dynamic | BodyType.KinematicController)) == 0 ||
                 !TryComp(ent, out TransformComponent? ex) || ex.Anchored || ex.MapID != xform.MapID ||
-                (ex.ParentUid != car.Frame && ex.ParentUid != ex.MapUid) ||
-                _containers.IsEntityOrParentInContainer(ent) || IsRiding(ent, uid) ||
-                (_buckleQuery.TryComp(ent, out var buckle) && buckle.Buckled) ||
-                (_hitCooldown.TryGetValue(ent, out var until) && now < until))
+                _containers.IsEntityOrParentInContainer(ent) || IsMonorailPassenger(ent) ||
+                (_buckleQuery.TryComp(ent, out var buckle) && buckle.Buckled))
                 continue;
 
             var isMob = _mobQuery.HasComp(ent);
             var isItem = _itemQuery.HasComp(ent);
-            if (!body.CanCollide && (isMob || body.Awake ||
+            if (!body.CanCollide && (body.Awake ||
                                      !TryComp<CollisionWakeComponent>(ent, out var wake) || !wake.Enabled))
                 continue;
             if (!isMob && ((!isItem && !_pullableQuery.HasComp(ent)) || _seatQuery.HasComp(ent) ||
                            (_pullableQuery.TryComp(ent, out var pullable) && pullable.BeingPulled)))
                 continue;
 
-            var radius = isMob ? MobRadius : isItem ? 0.18f : 0.45f;
             var inFrame = ToFrameLocal(car.Frame, ex);
-            var previous = Rotate(inFrame - previousPosition, -previousRotation);
             var current = Rotate(inFrame - car.FramePosition, -car.FrameRotation);
+            var coolingDown = _hitCooldown.TryGetValue(ent, out var until) && now < until;
+
+            if (isMob)
+            {
+                var prior = inFrame;
+                if (car.CollisionPositions.TryGetValue(ent, out var cached) &&
+                    Vector2.Distance(inFrame, cached) <= MathF.Max(2f, frameTime * 60f))
+                    prior = cached;
+
+                _nextCollisionPositions[ent] = inFrame;
+                TryComp<FixturesComponent>(ent, out var fixtures);
+                var targetRotation = (float) _xform.GetWorldRotation(ent).Theta - frameRotation;
+                var extents = TargetHalfExtents(fixtures, targetRotation - car.FrameRotation);
+                var overlap = InsideHitBox(current, car.BodyHalfExtents + extents);
+                if (!SweptMobCollision(car, fixtures, targetRotation, prior, inFrame))
+                    continue;
+
+                var continuous = car.HitContacts.Contains(ent);
+                if (overlap)
+                {
+                    _nextHitContacts.Add(ent);
+                    if (continuous)
+                        _hitCooldown[ent] = now + TimeSpan.FromSeconds(MathF.Max(0.65f, car.HitCooldown));
+                }
+
+                if ((continuous || coolingDown) && !overlap)
+                    continue;
+
+                var canShove = TryMobShoveDirection(uid, car, ent, ex, current, nose, extents,
+                    out var localDisplacement, out var direction, out var side);
+                if (overlap && canShove)
+                {
+                    MoveToCarLocal(car, ent, ex, current + localDisplacement);
+                    _nextCollisionPositions[ent] = ToFrameLocal(car.Frame, ex);
+                }
+
+                if (continuous || coolingDown || TerminatingOrDeleted(ent) || EntityManager.IsQueuedForDeletion(ent))
+                    continue;
+
+                _hitCooldown[ent] = now + TimeSpan.FromSeconds(MathF.Max(0.65f, car.HitCooldown));
+                HitMob(uid, car, ent, body, ex, speed, now, canShove ? direction : Vector2.Zero, side);
+                continue;
+            }
+
+            if (coolingDown)
+                continue;
+
+            var radius = isItem ? 0.18f : 0.45f;
+            var previous = Rotate(inFrame - previousPosition, -previousRotation);
             if (!CrossedBumper(car.BodyHalfExtents, previous, current, nose, radius))
                 continue;
 
             _hitCooldown[ent] = now + TimeSpan.FromSeconds(MathF.Max(0.65f, car.HitCooldown));
             var preferredSide = current.X < 0f ? -1f : 1f;
-            var side = preferredSide;
-            var canShove = TryShoveDirection(uid, car, ent, ex, current, nose, radius, side, out var direction);
-            if (!canShove)
-            {
-                side = -side;
-                canShove = TryShoveDirection(uid, car, ent, ex, current, nose, radius, side, out direction);
-            }
-
-            if (isMob)
-            {
-                HitMob(uid, car, ent, body, ex, speed, now, canShove ? direction : Vector2.Zero, side);
-            }
-            else if (canShove)
+            if (TryShoveDirection(uid, car, ent, ex, current, nose, radius, preferredSide, out var itemDirection) ||
+                TryShoveDirection(uid, car, ent, ex, current, nose, radius, -preferredSide, out itemDirection))
             {
                 var shoveSpeed = Math.Clamp(3f + speed * 1.25f, 3f, 7.5f);
-                _physics.SetLinearVelocity(ent, Vector2.Normalize(direction) * shoveSpeed, body: body);
+                _physics.SetLinearVelocity(ent, Vector2.Normalize(itemDirection) * shoveSpeed, body: body);
             }
         }
 
+        (car.HitContacts, _nextHitContacts) = (_nextHitContacts, car.HitContacts);
+        (car.CollisionPositions, _nextCollisionPositions) = (_nextCollisionPositions, car.CollisionPositions);
         UpdateHorn(uid, car, xform, nose, now);
+    }
+
+    private bool IsMonorailPassenger(EntityUid ent)
+    {
+        var parent = Transform(ent).ParentUid;
+        while (parent.IsValid() && TryComp<TransformComponent>(parent, out var xform))
+        {
+            if (HasComp<MonorailCarComponent>(parent))
+                return true;
+
+            parent = xform.ParentUid;
+        }
+
+        return false;
+    }
+
+    private void BuildCollisionSweep(MonorailCarComponent car, float previousRoutePosition,
+        Vector2 previousPosition, float previousRotation, float travel)
+    {
+        _collisionPoses.Clear();
+        _collisionPoses.Add((previousPosition, previousRotation));
+
+        var steps = Math.Clamp((int) MathF.Ceiling(MathF.Abs(travel) / CollisionSweepStep), 1, 512);
+        for (var i = 1; i < steps; i++)
+            _collisionPoses.Add(PoseAt(car, previousRoutePosition + travel * (i / (float) steps)));
+
+        _collisionPoses.Add((car.FramePosition, car.FrameRotation));
+    }
+
+    private bool SweptMobCollision(MonorailCarComponent car, FixturesComponent? fixtures, float targetRotation,
+        Vector2 prior, Vector2 current)
+    {
+        var first = _collisionPoses[0];
+        var previousLocal = Rotate(prior - first.Position, -first.Rotation);
+        var previousExtents = TargetHalfExtents(fixtures, targetRotation - first.Rotation);
+        var last = _collisionPoses.Count - 1;
+
+        for (var i = 1; i <= last; i++)
+        {
+            var pose = _collisionPoses[i];
+            var target = Vector2.Lerp(prior, current, i / (float) last);
+            var local = Rotate(target - pose.Position, -pose.Rotation);
+            var extents = TargetHalfExtents(fixtures, targetRotation - pose.Rotation);
+            var expanded = car.BodyHalfExtents + Vector2.Max(previousExtents, extents) + new Vector2(CollisionSkin);
+            if (SegmentIntersectsBox(previousLocal, local, expanded))
+                return true;
+
+            previousLocal = local;
+            previousExtents = extents;
+        }
+
+        return false;
+    }
+
+    private static Vector2 TargetHalfExtents(FixturesComponent? fixtures, float rotation)
+    {
+        var extents = Vector2.Zero;
+        if (fixtures != null)
+        {
+            var pose = new Robust.Shared.Physics.Transform(Vector2.Zero, rotation);
+            foreach (var fixture in fixtures.Fixtures.Values)
+            {
+                if (!fixture.Hard)
+                    continue;
+
+                for (var i = 0; i < fixture.Shape.ChildCount; i++)
+                {
+                    var bounds = fixture.Shape.ComputeAABB(pose, i);
+                    extents = Vector2.Max(extents, new Vector2(
+                        MathF.Max(MathF.Abs(bounds.Left), MathF.Abs(bounds.Right)),
+                        MathF.Max(MathF.Abs(bounds.Bottom), MathF.Abs(bounds.Top))));
+                }
+            }
+        }
+
+        return extents == Vector2.Zero ? new Vector2(MobRadius) : extents;
+    }
+
+    private static bool InsideHitBox(Vector2 local, Vector2 halfExtents)
+    {
+        return MathF.Abs(local.X) <= halfExtents.X && MathF.Abs(local.Y) <= halfExtents.Y;
+    }
+
+    private static bool SegmentIntersectsBox(Vector2 start, Vector2 end, Vector2 halfExtents)
+    {
+        var delta = end - start;
+        var enter = 0f;
+        var exit = 1f;
+        return ClipAxis(start.X, delta.X, halfExtents.X, ref enter, ref exit) &&
+               ClipAxis(start.Y, delta.Y, halfExtents.Y, ref enter, ref exit);
+    }
+
+    private static bool ClipAxis(float start, float delta, float halfExtent, ref float enter, ref float exit)
+    {
+        if (MathF.Abs(delta) < 1e-6f)
+            return MathF.Abs(start) <= halfExtent;
+
+        var a = (-halfExtent - start) / delta;
+        var b = (halfExtent - start) / delta;
+        enter = MathF.Max(enter, MathF.Min(a, b));
+        exit = MathF.Min(exit, MathF.Max(a, b));
+        return enter <= exit;
     }
 
     private static bool CrossedBumper(Vector2 body, Vector2 previous, Vector2 current, float nose, float radius)
@@ -1346,23 +1501,65 @@ public sealed partial class MonorailSystem : EntitySystem
         return MathF.Abs(x) <= body.X + radius - SideSlack;
     }
 
+    private bool TryMobShoveDirection(EntityUid uid, MonorailCarComponent car, EntityUid target, TransformComponent ex,
+        Vector2 current, float nose, Vector2 extents, out Vector2 localDisplacement, out Vector2 direction, out float side)
+    {
+        var radius = MathF.Max(extents.X, extents.Y);
+        side = current.X < 0f ? -1f : 1f;
+        var lateralClearance = car.BodyHalfExtents.X + extents.X + 0.22f;
+
+        for (var i = 0; i < 2; i++)
+        {
+            var distance = MathF.Max(0.45f, lateralClearance - current.X * side);
+            localDisplacement = new Vector2(side * distance, nose * 0.35f);
+            if (TryClearShove(uid, car, target, ex, localDisplacement, radius, out direction, protectEndpoint: true))
+                return true;
+
+            side = -side;
+        }
+
+        var longitudinalClearance = car.BodyHalfExtents.Y + extents.Y + 0.22f;
+        for (var i = 0; i < 2; i++)
+        {
+            var along = i == 0 ? nose : -nose;
+            var distance = MathF.Max(0.45f, longitudinalClearance - current.Y * along);
+            localDisplacement = new Vector2(0f, along * distance);
+            if (TryClearShove(uid, car, target, ex, localDisplacement, radius, out direction, protectEndpoint: true))
+                return true;
+        }
+
+        localDisplacement = Vector2.Zero;
+        direction = Vector2.Zero;
+        return false;
+    }
+
     private bool TryShoveDirection(EntityUid uid, MonorailCarComponent car, EntityUid target, TransformComponent ex,
         Vector2 current, float nose, float radius, float side, out Vector2 direction)
     {
         var clearance = car.BodyHalfExtents.X + radius + 0.32f;
         var lateralDistance = MathF.Max(0.45f, MathF.Abs(clearance * side - current.X));
-        direction = CarDirToWorld(car, new Vector2(side * lateralDistance, nose * 0.48f));
+        return TryClearShove(uid, car, target, ex, new Vector2(side * lateralDistance, nose * 0.48f), radius, out direction);
+    }
 
+    private bool TryClearShove(EntityUid uid, MonorailCarComponent car, EntityUid target, TransformComponent ex,
+        Vector2 localDisplacement, float radius, out Vector2 direction, bool protectEndpoint = false)
+    {
+        direction = CarDirToWorld(car, localDisplacement);
         var length = direction.Length();
+        if (length <= 1e-6f)
+            return false;
+
         var unit = direction / length;
         var across = new Vector2(-unit.Y, unit.X);
         var start = _xform.GetWorldPosition(ex);
         var ignored = (Car: uid, Target: target);
+        var rayLength = protectEndpoint ? length + radius : length;
+        var lateralRadius = radius * (protectEndpoint ? 1f : 0.75f);
         for (var i = -1; i <= 1; i++)
         {
-            var ray = new CollisionRay(start + across * (i * radius * 0.75f), unit, (int) CollisionGroup.MobMask);
+            var ray = new CollisionRay(start + across * (i * lateralRadius), unit, (int) CollisionGroup.MobMask);
             if (_physics.IntersectRayWithPredicate(ex.MapID, ray, ignored,
-                    static (hit, state) => hit == state.Car || hit == state.Target, length).Any())
+                    static (hit, state) => hit == state.Car || hit == state.Target, rayLength).Any())
                 return false;
         }
 
@@ -1420,6 +1617,9 @@ public sealed partial class MonorailSystem : EntitySystem
                 recoil: false, playSound: false, doSpin: false))
         {
             const float maxLaunchSpeed = 11f;
+            var launchDirection = Vector2.Normalize(direction);
+            if (Vector2.Dot(body.LinearVelocity, launchDirection) < throwSpeed * 0.75f)
+                _physics.SetLinearVelocity(victim, launchDirection * throwSpeed, body: body);
             if (body.LinearVelocity.LengthSquared() > maxLaunchSpeed * maxLaunchSpeed)
                 _physics.SetLinearVelocity(victim, Vector2.Normalize(body.LinearVelocity) * maxLaunchSpeed, body: body);
 
