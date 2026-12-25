@@ -80,3 +80,19 @@ engineering-breakdown-hint-node-weld = наварите новую шину св
 engineering-breakdown-done-node-weld = Шина восстановлена
 
 engineering-repair-compass-distance = Поломка · { $meters } м
+
+engineering-breakdown-vending-controller-name = Сбой автомата выдачи
+engineering-breakdown-vending-controller-desc = Контроллер торгового автомата не отвечает. Выдача заблокирована.
+engineering-breakdown-hint-vending-panel = снять панель обслуживания ломом
+engineering-breakdown-done-vending-panel = Панель обслуживания снята
+engineering-breakdown-medkit-fault-name = Неисправная аптечка
+engineering-breakdown-medkit-fault-desc = Контроллер инъектора вышел из строя. Система не может выдать лечебную дозу.
+engineering-breakdown-medkit-offline = Инъектор неисправен. Требуется ремонт.
+engineering-breakdown-hint-medkit-panel = открыть корпус аптечки отвёрткой
+engineering-breakdown-done-medkit-panel = Корпус открыт
+engineering-breakdown-hint-medkit-controller = восстановить контроллер инъектора мультитулом
+engineering-breakdown-done-medkit-controller = Контроллер инъектора восстановлен
+engineering-breakdown-computer-short-name = Замыкание компьютера
+engineering-breakdown-computer-short-desc = Электропитание компьютера отключено из-за сбоя контроллера.
+engineering-breakdown-hint-computer-panel = открыть сервисную панель компьютера отвёрткой
+engineering-breakdown-done-computer-panel = Сервисная панель открыта

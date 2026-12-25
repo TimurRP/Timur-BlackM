@@ -1,5 +1,8 @@
 using Content.Shared.Actions;
+using System.Globalization;
 using System.Linq;
+using System.Numerics;
+using Content.Server._BlackM.WallMedkit;
 using Content.Server.Electrocution;
 using Content.Server.Explosion.EntitySystems;
 using Content.Shared.Light.Components;
@@ -10,6 +13,7 @@ using Content.Server.Power.EntitySystems;
 using Content.Server.Tools;
 using Content.Server.Wires;
 using Content.Shared._BlackM.EngineeringBreakdown;
+using Content.Shared._BlackM.WallMedkit;
 using Content.Shared.Doors.Components;
 using Content.Shared.Doors.Systems;
 using Content.Shared.Examine;
@@ -30,6 +34,9 @@ using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Serialization.Markdown.Mapping;
+using Robust.Shared.Serialization.Markdown.Sequence;
+using Robust.Shared.Serialization.Markdown.Value;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -75,7 +82,9 @@ public sealed partial class BreakdownSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<BreakdownComponent, InteractUsingEvent>(OnInteractUsing,
-            before: new[] { typeof(WiresSystem), typeof(SharedDoorSystem), typeof(PoweredLightSystem) });
+            before: new[] { typeof(WiresSystem), typeof(SharedDoorSystem), typeof(PoweredLightSystem), typeof(WallMedkitSystem) });
+        SubscribeLocalEvent<BreakdownComponent, InteractHandEvent>(OnMedkitInteractHand,
+            before: new[] { typeof(WallMedkitSystem) });
         SubscribeLocalEvent<BreakdownComponent, BreakdownRepairDoAfterEvent>(OnRepairDoAfter);
         SubscribeLocalEvent<BreakdownComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<BreakdownComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
@@ -112,10 +121,10 @@ public sealed partial class BreakdownSystem : EntitySystem
         ApplyEffects(uid, comp, proto);
 
         if (proto.AttachedEffect is { } attached)
-            comp.AttachedEffect = SpawnAttachedTo(attached, new EntityCoordinates(uid, 0, 0));
+            comp.AttachedEffect = SpawnAttachedTo(attached, GetEffectCoordinates(uid));
 
         if (proto.BurstEffect is { } burst)
-            Spawn(burst, _transform.GetMapCoordinates(uid));
+            Spawn(burst, _transform.ToMapCoordinates(GetEffectCoordinates(uid)));
 
         if (proto.BreakSound != null)
             _audio.PlayPvs(proto.BreakSound, uid);
@@ -158,7 +167,7 @@ public sealed partial class BreakdownSystem : EntitySystem
             return;
 
         if (proto.BurstEffect is { } burst)
-            Spawn(burst, _transform.GetMapCoordinates(uid));
+            Spawn(burst, _transform.ToMapCoordinates(GetEffectCoordinates(uid)));
 
         if (proto.EscalationIntensity > 0)
             _explosion.QueueExplosion(uid, "Default", proto.EscalationIntensity, 3f, 6f, canCreateVacuum: false);
@@ -202,6 +211,42 @@ public sealed partial class BreakdownSystem : EntitySystem
     #endregion
 
     #region Effects
+
+    private EntityCoordinates GetEffectCoordinates(EntityUid uid)
+    {
+        if (MetaData(uid).EntityPrototype is not { } prototype)
+            return new EntityCoordinates(uid, Vector2.Zero);
+
+        foreach (var (id, _) in _proto.EnumerateAllParents<EntityPrototype>(prototype.ID, includeSelf: true))
+        {
+            if (!_proto.TryGetMapping<EntityPrototype>(id, out var mapping) ||
+                !mapping.TryGet<SequenceDataNode>("components", out var components))
+                continue;
+
+            foreach (var node in components)
+            {
+                if (node is not MappingDataNode sprite ||
+                    !sprite.TryGet<ValueDataNode>("type", out var type) ||
+                    type.Value != "Sprite" ||
+                    !sprite.TryGet<ValueDataNode>("offset", out var value))
+                    continue;
+
+                var parts = value.Value.Split(',');
+                if (parts.Length != 2 ||
+                    !float.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x) ||
+                    !float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y) ||
+                    !float.IsFinite(x) || !float.IsFinite(y))
+                    return new EntityCoordinates(uid, Vector2.Zero);
+
+                var offset = new Vector2(x, y);
+                if (HasComp<PoweredLightComponent>(uid))
+                    offset *= 0.75f;
+                return new EntityCoordinates(uid, offset);
+            }
+        }
+
+        return new EntityCoordinates(uid, Vector2.Zero);
+    }
 
     private void ApplyEffects(EntityUid uid, BreakdownComponent comp, BreakdownPrototype proto)
     {
@@ -292,6 +337,15 @@ public sealed partial class BreakdownSystem : EntitySystem
 
     #region Repair
 
+    private void OnMedkitInteractHand(Entity<BreakdownComponent> ent, ref InteractHandEvent args)
+    {
+        if (args.Handled || !HasComp<WallMedkitComponent>(ent))
+            return;
+
+        args.Handled = true;
+        _popup.PopupEntity(Loc.GetString("engineering-breakdown-medkit-offline"), ent, args.User, PopupType.SmallCaution);
+    }
+
     private void OnInteractUsing(Entity<BreakdownComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled)
@@ -353,7 +407,7 @@ public sealed partial class BreakdownSystem : EntitySystem
             && _electrocution.TryDoElectrocution(user, ent, proto.ShockDamage, TimeSpan.FromSeconds(2), true))
         {
             if (proto.BurstEffect is { } burst)
-                Spawn(burst, _transform.GetMapCoordinates(ent));
+                Spawn(burst, _transform.ToMapCoordinates(GetEffectCoordinates(ent)));
             _popup.PopupEntity(Loc.GetString("engineering-breakdown-shocked"), ent, user, PopupType.MediumCaution);
             return true;
         }
@@ -473,7 +527,7 @@ public sealed partial class BreakdownSystem : EntitySystem
             {
                 comp.NextBurst = now + TimeSpan.FromSeconds(proto.BurstInterval * _random.NextFloat(0.6f, 1.4f));
                 if (proto.BurstEffect is { } burst)
-                    Spawn(burst, _transform.GetMapCoordinates(uid, xform));
+                    Spawn(burst, _transform.ToMapCoordinates(GetEffectCoordinates(uid)));
                 if (proto.BurstSound != null)
                     _audio.PlayPvs(proto.BurstSound, uid);
             }
