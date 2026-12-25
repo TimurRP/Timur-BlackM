@@ -1,0 +1,12 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      xmlns:repair="clr-namespace:Content.Client._BlackM.EngineeringBreakdown"
+                      Title="{Loc 'repair-map-title'}" MinSize="320 300" SetSize="720 650">
+    <BoxContainer Orientation="Vertical" Margin="6" SeparationOverride="5">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+            <Label Text="{Loc 'repair-map-grid'}" />
+            <OptionButton Name="GridOption" HorizontalExpand="True" />
+        </BoxContainer>
+        <repair:RepairMapControl Name="Surface" HorizontalExpand="True" VerticalExpand="True" />
+    </BoxContainer>
+</controls:FancyWindow>

@@ -361,7 +361,7 @@ public sealed partial class ZenRiftSystem : EntitySystem
                 _ => rift.ClosingColor,
             };
 
-            _markers.Add(new ZenRiftMarker(GetNetEntity(uid), map.Position, map.MapId, color));
+            _markers.Add(new ZenRiftMarker(GetNetEntity(uid), map.Position, map.MapId, GetNetEntity(xform.GridUid), color));
         }
 
         if (_markers.Count > 0)

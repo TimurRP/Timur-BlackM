@@ -1,7 +1,5 @@
 using System.Numerics;
-using Content.Client._BlackM.EngineeringBreakdown;
 using Content.Client._BlackM.NeedsHud;
-using Content.Client._BlackM.ZenRift;
 using Content.Client.Resources;
 using Content.Client.UserInterface.Controls;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
@@ -32,12 +30,8 @@ internal sealed partial class HudNavigationCompassOverlay : Overlay
 
     private readonly Action<MapCoordinates, List<CompassTarget>> _collectOrders;
     private readonly SharedTransformSystem _transform;
-    private readonly RepairNavigatorSystem _repairs;
-    private readonly ZenRiftNavigatorSystem _rifts;
     private readonly Font _font;
     private readonly List<CompassTarget> _orderTargets = new();
-    private readonly List<CompassTarget> _repairTargets = new();
-    private readonly List<CompassTarget> _riftTargets = new();
 
     public override OverlaySpace Space => OverlaySpace.ScreenSpace;
 
@@ -46,8 +40,6 @@ internal sealed partial class HudNavigationCompassOverlay : Overlay
         IoCManager.InjectDependencies(this);
         _collectOrders = collectOrders;
         _transform = _entities.System<SharedTransformSystem>();
-        _repairs = _entities.System<RepairNavigatorSystem>();
-        _rifts = _entities.System<ZenRiftNavigatorSystem>();
         _font = _cache.GetFont(FontPath, 10);
         ZIndex = 5;
     }
@@ -68,25 +60,7 @@ internal sealed partial class HudNavigationCompassOverlay : Overlay
 
         _orderTargets.Clear();
         _collectOrders(map, _orderTargets);
-        _repairTargets.Clear();
-        if (_repairs.TryGetMarkers(local, out var repairMarkers))
-        {
-            foreach (var marker in repairMarkers)
-                AddNavigationTarget(_repairTargets, map, marker.Map, marker.Position, marker.Color,
-                    "engineering-repair-compass-distance");
-        }
-
-        _riftTargets.Clear();
-        if (_rifts.TryGetMarkers(local, out var riftMarkers))
-        {
-            foreach (var marker in riftMarkers)
-                AddNavigationTarget(_riftTargets, map, marker.Map, marker.Position, marker.Color,
-                    "zen-rift-compass-distance");
-        }
-
-        var rowCount = (_orderTargets.Count > 0 ? 1 : 0) + (_repairTargets.Count > 0 ? 1 : 0) +
-            (_riftTargets.Count > 0 ? 1 : 0);
-        if (rowCount == 0)
+        if (_orderTargets.Count == 0)
             return;
 
         var topOfSlots = (float) slotRow.GlobalPixelPosition.Y;
@@ -101,31 +75,12 @@ internal sealed partial class HudNavigationCompassOverlay : Overlay
             ? strip.GlobalPixelPosition.X + strip.PixelWidth / 2f
             : slotRow.GlobalPixelPosition.X + slotRow.PixelWidth / 2f;
 
-        if (!TryGetLayout(args.ViewportBounds, slotCenter, topOfSlots, slotRow.UIScale, rowCount, out var layout))
+        if (!TryGetLayout(args.ViewportBounds, slotCenter, topOfSlots, slotRow.UIScale, 1, out var layout))
             return;
 
         var projection = viewport.GetWorldToScreenMatrix();
         var north = Bearing(Vector2.TransformNormal(Vector2.UnitY, projection));
-        var row = 0;
-        if (_orderTargets.Count > 0)
-            DrawRow(args.ScreenHandle, map.Position, north, projection, _orderTargets, layout.GetRow(row++), layout.Scale);
-        if (_repairTargets.Count > 0)
-            DrawRow(args.ScreenHandle, map.Position, north, projection, _repairTargets, layout.GetRow(row++), layout.Scale);
-        if (_riftTargets.Count > 0)
-            DrawRow(args.ScreenHandle, map.Position, north, projection, _riftTargets, layout.GetRow(row), layout.Scale);
-    }
-
-    private static void AddNavigationTarget(List<CompassTarget> targets, MapCoordinates player, MapId targetMap,
-        Vector2 target, Color color, string captionKey)
-    {
-        if (targetMap != player.MapId)
-            return;
-
-        var distanceSquared = Vector2.DistanceSquared(player.Position, target);
-
-        var meters = (int) MathF.Round(MathF.Sqrt(distanceSquared));
-        targets.Add(new CompassTarget(target, distanceSquared, color,
-            Loc.GetString(captionKey, ("meters", meters))));
+        DrawRow(args.ScreenHandle, map.Position, north, projection, _orderTargets, layout.GetRow(0), layout.Scale);
     }
 
     internal static float Bearing(Vector2 screenDelta) =>

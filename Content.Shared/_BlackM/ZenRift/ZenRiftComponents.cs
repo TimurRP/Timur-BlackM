@@ -33,7 +33,7 @@ public sealed partial class ZenRiftVisualsComponent : Component
 }
 
 [Serializable, NetSerializable]
-public record struct ZenRiftMarker(NetEntity Target, Vector2 Position, MapId Map, Color Color);
+public record struct ZenRiftMarker(NetEntity Target, Vector2 Position, MapId Map, NetEntity? Grid, Color Color);
 
 [RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class ZenRiftNavigatorComponent : Component

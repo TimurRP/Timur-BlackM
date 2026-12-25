@@ -11,8 +11,10 @@ public sealed partial class RepairNavigatorComponent : Component
     [ViewVariables, AutoNetworkedField]
     public List<RepairMarker> Markers = new();
 
+    public EntityUid? MapAction;
+
     public override bool SendOnlyToOwner => true;
 }
 
 [Serializable, NetSerializable]
-public record struct RepairMarker(NetEntity Target, Vector2 Position, MapId Map, Color Color, int Severity);
+public record struct RepairMarker(NetEntity Target, Vector2 Position, MapId Map, NetEntity? Grid, Color Color, int Severity);

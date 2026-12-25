@@ -1,3 +1,4 @@
+using Content.Shared.Actions;
 using System.Linq;
 using Content.Server.Electrocution;
 using Content.Server.Explosion.EntitySystems;
@@ -55,6 +56,9 @@ public sealed partial class BreakdownSystem : EntitySystem
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private NavMapSystem _navMap = default!;
 
+    [Dependency] private SharedActionsSystem _actions = default!;
+
+    private static readonly EntProtoId MapAction = "ActionEngineeringRepairMap";
     private static readonly ProtoId<DepartmentPrototype> EngineeringDepartment = "Engineering";
     private static readonly SoundSpecifier RepairedSound = new SoundPathSpecifier("/Audio/Machines/machine_switch.ogg");
     private static readonly SoundSpecifier StepSound = new SoundPathSpecifier("/Audio/Items/ratchet.ogg");
@@ -77,6 +81,9 @@ public sealed partial class BreakdownSystem : EntitySystem
         SubscribeLocalEvent<BreakdownComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
         SubscribeLocalEvent<BreakdownComponent, ComponentShutdown>(OnShutdown);
 
+        SubscribeLocalEvent<RepairNavigatorComponent, MapInitEvent>(OnMapInit);
+        SubscribeLocalEvent<RepairNavigatorComponent, ComponentShutdown>(OnMapShutdown);
+        SubscribeLocalEvent<RepairNavigatorComponent, OpenRepairMapActionEvent>(OnOpenMap);
         SubscribeLocalEvent<RepairNavigatorComponent, PlayerDetachedEvent>(OnNavigatorDetached);
         SubscribeLocalEvent<RepairNavigatorComponent, MobStateChangedEvent>(OnNavigatorMobState);
     }
@@ -419,6 +426,25 @@ public sealed partial class BreakdownSystem : EntitySystem
 
     #region Navigator
 
+    private void OnMapInit(Entity<RepairNavigatorComponent> ent, ref MapInitEvent args)
+    {
+        _actions.AddAction(ent.Owner, ref ent.Comp.MapAction, MapAction);
+    }
+
+    private void OnMapShutdown(Entity<RepairNavigatorComponent> ent, ref ComponentShutdown args)
+    {
+        _actions.RemoveAction(ent.Owner, ent.Comp.MapAction);
+    }
+
+    private void OnOpenMap(Entity<RepairNavigatorComponent> ent, ref OpenRepairMapActionEvent args)
+    {
+        if (args.Handled || !IsActiveEngineer(ent) || !TryComp<ActorComponent>(ent, out var actor))
+            return;
+
+        args.Handled = true;
+        RaiseNetworkEvent(new OpenRepairMapMessage(), actor.PlayerSession);
+    }
+
     private void OnNavigatorDetached(Entity<RepairNavigatorComponent> ent, ref PlayerDetachedEvent args)
     {
         RemCompDeferred<RepairNavigatorComponent>(ent);
@@ -454,7 +480,7 @@ public sealed partial class BreakdownSystem : EntitySystem
 
             var map = _transform.GetMapCoordinates(uid, xform);
             if (map.MapId != MapId.Nullspace)
-                _markers.Add(new RepairMarker(GetNetEntity(uid), map.Position, map.MapId, proto.Color, proto.Severity));
+                _markers.Add(new RepairMarker(GetNetEntity(uid), map.Position, map.MapId, GetNetEntity(xform.GridUid), proto.Color, proto.Severity));
         }
 
         _navigatorAccumulator += frameTime;
@@ -469,23 +495,20 @@ public sealed partial class BreakdownSystem : EntitySystem
     {
         _navRecipients.Clear();
 
-        if (_markers.Count > 0)
+        var actors = EntityQueryEnumerator<ActorComponent>();
+        while (actors.MoveNext(out var mob, out _))
         {
-            var actors = EntityQueryEnumerator<ActorComponent>();
-            while (actors.MoveNext(out var mob, out _))
-            {
-                if (!IsActiveEngineer(mob))
-                    continue;
+            if (!IsActiveEngineer(mob))
+                continue;
 
-                _navRecipients.Add(mob);
+            _navRecipients.Add(mob);
 
-                var nav = EnsureComp<RepairNavigatorComponent>(mob);
-                if (nav.Markers.SequenceEqual(_markers))
-                    continue;
+            var nav = EnsureComp<RepairNavigatorComponent>(mob);
+            if (nav.Markers.SequenceEqual(_markers))
+                continue;
 
-                nav.Markers = new List<RepairMarker>(_markers);
-                Dirty(mob, nav);
-            }
+            nav.Markers = new List<RepairMarker>(_markers);
+            Dirty(mob, nav);
         }
 
         _navToRemove.Clear();
