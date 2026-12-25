@@ -14,6 +14,8 @@ public sealed class PlaySpeechBarksEvent : EntityEventArgs
     public float Speed;
     public BarkMode Mode;
     public bool IsWhisper;
+    public float Duration;
+    public ulong Sequence;
 
     public PlaySpeechBarksEvent(
         NetEntity source,
@@ -23,7 +25,9 @@ public sealed class PlaySpeechBarksEvent : EntityEventArgs
         float variation,
         float speed,
         BarkMode mode,
-        bool isWhisper)
+        bool isWhisper,
+        float duration,
+        ulong sequence)
     {
         Source = source;
         Cues = cues;
@@ -33,5 +37,7 @@ public sealed class PlaySpeechBarksEvent : EntityEventArgs
         Speed = speed;
         Mode = mode;
         IsWhisper = isWhisper;
+        Duration = duration;
+        Sequence = sequence;
     }
 }

@@ -18,6 +18,7 @@ public sealed partial class SpeechBarksSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
 
     private bool _enabled;
+    private ulong _sequence;
 
     private readonly Dictionary<EntityUid, GameTick> _suppressed = new();
 
@@ -66,29 +67,39 @@ public sealed partial class SpeechBarksSystem : EntitySystem
 
     private void OnEntitySpoke(EntityUid uid, SpeechBarksComponent component, EntitySpokeEvent args)
     {
-        if (ConsumeSuppression(uid))
-            return;
-
+        var suppressed = ConsumeSuppression(uid);
         if (!_enabled)
             return;
 
-        var transformEvent = new TransformSpeakerBarkEvent(uid, component.Data.Clone());
-        RaiseLocalEvent(uid, transformEvent);
+        var data = component.Data.Clone();
+        if (!suppressed)
+        {
+            var transformEvent = new TransformSpeakerBarkEvent(uid, data);
+            RaiseLocalEvent(uid, transformEvent);
+            data = transformEvent.Data;
+        }
 
-        var data = transformEvent.Data;
         if (!TryGetSound(data, out var sound))
             return;
 
-        var timeline = SpeechBarkTimeline.Build(args.Message, data.Speed, data.Mode);
+        var speed = SpeechBarkTimeline.NormalizeSpeed(data.Speed);
+        var mode = data.Mode < BarkMode.Letters || data.Mode > BarkMode.Words ? BarkData.DefaultMode : data.Mode;
+        var pitch = float.IsFinite(data.Pitch) ? Math.Clamp(data.Pitch, 0.2f, 4f) : BarkData.DefaultPitch;
+        var variation = float.IsFinite(data.Variation)
+            ? Math.Clamp(data.Variation, BarkData.MinVariation, BarkData.MaxVariation)
+            : BarkData.DefaultVariation;
+        var timeline = suppressed ? SpeechBarkTimeline.Empty : SpeechBarkTimeline.Build(args.Message, speed, mode);
         RaiseNetworkEvent(new PlaySpeechBarksEvent(
                 GetNetEntity(uid),
                 timeline.Cues.ToArray(),
                 sound,
-                data.Pitch,
-                Math.Clamp(data.Variation, BarkData.MinVariation, BarkData.MaxVariation),
-                Math.Clamp(data.Speed, BarkData.MinSpeed, BarkData.MaxSpeed),
-                data.Mode,
-                args.ObfuscatedMessage != null),
+                pitch,
+                variation,
+                speed,
+                mode,
+                args.ObfuscatedMessage != null,
+                timeline.Duration,
+                ++_sequence),
             Filter.Pvs(uid));
     }
 
