@@ -49,13 +49,13 @@ public sealed partial class ZenRiftComponent : Component
     public int SpawnRadius = 1;
 
     [DataField]
-    public EntProtoId? SpawnEffect = "AmsXenPortal";
+    public TimeSpan SpawnEmergenceDuration = TimeSpan.FromSeconds(0.5);
 
     [DataField]
     public SoundSpecifier? OpenSound = new SoundPathSpecifier("/Audio/_BlackM/Ams/ams_portal.ogg");
 
     [DataField]
-    public SoundSpecifier? SpawnSound = new SoundPathSpecifier("/Audio/Effects/teleport_arrival.ogg");
+    public SoundSpecifier? SpawnSound = new SoundPathSpecifier("/Audio/_BlackM/Effects/zenspawn.ogg");
 
     [DataField]
     public SoundSpecifier? CloseSound = new SoundPathSpecifier("/Audio/Effects/teleport_departure.ogg");

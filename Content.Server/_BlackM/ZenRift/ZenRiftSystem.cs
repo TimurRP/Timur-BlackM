@@ -1,3 +1,7 @@
+using Content.Server._BlackM.SpawnEffects;
+using Content.Shared._BlackM.Zombies;
+using Content.Shared.Interaction;
+using Content.Shared.Maps;
 using System.Linq;
 using Content.Shared._BlackM.ZenRift;
 using Content.Shared.Examine;
@@ -28,6 +32,8 @@ public sealed partial class ZenRiftSystem : EntitySystem
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedMindSystem _mind = default!;
     [Dependency] private SharedJobSystem _job = default!;
@@ -40,6 +46,7 @@ public sealed partial class ZenRiftSystem : EntitySystem
     private TimeSpan _nextNavigatorUpdate;
     private readonly List<ZenRiftMarker> _markers = new();
     private readonly HashSet<EntityUid> _recipients = new();
+    private readonly HashSet<EntityCoordinates> _reservedSpawnTiles = new();
 
     public override void Initialize()
     {
@@ -164,9 +171,13 @@ public sealed partial class ZenRiftSystem : EntitySystem
         base.Update(frameTime);
 
         var now = _timing.CurTime;
+        _reservedSpawnTiles.Clear();
         var query = EntityQueryEnumerator<ZenRiftComponent>();
         while (query.MoveNext(out var uid, out var rift))
         {
+            if (EntityManager.IsQueuedForDeletion(uid))
+                continue;
+
             rift.AliveMobs.RemoveWhere(m => !IsThreat(m));
 
             switch (rift.Phase)
@@ -185,9 +196,7 @@ public sealed partial class ZenRiftSystem : EntitySystem
 
                     if (rift.Spawned < rift.SpawnBudget && now >= rift.NextSpawn)
                     {
-                        if (rift.AliveMobs.Count < rift.MaxAlive)
-                            SpawnBatch(uid, rift, now);
-
+                        SpawnBatch(uid, rift, now);
                         rift.NextSpawn = now + RandomInterval(rift);
                     }
                     break;
@@ -244,7 +253,7 @@ public sealed partial class ZenRiftSystem : EntitySystem
 
     private void Finish(EntityUid uid, ZenRiftComponent rift)
     {
-        if (TerminatingOrDeleted(uid))
+        if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
             return;
 
         if (rift.Rule is { } rule && Exists(rule))
@@ -271,24 +280,39 @@ public sealed partial class ZenRiftSystem : EntitySystem
         var count = _random.Next(rift.MinBatch, rift.MaxBatch + 1);
         count = Math.Min(count, rift.SpawnBudget - rift.Spawned);
         count = Math.Min(count, rift.MaxAlive - rift.AliveMobs.Count);
-        if (count <= 0)
-            return;
+        var spawnedAny = false;
 
         for (var i = 0; i < count; i++)
         {
-            var coords = GetSpawnCoordinates(uid, rift);
+            if (rift.Phase != ZenRiftPhase.Active || EntityManager.IsQueuedForDeletion(uid) ||
+                !TryGetSpawnCoordinates(uid, rift, out var coords))
+                break;
+
+            if (!_reservedSpawnTiles.Add(coords) || !IsSpawnLocationSafe(uid, rift, coords))
+                continue;
+
+            var origin = GetNetCoordinates(Transform(uid).Coordinates);
             var proto = _random.Pick(rift.Mobs);
-            var mob = Spawn(proto.Id, coords);
+            var overrides = new ComponentRegistry
+            {
+                ["MobSpawnZap"] = new(new MobSpawnZapComponent { Suppressed = true }),
+            };
+            var mob = SpawnAttachedTo(proto.Id, coords, overrides);
+            if (rift.SpawnEmergenceDuration > TimeSpan.Zero)
+            {
+                var emerging = EnsureComp<XenEmergingComponent>(mob);
+                emerging.FlightOrigin = origin;
+                emerging.RiseDuration = rift.SpawnEmergenceDuration;
+                emerging.EndTime = now + emerging.RiseDuration;
+                Dirty(mob, emerging);
+            }
 
             var tag = EnsureComp<ZenRiftSpawnedComponent>(mob);
             tag.Rift = uid;
             tag.Rule = rift.Rule;
-
-            if (rift.SpawnEffect is { } effect)
-                Spawn(effect.Id, coords);
-
             rift.Spawned++;
             rift.AliveMobs.Add(mob);
+            spawnedAny = true;
 
             if (rift.Rule is { } rule && Exists(rule))
             {
@@ -297,9 +321,10 @@ public sealed partial class ZenRiftSystem : EntitySystem
             }
         }
 
-        _audio.PlayPvs(rift.SpawnSound, uid);
+        if (spawnedAny)
+            _audio.PlayPvs(rift.SpawnSound, uid);
 
-        if (rift.Spawned >= rift.SpawnBudget)
+        if (spawnedAny && rift.Spawned >= rift.SpawnBudget)
         {
             var lingerEnd = now + rift.LingerDuration;
             if (lingerEnd < rift.PhaseEnd)
@@ -307,35 +332,57 @@ public sealed partial class ZenRiftSystem : EntitySystem
         }
     }
 
-    private EntityCoordinates GetSpawnCoordinates(EntityUid uid, ZenRiftComponent rift)
+    private bool TryGetSpawnCoordinates(EntityUid uid, ZenRiftComponent rift, out EntityCoordinates coords)
     {
-        var xform = Transform(uid);
-        var fallback = xform.Coordinates;
+        coords = default;
+        if (rift.Grid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid) ||
+            Transform(uid).GridUid != gridUid ||
+            !_transform.TryGetGridTilePosition(uid, out var origin, grid))
+            return false;
 
-        if (rift.Grid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid) || xform.GridUid != gridUid)
-            return fallback;
-
-        var origin = _map.LocalToTile(gridUid, grid, fallback);
-        var r = Math.Max(1, rift.SpawnRadius);
-
-        for (var attempt = 0; attempt < 12; attempt++)
+        var radius = Math.Max(1, rift.SpawnRadius);
+        var candidates = new List<EntityCoordinates>();
+        for (var dx = -radius; dx <= radius; dx++)
         {
-            var offset = new Vector2i(_random.Next(-r, r + 1), _random.Next(-r, r + 1));
-            if (offset == Vector2i.Zero)
-                continue;
+            for (var dy = -radius; dy <= radius; dy++)
+            {
+                if (dx == 0 && dy == 0)
+                    continue;
 
-            var tile = origin + offset;
-            if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) || tileRef.Tile.IsEmpty)
-                continue;
-
-            var candidate = _map.GridTileToLocal(gridUid, grid, tile);
-            if (_lookup.AnyEntitiesIntersecting(candidate, LookupFlags.Static))
-                continue;
-
-            return candidate;
+                var tile = origin + new Vector2i(dx, dy);
+                var candidate = _map.GridTileToLocal(gridUid, grid, tile);
+                if (!_reservedSpawnTiles.Contains(candidate) && IsSpawnLocationSafe(uid, rift, candidate))
+                    candidates.Add(candidate);
+            }
         }
 
-        return fallback;
+        if (candidates.Count == 0)
+            return false;
+
+        coords = _random.Pick(candidates);
+        return true;
+    }
+
+    private bool IsSpawnLocationSafe(EntityUid uid, ZenRiftComponent rift, EntityCoordinates coords)
+    {
+        if (rift.Grid is not { } gridUid || coords.EntityId != gridUid ||
+            !TryComp<MapGridComponent>(gridUid, out var grid) ||
+            Transform(uid).GridUid != gridUid ||
+            !_transform.TryGetGridTilePosition(uid, out var origin, grid) ||
+            !coords.IsValid(EntityManager))
+            return false;
+
+        var tile = _map.LocalToTile(gridUid, grid, coords);
+        var offset = tile - origin;
+        var radius = Math.Max(1, rift.SpawnRadius);
+        if (offset == Vector2i.Zero || Math.Abs(offset.X) > radius || Math.Abs(offset.Y) > radius ||
+            !_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) ||
+            tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
+            return false;
+
+        return _interaction.InRangeUnobstructed(uid, coords, range: (radius * MathF.Sqrt(2f) + 1f) * grid.TileSize) &&
+               !_lookup.AnyEntitiesIntersecting(coords, LookupFlags.Static | LookupFlags.Dynamic) &&
+               _lookup.GetEntitiesInRange<MobStateComponent>(coords, 0.55f, LookupFlags.Uncontained).Count == 0;
     }
 
     #endregion

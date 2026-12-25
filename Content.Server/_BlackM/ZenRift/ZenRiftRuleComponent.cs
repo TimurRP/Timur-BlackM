@@ -35,6 +35,12 @@ public sealed partial class ZenRiftRuleComponent : Component
     public float MinPlayerDistance = 4f;
 
     [DataField]
+    public float PlayerClusterRadius = 12f;
+
+    [DataField]
+    public int MinClusterPlayers = 2;
+
+    [DataField]
     public int MaxPlacementAttempts = 60;
 
     [DataField]

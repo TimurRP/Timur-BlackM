@@ -7,8 +7,13 @@ using Content.Server.StationEvents.Events;
 using Content.Shared.Cargo.Components;
 using Content.Shared.Cargo.Prototypes;
 using Content.Shared.GameTicking.Components;
+using Content.Shared.Ghost.Components;
+using Content.Shared.Mind;
+using Content.Shared.Mobs.Components;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.Station.Components;
 using Robust.Shared.Audio;
+using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
@@ -26,6 +31,13 @@ public sealed partial class ZenRiftRuleSystem : StationEventSystem<ZenRiftRuleCo
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedMindSystem _mind = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+
+    private readonly List<EntityCoordinates> _pendingRiftPositions = new();
+
+    private readonly record struct PlayerLocation(EntityUid? Grid, EntityUid? Station, MapCoordinates Coordinates);
+    private readonly record struct SpawnAnchor(EntityUid Grid, EntityUid Station, MapCoordinates Coordinates, int Nearby);
 
     private const string KeyStart = "start";
     private const string KeyBreach = "breach";
@@ -63,26 +75,48 @@ public sealed partial class ZenRiftRuleSystem : StationEventSystem<ZenRiftRuleCo
         base.Started(rule, ref args);
         var (uid, comp, gameRule) = rule;
 
-        if (comp.Station is not { } station && !TryPickStation(comp, out station))
+        var players = CollectPlayerLocations();
+        var anchors = CollectSpawnAnchors(players, comp);
+        if (comp.Station is not { } station && !TryPickStation(comp, anchors, out station))
         {
-            Sawmill.Warning("ZenRift: no station found, ending rule.");
+            Sawmill.Warning("ZenRift: no occupied eligible station found, ending rule.");
             ForceEndSelf(uid, gameRule);
             return;
         }
 
         comp.Station = station;
+        var stationAnchors = anchors.Where(anchor => anchor.Station == station).ToList();
+        if (stationAnchors.Count == 0)
+        {
+            Sawmill.Warning("ZenRift: no active players on the target station, ending rule.");
+            ForceEndSelf(uid, gameRule);
+            return;
+        }
+
+        var minGroup = Math.Max(comp.MinClusterPlayers, 2);
+        var hasClusters = stationAnchors.Any(anchor => anchor.Nearby >= minGroup);
+        if (hasClusters)
+            stationAnchors.RemoveAll(anchor => anchor.Nearby < minGroup);
 
         var count = RobustRandom.Next(comp.MinRifts, comp.MaxRifts + 1);
         var placed = new List<EntityCoordinates>();
 
         for (var i = 0; i < count; i++)
         {
-            if (!TryFindRiftCoordinates(station, comp, placed, out var coords))
-                continue;
+            if (!TryFindRiftCoordinates(comp, players, stationAnchors, hasClusters ? minGroup : 1, placed, out var coords))
+                break;
 
             placed.Add(coords);
-
-            var rift = Spawn(comp.RiftPrototype.Id, coords);
+            _pendingRiftPositions.Add(coords);
+            EntityUid rift;
+            try
+            {
+                rift = Spawn(comp.RiftPrototype.Id, coords);
+            }
+            finally
+            {
+                _pendingRiftPositions.Remove(coords);
+            }
             var budget = RobustRandom.Next(comp.MinMobsPerRift, comp.MaxMobsPerRift + 1);
 
             TimeSpan? openDelay = null;
@@ -261,85 +295,196 @@ public sealed partial class ZenRiftRuleSystem : StationEventSystem<ZenRiftRuleCo
 
     #region Placement
 
-    private bool TryPickStation(ZenRiftRuleComponent comp, out EntityUid station)
+    private List<PlayerLocation> CollectPlayerLocations()
+    {
+        var players = new List<PlayerLocation>();
+        var actors = EntityQueryEnumerator<ActorComponent, TransformComponent, MobStateComponent>();
+        while (actors.MoveNext(out var uid, out var actor, out var xform, out var mobState))
+        {
+            if (TerminatingOrDeleted(uid) || actor.PlayerSession.Status != SessionStatus.InGame ||
+                actor.PlayerSession.AttachedEntity != uid || HasComp<GhostComponent>(uid) ||
+                !_mobState.IsAlive(uid, mobState) ||
+                !_mind.TryGetMind(uid, out _, out var mind) || mind.OwnedEntity != uid)
+                continue;
+
+            var map = _transform.GetMapCoordinates(uid, xform);
+            if (map.MapId == MapId.Nullspace)
+                continue;
+
+            EntityUid? station = null;
+            if (xform.GridUid is { } grid && !TerminatingOrDeleted(grid) && HasComp<MapGridComponent>(grid))
+                station = Station.GetOwningStation(grid);
+
+            players.Add(new PlayerLocation(xform.GridUid, station, map));
+        }
+
+        return players;
+    }
+
+    private List<SpawnAnchor> CollectSpawnAnchors(List<PlayerLocation> players, ZenRiftRuleComponent comp)
+    {
+        var anchors = new List<SpawnAnchor>();
+        var radius = Math.Max(0f, comp.PlayerClusterRadius);
+        var radiusSquared = radius * radius;
+
+        foreach (var player in players)
+        {
+            if (player.Grid is not { } grid || player.Station is not { } station ||
+                !TryComp<StationDataComponent>(station, out var data))
+                continue;
+
+            var grids = data.Grids;
+            if (!grids.Contains(grid))
+                continue;
+
+            var nearby = 0;
+            foreach (var other in players)
+            {
+                if (other.Grid == grid && IsNear(player.Coordinates, other.Coordinates, radiusSquared))
+                    nearby++;
+            }
+
+            anchors.Add(new SpawnAnchor(grid, station, player.Coordinates, nearby));
+        }
+
+        return anchors;
+    }
+
+    private bool TryPickStation(ZenRiftRuleComponent comp, List<SpawnAnchor> anchors, out EntityUid station)
     {
         station = default;
 
         if (!string.IsNullOrEmpty(comp.TargetStationName)
-            && Station.TryGetRandomStation(out var named, s => MetaData(s).EntityName.Contains(comp.TargetStationName, StringComparison.OrdinalIgnoreCase))
-            && HasComp<StationDataComponent>(named))
+            && Station.TryGetRandomStation<StationEventEligibleComponent>(out var named,
+                s => MetaData(s).EntityName.Contains(comp.TargetStationName, StringComparison.OrdinalIgnoreCase)))
         {
             station = named.Value.Owner;
             return true;
         }
 
-        if (Station.TryGetRandomStation(out var random) && HasComp<StationDataComponent>(random))
+        var minGroup = Math.Max(comp.MinClusterPlayers, 2);
+        if (Station.TryGetRandomStation<StationEventEligibleComponent>(out var clustered,
+                s => anchors.Any(anchor => anchor.Station == s && anchor.Nearby >= minGroup)))
         {
-            station = random.Value.Owner;
+            station = clustered.Value.Owner;
+            return true;
+        }
+
+        if (Station.TryGetRandomStation<StationEventEligibleComponent>(out var occupied,
+                s => anchors.Any(anchor => anchor.Station == s)))
+        {
+            station = occupied.Value.Owner;
             return true;
         }
 
         return false;
     }
 
-    private bool TryFindRiftCoordinates(EntityUid station, ZenRiftRuleComponent comp, List<EntityCoordinates> placed, out EntityCoordinates coords)
+    private SpawnAnchor PickAnchor(List<SpawnAnchor> anchors)
+    {
+        var weight = RobustRandom.Next(anchors.Sum(anchor => Math.Max(1, anchor.Nearby)));
+        foreach (var anchor in anchors)
+        {
+            weight -= Math.Max(1, anchor.Nearby);
+            if (weight < 0)
+                return anchor;
+        }
+
+        return anchors[^1];
+    }
+
+    private bool TryFindRiftCoordinates(ZenRiftRuleComponent comp, List<PlayerLocation> players,
+        List<SpawnAnchor> anchors, int requiredNearby, List<EntityCoordinates> placed, out EntityCoordinates coords)
     {
         coords = default;
-
-        if (!TryComp<StationDataComponent>(station, out var data))
+        var minDistance = Math.Max(1f, comp.MinPlayerDistance);
+        var radius = comp.PlayerClusterRadius;
+        if (radius <= minDistance || anchors.Count == 0)
             return false;
 
-        var grids = data.Grids.ToList();
-        if (grids.Count == 0)
-            return false;
+        var minDistanceSquared = minDistance * minDistance;
+        var radiusSquared = radius * radius;
+        var separation = Math.Max(1f, comp.MinRiftDistance);
+        var separationSquared = separation * separation;
 
         for (var attempt = 0; attempt < comp.MaxPlacementAttempts; attempt++)
         {
-            var gridUid = RobustRandom.Pick(grids);
-            if (!TryComp<MapGridComponent>(gridUid, out var grid))
+            var anchor = PickAnchor(anchors);
+            var gridUid = anchor.Grid;
+            if (TerminatingOrDeleted(gridUid) ||
+                !TryComp<MapGridComponent>(gridUid, out var grid) ||
+                !TryComp<TransformComponent>(gridUid, out var gridXform))
                 continue;
 
-            var bounds = grid.LocalAABB;
-            if (bounds.IsEmpty())
-                continue;
-
-            var randomLocal = new Vector2(
-                RobustRandom.NextFloat(bounds.Left, bounds.Right),
-                RobustRandom.NextFloat(bounds.Bottom, bounds.Top));
-
-            var tile = _map.LocalToTile(gridUid, grid, new EntityCoordinates(gridUid, randomLocal));
+            var center = Vector2.Transform(anchor.Coordinates.Position, _transform.GetInvWorldMatrix(gridXform));
+            var angle = RobustRandom.NextFloat(0f, MathF.Tau);
+            var distance = MathF.Sqrt(RobustRandom.NextFloat(minDistanceSquared, radiusSquared));
+            var local = center + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * distance;
+            var tile = _map.LocalToTile(gridUid, grid, new EntityCoordinates(gridUid, local));
             if (!_map.TryGetTileRef(gridUid, grid, tile, out var tileRef) || tileRef.Tile.IsEmpty)
                 continue;
 
             var candidate = _map.GridTileToLocal(gridUid, grid, tile);
-            if (_lookup.AnyEntitiesIntersecting(candidate, LookupFlags.Static))
-                continue;
-
-            if (!HasFreeNeighbour(gridUid, grid, tile))
+            if (_lookup.AnyEntitiesIntersecting(candidate, LookupFlags.Static | LookupFlags.Dynamic) ||
+                !HasFreeNeighbour(gridUid, grid, tile))
                 continue;
 
             var mapCoords = _transform.ToMapCoordinates(candidate);
+            if (mapCoords.MapId != anchor.Coordinates.MapId ||
+                !IsNear(mapCoords, anchor.Coordinates, radiusSquared))
+                continue;
 
+            var nearby = 0;
             var tooClose = false;
-            foreach (var other in placed)
+            foreach (var player in players)
             {
-                var otherMap = _transform.ToMapCoordinates(other);
-                if (otherMap.MapId == mapCoords.MapId
-                    && (otherMap.Position - mapCoords.Position).Length() < comp.MinRiftDistance)
+                if (IsNear(mapCoords, player.Coordinates, minDistanceSquared))
                 {
                     tooClose = true;
                     break;
                 }
+
+                if (player.Grid == gridUid && IsNear(mapCoords, player.Coordinates, radiusSquared))
+                    nearby++;
             }
 
-            if (tooClose)
-                continue;
-
-            if (_lookup.GetEntitiesInRange<ActorComponent>(mapCoords, comp.MinPlayerDistance).Count > 0)
+            if (tooClose || nearby < requiredNearby || IsNearRift(mapCoords, separationSquared, placed))
                 continue;
 
             coords = candidate;
             return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsNear(MapCoordinates first, MapCoordinates second, float distanceSquared)
+    {
+        return first.MapId == second.MapId &&
+               Vector2.DistanceSquared(first.Position, second.Position) < distanceSquared;
+    }
+
+    private bool IsNearRift(MapCoordinates candidate, float distanceSquared, List<EntityCoordinates> placed)
+    {
+        foreach (var other in placed)
+        {
+            if (other.IsValid(EntityManager) &&
+                IsNear(candidate, _transform.ToMapCoordinates(other), distanceSquared))
+                return true;
+        }
+
+        foreach (var other in _pendingRiftPositions)
+        {
+            if (other.IsValid(EntityManager) &&
+                IsNear(candidate, _transform.ToMapCoordinates(other), distanceSquared))
+                return true;
+        }
+
+        var rifts = AllEntityQuery<ZenRiftComponent, TransformComponent>();
+        while (rifts.MoveNext(out var uid, out _, out var xform))
+        {
+            if (!TerminatingOrDeleted(uid) && IsNear(candidate, _transform.GetMapCoordinates(uid, xform), distanceSquared))
+                return true;
         }
 
         return false;
