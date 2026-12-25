@@ -1,0 +1,38 @@
+- type: entity
+  id: HecuUnlimitedSpawnPoint
+  parent: HecuSpawnPointBase
+  name: HECU unlimited ghost role spawn point
+  description: Точка безлимитной гост-роли HECU. Доступна по вайтлисту только после запуска АМС.
+  components:
+  - type: HecuGhostRoleSpawner
+    role: HECUUnlimitedDeployment
+  - type: Sprite
+    drawdepth: Overdoors
+    sprite: Markers/cross.rsi
+    state: blue
+
+- type: randomHumanoidSettings
+  id: HECUUnlimitedSoldierSettings
+  parent: EventHumanoidMindShielded
+  components:
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+    - HECU
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Speech
+    speechSounds: HecuRadio
+  - type: PhraseWheel
+    allowedCategories: [HECU]
+  - type: Loadout
+    prototypes: [ HECUGhostLoadout ]
+  - type: RandomMetadata
+    nameSegments:
+    - NamesMilitaryFirst
+    - NamesMilitaryLast
+    nameFormat: name-format-standard

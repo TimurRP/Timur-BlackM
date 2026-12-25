@@ -5,10 +5,12 @@ using Content.Shared.Interaction;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
+using Content.Shared.Stacks;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._BlackM.Resin;
@@ -41,6 +43,8 @@ public sealed partial class BlackMResinSystem : EntitySystem
     [Dependency] private InventorySystem _inventory = default!;
     [Dependency] private MobStateSystem _mobs = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedStackSystem _stacks = default!;
+    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private IGameTiming _timing = default!;
 
     public override void Initialize()
@@ -146,6 +150,7 @@ public sealed partial class BlackMResinSystem : EntitySystem
                 continue;
 
             var result = SpawnAtPosition(Resin, Transform(uid).Coordinates);
+            _stacks.SetCount((result, null), _random.Next(1, 6));
             var animation = AddComp<BlackMResinEmergingComponent>(result);
             animation.EndTime = now + BlackMResinEmergingComponent.Duration;
             Dirty(result, animation);

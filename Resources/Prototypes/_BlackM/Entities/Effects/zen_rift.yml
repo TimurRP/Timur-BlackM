@@ -9,17 +9,17 @@
   - type: Transform
     anchored: false
   - type: Sprite
-    sprite: _BlackM/Effects/Ams/ams_fx.rsi
+    sprite: _BlackM/Effects/zen_rift.rsi
     drawdepth: Effects
     noRot: true
     layers:
-    - state: portal
+    - state: rift
       shader: unshaded
   - type: PointLight
     enabled: true
-    radius: 5
-    energy: 3
-    color: "#5dff3a"
+    radius: 4
+    energy: 0.45
+    color: "#A86BFF"
   - type: AmbientSound
     range: 7
     volume: -4

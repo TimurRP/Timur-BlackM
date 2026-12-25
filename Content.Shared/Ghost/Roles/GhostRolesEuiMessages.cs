@@ -12,6 +12,7 @@ namespace Content.Shared.Ghost.Roles
         public string Name { get; set; }
         public string Description { get; set; }
         public string Rules { get; set; }
+        public string? ServerDeniedReason { get; set; } // BlackM
 
         /// <summary>
         /// A list of all antag and job prototype IDs of the ghost role and its mind role(s).

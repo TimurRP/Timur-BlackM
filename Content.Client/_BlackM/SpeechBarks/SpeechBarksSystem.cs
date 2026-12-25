@@ -4,11 +4,13 @@ using Content.Shared._BlackM.SpeechBarks;
 using Robust.Client.Audio;
 using Robust.Client.Player;
 using Robust.Shared.Audio;
+using Robust.Shared.Audio.Components;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Configuration;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
+using Robust.Shared.Spawners;
 using Robust.Shared.Timing;
 
 namespace Content.Client._BlackM.SpeechBarks;
@@ -28,13 +30,18 @@ public sealed partial class SpeechBarksSystem : EntitySystem
     private const float WhisperVolume = -6f;
     private const float NormalHearingDistance = 10f;
     private const float WhisperHearingDistance = 5f;
+    private const float MaxCueDuration = 0.28f;
+    private const float MaxCueLateness = 0.12f;
+    private const float MinCueDuration = 0.01f;
+    private const int MaxSpeechCues = (int) (SpeechBarkTimeline.MaxTotalDuration / SpeechBarkTimeline.MinCueGap) + 2;
 
     private float _volume;
     private bool _clientEnabled;
     private bool _serverEnabled;
 
-    private readonly List<ActiveSpeech> _activeSpeeches = new();
-
+    private readonly Dictionary<EntityUid, SpeechChannel> _channels = new();
+    private readonly List<EntityUid> _staleChannels = new();
+    private readonly HashSet<string> _invalidSounds = new();
     private ActivePreview? _preview;
 
     public override void Initialize()
@@ -50,19 +57,48 @@ public sealed partial class SpeechBarksSystem : EntitySystem
 
     public override void Shutdown()
     {
-        base.Shutdown();
-
         _cfg.UnsubValueChanged(BlackMCVars.BarksVolume, OnVolumeChanged);
         _cfg.UnsubValueChanged(BlackMCVars.ReplaceTTSWithBarks, OnClientEnabledChanged);
         _cfg.UnsubValueChanged(BlackMCVars.BarksEnabled, OnServerEnabledChanged);
 
-        _activeSpeeches.Clear();
+        StopAllSpeech();
+        _channels.Clear();
+        _staleChannels.Clear();
+        _invalidSounds.Clear();
+        if (_preview is { } preview)
+            StopCue(preview.Playback);
         _preview = null;
+
+        base.Shutdown();
     }
 
-    private void OnVolumeChanged(float value) => _volume = value;
-    private void OnClientEnabledChanged(bool value) => _clientEnabled = value;
-    private void OnServerEnabledChanged(bool value) => _serverEnabled = value;
+    private void OnVolumeChanged(float value)
+    {
+        _volume = float.IsFinite(value) ? MathF.Max(0f, value) : 0f;
+        if (_volume > 0f)
+            return;
+
+        StopAllSpeech();
+        if (_preview is { } preview)
+            StopCue(preview.Playback);
+    }
+
+    private void OnClientEnabledChanged(bool value)
+    {
+        _clientEnabled = value;
+        if (!Enabled)
+            StopAllSpeech();
+    }
+
+    private void OnServerEnabledChanged(bool value)
+    {
+        _serverEnabled = value;
+        if (!value)
+        {
+            StopAllSpeech();
+            StopPreview();
+        }
+    }
 
     public bool Enabled => _clientEnabled && _serverEnabled;
 
@@ -76,58 +112,144 @@ public sealed partial class SpeechBarksSystem : EntitySystem
         return TryComp<SpeechBarksComponent>(uid, out var comp) ? comp.Data : null;
     }
 
+    private bool ValidSpeaker(EntityUid source)
+    {
+        return !TerminatingOrDeleted(source) &&
+               TryComp(source, out TransformComponent? speaker) &&
+               speaker.MapID != MapId.Nullspace &&
+               _player.LocalEntity is { } listener &&
+               TryComp(listener, out TransformComponent? local) &&
+               speaker.MapID == local.MapID;
+    }
+
     private void OnPlaySpeechBarks(PlaySpeechBarksEvent ev)
     {
-        if (!Enabled)
+        if (!Enabled || !TryGetEntity(ev.Source, out var source) || !ValidSpeaker(source.Value))
             return;
 
-        if (!TryGetEntity(ev.Source, out var source) || Transform(source.Value).MapID == MapId.Nullspace)
+        if (!_channels.TryGetValue(source.Value, out var channel))
+        {
+            channel = new SpeechChannel();
+            _channels.Add(source.Value, channel);
+        }
+
+        if (ev.Sequence <= channel.Sequence)
             return;
 
-        if (ev.Cues.Length == 0)
+        channel.Sequence = ev.Sequence;
+        CancelSpeech(channel);
+
+        if (_volume <= 0f || !float.IsFinite(ev.Duration) || ev.Duration <= 0f || ev.Cues.Length == 0)
+            return;
+
+        var duration = MathF.Min(ev.Duration, SpeechBarkTimeline.MaxTotalDuration);
+        var cues = ev.Cues
+            .Where(cue => float.IsFinite(cue.Time) && cue.Time >= 0f && cue.Time <= duration && cue.Index >= 0)
+            .OrderBy(cue => cue.Time)
+            .Take(MaxSpeechCues)
+            .ToArray();
+
+        if (cues.Length == 0)
             return;
 
         var voice = new BarkVoice(ev.Sound, ev.Pitch, ev.Variation, ev.Speed, ev.Mode);
-        _activeSpeeches.Add(new ActiveSpeech(
-            source.Value,
-            voice,
-            ev.Cues,
-            _timing.RealTime,
-            ev.IsWhisper));
+        channel.Speech = new ActiveSpeech(voice, cues, _timing.RealTime, PlaybackDuration(duration), ev.IsWhisper);
     }
 
-    public void PlayCue(EntityUid? source, BarkVoice voice, BarkCue cue, bool whisper)
+    private static float PlaybackDuration(float duration)
+        => MathF.Min(SpeechBarkTimeline.MaxTotalDuration, duration + MaxCueDuration);
+
+    private void TryPlayCue(BarkPlayback playback, EntityUid? source, BarkVoice voice, BarkCue cue, bool whisper,
+        TimeSpan now, float remaining)
     {
-        if (_volume <= 0f || _player.LocalSession is not { } session)
+        if (playback.Audio != null || remaining < MinCueDuration || _volume <= 0f ||
+            _player.LocalSession is not { } session)
+            return;
+
+        if (source is { } speaker && !ValidSpeaker(speaker))
+            return;
+
+        var variationAmount = float.IsFinite(voice.Variation)
+            ? Math.Clamp(voice.Variation, BarkData.MinVariation, BarkData.MaxVariation)
+            : BarkData.DefaultVariation;
+        var variation = variationAmount > 0f ? _random.NextFloat(-variationAmount, variationAmount) : 0f;
+        var basePitch = float.IsFinite(voice.Pitch) ? Math.Clamp(voice.Pitch, 0.2f, 4f) : BarkData.DefaultPitch;
+        var shift = float.IsFinite(cue.PitchShift) ? Math.Clamp(cue.PitchShift, -0.25f, 0.35f) : 0f;
+        var pitch = Math.Clamp(basePitch * (1f + shift) * (1f + variation), 0.2f, 4f);
+
+        ResolvedSoundSpecifier sound;
+        float sampleLength;
+        try
+        {
+            sound = _audio.ResolveSound(voice.Sound);
+            sampleLength = (float) _audio.GetAudioLength(sound).TotalSeconds;
+        }
+        catch (Exception exception)
+        {
+            var key = voice.Sound.ToString() ?? string.Empty;
+            if (_invalidSounds.Add(key))
+                Log.Warning($"Invalid speech bark sound {key}: {exception.Message}");
+            return;
+        }
+
+        if (!float.IsFinite(sampleLength) || sampleLength <= 0f)
+            return;
+
+        var length = MathF.Min(sampleLength / pitch, MathF.Min(MaxCueDuration, remaining));
+        if (length < MinCueDuration)
             return;
 
         var volume = BaseVolume + SharedAudioSystem.GainToVolume(_volume);
         if (whisper)
             volume += WhisperVolume;
 
-        var variation = voice.Variation > 0f ? _random.NextFloat(-voice.Variation, voice.Variation) : 0f;
-        var pitch = Math.Clamp(voice.Pitch * (1f + cue.PitchShift) * (1f + variation), 0.2f, 4f);
-
         var audioParams = AudioParams.Default
             .WithPitchScale(pitch)
             .WithVolume(volume)
+            .WithLoop(false)
             .WithMaxDistance(whisper ? WhisperHearingDistance : NormalHearingDistance);
 
-        var sound = _audio.ResolveSound(voice.Sound);
+        var played = source == null || source == _player.LocalEntity
+            ? _audio.PlayGlobal(sound, session, audioParams)
+            : _audio.PlayEntity(sound, session, source.Value, audioParams);
 
-        if (source == null)
-        {
-            _audio.PlayGlobal(sound, session, audioParams);
-            return;
-        }
-
-        if (Deleted(source.Value))
+        if (played is not { } result)
             return;
 
-        if (source == _player.LocalEntity)
-            _audio.PlayGlobal(sound, source.Value, audioParams);
-        else
-            _audio.PlayEntity(sound, session, source.Value, audioParams);
+        playback.Audio = result.Entity;
+        playback.EndsAt = now + TimeSpan.FromSeconds(length);
+        if (TryComp<TimedDespawnComponent>(result.Entity, out var despawn))
+            despawn.Lifetime = MathF.Min(despawn.Lifetime, length);
+    }
+
+    private void StopCue(BarkPlayback playback)
+    {
+        var audio = playback.Audio;
+        playback.Audio = null;
+        if (audio is not { } uid || TerminatingOrDeleted(uid) || !TryComp<AudioComponent>(uid, out var component))
+            return;
+
+        component.StopPlaying();
+        _audio.Stop(uid, component);
+    }
+
+    private void ExpireCue(BarkPlayback playback, TimeSpan now)
+    {
+        if (playback.Audio is { } audio && (now >= playback.EndsAt || TerminatingOrDeleted(audio)))
+            StopCue(playback);
+    }
+
+    private void CancelSpeech(SpeechChannel channel)
+    {
+        if (channel.Speech is { } speech)
+            StopCue(speech.Playback);
+        channel.Speech = null;
+    }
+
+    private void StopAllSpeech()
+    {
+        foreach (var channel in _channels.Values)
+            CancelSpeech(channel);
     }
 
     public bool TryResolveSound(BarkData data, out SoundSpecifier sound)
@@ -164,32 +286,53 @@ public sealed partial class SpeechBarksSystem : EntitySystem
 
     public void StopPreview()
     {
-        var preview = _preview;
+        if (_preview is not { } preview)
+            return;
+
         _preview = null;
-        preview?.OnFinished?.Invoke();
+        StopCue(preview.Playback);
+        preview.OnFinished?.Invoke();
     }
 
     public override void FrameUpdate(float frameTime)
     {
         base.FrameUpdate(frameTime);
 
-        UpdatePreview();
-        UpdateSpeeches();
+        var now = _timing.RealTime;
+        UpdatePreview(now);
+        UpdateSpeeches(now);
     }
 
-    private void UpdateSpeeches()
+    private void UpdateSpeeches(TimeSpan now)
     {
-        var now = _timing.RealTime;
-        for (var i = _activeSpeeches.Count - 1; i >= 0; i--)
+        _staleChannels.Clear();
+        foreach (var (source, channel) in _channels)
         {
-            var speech = _activeSpeeches[i];
-            if (Deleted(speech.Source))
+            if (TerminatingOrDeleted(source))
             {
-                _activeSpeeches.RemoveAt(i);
+                CancelSpeech(channel);
+                _staleChannels.Add(source);
+                continue;
+            }
+
+            if (channel.Speech is not { } speech)
+                continue;
+
+            if (!Enabled || _volume <= 0f || !ValidSpeaker(source))
+            {
+                CancelSpeech(channel);
                 continue;
             }
 
             var elapsed = (float) (now - speech.Start).TotalSeconds;
+            if (elapsed >= speech.Duration)
+            {
+                CancelSpeech(channel);
+                continue;
+            }
+
+            ExpireCue(speech.Playback, now);
+
             var due = -1;
             while (speech.NextCue < speech.Cues.Length &&
                    speech.Cues[speech.NextCue].Time <= elapsed)
@@ -197,51 +340,60 @@ public sealed partial class SpeechBarksSystem : EntitySystem
                 due = speech.NextCue++;
             }
 
-            if (due >= 0)
+            if (due >= 0 && elapsed - speech.Cues[due].Time <= MaxCueLateness)
             {
-                PlayCue(
-                    speech.Source,
-                    speech.Voice,
-                    speech.Cues[due],
-                    speech.IsWhisper
-                );
+                TryPlayCue(speech.Playback, source, speech.Voice, speech.Cues[due], speech.IsWhisper,
+                    now, speech.Duration - elapsed);
             }
 
-            if (speech.NextCue >= speech.Cues.Length)
-            {
-                _activeSpeeches.RemoveAt(i);
-            }
+            if (speech.NextCue >= speech.Cues.Length && speech.Playback.Audio == null)
+                CancelSpeech(channel);
         }
+
+        foreach (var source in _staleChannels)
+            _channels.Remove(source);
     }
 
-    private void UpdatePreview()
+    private void UpdatePreview(TimeSpan now)
     {
         if (_preview is not { } preview)
             return;
 
-        var elapsed = (float) (_timing.RealTime - preview.Start).TotalSeconds;
+        if (_player.LocalSession == null)
+        {
+            StopPreview();
+            return;
+        }
+
+        var elapsed = (float) (now - preview.Start).TotalSeconds;
         var timeline = preview.Timeline;
+        var duration = PlaybackDuration(timeline.Duration);
 
         var revealed = timeline.RevealedAt(elapsed);
         if (revealed != preview.Revealed)
         {
             preview.Revealed = revealed;
             preview.OnReveal?.Invoke(revealed);
+            if (_preview != preview)
+                return;
         }
 
+        ExpireCue(preview.Playback, now);
         var due = -1;
         while (preview.NextCue < timeline.Cues.Count && timeline.Cues[preview.NextCue].Time <= elapsed)
         {
             due = preview.NextCue++;
         }
 
-        if (due >= 0)
-            PlayCue(null, preview.Voice, timeline.Cues[due], false);
+        if (due >= 0 && elapsed < duration && elapsed - timeline.Cues[due].Time <= MaxCueLateness)
+            TryPlayCue(preview.Playback, null, preview.Voice, timeline.Cues[due], false, now, duration - elapsed);
 
-        if (elapsed >= timeline.Duration && preview.NextCue >= timeline.Cues.Count && _preview == preview)
+        if (elapsed >= duration || elapsed >= timeline.Duration && preview.NextCue >= timeline.Cues.Count && preview.Playback.Audio == null)
         {
             _preview = null;
-            preview.OnReveal?.Invoke(timeline.Length);
+            StopCue(preview.Playback);
+            if (preview.Revealed != timeline.Length)
+                preview.OnReveal?.Invoke(timeline.Length);
             preview.OnFinished?.Invoke();
         }
     }
@@ -254,27 +406,35 @@ public sealed partial class SpeechBarksSystem : EntitySystem
             .ToList();
     }
 
+    private sealed class BarkPlayback
+    {
+        public EntityUid? Audio;
+        public TimeSpan EndsAt;
+    }
+
+    private sealed class SpeechChannel
+    {
+        public ulong Sequence;
+        public ActiveSpeech? Speech;
+    }
+
     private sealed class ActiveSpeech
     {
-        public readonly EntityUid Source;
         public readonly BarkVoice Voice;
         public readonly BarkCue[] Cues;
         public readonly TimeSpan Start;
+        public readonly float Duration;
         public readonly bool IsWhisper;
+        public readonly BarkPlayback Playback = new();
 
         public int NextCue;
 
-        public ActiveSpeech(
-            EntityUid source,
-            BarkVoice voice,
-            BarkCue[] cues,
-            TimeSpan start,
-            bool isWhisper)
+        public ActiveSpeech(BarkVoice voice, BarkCue[] cues, TimeSpan start, float duration, bool isWhisper)
         {
-            Source = source;
             Voice = voice;
             Cues = cues;
             Start = start;
+            Duration = duration;
             IsWhisper = isWhisper;
         }
     }
@@ -286,6 +446,7 @@ public sealed partial class SpeechBarksSystem : EntitySystem
         public readonly TimeSpan Start;
         public readonly Action<int>? OnReveal;
         public readonly Action? OnFinished;
+        public readonly BarkPlayback Playback = new();
 
         public int NextCue;
         public int Revealed = -1;

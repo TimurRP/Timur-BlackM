@@ -48,6 +48,16 @@ public sealed class AmsLaunchedEvent : EntityEventArgs
 {
 }
 
+public sealed class AmsHecuDeployedEvent(EntityUid ams) : EntityEventArgs
+{
+    public EntityUid Ams { get; } = ams;
+}
+
+public sealed class AmsSyncStartedEvent(EntityUid ams) : EntityEventArgs
+{
+    public EntityUid Ams { get; } = ams;
+}
+
 public sealed class AmsDetonatedEvent : EntityEventArgs
 {
 }
@@ -230,6 +240,7 @@ public sealed partial class AmsSystem : EntitySystem
                     SpawnHecuSoldiers(uid, ams);
                     SendHecuAnnouncement();
                     OpenInfectedMaintDoors();
+                    Try("hecu reserve deployment", () => RaiseLocalEvent(new AmsHecuDeployedEvent(uid)));
                 }
 
                 if (elapsed >= ams.ChargeTime)
@@ -294,6 +305,7 @@ public sealed partial class AmsSystem : EntitySystem
             LockSample(uid, ams, cart);
 
         SetStatus(uid, ams, AmsStatus.Synchronizing);
+        Try("ghost role deployment schedule", () => RaiseLocalEvent(new AmsSyncStartedEvent(uid)));
 
         _zenIntervention.SetAmsHud(syncStart + TimeSpan.FromSeconds(ams.ChargeTime), null);
         var surgeAnnounced = _zenIntervention.StartAmsSurge(uid, AmsHelpers.SurgeSpawnReduction(installed));
@@ -811,7 +823,9 @@ public sealed partial class AmsSystem : EntitySystem
             if (Transform(eUid).GridUid != grid)
                 continue;
 
-            _savedEmergencyColors[eUid] = eLight.Color;
+            _savedEmergencyColors[eUid] = TryComp<Content.Shared._BlackM.Events.Lighting.EmergencyLightingFixtureComponent>(eUid, out var lighting)
+                ? lighting.GetUnderlyingColor(eLight.Color)
+                : eLight.Color;
             _pointLight.SetEnabled(eUid, true, eLight);
             _pointLight.SetColor(eUid, Color.Red, eLight);
         }

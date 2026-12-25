@@ -1,0 +1,14 @@
+light_mode unshaded;
+
+uniform highp float strength;
+uniform highp float phase;
+
+void fragment()
+{
+    highp vec4 logo = zTexture(UV);
+    highp float position = mix(-0.18, 1.18, fract(TIME * 0.7 + phase));
+    highp float diagonal = dot(UV, vec2(0.75, 0.25));
+    highp float band = 1.0 - smoothstep(0.025, 0.13, abs(diagonal - position));
+    highp float highlight = strength * (0.035 + 0.18 * band);
+    COLOR = vec4(mix(logo.rgb, vec3(logo.a), highlight), logo.a);
+}

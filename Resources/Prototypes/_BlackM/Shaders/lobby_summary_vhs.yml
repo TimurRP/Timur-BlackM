@@ -1,0 +1,4 @@
+- type: shader
+  id: LobbySummaryVhs
+  kind: source
+  path: /Textures/_BlackM/Shaders/lobby_summary_vhs.swsl

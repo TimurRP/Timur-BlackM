@@ -1,0 +1,10 @@
+blackm-rules-settings-title = Settings
+blackm-rules-settings-intro = Game settings → BlackM
+blackm-rules-settings-chat-title = Game chat
+blackm-rules-settings-chat-description = New chat is a feed in the bottom left; old chat is a window in the top right. Hiding delay, 3–30 s, and background opacity, 0–100%, apply only to new chat.
+blackm-rules-settings-mode-modern = New chat
+blackm-rules-settings-mode-classic = Old chat
+blackm-rules-settings-radio-title = Radio notifications
+blackm-rules-settings-radio-description = During a round, select Move radio notifications, drag the sample and select Save. For automatic positioning: Reset → Save.
+blackm-rules-settings-ambient-title = Audio
+blackm-rules-settings-ambient-description = Toggle background music, set radio music volume and select Save and apply. Background volume: Audio → Ambient music volume.

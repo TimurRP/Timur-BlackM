@@ -12,6 +12,9 @@ public sealed class MobSpawnZapSystem : EntitySystem
 
     private void OnMapInit(Entity<MobSpawnZapComponent> ent, ref MapInitEvent args)
     {
+        if (ent.Comp.Suppressed)
+            return;
+
         var coords = Transform(ent.Owner).Coordinates;
         Spawn("EffectSpawnZapBlackM", coords);
     }

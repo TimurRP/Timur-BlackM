@@ -22,7 +22,7 @@ public sealed partial class ChatSystem
         sender ??= Loc.GetString("chat-manager-sender-announcement");
 
         var wrappedMessage = WrapAnnouncement(sender, message, signature);
-        _chatManager.ChatMessageToAll(ChatChannel.Radio, message, wrappedMessage, default, false, true, colorOverride);
+        DispatchBlackMAnnouncement(Filter.Broadcast(), message, wrappedMessage, default, sender, colorOverride, signature, publicJournal: true); // BlackM
         if (playSound)
         {
             _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, Filter.Broadcast(), true, AudioParams.Default.WithVolume(-2f));
@@ -44,7 +44,7 @@ public sealed partial class ChatSystem
         sender ??= Loc.GetString("chat-manager-sender-announcement");
 
         var wrappedMessage = WrapAnnouncement(sender, message, signature);
-        _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrappedMessage, source ?? default, false, true, colorOverride);
+        DispatchBlackMAnnouncement(filter, message, wrappedMessage, source ?? default, sender, colorOverride, signature); // BlackM
         if (playSound)
         {
             _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
@@ -77,7 +77,7 @@ public sealed partial class ChatSystem
 
         var filter = _stationSystem.GetInStation(stationDataComp);
 
-        _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrappedMessage, source, false, true, colorOverride);
+        DispatchBlackMAnnouncement(filter, message, wrappedMessage, source, sender, colorOverride, signature); // BlackM
 
         if (playDefaultSound)
         {

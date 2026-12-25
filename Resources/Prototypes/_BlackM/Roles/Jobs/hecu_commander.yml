@@ -1,0 +1,64 @@
+- type: job
+  id: HECUCommander
+  name: job-name-hecu-commander
+  description: job-description-hecu-commander
+  playTimeTracker: JobHECUCommander
+  whitelisted: true
+  requirements: []
+  weight: 20
+  startingGear: HECUCommanderGear
+  icon: JobIconHECUCommander
+  joinNotifyCrew: false
+  supervisors: job-supervisors-hecu-commander
+  setPreference: false
+  canBeAntag: false
+  accessGroups:
+  - AllAccess
+  special:
+  - !type:AddImplantSpecial
+    implants: [ MindShieldImplant ]
+  - !type:AddComponentSpecial
+    components:
+    - type: Tag
+      tags:
+      - CanPilot
+      - FootstepSound
+      - DoorBumpOpener
+      - AnomalyHost
+      - HECU
+    - type: Speech
+      speechSounds: HecuRadio
+    - type: PhraseWheel
+      allowedCategories: [HECU]
+
+- type: playTimeTracker
+  id: JobHECUCommander
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconHECUCommander
+  icon:
+    sprite: /Textures/Interface/Misc/job_icons.rsi
+    state: HeadOfSecurity
+  jobName: job-name-hecu-commander
+
+- type: startingGear
+  id: HECUCommanderGear
+  equipment:
+    outerClothing: ClothingArmorHecuUnit
+    head: ClothingHeadHatBeret
+    eyes: ClothingEyesGlassesSunglasses
+    jumpsuit: ClothingUniformJumpsuitHecuRandom
+    mask: ClothingMaskGasHECU
+    shoes: ClothingShoesBootsHecu
+    back: ClothingBackpackHecuBlackM
+    id: AccessCardHolderHecu
+    ears: ClothingHeadsetAltCentCom
+    gloves: ClothingHandsGlovesMercFingerless
+  storage:
+    back:
+    - ClothingHeadHelmetBasicHecu
+    - MedkitCombatFilled
+    - KukriKnife
+    - WeaponPistolViper
+    - HecuUndeterminedWeaponBlacM

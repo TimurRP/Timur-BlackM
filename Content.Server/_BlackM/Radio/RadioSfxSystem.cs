@@ -72,6 +72,9 @@ public sealed partial class RadioSfxSystem : EntitySystem
 
     public void OnTransmit(EntityUid messageSource, EntityUid radioSource, int messageLength)
     {
+        if (HasComp<DepartmentRadioComponent>(radioSource))
+            EntityManager.System<DepartmentRadioSystem>().MonitorAcceptedHandheld(radioSource, messageSource);
+
         if (!_enabled || !TryComp<RadioSfxComponent>(radioSource, out var sfx))
             return;
 

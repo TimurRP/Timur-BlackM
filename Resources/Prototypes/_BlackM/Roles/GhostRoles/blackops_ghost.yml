@@ -60,6 +60,8 @@
   parent: EventHumanoidMindShielded
   speciesBlacklist: [Arachnid, Diona, Dwarf, Gingerbread, Horror, Moth, Reptilian, Skeleton, SlimePerson, Vox, Vulpkanin]
   components:
+  - type: ActionGrant
+    actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
   - type: Tag
     tags:
     - CanPilot
@@ -92,6 +94,8 @@
   parent: EventHumanoidMindShielded
   speciesBlacklist: [Arachnid, Diona, Dwarf, Gingerbread, Horror, Moth, Reptilian, Skeleton, SlimePerson, Vox, Vulpkanin]
   components:
+  - type: ActionGrant
+    actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
   - type: Tag
     tags:
     - CanPilot
@@ -124,6 +128,8 @@
   parent: EventHumanoidMindShielded
   speciesBlacklist: [Arachnid, Diona, Dwarf, Gingerbread, Horror, Moth, Reptilian, Skeleton, SlimePerson, Vox, Vulpkanin]
   components:
+  - type: ActionGrant
+    actions: [ ActionBlackOpsDodge, ActionBlackOpsDash ]
   - type: Tag
     tags:
     - CanPilot

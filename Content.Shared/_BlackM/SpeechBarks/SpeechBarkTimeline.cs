@@ -34,7 +34,7 @@ public sealed class SpeechBarkTimeline
     public static float GetTypeInterval(int visibleChars, float speed = 1f)
     {
         var interval = Math.Clamp(MaxTypeDuration / Math.Max(visibleChars, 1), MinTypeInterval, MaxTypeInterval);
-        return interval / Math.Max(speed, 0.1f);
+        return interval / NormalizeSpeed(speed);
     }
 
     public static SpeechBarkTimeline Build(string text, float speed, BarkMode mode, IReadOnlySet<int>? lineStarts = null)
@@ -42,12 +42,19 @@ public sealed class SpeechBarkTimeline
         if (string.IsNullOrEmpty(text))
             return Empty;
 
+        speed = NormalizeSpeed(speed);
+        if (mode < BarkMode.Letters || mode > BarkMode.Words)
+            mode = BarkData.DefaultMode;
+
         var times = BuildRevealTimes(text, speed, out var duration);
         var cues = BuildCues(text, times, mode, lineStarts);
         ApplyMinGap(cues);
         ApplyIntonation(text, cues);
         return new SpeechBarkTimeline(times, cues, duration);
     }
+
+    public static float NormalizeSpeed(float speed)
+        => float.IsFinite(speed) ? Math.Clamp(speed, BarkData.MinSpeed, BarkData.MaxSpeed) : BarkData.DefaultSpeed;
 
     public int RevealedAt(float time)
     {
@@ -68,7 +75,7 @@ public sealed class SpeechBarkTimeline
         }
 
         var interval = GetTypeInterval(visible, speed);
-        var pauseScale = 1f / Math.Max(speed, 0.1f);
+        var pauseScale = 1f / speed;
         var times = new float[text.Length];
         var lastLetter = LastLetterIndex(text);
         var seenLetter = false;

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Guidebook;
 using Content.Client.Guidebook.Richtext;
 using Content.Client.Parallax;
+using Content.Client._BlackM.Lobby.Terminal;
 using Content.Client.UserInterface.RichText;
 using Content.Shared.CCVar;
 using Content.Shared.Guidebook;
@@ -21,23 +22,28 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
 {
     public static readonly ProtoId<GuideEntryPrototype> GuideId = "BlackMRules";
 
-    private static readonly (ProtoId<GuideEntryPrototype> Guide, string Title)[] Pages =
+    private static readonly (ProtoId<GuideEntryPrototype>? Guide, string Title)[] Pages =
     [
         (GuideId, "blackm-rules-welcome-title"),
         ("BlackMRule0", "blackm-rules-page-briefing"),
         ("BlackMRule2", "blackm-rules-rules-title"),
+        (null, "blackm-rules-settings-title"),
     ];
 
     private static readonly SpriteSpecifier.Rsi SharedVideo = new(
         new ResPath("/Textures/_BlackM/RulesBriefing/current.rsi"), "loop");
 
     private const float CloseDuration = 0.32f;
-    private static readonly Color Amber = Color.FromHex("#F4C759");
-    private static readonly Color Ink = Color.FromHex("#131316");
-    private static readonly Color Paper = Color.FromHex("#1B1C23");
-    private static readonly Color White = Color.FromHex("#F6F5F3");
-    private static readonly Color Muted = Color.FromHex("#BAC0CA");
-    private static readonly Color Line = Color.FromHex("#40434D");
+    private const int MediaGap = 16;
+    private const float MediaAspect = 4f / 3f;
+    private const float ReadingAspect = MediaAspect * 2f / 3f;
+    private const float SettingsCompactWidth = 1100f;
+    private const float SettingsPhotoWidth = 871f;
+    private static readonly Color Ink = LobbyPalette.OnAccent;
+    private static readonly Color Paper = LobbyPalette.Panel;
+    private static readonly Color White = LobbyPalette.Accent;
+    private static readonly Color Muted = Color.FromHex("#929292");
+    private static readonly Color Line = LobbyPalette.Border;
 
     [Dependency] private DocumentParsingManager _parser = default!;
     [Dependency] private IResourceCache _resources = default!;
@@ -58,8 +64,8 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
     private readonly Label _pageNumber;
     private readonly Label _wait;
     private readonly ProgressBar _progress;
-    private readonly SignatureNavigationButton _previous;
-    private readonly SignatureNavigationButton _quit;
+    private readonly Button _previous;
+    private readonly Button _quit;
     private readonly Button _next;
     private readonly Button _accept;
 
@@ -93,7 +99,7 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
         AddChild(_backdrop);
 
         _videoPane = CreateVideoPane();
-        _mediaPane = new TelevisionSprite(_videoPane, _resources);
+        _mediaPane = new RulesVideoFrame(_videoPane, () => ReducedMotion);
 
         _title = new Label { FontOverride = _typography.Title, FontColorOverride = White, ClipText = true };
         _pageNumber = new Label { FontOverride = _typography.Interface, FontColorOverride = Muted, Align = Label.AlignMode.Right };
@@ -105,30 +111,46 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
             MinHeight = 3,
             MaxValue = 1,
             BackgroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Line },
-            ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = Amber },
+            ForegroundStyleBoxOverride = new StyleBoxFlat { BackgroundColor = White },
         };
-        _previous = new SignatureNavigationButton(Loc.GetString("blackm-rules-previous"), _typography.Interface);
-        _quit = new SignatureNavigationButton(Loc.GetString("ui-escape-quit"), _typography.Interface);
+        _previous = new AdmissionButton(Loc.GetString("blackm-rules-previous"), _typography.Interface, ButtonAppearance.Back)
+        {
+            MinWidth = 92,
+            MinHeight = 34,
+        };
+        _quit = new AdmissionButton(Loc.GetString("ui-escape-quit"), _typography.Interface, ButtonAppearance.Exit)
+        {
+            MinWidth = 92,
+            MinHeight = 34,
+        };
         _next = new AdmissionButton(Loc.GetString("blackm-rules-continue"), _typography.Action);
         _accept = new AdmissionButton(Loc.GetString("ui-rules-accept"), _typography.Action);
 
         _previous.OnPressed += _ => GoBack();
         _next.OnPressed += _ => ShowPage(_page + 1);
         _accept.OnPressed += _ => AcceptOrSign();
-        _quit.OnPressed += _ => OnQuitPressed?.Invoke();
+        _quit.OnPressed += _ =>
+        {
+            if (!_accepted && _page == 0 && _signature == null)
+                OnQuitPressed?.Invoke();
+        };
 
         var actions = Column(8);
         actions.AddChild(new BoxContainer
         {
             SeparationOverride = 8,
-            Children = { _previous, new Control { HorizontalExpand = true }, _quit },
+            Children = { _previous, new Control { HorizontalExpand = true } },
         });
         actions.AddChild(_wait);
         actions.AddChild(_progress);
         actions.AddChild(new Control { MinHeight = 50, Children = { _next, _accept } });
 
-        var text = Column(12);
-        text.AddChild(_pageNumber);
+        var text = Column(16);
+        text.AddChild(new BoxContainer
+        {
+            SeparationOverride = 8,
+            Children = { _quit, new Control { HorizontalExpand = true }, _pageNumber },
+        });
         text.AddChild(_title);
         text.AddChild(_documentHost);
         _pageMotion = new PageTransitionPanel(text);
@@ -136,15 +158,21 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
         reading.AddChild(_pageMotion);
         reading.AddChild(actions);
 
-        _body = new BoxContainer { VerticalExpand = true };
+        _body = new BoxContainer { VerticalExpand = true, SeparationOverride = MediaGap };
         _body.AddChild(_mediaPane);
-        _body.AddChild(new PanelContainer
+
+        var readingStyle = BoxStyle(Paper, new Thickness(30, 24, 30, 22));
+        readingStyle.BorderColor = Line;
+        readingStyle.BorderThickness = new Thickness(1);
+        var readingPanel = new PanelContainer
         {
             HorizontalExpand = true,
             VerticalExpand = true,
-            PanelOverride = BoxStyle(Paper, new Thickness(22, 17, 22, 19)),
+            PanelOverride = readingStyle,
             Children = { reading },
-        });
+        };
+        _body.AddChild(new RulesVhsPanel(readingPanel,
+            () => _page >= 0 && !_accepted && !ReducedMotion));
         _window = new Control
         {
             RectClipContent = true,
@@ -159,7 +187,7 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
     {
         for (var i = 0; i < Pages.Length; i++)
         {
-            if (Pages[i].Guide.Id == link)
+            if (Pages[i].Guide is { } guide && guide.Id == link)
             {
                 ShowPage(i);
                 return;
@@ -174,19 +202,27 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
 
         var outgoing = _page;
         _page = index;
+        InvalidateMeasure();
         var page = Pages[index];
         _title.Text = Loc.GetString(page.Title);
         _pageNumber.Text = Loc.GetString("blackm-rules-page-count", ("page", index + 1), ("total", Pages.Length));
         _previous.Disabled = index == 0;
+        _quit.Visible = index == 0;
         var last = index == Pages.Length - 1;
         _next.Disabled = last;
         _next.Visible = !last;
         _accept.Visible = last;
         var document = Column(12);
-        _parser.TryAddMarkup(document, page.Guide);
-
-        if (document.ChildCount == 1 && document.GetChild(0) is Document doc)
-            _typography.Format(doc, showIntroduction: index == 1);
+        if (page.Guide is { } guide)
+        {
+            _parser.TryAddMarkup(document, guide);
+            if (document.ChildCount == 1 && document.GetChild(0) is Document doc)
+                _typography.Format(doc, showIntroduction: index == 1);
+        }
+        else
+        {
+            document.AddChild(new SettingsGuidePage());
+        }
 
         _documentHost.Children.Clear();
         _documentHost.AddChild(new ScrollContainer
@@ -293,8 +329,8 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
 
     private sealed class VideoPane : Control
     {
-        private static readonly Color GlassDark = Color.FromHex("#0D0F10");
-        private static readonly Color Phosphor = Color.FromHex("#BF9467");
+        private static readonly Color GlassDark = LobbyPalette.Panel;
+        private static readonly Color Phosphor = LobbyPalette.Accent;
         private readonly Control _content;
         private Texture? _closingFrame;
 
@@ -352,65 +388,6 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
         return amount * amount * (3f - 2f * amount);
     }
 
-
-    private sealed class TelevisionSprite : Control
-    {
-        private static readonly ResPath Rsi = new("/Textures/Structures/Machines/computers.rsi");
-        private static readonly UIBox2 VisibleSprite = UIBox2.FromDimensions(4, 0, 24, 29);
-        private static readonly UIBox2 Glass = UIBox2.FromDimensions(4, 12, 11, 10);
-
-        private readonly Control _picture;
-        private readonly Texture? _sprite;
-        private UIBox2 _spritePixels;
-
-        public TelevisionSprite(Control picture, IResourceCache resources)
-        {
-            _picture = picture;
-            if (resources.TryGetResource<RSIResource>(Rsi, out var rsi) &&
-                rsi.RSI.TryGetState("television", out var frame))
-                _sprite = frame.Frame0;
-
-            MouseFilter = MouseFilterMode.Ignore;
-            RectClipContent = true;
-            AddChild(picture);
-        }
-
-        protected override Vector2 MeasureOverride(Vector2 availableSize)
-        {
-            _picture.Measure(availableSize);
-            return Vector2.Zero;
-        }
-
-        protected override Vector2 ArrangeOverride(Vector2 finalSize)
-        {
-            if (_sprite == null)
-            {
-                _picture.Arrange(UIBox2.FromDimensions(Vector2.Zero, finalSize));
-                return finalSize;
-            }
-
-            var area = finalSize * UIScale;
-            var padding = Vector2.One * (8f * UIScale);
-            var available = Vector2.Max(Vector2.Zero, area - padding * 2f);
-            var scale = Math.Min(available.X / VisibleSprite.Width, available.Y / VisibleSprite.Height);
-            if (scale >= 1f)
-                scale = MathF.Floor(scale);
-            var size = VisibleSprite.Size * scale;
-            var center = (area - size) * 0.5f;
-            var origin = new Vector2(MathF.Floor(center.X), MathF.Floor(center.Y));
-            _spritePixels = UIBox2.FromDimensions(origin, size);
-
-            var apertureOrigin = origin + Glass.TopLeft * scale;
-            _picture.Arrange(UIBox2.FromDimensions(apertureOrigin / UIScale, Glass.Size * (scale / UIScale)));
-            return finalSize;
-        }
-
-        protected override void Draw(DrawingHandleScreen handle)
-        {
-            if (_sprite != null && _spritePixels.Width > 0f && _spritePixels.Height > 0f)
-                handle.DrawTextureRectRegion(_sprite, _spritePixels, VisibleSprite);
-        }
-    }
 
     private void GoBack()
     {
@@ -532,11 +509,12 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
     protected override Vector2 MeasureOverride(Vector2 availableSize)
     {
         var size = WindowSize(availableSize);
-        var compact = size.X < 740f;
+        var settingsPage = ShowingSettings;
+        var compact = size.X < (settingsPage ? SettingsCompactWidth : 740f);
         _body.Orientation = compact ? BoxContainer.LayoutOrientation.Vertical : BoxContainer.LayoutOrientation.Horizontal;
-        _mediaPane.MinWidth = compact ? 0f : size.X * 0.49f;
-        var mediaFraction = _signature != null && size.Y < 560f ? 0.21f : 0.34f;
-        _mediaPane.MinHeight = compact ? Math.Clamp(size.Y * mediaFraction, 56f, 210f) : 0f;
+        _mediaPane.MinWidth = compact ? 0f : size.Y * MediaAspect;
+        var mediaFraction = settingsPage ? 0.40f : _signature != null && size.Y < 560f ? 0.21f : 0.34f;
+        _mediaPane.MinHeight = compact ? Math.Clamp(size.Y * mediaFraction, 56f, settingsPage ? 280f : 210f) : 0f;
 
         _backdrop.Measure(availableSize);
         _window.Measure(size);
@@ -551,10 +529,34 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
         return finalSize;
     }
 
-    private static Vector2 WindowSize(Vector2 size)
-        => new(
-            Math.Clamp(size.X - (size.X >= 850f ? 125f : 22f), 0f, 1100f),
-            Math.Clamp(size.Y - (size.Y >= 660f ? 94f : 20f), 0f, 655f));
+    private bool ShowingSettings => _page == Pages.Length - 1 && _signature == null;
+
+    private Vector2 WindowSize(Vector2 size)
+    {
+        var height = Math.Clamp(size.Y - (size.Y >= 660f ? 94f : 20f), 0f, 655f);
+        if (ShowingSettings)
+        {
+            var scale = MathF.Max(UIScale, 0.25f);
+            var readingWidth = MathF.Max(960f, SettingsPhotoWidth / scale + 96f);
+            var availableWidth = MathF.Max(0f, size.X - (size.X >= 1000f ? 96f : 46f));
+            var settingsWidth = MathF.Min(availableWidth, height * MediaAspect + MediaGap + readingWidth);
+            if (settingsWidth < SettingsCompactWidth)
+                return new Vector2(settingsWidth, height);
+
+            var readingFloor = MathF.Min(760f / scale, settingsWidth * 0.62f);
+            var minimumReading = MathF.Min(readingWidth, MathF.Max(readingFloor, MathF.Max(520f, settingsWidth * 0.5f)));
+            height = MathF.Min(height, (settingsWidth - MediaGap - minimumReading) / MediaAspect);
+            return new Vector2(settingsWidth, height);
+        }
+
+        var width = Math.Clamp(size.X - (size.X >= 1000f ? 96f : 46f), 0f, 1500f);
+        if (width < 740f)
+            return new Vector2(width, height);
+
+        height = MathF.Min(height, (width - MediaGap) / (MediaAspect + ReadingAspect));
+        width = MathF.Max(740f, height * (MediaAspect + ReadingAspect) + MediaGap);
+        return new Vector2(width, height);
+    }
 
     private static BoxContainer Column(int gap)
         => new() { Orientation = BoxContainer.LayoutOrientation.Vertical, SeparationOverride = gap };
@@ -563,9 +565,7 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
     private void SetSignatureStyle(bool signing)
     {
         _title.Align = signing ? Label.AlignMode.Center : Label.AlignMode.Left;
-        _previous.ShowSignatureStyle(signing);
-        _quit.ShowSignatureStyle(signing);
-
+        InvalidateMeasure();
     }
 
     private static StyleBoxFlat BoxStyle(Color color, Thickness margin)
@@ -578,62 +578,20 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
             ContentMarginBottomOverride = margin.Bottom,
         };
 
-    private sealed class SignatureNavigationButton : Button
+    private enum ButtonAppearance
     {
-        private bool _signatureMode;
-        private readonly Font _font;
-
-        public SignatureNavigationButton(string text, Font font)
-        {
-            Text = text;
-            MinWidth = 76;
-            _font = font;
-        }
-
-        public void ShowSignatureStyle(bool active)
-        {
-            _signatureMode = active;
-            DrawModeChanged();
-        }
-
-        protected override void DrawModeChanged()
-        {
-            base.DrawModeChanged();
-            if (Label == null)
-                return;
-
-            if (!_signatureMode)
-            {
-                StyleBoxOverride = null;
-                Label.FontColorOverride = null;
-                Label.FontOverride = null;
-                return;
-            }
-
-            var hover = DrawMode is DrawModeEnum.Hover or DrawModeEnum.Pressed;
-            var color = Disabled ? Color.FromHex("#938D84") : hover ? Color.FromHex("#FFE5AD") : Color.FromHex("#E0D9CD");
-            Label.FontColorOverride = color;
-            Label.FontOverride = _font;
-            TextAlign = Label.AlignMode.Center;
-            StyleBoxOverride = new StyleBoxFlat
-            {
-                BackgroundColor = Color.Transparent,
-                BorderColor = color,
-                BorderThickness = new Thickness(0, 0, 0, hover ? 1 : 0),
-                ContentMarginLeftOverride = 8,
-                ContentMarginRightOverride = 8,
-                ContentMarginTopOverride = 4,
-                ContentMarginBottomOverride = 4,
-            };
-        }
+        Primary,
+        Back,
+        Exit,
     }
-
 
     private sealed class AdmissionButton : Button
     {
+        private readonly ButtonAppearance _appearance;
 
-        public AdmissionButton(string text, Font font)
+        public AdmissionButton(string text, Font font, ButtonAppearance appearance = ButtonAppearance.Primary)
         {
+            _appearance = appearance;
             Text = text;
             ClipText = true;
             Label.FontOverride = font;
@@ -646,15 +604,40 @@ public sealed partial class BlackMRulesPopup : Control, ILinkClickHandler
         {
             base.DrawModeChanged();
 
-            StyleBoxOverride = BoxStyle(DrawMode switch
+            var background = _appearance switch
             {
-                DrawModeEnum.Hover => Color.FromHex("#FFDB7D"),
-                DrawModeEnum.Pressed => Color.FromHex("#D7AB48"),
-                DrawModeEnum.Disabled => Color.FromHex("#575142"),
-                _ => Amber,
-            }, new Thickness(10, 5));
+                ButtonAppearance.Exit => DrawMode switch
+                {
+                    DrawModeEnum.Hover => LobbyPalette.Field,
+                    DrawModeEnum.Pressed => LobbyPalette.Raised,
+                    _ => Color.Transparent,
+                },
+                ButtonAppearance.Back => DrawMode switch
+                {
+                    DrawModeEnum.Hover => LobbyPalette.Hover,
+                    DrawModeEnum.Pressed => LobbyPalette.Raised,
+                    DrawModeEnum.Disabled => LobbyPalette.Raised,
+                    _ => LobbyPalette.Field,
+                },
+                _ => DrawMode switch
+                {
+                    DrawModeEnum.Hover => Color.White,
+                    DrawModeEnum.Pressed => Color.FromHex("#D7D7D7"),
+                    DrawModeEnum.Disabled => LobbyPalette.Field,
+                    _ => White,
+                },
+            };
+
+            var style = BoxStyle(background, new Thickness(10, 5));
+            if (_appearance == ButtonAppearance.Exit)
+            {
+                style.BorderColor = Disabled ? Line : White;
+                style.BorderThickness = new Thickness(1);
+            }
+
+            StyleBoxOverride = style;
             if (Label != null)
-                Label.FontColorOverride = Disabled ? White : Ink;
+                Label.FontColorOverride = Disabled ? LobbyPalette.DisabledText : _appearance == ButtonAppearance.Primary ? Ink : White;
         }
     }
 }

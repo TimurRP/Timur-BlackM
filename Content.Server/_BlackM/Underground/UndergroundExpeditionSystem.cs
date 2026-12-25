@@ -10,6 +10,7 @@ using Content.Shared._BlackM.Elevator;
 using Content.Shared.Chat;
 using Content.Shared.Access.Systems;
 using Content.Shared.Fluids.Components;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs;
@@ -17,6 +18,7 @@ using Content.Shared.Interaction;
 using Content.Shared.Hands.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Popups;
+using Content.Shared.UserInterface;
 using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
@@ -64,6 +66,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         SubscribeLocalEvent<UndergroundConsoleComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<UndergroundConsoleComponent, InteractUsingEvent>(OnSampleUsed);
         SubscribeLocalEvent<UndergroundMissionTargetComponent, MobStateChangedEvent>(OnMissionTargetStateChanged);
+        SubscribeLocalEvent<UndergroundTabletComponent, ActivatableUIOpenAttemptEvent>(OnTabletOpenAttempt);
         SubscribeLocalEvent<UndergroundRideOwnerComponent, BlackMElevatorCargoTripFinishedEvent>(OnRideFinished);
         Subs.BuiEvents<UndergroundTabletComponent>(UndergroundTabletUiKey.Key, subs =>
         {
@@ -92,6 +95,17 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         UpdateConsole(ent.Owner);
     }
 
+    private void OnTabletOpenAttempt(Entity<UndergroundTabletComponent> ent, ref ActivatableUIOpenAttemptEvent args)
+    {
+        if (args.Cancelled || ent.Comp.Console is not { } owner || TerminatingOrDeleted(owner) ||
+            _access.IsAllowed(args.User, owner))
+            return;
+
+        args.Cancel();
+        if (!args.Silent)
+            Error(ent.Owner, args.User, "underground-access-denied");
+    }
+
     private void OnTabletOpened(Entity<UndergroundTabletComponent> ent, ref BoundUIOpenedEvent args)
     {
         _audio.PlayPvs(OpenSound, ent.Owner);
@@ -107,7 +121,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
             !TryComp<UndergroundRunComponent>(owner, out var run) ||
             run.Session.GenerationId != ent.Comp.Generation || run.Site is not { } site ||
             Transform(args.Actor).MapUid != site.Map ||
-            !CheckExpeditionAccess(args.Actor, ent.Owner) ||
+            !CheckExpeditionAccess(args.Actor, owner) ||
             !run.Session.TryRequestEarlyReturn(_timing.CurTime, EarlyReturnDelay))
             return;
 
@@ -389,22 +403,11 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
             return;
         }
 
-        if (!returning)
+        if (!returning && !cargo.Exists(HasActivePassenger))
         {
-            var hasPlayer = false;
-            for (var i = cargo.Count - 1; i >= 0; i--)
-            {
-                if (!CanBoardOutbound(cargo[i], owner, out var hasActor))
-                    cargo.RemoveAt(i);
-                else
-                    hasPlayer |= hasActor;
-            }
-            if (!hasPlayer)
-            {
-                Announce(run.BoardingDispatcher, "underground-dispatcher-outbound-cancelled");
-                UpdateRun(owner, run);
-                return;
-            }
+            Announce(run.BoardingDispatcher, "underground-dispatcher-outbound-cancelled");
+            UpdateRun(owner, run);
+            return;
         }
 
         if (returning ? !run.Session.TryBeginReturn(_timing.CurTime) : !run.Session.TryBeginOutbound())
@@ -437,27 +440,19 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         UpdateRun(owner, run);
     }
 
-    internal bool CanBoardOutbound(EntityUid entity, EntityUid console, out bool hasActor)
+    private bool HasActivePassenger(EntityUid entity)
     {
-        hasActor = HasComp<ActorComponent>(entity);
-        if ((hasActor || TryComp<MindContainerComponent>(entity, out var mind) && mind.HasMind) &&
-            !_access.IsAllowed(entity, console))
-        {
-            if (hasActor)
-                Error(entity, entity, "underground-access-lambda-only");
-            return false;
-        }
+        if (HasComp<ActorComponent>(entity) && !HasComp<GhostComponent>(entity))
+            return true;
 
         var children = Transform(entity).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (TerminatingOrDeleted(child))
-                continue;
-            if (!CanBoardOutbound(child, console, out var childHasActor))
-                return false;
-            hasActor |= childHasActor;
+            if (!TerminatingOrDeleted(child) && HasActivePassenger(child))
+                return true;
         }
-        return true;
+
+        return false;
     }
 
     private bool CheckExpeditionAccess(EntityUid actor, EntityUid reader)
@@ -465,7 +460,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         if (_access.IsAllowed(actor, reader))
             return true;
 
-        Error(reader, actor, "underground-access-lambda-only");
+        Error(reader, actor, "underground-access-denied");
         return false;
     }
 
@@ -641,7 +636,7 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
                 var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
                 while (mobs.MoveNext(out var uid, out _, out var xform))
                 {
-                    if (xform.MapUid is { } map && mapsToDelete.Contains(map) &&
+                    if (xform.MapUid is { } map && mapsToDelete.Contains(map) && !HasComp<GhostComponent>(uid) &&
                         (HasComp<ActorComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind))
                         evacuate.Add(uid);
                 }
@@ -678,14 +673,15 @@ public sealed partial class UndergroundExpeditionSystem : EntitySystem
         var children = Transform(cabin.Grid).ChildEnumerator;
         while (children.MoveNext(out var child))
         {
-            if (!run.CabinFixtures.Contains(child) && !TerminatingOrDeleted(child) && !HasComp<PuddleComponent>(child))
+            if (!run.CabinFixtures.Contains(child) && !TerminatingOrDeleted(child) &&
+                !HasComp<PuddleComponent>(child) && !HasComp<GhostComponent>(child))
                 return true;
         }
 
         var mobs = EntityQueryEnumerator<MobStateComponent, TransformComponent>();
         while (mobs.MoveNext(out var uid, out _, out var xform))
         {
-            if (xform.MapUid == cabin.Map &&
+            if (xform.MapUid == cabin.Map && !HasComp<GhostComponent>(uid) &&
                 (HasComp<ActorComponent>(uid) || TryComp<MindContainerComponent>(uid, out var mind) && mind.HasMind))
                 return true;
         }

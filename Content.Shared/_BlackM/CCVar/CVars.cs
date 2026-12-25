@@ -8,6 +8,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<bool> EmergencyEvacuationEnabled =
         CVarDef.Create("blackm.emergency_evacuation_enabled", false, CVar.SERVER | CVar.REPLICATED);
 
+    public static readonly CVarDef<bool> AnnounceCrewArrivals =
+        CVarDef.Create("blackm.announce_crew_arrivals", false, CVar.SERVERONLY);
+
     public static readonly CVarDef<int> GhostRespawnDelay =
         CVarDef.Create("blackm.ghost_respawn_delay", 600, CVar.SERVERONLY);
 
@@ -34,13 +37,13 @@ public sealed class BlackMCVars
         CVarDef.Create("blackm.echo_strong_preset", false, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<bool> DefaultAtmosphereShaderEnabled =
-        CVarDef.Create("blackm.default_atmosphere_shader_enabled", false, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("blackm.default_atmosphere_shader_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AtmosphereShaderStrength =
         CVarDef.Create("blackm.atmosphere_shader_strength", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AtmosphereShaderGrain =
-        CVarDef.Create("blackm.atmosphere_shader_grain", 0.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
+        CVarDef.Create("blackm.atmosphere_shader_grain", 0.4f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> AtmosphereShaderVignette =
         CVarDef.Create("blackm.atmosphere_shader_vignette", 0.5f, CVar.CLIENTONLY | CVar.ARCHIVE);
@@ -72,6 +75,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<float> MusicRadioVolume =
         CVarDef.Create("blackm.music_radio_volume", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> SectorsAmbientMusicEnabled =
+        CVarDef.Create("blackm.ambient_music_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<bool> DiscordAuthEnabled =
         CVarDef.Create("discord_auth.enabled", false, CVar.SERVER | CVar.REPLICATED);
 
@@ -92,6 +98,12 @@ public sealed class BlackMCVars
 
     public static readonly CVarDef<float> RadioSfxVolume =
         CVarDef.Create("blackm.radio_sfx_volume", 1.0f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RadioToastPositionX =
+        CVarDef.Create("blackm.radio_toast_position_x", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    public static readonly CVarDef<float> RadioToastPositionY =
+        CVarDef.Create("blackm.radio_toast_position_y", -1f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
     public static readonly CVarDef<float> RadioDistortionChance =
         CVarDef.Create("blackm.radio_distortion_chance", 0.03f, CVar.SERVERONLY);

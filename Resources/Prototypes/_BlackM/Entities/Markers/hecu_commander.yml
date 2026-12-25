@@ -1,0 +1,38 @@
+- type: entity
+  id: HecuCommanderSpawnPoint
+  parent: HecuSpawnPointBase
+  name: HECU commander ghost role spawn point
+  description: HECU commander spawn point, available to whitelisted players twenty seconds after AMS synchronization starts.
+  components:
+  - type: HecuGhostRoleSpawner
+    role: HECUCommanderDeployment
+  - type: Sprite
+    drawdepth: Overdoors
+    sprite: Markers/cross.rsi
+    state: red
+
+- type: randomHumanoidSettings
+  id: HECUCommanderSettings
+  parent: EventHumanoidMindShielded
+  components:
+  - type: Tag
+    tags:
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+    - HECU
+  - type: NpcFactionMember
+    factions:
+    - NanoTrasen
+  - type: Speech
+    speechSounds: HecuRadio
+  - type: PhraseWheel
+    allowedCategories: [HECU]
+  - type: Loadout
+    prototypes: [ HECUCommanderGear ]
+  - type: RandomMetadata
+    nameSegments:
+    - NamesMilitaryFirst
+    - NamesMilitaryLast
+    nameFormat: name-format-standard

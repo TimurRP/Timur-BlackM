@@ -161,17 +161,19 @@ public sealed partial class CritCrawlTrailSystem : EntitySystem
 
     private bool TryAddBlood(string id, EntityUid grid, Vector2 center, Color color, Angle rotation)
     {
-        var around = _decals.GetDecalsInRange(grid, center - DecalCenter, 0.45f, IsTrailDecal);
+        var around = _decals.GetDecalsInRange(grid, center, 0.45f, IsTrailDecal);
         if (around.Count >= MaxDecalsAround)
             return false;
 
         return _decals.TryAddDecal(id, new EntityCoordinates(grid, center - DecalCenter), out _, color, rotation, zIndex: 0, cleanable: true);
     }
 
-    private static bool IsTrailDecal(Decal decal)
+    internal static bool IsTrailDecal(Decal decal)
     {
-        return decal.Id.StartsWith("BlackMCrit", StringComparison.Ordinal)
-               || decal.Id.StartsWith("BlackMBlood", StringComparison.Ordinal);
+        return decal.Id.StartsWith("BlackMCritTrail", StringComparison.Ordinal)
+               || decal.Id.StartsWith("BlackMCritHand", StringComparison.Ordinal)
+               || decal.Id.StartsWith("BlackMCritDrops", StringComparison.Ordinal)
+               || decal.Id.StartsWith("BlackMBloodSplat", StringComparison.Ordinal);
     }
 
     private static void ResetTrail(CritCrawlComponent comp)

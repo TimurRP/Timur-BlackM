@@ -1,0 +1,69 @@
+- type: entity
+  parent: ClothingBackpackScience
+  id: ClothingBackpackNio
+  name: NIO scientist's bag
+  description: A bag for scientific equipment and supplies.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Back/Backpacks/nio.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/Back/Backpacks/nio.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/Back/Backpacks/nio.rsi
+
+- type: entity
+  parent: ClothingBackpackSatchelScience
+  id: ClothingBackpackSatchelNio
+  name: NIO scientist's satchel
+  description: A compact satchel for research materials.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Back/Satchels/nio.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/Back/Satchels/nio.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/Back/Satchels/nio.rsi
+
+- type: entity
+  parent: ClothingBackpackDuffelScience
+  id: ClothingBackpackDuffelNio
+  name: NIO scientist's duffel bag
+  description: A spacious duffel bag for scientific equipment.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Back/Duffels/nio.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/Back/Duffels/nio.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/Back/Duffels/nio.rsi
+
+- type: entity
+  parent: ClothingHeadHatBeretRND
+  id: ClothingHeadHatBeretNio
+  name: NIO scientist's beret
+  description: A beret in the colors of the research department.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/Head/Hats/beret_nio.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/Head/Hats/beret_nio.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/Head/Hats/beret_nio.rsi
+
+- type: entity
+  parent: ClothingOuterCoatRnd
+  id: ClothingOuterCoatNio
+  name: NIO scientist's lab coat
+  description: A research lab coat that protects against minor chemical spills.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Clothing/OuterClothing/Coats/labcoat_nio.rsi
+  - type: Item
+    sprite: _BlackM/Clothing/OuterClothing/Coats/labcoat_nio.rsi
+  - type: Clothing
+    sprite: _BlackM/Clothing/OuterClothing/Coats/labcoat_nio.rsi
+
+- type: entity
+  parent: [ClothingOuterStorageFoldableBaseOpened, ClothingOuterCoatNio]
+  id: ClothingOuterCoatNioOpened
+  name: NIO scientist's lab coat

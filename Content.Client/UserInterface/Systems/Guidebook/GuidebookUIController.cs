@@ -1,9 +1,9 @@
 using System.Linq;
+using Content.Client._BlackM.Guidebook; // BlackM
 using Content.Client.Gameplay;
 using Content.Client.Guidebook;
 using Content.Client.Guidebook.Controls;
 using Content.Client.Lobby;
-using Content.Client.Players.PlayTimeTracking;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.CCVar;
 using Content.Shared.Guidebook;
@@ -24,9 +24,6 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
     [UISystemDependency] private readonly GuidebookSystem _guidebookSystem = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private IConfigurationManager _configuration = default!;
-    [Dependency] private JobRequirementsManager _jobRequirements = default!;
-
-    private const int PlaytimeOpenGuidebook = 60;
 
     private GuidebookWindow? _guideWindow;
     private MenuButton? GuidebookButton => UIManager.GetActiveUIWidgetOrNull<MenuBar.Widgets.GameTopMenuBar>()?.GuidebookButton;
@@ -50,13 +47,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         _guideWindow.OnClose += OnWindowClosed;
         _guideWindow.OnOpen += OnWindowOpen;
 
-        if (state is LobbyState &&
-            _jobRequirements.FetchOverallPlaytime() < TimeSpan.FromMinutes(PlaytimeOpenGuidebook))
-        {
-            OpenGuidebook();
-            _guideWindow.RecenterWindow(new(0.5f, 0.5f));
-            _guideWindow.SetPositionFirst();
-        }
+        if (state is LobbyState or GameplayState) // BlackM
+            UIManager.GetUIController<FieldManualController>().QueueAutoOpen(); // BlackM
 
         // setup keybinding
         CommandBinds.Builder
@@ -120,21 +112,7 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
         ToggleGuidebook();
     }
 
-    public void ToggleGuidebook()
-    {
-        if (_guideWindow == null)
-            return;
-
-        if (_guideWindow.IsOpen)
-        {
-            UIManager.ClickSound();
-            _guideWindow.Close();
-        }
-        else
-        {
-            OpenGuidebook();
-        }
-    }
+    public void ToggleGuidebook() => UIManager.GetUIController<FieldManualController>().Toggle(); // BlackM
 
     private void OnWindowClosed()
     {
@@ -169,6 +147,8 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
     {
         if (_guideWindow == null)
             return;
+
+        UIManager.GetUIController<FieldManualController>().Close(); // BlackM
 
         if (GuidebookButton != null)
             GuidebookButton.SetClickPressed(!_guideWindow.IsOpen);

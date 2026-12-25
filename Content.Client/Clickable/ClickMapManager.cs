@@ -39,6 +39,7 @@ namespace Content.Client.Clickable
 
         private void OnOnRsiLoaded(RsiLoadedEventArgs obj)
         {
+            if (obj.Path.ToString() == "/Textures/_BlackM/Mobs/Customization/hair_directions.rsi") return; // BlackM
             if (obj.Atlas is Image<Rgba32> rgba)
             {
                 var clickMap = ClickMap.FromImage(rgba, Threshold);

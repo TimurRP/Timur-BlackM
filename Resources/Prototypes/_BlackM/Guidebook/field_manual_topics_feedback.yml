@@ -1,0 +1,39 @@
+- type: fieldManualTopic
+  id: shift-hud
+  category: operations
+  order: 200
+  title: field-manual-topic-shift-hud
+  summary: field-manual-topic-shift-hud-summary
+  steps:
+  - field-manual-topic-shift-hud-step1
+  - field-manual-topic-shift-hud-step2
+  - field-manual-topic-shift-hud-step3
+  tip: field-manual-topic-shift-hud-tip
+
+- type: fieldManualTopic
+  id: achievements
+  category: operations
+  order: 210
+  title: field-manual-topic-achievements
+  summary: field-manual-topic-achievements-summary
+  steps:
+  - field-manual-topic-achievements-step1
+  - field-manual-topic-achievements-step2
+  - field-manual-topic-achievements-step3
+  tip: field-manual-topic-achievements-tip
+  icons:
+  - PassportBM
+
+- type: fieldManualTopic
+  id: service-vehicle
+  category: operations
+  order: 220
+  title: field-manual-topic-service-vehicle
+  summary: field-manual-topic-service-vehicle-summary
+  steps:
+  - field-manual-topic-service-vehicle-step1
+  - field-manual-topic-service-vehicle-step2
+  - field-manual-topic-service-vehicle-step3
+  tip: field-manual-topic-service-vehicle-tip
+  icons:
+  - BlackMSecuritySUVDrivable

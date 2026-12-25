@@ -217,6 +217,85 @@
   severity: 1
 
 - type: engineeringBreakdown
+  id: BreakdownVendingControllerFault
+  name: engineering-breakdown-vending-controller-name
+  description: engineering-breakdown-vending-controller-desc
+  reward: 1000
+  whitelist:
+    components:
+    - VendingMachine
+  effects:
+  - PowerDisabled
+  steps:
+  - quality: Prying
+    delay: 2
+    hint: engineering-breakdown-hint-vending-panel
+    done: engineering-breakdown-done-vending-panel
+  - quality: Pulsing
+    delay: 3
+    hint: engineering-breakdown-hint-calibrate
+    done: engineering-breakdown-done-calibrate
+  attachedEffect: BreakdownArcLoopSmall
+  burstEffect: BreakdownArcBurst
+  burstInterval: 10
+  color: "#9B8CFF"
+  severity: 1
+
+- type: engineeringBreakdown
+  id: BreakdownMedkitFault
+  name: engineering-breakdown-medkit-fault-name
+  description: engineering-breakdown-medkit-fault-desc
+  reward: 1000
+  whitelist:
+    components:
+    - WallMedkit
+  steps:
+  - quality: Screwing
+    delay: 2
+    hint: engineering-breakdown-hint-medkit-panel
+    done: engineering-breakdown-done-medkit-panel
+  - quality: Pulsing
+    delay: 3
+    hint: engineering-breakdown-hint-medkit-controller
+    done: engineering-breakdown-done-medkit-controller
+  attachedEffect: BreakdownArcLoopSmall
+  burstEffect: BreakdownArcBurst
+  burstInterval: 10
+  color: "#9B8CFF"
+  severity: 1
+
+- type: engineeringBreakdown
+  id: BreakdownComputerShort
+  name: engineering-breakdown-computer-short-name
+  description: engineering-breakdown-computer-short-desc
+  reward: 1000
+  whitelist:
+    components:
+    - Computer
+  effects:
+  - PowerDisabled
+  steps:
+  - quality: Screwing
+    delay: 2
+    hint: engineering-breakdown-hint-computer-panel
+    done: engineering-breakdown-done-computer-panel
+  - quality: Pulsing
+    delay: 3
+    hint: engineering-breakdown-hint-calibrate
+    done: engineering-breakdown-done-calibrate
+  attachedEffect: BreakdownSparksLoopSmall
+  burstEffect: BreakdownSparksBurst
+  burstInterval: 9
+  burstSound:
+    collection: sparks
+    params:
+      volume: -8
+  shockChance: 0.15
+  shockDamage: 6
+  color: "#FFE066"
+  severity: 1
+
+- type: engineeringBreakdown
   id: BreakdownPowerNodeArc
   name: engineering-breakdown-power-node-name
   description: engineering-breakdown-power-node-desc

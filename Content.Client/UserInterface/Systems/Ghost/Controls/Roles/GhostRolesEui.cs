@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._BlackM.Ghost; // BlackM
 using Content.Client.Eui;
 using Content.Client.Players.PlayTimeTracking;
 using Content.Shared.Eui;
@@ -96,7 +97,7 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
                     role.Name,
                     role.Description,
                     //  Check the prototypes for role requirements and bans
-                    requirementsManager.IsAllowed(role.RolePrototypes.Item1, role.RolePrototypes.Item2, null, out var reason),
+                    GhostRoleAccess.IsAllowed(requirementsManager, role, out var reason), // BlackM
                     reason));
 
             // Add a new entry for each role group
@@ -115,7 +116,7 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
             _window.RestoreCollapsibleBoxesStates();
 
             // Close the rules window if it is no longer needed
-            var closeRulesWindow = ghostState.GhostRoles.All(role => role.Identifier != _windowRulesId);
+            var closeRulesWindow = ghostState.GhostRoles.All(role => role.Identifier != _windowRulesId || role.ServerDeniedReason != null); // BlackM
             if (closeRulesWindow)
                 _windowRules?.Close();
         }

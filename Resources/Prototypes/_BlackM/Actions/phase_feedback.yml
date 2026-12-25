@@ -1,0 +1,19 @@
+- type: phaseFeedback
+  id: TacticalMotionFeedback
+  plantSound:
+    path: /Audio/_BlackM/Effects/Mobility/boot_plant.ogg
+    params:
+      volume: -3
+  avoidSound:
+    path: /Audio/_BlackM/Effects/Mobility/evade_snap.ogg
+    params:
+      volume: -4
+  minMotionSpeed: 0.18
+  motionBreakDistance: 2
+  startShakeStrength: 0.045
+  startShakeDuration: 0.12
+  stopShakeStrength: 0.08
+  stopShakeDuration: 0.17
+  avoidShakeStrength: 0.055
+  avoidShakeDuration: 0.13
+  shakeFrequency: 17

@@ -11,51 +11,50 @@ namespace Content.Client._BlackM.Lobby.Terminal;
 
 internal static class TerminalChat
 {
-    public static void Apply(ChatInputBox composer)
+    public static void Apply(ChatInputBox composer, Font body, Font action)
     {
         var resources = IoCManager.Resolve<IResourceCache>();
-        var font = TerminalFonts.Bold(resources, 12);
-        var amber = StyleNano.TerminalGreen;
-        var edge = StyleNano.TerminalGreenDim;
-        var black = StyleNano.TerminalBlack;
-        var field = Color.FromHex("#24180A");
-        var text = Color.FromHex("#FFE7B0");
-        var hint = Color.FromHex("#CAAB79");
-        var selected = amber.WithAlpha(0.28f);
+        var accent = LobbyPalette.Accent;
+        var edge = LobbyPalette.StrongBorder;
+        var panel = LobbyPalette.Panel;
+        var field = LobbyPalette.Field;
+        var text = LobbyPalette.Text;
+        var hint = LobbyPalette.Muted;
+        var selected = accent.WithAlpha(0.28f);
         var sheet = new Stylesheet(
         [
-            E<ChatInputBox>().Panel(TransparentBox(4)),
-            E<LineEdit>().Box(TransparentBox(7)).Font(font).FontColor(text)
-                .Prop(LineEdit.StylePropertyCursorColor, amber)
+            E<ChatInputBox>().Panel(Box(LobbyPalette.Selected, LobbyPalette.Border, 2)),
+            E<LineEdit>().Box(TransparentBox(7)).Font(body).FontColor(text)
+                .Prop(LineEdit.StylePropertyCursorColor, accent)
                 .Prop(LineEdit.StylePropertySelectionColor, selected),
             E<LineEdit>().Pseudo(LineEdit.StylePseudoClassPlaceholder).FontColor(hint),
 
             E<Button>().Box(Box(field, edge, 8)),
-            E<Button>().PseudoHovered().Box(Box(Color.FromHex("#39250D"), amber, 8)),
-            E<Button>().PseudoPressed().Box(Box(Color.FromHex("#50320F"), amber, 8)),
-            E<Button>().PseudoDisabled().Box(Box(black, edge, 8)),
-            E<Label>().Font(font).FontColor(amber),
+            E<Button>().PseudoHovered().Box(Box(LobbyPalette.Hover, accent, 8)),
+            E<Button>().PseudoPressed().Box(Box(LobbyPalette.Selected, accent, 8)),
+            E<Button>().PseudoDisabled().Box(Box(panel, edge, 8)),
+            E<Label>().Font(action).FontColor(LobbyPalette.Text),
             E<Button>().ParentOf(E<Label>()).AlignMode(Label.AlignMode.Center),
             E<Button>().PseudoDisabled().ParentOf(E<Label>()).FontColor(hint),
             E<ChannelSelectorButton>().Prop(ChannelSelectorButton.StylePropertyChannelModulate, Color.White),
             E<ChannelSelectorButton>().PseudoHovered().ParentOf(E<Label>()).FontColor(text),
             E<ChannelSelectorButton>().PseudoPressed().ParentOf(E<Label>()).FontColor(text),
-            E<ChannelFilterButton>().Prop(ChannelFilterButton.StylePropertyIconColor, amber),
+            E<ChannelFilterButton>().Prop(ChannelFilterButton.StylePropertyIconColor, accent),
             E<ChannelFilterButton>().PseudoHovered().Prop(ChannelFilterButton.StylePropertyIconColor, text),
             E<ChannelFilterButton>().PseudoPressed().Prop(ChannelFilterButton.StylePropertyIconColor, text),
 
-            E<PanelContainer>().Class(StyleClass.BorderedWindowPanel).Panel(Box(black, edge, 4)),
+            E<PanelContainer>().Class(StyleClass.BorderedWindowPanel).Panel(Box(panel, edge, 4)),
             E<CheckBox>().Box(new StyleBoxEmpty()),
             E<BoxContainer>().Class(CheckBox.StyleClassCheckBox).Prop(BoxContainer.StylePropertySeparation, 8),
             E<TextureRect>().Class(CheckBox.StyleClassCheckBox).Modulate(hint)
                 .Prop(TextureRect.StylePropertyTexture, resources.GetTexture("/Textures/Interface/Nano/Monotone/monotone_checkbox_unchecked.svg.96dpi.png")),
-            E<TextureRect>().Class(CheckBox.StyleClassCheckBox, CheckBox.StyleClassCheckBoxChecked).Modulate(amber)
+            E<TextureRect>().Class(CheckBox.StyleClassCheckBox, CheckBox.StyleClassCheckBoxChecked).Modulate(accent)
                 .Prop(TextureRect.StylePropertyTexture, resources.GetTexture("/Textures/Interface/Nano/Monotone/monotone_checkbox_checked.svg.96dpi.png")),
             E<VScrollBar>().Prop(ScrollBar.StylePropertyGrabber, Box(edge, field, 5)),
             E<VScrollBar>().PseudoHovered().Prop(ScrollBar.StylePropertyGrabber, Box(hint, field, 5)),
-            E<VScrollBar>().Pseudo(ScrollBar.StylePseudoClassGrabbed).Prop(ScrollBar.StylePropertyGrabber, Box(amber, field, 5)),
-            E<TextEdit>().Font(font).FontColor(text)
-                .Prop(TextEdit.StylePropertyCursorColor, amber)
+            E<VScrollBar>().Pseudo(ScrollBar.StylePseudoClassGrabbed).Prop(ScrollBar.StylePropertyGrabber, Box(accent, field, 5)),
+            E<TextEdit>().Font(body).FontColor(text)
+                .Prop(TextEdit.StylePropertyCursorColor, accent)
                 .Prop(TextEdit.StylePropertySelectionColor, selected),
             E<TextEdit>().Pseudo(TextEdit.StylePseudoClassPlaceholder).FontColor(hint),
         ]);

@@ -284,6 +284,8 @@ public sealed partial class MonorailCarComponent : Component
     [ViewVariables] public float Speed;
 
     [ViewVariables] public TimeSpan NextHorn;
+    [ViewVariables] public HashSet<EntityUid> HitContacts = new();
+    [ViewVariables] public Dictionary<EntityUid, Vector2> CollisionPositions = new();
 
     [ViewVariables] public EntityUid? HeadlightNorth;
 

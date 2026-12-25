@@ -1,0 +1,17 @@
+blackm-announce-journal-title = Журнал объявлений
+blackm-announce-journal-heading = Сводка станции
+blackm-announce-journal-order = Сначала новые записи
+blackm-announce-journal-loading = Загружаем журнал…
+blackm-announce-journal-empty = В журнале ещё нет записей. Здесь появятся системные и событийные объявления этой станции.
+blackm-announce-journal-entries = Записи: { $count }
+blackm-announce-journal-new = Новое
+blackm-announce-journal-source = Источник: { $sender }
+blackm-announce-journal-time = Время раунда: { $time }
+blackm-announce-journal-active = Активное событие
+blackm-announce-journal-completed = Событие завершено
+blackm-announce-journal-ordinary = Объявление
+blackm-announce-journal-filter-all = Все
+blackm-announce-journal-filter-active = Активные
+blackm-announce-journal-filter-archive = Архив
+blackm-announce-journal-empty-active = Сейчас нет активных событий.
+blackm-announce-journal-empty-archive = В архиве пока ничего нет.

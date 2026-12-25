@@ -32,6 +32,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     private ISawmill _sawmill = default!;
 
     public event Action? Updated;
+    public bool HasReceivedPlaytime { get; private set; } // BlackM
 
     public void Initialize()
     {
@@ -49,6 +50,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     {
         if (e.NewLevel == ClientRunLevel.Initialize)
         {
+            HasReceivedPlaytime = false; // BlackM
             // Reset on disconnect, just in case.
             _roles.Clear();
             _jobWhitelists.Clear();
@@ -70,6 +72,7 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
     private void RxPlayTime(MsgPlayTime message)
     {
+        HasReceivedPlaytime = true; // BlackM
         _roles.Clear();
 
         // NOTE: do not assign _roles = message.Trackers due to implicit data sharing in integration tests.

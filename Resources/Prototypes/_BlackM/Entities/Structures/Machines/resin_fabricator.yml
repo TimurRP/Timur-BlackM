@@ -103,3 +103,46 @@
   cost: 6000
   category: cargoproduct-category-name-security
   group: market
+
+- type: entity
+  parent: BlackMFabricator
+  id: BlackMFabricatorResearch
+  name: research resin fabricator
+  description: An orange Xen resin fabricator for the research department.
+  components:
+  - type: AccessReader
+    access: [[Research]]
+  - type: BlackMFabricator
+    accessDeniedMessage: blackm-fabricator-research-only
+  - type: Sprite
+    sprite: _BlackM/Structures/Machines/resin_fabricator_orange.rsi
+
+- type: entity
+  parent: BlackMFabricatorFlatpack
+  id: BlackMFabricatorResearchFlatpack
+  name: research resin fabricator flatpack
+  components:
+  - type: Flatpack
+    entity: BlackMFabricatorResearch
+
+- type: entity
+  parent: CrateScienceSecure
+  id: CrateFabricatorResearch
+  name: research resin fabricator crate
+  description: Contains a research resin fabricator flatpack.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: BlackMFabricatorResearchFlatpack
+
+- type: cargoProduct
+  id: FabricatorResearchProduct
+  icon:
+    sprite: _BlackM/Structures/Machines/resin_fabricator_orange.rsi
+    state: idle
+  product: CrateFabricatorResearch
+  cost: 6000
+  category: cargoproduct-category-name-science
+  group: market

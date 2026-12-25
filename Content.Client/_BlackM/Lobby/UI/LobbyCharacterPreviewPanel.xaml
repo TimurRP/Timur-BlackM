@@ -1,103 +1,14 @@
-<Control
-    xmlns="https://spacestation14.io"
-    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    xmlns:gfx="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-    xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
-    xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal">
-    <BoxContainer Name="VBox" Orientation="Vertical">
-        <BoxContainer Name="Loaded" Orientation="Vertical" Visible="False">
-            <PanelContainer>
-                <PanelContainer.PanelOverride>
-                    <gfx:StyleBoxFlat BackgroundColor="#100C0780" />
-                </PanelContainer.PanelOverride>
-                <BoxContainer Orientation="Vertical" SeparationOverride="8" Margin="10">
-                    <BoxContainer Orientation="Horizontal">
-                        <Label Text="{Loc 'blackm-file-title'}" StyleClasses="LabelTerminalBlackM"
-                               HorizontalExpand="True" ClipText="True" />
-                        <Label Text="{Loc 'blackm-file-status'}" StyleClasses="LabelTerminalBlackM"
-                               Modulate="#FFFFFFB0" />
-                    </BoxContainer>
-                    <PanelContainer MinSize="0 1">
-                        <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#80501930" />
-                        </PanelContainer.PanelOverride>
-                    </PanelContainer>
-                    <BoxContainer Orientation="Horizontal" SeparationOverride="14">
-                        <PanelContainer VerticalAlignment="Top">
-                            <PanelContainer.PanelOverride>
-                                <gfx:StyleBoxFlat BackgroundColor="#241706"
-                                                  BorderColor="#80501990"
-                                                  BorderThickness="1" />
-                            </PanelContainer.PanelOverride>
-                            <Control Name="PortraitArea" SetSize="150 176" RectClipContent="True"
-                                     MouseFilter="Stop" ToolTip="rotate">
-                                <Control Name="ViewBox">
-                                    <profile:ProfilePreviewSpriteView Name="ProfilePreviewSpriteView" Access="Public"
-                                                                      OverrideDirection="South" Scale="8 8" SetSize="256 256"
-                                                                      HorizontalAlignment="Left" VerticalAlignment="Top"
-                                                                      Margin="-53 -6 0 0" MouseFilter="Ignore" />
-                                </Control>
-                                <PanelContainer MouseFilter="Ignore">
-                                    <PanelContainer.PanelOverride>
-                                        <gfx:StyleBoxFlat BackgroundColor="#FFB52E18" />
-                                    </PanelContainer.PanelOverride>
-                                </PanelContainer>
-                                <terminal:TerminalScanlines LineStep="4" LineAlpha="0.012" VignetteStrength="0.015" />
-                            </Control>
-                        </PanelContainer>
-                        <BoxContainer Name="InfoColumn" Orientation="Vertical" VerticalAlignment="Top"
-                                      HorizontalExpand="True" SeparationOverride="5">
-                            <Label Name="NameLabel" StyleClasses="LabelTerminalBlackM" HorizontalExpand="True"
-                                   ClipText="True" />
-                            <PanelContainer MinSize="0 1" Margin="0 2 0 2">
-                                <PanelContainer.PanelOverride>
-                                    <gfx:StyleBoxFlat BackgroundColor="#80501930" />
-                                </PanelContainer.PanelOverride>
-                            </PanelContainer>
-                            <BoxContainer Orientation="Horizontal" SeparationOverride="14">
-                                <BoxContainer Orientation="Vertical">
-                                    <Label Name="KeySpecies" StyleClasses="LabelTerminalBlackM" Modulate="#FFFFFF90" />
-                                    <Label Name="KeyAge" StyleClasses="LabelTerminalBlackM" Modulate="#FFFFFF90" />
-                                    <Label Name="KeySex" StyleClasses="LabelTerminalBlackM" Modulate="#FFFFFF90" />
-                                    <Label Name="KeyJob" StyleClasses="LabelTerminalBlackM" Modulate="#FFFFFF90" />
-                                </BoxContainer>
-                                <BoxContainer Orientation="Vertical" HorizontalExpand="True">
-                                    <Label Name="ValSpecies" StyleClasses="LabelTerminalBlackM" ClipText="True" />
-                                    <Label Name="ValAge" StyleClasses="LabelTerminalBlackM" ClipText="True" />
-                                    <Label Name="ValSex" StyleClasses="LabelTerminalBlackM" ClipText="True" />
-                                    <BoxContainer Orientation="Horizontal" SeparationOverride="6">
-                                        <TextureRect Name="JobIcon" Visible="False" TextureScale="2 2"
-                                                     Stretch="KeepCentered" VerticalAlignment="Center" />
-                                        <Label Name="ValJob" StyleClasses="LabelTerminalBlackM" ClipText="True"
-                                               HorizontalExpand="True" />
-                                    </BoxContainer>
-                                </BoxContainer>
-                            </BoxContainer>
-                            <PanelContainer MinSize="0 1" Margin="0 2 0 2">
-                                <PanelContainer.PanelOverride>
-                                    <gfx:StyleBoxFlat BackgroundColor="#80501930" />
-                                </PanelContainer.PanelOverride>
-                            </PanelContainer>
-                            <Label Name="Summary" StyleClasses="LabelTerminalBlackM" HorizontalExpand="True"
-                                   ClipText="True" Modulate="#FFFFFFB0" />
-                            <Label Name="FileId" StyleClasses="LabelTerminalBlackM" Modulate="#FFFFFF60" />
-                        </BoxContainer>
-                    </BoxContainer>
-
-                    <PanelContainer MinSize="0 1">
-                        <PanelContainer.PanelOverride>
-                            <gfx:StyleBoxFlat BackgroundColor="#80501930" />
-                        </PanelContainer.PanelOverride>
-                    </PanelContainer>
-                    <Button Name="CharacterSetup"
-                            Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
-                            HorizontalExpand="True"
-                            MinHeight="34"
-                            StyleClasses="AccentButtonTerminalBlackM" />
-                </BoxContainer>
-            </PanelContainer>
-        </BoxContainer>
-        <Label Name="Unloaded" StyleClasses="LabelTerminalBlackM"
-               Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}"/>
+<Control xmlns="https://spacestation14.io"
+         xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
+         xmlns:terminal="clr-namespace:Content.Client._BlackM.Lobby.Terminal">
+    <BoxContainer Orientation="Vertical" SeparationOverride="2">
+        <terminal:LobbyCharacterCard Name="Card" RectClipContent="True" MouseFilter="Ignore">
+            <profile:ProfilePreviewSpriteView Name="Portrait" MouseFilter="Ignore" Visible="False" />
+            <Label Name="LoadingText" StyleClasses="LabelTerminalBlackM" ClipText="True" Align="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8"
+                   Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}" />
+        </terminal:LobbyCharacterCard>
+        <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
+                StyleClasses="ButtonTerminalBlackM" MinHeight="29" HorizontalAlignment="Center" Disabled="True" />
     </BoxContainer>
 </Control>

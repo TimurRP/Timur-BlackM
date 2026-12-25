@@ -76,17 +76,13 @@ public sealed partial class ServerGameTicker
         }
 
         var gmTitle = (Decoy == null) ? Loc.GetString(preset.ModeTitle) : Loc.GetString(Decoy.ModeTitle);
-        var desc = (Decoy == null) ? Loc.GetString(preset.Description) : Loc.GetString(Decoy.Description);
         return Loc.GetString(
-            RunLevel == GameRunLevel.PreRoundLobby
-                ? "game-ticker-get-info-preround-text"
-                : "game-ticker-get-info-text",
+            RunLevel == GameRunLevel.PreRoundLobby ? "blackm-lobby-summary-preround" : "blackm-lobby-summary", // BlackM
             ("roundId", RoundId),
             ("playerCount", playerCount),
             ("readyCount", readyCount),
             ("mapName", stationNames.ToString()),
-            ("gmTitle", gmTitle),
-            ("desc", desc));
+            ("gmTitle", gmTitle)); // BlackM
     }
 
     private TickerConnectionStatusEvent GetConnectionStatusMsg()

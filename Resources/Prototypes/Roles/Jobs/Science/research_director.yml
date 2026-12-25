@@ -14,6 +14,7 @@
   access:
   - Research
   - LambdaCorps
+  - BlackMUndergroundExpedition # BlackM
   - Command
   - Maintenance
   - ResearchDirector
@@ -33,6 +34,7 @@
     # // BlackM // Start
     ears: ClothingHeadsetAltScience
     # // BlackM // End
+    outerClothing: ClothingOuterCoatNio # BlackM
   storage:
     back:
     - Flash

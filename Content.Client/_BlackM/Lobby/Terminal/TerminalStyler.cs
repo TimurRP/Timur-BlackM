@@ -84,6 +84,8 @@ public static class TerminalStyler
         return cls == ContainerButton.StyleClassButton
                || cls == Marker
                || cls == TerminalSounds.AttachedMarker
+               || cls == LobbyTypography.BodyClass
+               || cls == LobbyTypography.HeadingClass
                || cls == keep
                || cls == StyleClass.ButtonOpenLeft
                || cls == StyleClass.ButtonOpenRight

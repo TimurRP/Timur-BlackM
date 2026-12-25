@@ -1,0 +1,52 @@
+- type: entity
+  id: ActionBlackOpsDodge
+  parent: BaseAction
+  name: Dodge
+  description: Briefly evade incoming bullets and melee strikes.
+  components:
+  - type: Action
+    useDelay: 20
+    raiseOnAction: true
+    itemIconStyle: NoItem
+    sound:
+      path: /Audio/_BlackM/Effects/Mobility/cloth_launch.ogg
+      params:
+        volume: -6
+  - type: Sprite
+    sprite: _BlackM/Interface/Actions/mobility.rsi
+    layers:
+    - state: dodge
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:TacticalDodgeEvent
+  - type: TacticalDodgeAction
+    duration: 2
+    avoidChance: 1
+
+- type: entity
+  id: ActionBlackOpsDash
+  parent: BaseAction
+  name: Dash
+  description: Move rapidly under your own control. Charges regenerate over time.
+  components:
+  - type: Action
+    raiseOnAction: true
+    itemIconStyle: NoItem
+    sound:
+      path: /Audio/_BlackM/Effects/Mobility/cloth_launch.ogg
+      params:
+        volume: -2
+  - type: Sprite
+    sprite: _BlackM/Interface/Actions/mobility.rsi
+    layers:
+    - state: dash
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:TacticalDashEvent
+  - type: TacticalDashAction
+    duration: 3
+    speedMultiplier: 2
+  - type: LimitedCharges
+    maxCharges: 2
+  - type: AutoRecharge
+    rechargeDuration: 12

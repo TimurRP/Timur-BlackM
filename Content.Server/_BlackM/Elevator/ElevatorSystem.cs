@@ -29,6 +29,7 @@ using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
@@ -41,6 +42,7 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private MapLoaderSystem _mapLoader = default!;
     [Dependency] private SharedTransformSystem _xform = default!;
+    [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private ChatSystem _chatSystem = default!;
     [Dependency] private SharedPointLightSystem _lights = default!;
@@ -324,35 +326,38 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
             }
             else
             {
-                var cabinGrid = Transform(uid).GridUid;
+                var cabin = Transform(uid);
+                var destination = targetXform.Coordinates;
+                var pending = new List<(EntityUid Entity, Vector2 Offset)>();
                 foreach (var (entity, offset) in trip.Offsets)
                 {
-                    if (TerminatingOrDeleted(entity))
+                    if (TerminatingOrDeleted(entity) || Transform(entity).MapUid != cabin.MapUid)
+                        continue;
+                    pending.Add((entity, offset));
+                }
+
+                foreach (var (entity, offset) in pending)
+                {
+                    if (!TerminatingOrDeleted(entity) && Transform(entity).ParentUid == cabin.GridUid)
+                        succeeded &= MoveCargoPassenger(uid, entity, destination, offset);
+                }
+
+                foreach (var (entity, offset) in pending)
+                {
+                    if (TerminatingOrDeleted(entity) || Transform(entity).GridUid == targetXform.GridUid)
                         continue;
 
-                    var entityXform = Transform(entity);
-                    if (entityXform.GridUid == targetXform.GridUid)
-                        continue;
-
-                    if (entityXform.GridUid != cabinGrid || entityXform.Anchored || !CanTransport(entity))
-                    {
-                        succeeded = false;
-                        continue;
-                    }
-
-                    if (entityXform.ParentUid != cabinGrid)
-                        continue;
-
-                    try
+                    if (Transform(entity).MapUid == cabin.MapUid &&
+                        TryComp<BuckleComponent>(entity, out var buckle) && buckle.Buckled)
                     {
                         ReleaseHolds(entity);
-                        _xform.SetCoordinates(entity, new EntityCoordinates(targetXform.ParentUid, targetXform.LocalPosition + offset));
+                        if (Transform(entity).ParentUid == cabin.GridUid &&
+                            MoveCargoPassenger(uid, entity, destination, offset))
+                            continue;
                     }
-                    catch (Exception e)
-                    {
-                        Log.Error($"Could not transfer {ToPrettyString(entity)} in elevator {ToPrettyString(uid)}: {e}");
-                        succeeded = false;
-                    }
+
+                    Log.Warning($"Elevator {ToPrettyString(uid)} could not deliver {ToPrettyString(entity)}.");
+                    succeeded = false;
                 }
             }
         }
@@ -368,6 +373,28 @@ public sealed partial class BlackMElevatorSystem : EntitySystem
         RemComp<BlackMElevatorCargoTripComponent>(uid);
         var ev = new BlackMElevatorCargoTripFinishedEvent(succeeded);
         RaiseLocalEvent(uid, ref ev);
+    }
+
+    private bool MoveCargoPassenger(EntityUid elevator, EntityUid passenger, EntityCoordinates target, Vector2 offset)
+    {
+        if (Transform(passenger).Anchored || !CanTransport(passenger))
+            return false;
+
+        try
+        {
+            ReleaseHolds(passenger);
+            _xform.SetCoordinates(passenger, new EntityCoordinates(target.EntityId, target.Position + offset));
+            if (Transform(passenger).ParentUid != target.EntityId)
+                return false;
+            if (TryComp<PhysicsComponent>(passenger, out var body))
+                _physics.SetLinearVelocity(passenger, Vector2.Zero, body: body);
+            return true;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Could not transfer {ToPrettyString(passenger)} in elevator {ToPrettyString(elevator)}: {e}");
+            return false;
+        }
     }
 
     private void StartDescent(EntityUid uid, BlackMElevatorComponent comp)

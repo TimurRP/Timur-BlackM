@@ -1,0 +1,85 @@
+- type: fieldManualTopic
+  id: security-command
+  category: operations
+  order: 30
+  title: field-manual-topic-security-command
+  summary: field-manual-topic-security-command-summary
+  steps:
+  - field-manual-topic-security-command-step1
+  - field-manual-topic-security-command-step2
+  - field-manual-topic-security-command-step3
+  tip: field-manual-topic-security-command-tip
+  icons:
+  - ActionBMSecurityCommand
+  - ActionBMSecurityMap
+
+- type: fieldManualTopic
+  id: xen-intervention
+  category: operations
+  order: 40
+  title: field-manual-topic-xen-intervention
+  summary: field-manual-topic-xen-intervention-summary
+  steps:
+  - field-manual-topic-xen-intervention-step1
+  - field-manual-topic-xen-intervention-step2
+  - field-manual-topic-xen-intervention-step3
+  tip: field-manual-topic-xen-intervention-tip
+  icons:
+  - ZenCatalystBlackM
+
+- type: fieldManualTopic
+  id: xen-rift
+  category: operations
+  order: 50
+  title: field-manual-topic-xen-rift
+  summary: field-manual-topic-xen-rift-summary
+  steps:
+  - field-manual-topic-xen-rift-step1
+  - field-manual-topic-xen-rift-step2
+  - field-manual-topic-xen-rift-step3
+  tip: field-manual-topic-xen-rift-tip
+  icons:
+  - ZenRiftBlackM
+
+- type: fieldManualTopic
+  id: starting-loot
+  category: operations
+  order: 60
+  title: field-manual-topic-starting-loot
+  summary: field-manual-topic-starting-loot-summary
+  steps:
+  - field-manual-topic-starting-loot-step1
+  - field-manual-topic-starting-loot-step2
+  - field-manual-topic-starting-loot-step3
+  tip: field-manual-topic-starting-loot-tip
+  icons:
+  - ToyRubberDuck
+
+- type: fieldManualTopic
+  id: ghost-respawn
+  category: operations
+  order: 70
+  title: field-manual-topic-ghost-respawn
+  summary: field-manual-topic-ghost-respawn-summary
+  steps:
+  - field-manual-topic-ghost-respawn-step1
+  - field-manual-topic-ghost-respawn-step2
+  - field-manual-topic-ghost-respawn-step3
+  tip: field-manual-topic-ghost-respawn-tip
+  icons:
+  - MobObserver
+
+- type: fieldManualTopic
+  id: hecu-deployment
+  category: operations
+  order: 80
+  title: field-manual-topic-hecu-deployment
+  summary: field-manual-topic-hecu-deployment-summary
+  steps:
+  - field-manual-topic-hecu-deployment-step1
+  - field-manual-topic-hecu-deployment-step2
+  - field-manual-topic-hecu-deployment-step3
+  tip: field-manual-topic-hecu-deployment-tip
+  icons:
+  - HecuUndeterminedWeaponBlacM
+  - ClothingHeadHelmetBasicHecu

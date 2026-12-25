@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client._BlackM.Lobby.Terminal;
 using Content.Shared._BlackM.CivilianClothing;
 using Content.Shared.Body;
 using Robust.Client.Graphics;
@@ -53,12 +54,11 @@ public sealed partial class HumanoidProfileEditor
 
     private Button BuildCivilianClothingCard(CivilianClothingSetPrototype set, EntityUid dummy, bool selected)
     {
-        var amber = Color.FromHex("#FFB52E");
-        var baseColor = Color.FromHex("#140F0BD9");
+        var baseColor = selected ? LobbyPalette.Selected : LobbyPalette.Field;
         var style = new StyleBoxFlat
         {
             BackgroundColor = baseColor,
-            BorderColor = selected ? amber : Color.FromHex("#805019"),
+            BorderColor = selected ? LobbyPalette.Accent : LobbyPalette.Border,
             BorderThickness = new Thickness(selected ? 2 : 1),
             ContentMarginLeftOverride = 6,
             ContentMarginRightOverride = 6,
@@ -85,7 +85,7 @@ public sealed partial class HumanoidProfileEditor
         var label = new Label
         {
             Text = Loc.GetString(set.Name),
-            FontColorOverride = selected ? amber : Color.FromHex("#D3A76E"),
+            FontColorOverride = selected ? LobbyPalette.Text : LobbyPalette.Muted,
             HorizontalAlignment = HAlignment.Center,
             StyleClasses = { "LabelTerminalBlackM" },
         };
@@ -98,7 +98,7 @@ public sealed partial class HumanoidProfileEditor
         content.AddChild(sprite);
         content.AddChild(label);
         card.AddChild(content);
-        card.OnMouseEntered += _ => style.BackgroundColor = Color.FromHex("#30200FD9");
+        card.OnMouseEntered += _ => style.BackgroundColor = LobbyPalette.Hover;
         card.OnMouseExited += _ => style.BackgroundColor = baseColor;
         card.OnPressed += _ =>
         {

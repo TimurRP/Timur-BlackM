@@ -21,9 +21,9 @@ public sealed partial class LobbyChangelogPanel : PanelContainer
     [Dependency] private IResourceCache _resCache = default!;
     private const string PreferredChangelog = "BlackM";
 
-    private static readonly Color TextColor = Color.FromHex("#E9D8B4");
-    private static readonly Color MutedColor = Color.FromHex("#A08050");
-    private static readonly Color CardColor = Color.FromHex("#100C07A0");
+    private static readonly Color TextColor = LobbyPalette.Text;
+    private static readonly Color MutedColor = LobbyPalette.Muted;
+    private static readonly Color CardColor = LobbyPalette.Panel;
 
     private readonly Label _title;
     private readonly ScrollContainer _scroll;
@@ -44,7 +44,7 @@ public sealed partial class LobbyChangelogPanel : PanelContainer
 
         PanelOverride = new StyleBoxFlat
         {
-            BackgroundColor = Color.FromHex("#0B0804A0"),
+            BackgroundColor = LobbyPalette.Background,
         };
 
         var root = new BoxContainer
@@ -245,7 +245,7 @@ public sealed partial class LobbyChangelogPanel : PanelContainer
             PanelOverride = new StyleBoxFlat
             {
                 BackgroundColor = CardColor,
-                BorderColor = StyleNano.TerminalGreenDim.WithAlpha(0.55f),
+                BorderColor = LobbyPalette.Border,
                 BorderThickness = new Thickness(2, 0, 0, 0),
             },
             Children =
@@ -293,10 +293,10 @@ public sealed partial class LobbyChangelogPanel : PanelContainer
     {
         return type switch
         {
-            ChangelogLineType.Add => Color.FromHex("#7FD38F"),
-            ChangelogLineType.Remove => Color.FromHex("#D9776B"),
+            ChangelogLineType.Add => LobbyPalette.Success,
+            ChangelogLineType.Remove => LobbyPalette.Danger,
             ChangelogLineType.Fix => Color.FromHex("#E3C26A"),
-            _ => Color.FromHex("#7FA6D9"),
+            _ => LobbyPalette.Info,
         };
     }
 
@@ -326,7 +326,7 @@ public sealed partial class LobbyChangelogPanel : PanelContainer
             Text = text,
             StyleClasses = { StyleNano.StyleClassLabelTerminalBlackM },
             FontOverride = TerminalFonts.Bold(_resCache, size),
-            FontColorOverride = color ?? StyleNano.TerminalGreen,
+            FontColorOverride = color ?? LobbyPalette.Text,
         };
     }
 

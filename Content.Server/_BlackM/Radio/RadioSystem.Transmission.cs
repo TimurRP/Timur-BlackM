@@ -17,7 +17,10 @@ public sealed partial class RadioSystem
 
     private string GetRadioName(string name, EntityUid speaker, RadioChannelPrototype channel, out string? voiceOverride)
     {
-        voiceOverride = null;
+        voiceOverride = EntityManager.System<DepartmentRadioSystem>().GetPendingCallsign(speaker, channel);
+        if (voiceOverride != null)
+            return FormattedMessage.EscapeText(voiceOverride);
+
         if (_cfg.GetCVar(BlackMCVars.RadioHideNames))
         {
             voiceOverride = Loc.GetString("blackm-radio-unknown-voice");

@@ -1,0 +1,34 @@
+- type: soundCollection
+  id: BlackMDepartmentRadioSend
+  files:
+  - /Audio/_BlackM/DepartmentRadio/send.ogg
+
+- type: soundCollection
+  id: BlackMDepartmentRadioReceive
+  files:
+  - /Audio/_BlackM/DepartmentRadio/receive.ogg
+
+- type: soundCollection
+  id: BlackMDepartmentRadioOpen
+  files:
+  - /Audio/_BlackM/DepartmentRadio/open.ogg
+
+- type: soundCollection
+  id: BlackMDepartmentRadioClose
+  files:
+  - /Audio/_BlackM/DepartmentRadio/close.ogg
+
+- type: soundCollection
+  id: BlackMDepartmentRadioActiveNoise
+  files:
+  - /Audio/_BlackM/DepartmentRadio/static.ogg
+
+- type: soundCollection
+  id: BlackMDepartmentRadioIdle
+  files:
+  - /Audio/_BlackM/DepartmentRadio/idle_1.ogg
+  - /Audio/_BlackM/DepartmentRadio/idle_2.ogg
+  - /Audio/_BlackM/DepartmentRadio/idle_3.ogg
+  - /Audio/_BlackM/DepartmentRadio/idle_4.ogg
+  - /Audio/_BlackM/DepartmentRadio/idle_5.ogg
+  - /Audio/_BlackM/DepartmentRadio/static.ogg

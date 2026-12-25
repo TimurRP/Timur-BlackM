@@ -24,6 +24,7 @@ namespace Content.Server.Preferences.Managers
         bool HavePreferencesLoaded(ICommonSession session);
 
         Task SetProfile(NetUserId userId, int slot, HumanoidCharacterProfile profile);
+        void RefreshCustomHairStyle(NetUserId owner, Guid id, Content.Shared._BlackM.CustomHair.HairStyleInfo? current); // BlackM
         Task SetConstructionFavorites(NetUserId userId, List<ProtoId<ConstructionPrototype>> favorites);
     }
 }

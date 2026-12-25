@@ -5,7 +5,7 @@ meta:
   forkId: ""
   forkVersion: ""
   time: 11/20/2026 17:56:21
-  entityCount: 1204
+  entityCount: 1206
 maps:
 - 1
 grids:
@@ -2459,6 +2459,13 @@ entities:
       rot: -1.5707963267948966 rad
       pos: 7.2775145,-4.196505
       parent: 2
+- proto: HecuCommanderSpawnPoint
+  entities:
+  - uid: 1259
+    components:
+    - type: Transform
+      pos: 4.5,1.5
+      parent: 2
 - proto: HecuSpawnPoint
   entities:
   - uid: 23
@@ -2490,6 +2497,13 @@ entities:
     - type: Transform
       rot: 3.141592653589793 rad
       pos: 12.5,5.5
+      parent: 2
+- proto: HecuUnlimitedSpawnPoint
+  entities:
+  - uid: 1258
+    components:
+    - type: Transform
+      pos: 4.5,2.5
       parent: 2
 - proto: LightPostSmall
   entities:

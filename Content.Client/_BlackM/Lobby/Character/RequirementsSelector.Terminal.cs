@@ -41,10 +41,10 @@ public sealed partial class RequirementsSelector
         _meter.Select(Array.IndexOf(_meterValues, id));
         TitleLabel.FontColorOverride = _meter.Selected switch
         {
-            0 => Color.FromHex("#D1AE78"),
-            1 => Color.FromHex("#D39238"),
-            2 => Color.FromHex("#F0A52D"),
-            _ => Color.FromHex("#FFD166"),
+            0 => LobbyPalette.Muted,
+            1 => LobbyPalette.Accent,
+            2 => LobbyPalette.Accent,
+            _ => LobbyPalette.Text,
         };
     }
 }

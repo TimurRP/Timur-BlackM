@@ -81,7 +81,11 @@ public sealed class AnnouncementBroadcastEvent : EntityEventArgs
     public Color Accent;
     public float Duration;
 
-    public AnnouncementBroadcastEvent(NetEntity? speaker, string sender, string title, string text, Color accent, float duration)
+    public readonly bool UseConsoleIcon;
+    public readonly string? FallbackWrapped;
+
+    public AnnouncementBroadcastEvent(NetEntity? speaker, string sender, string title, string text, Color accent, float duration,
+        bool useConsoleIcon = false, string? fallbackWrapped = null)
     {
         Speaker = speaker;
         Sender = sender;
@@ -89,5 +93,7 @@ public sealed class AnnouncementBroadcastEvent : EntityEventArgs
         Text = text;
         Accent = accent;
         Duration = duration;
+        UseConsoleIcon = useConsoleIcon;
+        FallbackWrapped = fallbackWrapped;
     }
 }

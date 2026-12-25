@@ -2,6 +2,8 @@
 using Content.Client._BlackM.NeedsHud;
 using Content.Client.GameTicking;
 using Content.Client.Resources;
+using Content.Client.UserInterface.Screens;
+using Content.Client.UserInterface.Systems.Alerts.Widgets;
 using Content.Client.UserInterface.Systems.Hotbar.Widgets;
 using Content.Shared._BlackM.Elevator;
 using Content.Shared._BlackM.ShiftHud;
@@ -108,9 +110,23 @@ public sealed partial class ShiftInfoHud : UIWidget
         }
 
         bottom = KeepAbove(screen.GetWidget<HotbarGui>(), parent, left, right, bottom);
+        var height = HudHeight + (_evacuation.Visible ? _evacuation.DesiredSize.Y : 0f);
+        if (screen is SeparatedChatGameScreen)
+        {
+            if (vitals?.ShelfTopPixels is { } shelf)
+                bottom = MathF.Min(bottom, (shelf - parent.GlobalPixelPosition.Y) / UIScale - Inset);
+
+            if (screen.GetWidget<AlertsUI>() is { VisibleInTree: true, Width: > 0f, Height: > 0f } alerts)
+            {
+                var pos = alerts.GlobalPosition - parent.GlobalPosition;
+                if (pos.X < right && pos.X + alerts.Width > left &&
+                    pos.Y < bottom && pos.Y + alerts.Height > bottom - height)
+                    bottom = MathF.Max(height, pos.Y - Inset);
+            }
+        }
+
         LayoutContainer.SetMarginLeft(this, left);
         LayoutContainer.SetMarginRight(this, right);
-        var height = HudHeight + (_evacuation.Visible ? _evacuation.DesiredSize.Y : 0f);
         LayoutContainer.SetMarginTop(this, bottom - height);
         LayoutContainer.SetMarginBottom(this, bottom);
     }

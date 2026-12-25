@@ -11,6 +11,7 @@ public sealed partial class BlackMFabricatorComponent : Component
     public const string ItemSlot = "blackm-equipment";
 
     [DataField] public float SensorRange = 2.5f;
+    [DataField] public LocId AccessDeniedMessage = "blackm-fabricator-security-only";
     [DataField] public SoundSpecifier? OpenSound;
     [DataField] public SoundSpecifier? CloseSound;
     [DataField] public SoundSpecifier? LoadSound;

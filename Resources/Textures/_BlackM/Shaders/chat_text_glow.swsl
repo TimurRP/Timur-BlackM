@@ -1,0 +1,28 @@
+light_mode unshaded;
+
+uniform highp vec4 scrollBox;
+uniform highp vec4 buttonBox;
+
+highp float boxMask(highp vec2 p, highp vec4 box)
+{
+    highp vec2 hit = step(box.xy, p) * step(p, box.zw);
+    return hit.x * hit.y;
+}
+
+void fragment()
+{
+    highp vec2 px = TEXTURE_PIXEL_SIZE;
+    highp vec2 pos = vec2(UV.x, 1.0 - UV.y) / px;
+    highp vec4 glyph = zTexture(UV);
+    highp float text = 1.0 - max(boxMask(pos, scrollBox), boxMask(pos, buttonBox));
+    highp vec2 a = 1.20 * px;
+    highp vec2 b = vec2(a.x, -a.y);
+    highp vec4 nearGlow = 0.25 * (zTexture(UV + a) + zTexture(UV - a) + zTexture(UV + b) + zTexture(UV - b));
+    highp vec2 dx = vec2(2.45 * px.x, 0.0);
+    highp vec2 dy = vec2(0.0, 2.45 * px.y);
+    highp vec4 farGlow = 0.25 * (zTexture(UV + dx) + zTexture(UV - dx) + zTexture(UV + dy) + zTexture(UV - dy));
+    highp vec4 glow = (0.115 * nearGlow + 0.040 * farGlow) * (1.0 - glyph.a) * text;
+    highp float scan = 1.0 - 0.045 * mod(floor(pos.y), 2.0) * text;
+    highp float alpha = glyph.a + glow.a;
+    COLOR = vec4(clamp((glyph.rgb * scan + glow.rgb) / max(alpha, 0.001), 0.0, 1.0), alpha);
+}

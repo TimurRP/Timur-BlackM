@@ -1,0 +1,16 @@
+- type: entity
+  parent: BaseAction
+  id: ActionEngineeringRepairMap
+  name: Engineering repair map
+  description: Show reported faults on the map.
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+  - type: Sprite
+    sprite: Interface/Actions/pai-map.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:OpenRepairMapActionEvent

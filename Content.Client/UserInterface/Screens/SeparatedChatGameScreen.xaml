@@ -9,6 +9,7 @@
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Ghost.Widgets"
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
+    xmlns:split="clr-namespace:Content.Client._BlackM.Hud"
     xmlns:needs="clr-namespace:Content.Client._BlackM.NeedsHud"
     xmlns:shift="clr-namespace:Content.Client._BlackM.ShiftHud"
     xmlns:inventory="clr-namespace:Content.Client.UserInterface.Systems.Inventory.Widgets"
@@ -16,8 +17,9 @@
     VerticalExpand="False"
     VerticalAlignment="Bottom"
     HorizontalAlignment="Center">
-    <SplitContainer Name="ScreenContainer" HorizontalExpand="True" VerticalExpand="True" SplitWidth="0" StretchDirection="TopLeft">
-        <LayoutContainer Name="ViewportContainer" HorizontalExpand="True" VerticalExpand="True">
+    <!-- BlackM -->
+    <split:SeparatedHudSplit Name="ScreenContainer" HorizontalExpand="True" VerticalExpand="True" SplitWidth="0">
+        <LayoutContainer Name="ViewportContainer" HorizontalExpand="True" VerticalExpand="True" InheritChildMeasure="False" RectClipContent="True">
             <controls:MainViewport Name="MainViewport"/>
             <widgets:GhostGui Name="Ghost" Access="Protected" />
             <inventory:InventoryGui Name="Inventory" Access="Protected"/>
@@ -35,15 +37,15 @@
             </BoxContainer>
             <alerts:AlertsUI Name="Alerts" Access="Protected" />
         </LayoutContainer>
-        <PanelContainer Name="SeparatedChatPanel" MinWidth="300">
+        <PanelContainer Name="SeparatedChatPanel" RectClipContent="True">
             <PanelContainer.PanelOverride>
                 <graphics:StyleBoxFlat BackgroundColor="#2B2C3B" />
             </PanelContainer.PanelOverride>
 
             <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10" Margin="10">
-                <menuBar:GameTopMenuBar Name="TopBar" HorizontalExpand="True" Access="Public" />
+                <menuBar:GameTopMenuBar Name="TopBar" WrapInSidebar="True" HorizontalExpand="True" Access="Public" />
                 <chat:ChatBox StyleClasses="ChatOutput" VerticalExpand="True" HorizontalExpand="True" Name="Chat" Access="Protected" MinSize="0 0"/>
             </BoxContainer>
         </PanelContainer>
-    </SplitContainer>
+    </split:SeparatedHudSplit>
 </screens:SeparatedChatGameScreen>

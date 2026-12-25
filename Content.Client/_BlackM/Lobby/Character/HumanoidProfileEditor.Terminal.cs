@@ -47,7 +47,7 @@ public sealed partial class HumanoidProfileEditor
             foreach (var sprite in content.Children.OfType<Robust.Client.UserInterface.Controls.SpriteView>())
             {
                 sprite.MinSize = new Vector2(130, 130);
-                sprite.Modulate = new Color(0.75f, 1f, 0.8f);
+                sprite.Modulate = Color.White;
             }
         }
         StyleTerminalEntry(card);

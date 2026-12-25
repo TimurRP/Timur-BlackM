@@ -1,0 +1,25 @@
+- type: entity
+  parent: CrateCommandSecure
+  id: BlackMDepartmentRadioCrate
+  name: departmental radio crate
+  description: One keyed radio each for service, supply, KOVAK security, science and medical. Requires command access to open.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: BlackMDepartmentRadioService
+        - id: BlackMDepartmentRadioCargo
+        - id: BlackMDepartmentRadioSecurity
+        - id: BlackMDepartmentRadioScience
+        - id: BlackMDepartmentRadioMedical
+
+- type: cargoProduct
+  id: BlackMDepartmentRadioSupply
+  icon:
+    sprite: _BlackM/Objects/Devices/department_radio.rsi
+    state: cargo
+  product: BlackMDepartmentRadioCrate
+  cost: 1800
+  category: cargoproduct-category-name-cargo
+  group: market

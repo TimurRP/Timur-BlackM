@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
-using Content.Client.Pinpointer.UI;
+using Content.Client._BlackM.Overlays;
+using Content.Client._BlackM.ZenRift;
 using Content.Client.Resources;
 using Content.Shared._BlackM.SecurityCommand;
 using Robust.Client.Graphics;
@@ -19,7 +20,7 @@ using Robust.Shared.Maths;
 
 namespace Content.Client._BlackM.SecurityCommand;
 
-public sealed class SecurityTacticalMapControl : NavMapControl
+public sealed class SecurityTacticalMapControl : ObjectiveMapControl
 {
     private const string FontPath = "/Fonts/_BlackM/Tektur-Regular.ttf";
     private const float DangerRadius = 1.6f;
@@ -27,6 +28,7 @@ public sealed class SecurityTacticalMapControl : NavMapControl
 
     private static readonly Color Accent = Color.FromHex("#CACAD0");
 
+    private readonly ZenRiftNavigatorSystem _rifts;
     private readonly SecurityCommandClientSystem _system;
     private readonly SharedTransformSystem _xformSystem;
     private readonly IInputManager _input;
@@ -50,21 +52,9 @@ public sealed class SecurityTacticalMapControl : NavMapControl
 
     public bool MenuOpen => _menu != null;
 
-    protected override Vector2 MidPointVector => new(PixelWidth * 0.5f, PixelHeight * 0.5f);
-
     public SecurityTacticalMapControl(SecurityCommandClientSystem system) : base()
     {
-        SetSize = new Vector2(float.NaN);
-        InheritChildMeasure = false;
-        foreach (var child in Children)
-        {
-            if (child is not BoxContainer { ChildCount: > 0 } || child.GetChild(0) is not PanelContainer toolbar)
-                continue;
-
-            toolbar.SetWidth = float.NaN;
-            SetAnchorRight(child, AnchorEnd);
-        }
-
+        _rifts = EntManager.System<ZenRiftNavigatorSystem>();
         _system = system;
         _xformSystem = EntManager.System<SharedTransformSystem>();
         _input = IoCManager.Resolve<IInputManager>();
@@ -77,17 +67,6 @@ public sealed class SecurityTacticalMapControl : NavMapControl
         WallColor = new Color(120, 205, 130);
         TileColor = new Color(20, 44, 30);
         BackgroundColor = Color.FromSrgb(TileColor.WithAlpha(BackgroundOpacity));
-    }
-
-    public void SetGrid(EntityUid? grid)
-    {
-        if (MapUid == grid)
-            return;
-
-        MapUid = grid;
-        Offset = Vector2.Zero;
-        TargetOffset = Vector2.Zero;
-        ForceNavMapUpdate();
     }
 
     public void CenterOn(MapCoordinates position)
@@ -291,6 +270,13 @@ public sealed class SecurityTacticalMapControl : NavMapControl
         Vector2 ToControl(Vector2 world)
         {
             return LocalToControl(Vector2.Transform(world, inv), offset);
+        }
+
+        if (_player.LocalEntity is { } viewer && _rifts.TryGetMarkers(viewer, out var rifts))
+        {
+            var label = Loc.GetString("rift-map-marker");
+            foreach (var marker in rifts)
+                DrawObjective(handle, marker.Map, marker.Grid, marker.Position, marker.Color, label);
         }
 
         if (_system.State is { } state)

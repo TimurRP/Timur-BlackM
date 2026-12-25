@@ -1,0 +1,76 @@
+- type: entity
+  id: BlackMStandaloneAME
+  parent: StructureHealthMachineStrong
+  name: standalone antimatter engine
+  description: A self-contained single-core antimatter engine. Anchor it on an HV cable and insert an antimatter jar. Adjust the injection amount with the controller.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Anchorable
+  - type: Rotatable
+  - type: Sprite
+    sprite: _BlackM/Structures/Power/standalone_ame.rsi
+    drawdepth: LargeObjects
+    layers:
+    - state: off
+      map: ["engine"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.AmeControllerVisuals.DisplayState:
+        engine:
+          Off: { state: off }
+          On: { state: on }
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeAabb
+          bounds: "-1.6,-0.7,1.6,0.7"
+        density: 190
+        mask: [MachineMask]
+        layer: [MachineLayer]
+  - type: Physics
+    bodyType: Static
+  - type: Damageable
+    damageModifierSet: PlasteelStaticMod
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 275
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [Destruction]
+  - type: NodeContainer
+    nodes:
+      input: !type:CableDeviceNode
+        nodeGroupID: HVPower
+  - type: PowerSupplier
+    node: input
+    supplyRate: 0
+  - type: PowerMonitoringDevice
+    group: Generator
+    loadNode: input
+    sprite: _BlackM/Structures/Power/standalone_ame.rsi
+    state: off
+  - type: BlackMStandaloneAme
+  - type: ActivatableUI
+    key: enum.AmeControllerUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.AmeControllerUiKey.Key:
+        type: AmeControllerBoundUserInterface
+  - type: ItemSlots
+    slots:
+      fuelSlot:
+        whitelist:
+          components: [AmeFuelContainer]
+        whitelistFailPopup: ame-controller-component-fuel-slot-fail-whitelist
+        lockedFailPopup: ame-controller-component-fuel-slot-fail-locked
+        insertSuccessPopup: ame-controller-component-fuel-slot-success-insert
+  - type: ContainerContainer
+    containers:
+      fuelSlot: !type:ContainerSlot

@@ -43,7 +43,7 @@ public abstract partial class StationEventSystem<T> : GameRuleSystem<T> where T 
         Filter allPlayersInGame = Filter.Empty().AddWhere(GameTicker.UserHasJoinedGame);
 
         if (stationEvent.StartAnnouncement != null)
-            ChatSystem.DispatchFilteredAnnouncement(allPlayersInGame, Loc.GetString(stationEvent.StartAnnouncement), playSound: false, colorOverride: stationEvent.StartAnnouncementColor);
+            ChatSystem.DispatchBlackMStationRuleAnnouncement(allPlayersInGame, ent.Owner, Loc.GetString(stationEvent.StartAnnouncement), stationEvent.StartAnnouncementColor, completed: false); // BlackM
 
         Audio.PlayGlobal(stationEvent.StartAudio, allPlayersInGame, true);
     }
@@ -82,7 +82,7 @@ public abstract partial class StationEventSystem<T> : GameRuleSystem<T> where T 
         Filter allPlayersInGame = Filter.Empty().AddWhere(GameTicker.UserHasJoinedGame);
 
         if (stationEvent.EndAnnouncement != null)
-            ChatSystem.DispatchFilteredAnnouncement(allPlayersInGame, Loc.GetString(stationEvent.EndAnnouncement), playSound: false, colorOverride: stationEvent.EndAnnouncementColor);
+            ChatSystem.DispatchBlackMStationRuleAnnouncement(allPlayersInGame, rule.Owner, Loc.GetString(stationEvent.EndAnnouncement), stationEvent.EndAnnouncementColor, completed: true); // BlackM
 
         Audio.PlayGlobal(stationEvent.EndAudio, allPlayersInGame, true);
     }

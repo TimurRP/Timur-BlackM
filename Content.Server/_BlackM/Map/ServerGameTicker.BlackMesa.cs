@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.CCVar;
 using Content.Shared.GameTicking.Prototypes;
 using Content.Shared.Maps;
 using Content.Shared.Roles;
@@ -14,6 +15,9 @@ public sealed partial class ServerGameTicker
     internal static bool IsBlackMesaMap(GameMapPrototype? map) => map?.ID == BlackMesaMap.Id;
 
     internal bool IsBlackMesaRound => IsBlackMesaMap(_gameMapManager.GetSelectedMap());
+
+    private bool SuppressBlackMesaArrivalAnnouncement(EntityUid _)
+        => !Cfg.GetCVar(BlackMCVars.AnnounceCrewArrivals);
 
     private ProtoId<JobPrototype>? GetBlackMesaDevOverflowJob(EntityUid station, HashSet<ProtoId<JobPrototype>> restrictedRoles)
     {

@@ -11,6 +11,13 @@ public sealed partial class HumanoidProfileEditor
 {
     private void InitializeTerminalMarkings()
     {
+        HairLauncher.Configure(_entManager, () => Profile, () => CharacterSlot, style =>
+        {
+            if (Profile == null)
+                return;
+            Profile = style == null ? Profile.WithCustomHairStyle((Guid?)null) : Profile.WithCustomHairStyle(style);
+            ReloadProfilePreview();
+        });
         ApplyMarkingBranch(Markings);
     }
 

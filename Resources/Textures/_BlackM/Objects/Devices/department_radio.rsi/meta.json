@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "@sweekyl discord",
+  "size": {
+    "y": 32,
+    "x": 32
+  },
+  "states": [
+    {
+      "name": "service"
+    },
+    {
+      "name": "service-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "service-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "cargo"
+    },
+    {
+      "name": "cargo-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "cargo-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "security"
+    },
+    {
+      "name": "security-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "security-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "science"
+    },
+    {
+      "name": "science-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "science-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "medical"
+    },
+    {
+      "name": "medical-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "medical-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "engineering"
+    },
+    {
+      "name": "engineering-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "engineering-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "common"
+    },
+    {
+      "name": "common-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "common-inhand-right",
+      "directions": 4
+    },
+    {
+      "name": "command"
+    },
+    {
+      "name": "command-inhand-left",
+      "directions": 4
+    },
+    {
+      "name": "command-inhand-right",
+      "directions": 4
+    }
+  ]
+}

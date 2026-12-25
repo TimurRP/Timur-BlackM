@@ -1,6 +1,7 @@
 using System.Numerics;
 using Content.Shared.Gibbing;
 using Content.Shared._BlackM.Gib;
+using Content.Shared._BlackM.VoidFall;
 using Content.Shared.Camera;
 using Content.Shared.Inventory;
 using Content.Shared.Mobs;
@@ -45,7 +46,8 @@ public sealed partial class GibSystem : EntitySystem
 
     private void OnMobStateChanged(Entity<GibComponent> ent, ref MobStateChangedEvent args)
     {
-        if (args.NewMobState != MobState.Dead)
+        if (args.NewMobState != MobState.Dead ||
+            TryComp<BlackMVoidFallingComponent>(ent.Owner, out var fall) && (fall.Resting || fall.Splitting))
             return;
 
         var comp = ent.Comp;

@@ -1,0 +1,132 @@
+- type: entity
+  parent: BaseItem
+  id: BaseBlackMDepartmentRadio
+  abstract: true
+  name: departmental radio
+  description: A handheld radio with four interchangeable key slots. Use it in hand to open its message log.
+  components:
+  - type: DepartmentRadio
+  - type: ActiveRadio
+  - type: TelecomExempt
+  - type: ContainerContainer
+    containers:
+      key_slots: !type:Container
+  - type: EncryptionKeyHolder
+    keySlots: 4
+  - type: Sprite
+    sprite: _BlackM/Objects/Devices/department_radio.rsi
+  - type: Item
+    sprite: _BlackM/Objects/Devices/department_radio.rsi
+    size: Small
+  - type: Clothing
+    quickEquip: false
+    slots:
+    - Belt
+    sprite: _BlackM/Objects/Devices/department_radio.rsi
+  - type: UserInterface
+    interfaces:
+      enum.DepartmentRadioUiKey.Key:
+        type: DepartmentRadioBoundUserInterface
+  - type: Tag
+    tags:
+    - Radio
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioService
+  name: service radio
+  components:
+  - type: Sprite
+    state: service
+  - type: Item
+    heldPrefix: service
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: service-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyService
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioCargo
+  name: cargo radio
+  components:
+  - type: Sprite
+    state: cargo
+  - type: Item
+    heldPrefix: cargo
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: cargo-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyCargo
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioSecurity
+  name: KOVAK security radio
+  components:
+  - type: Sprite
+    state: security
+  - type: Item
+    heldPrefix: security
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: security-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeySecurity
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioScience
+  name: science radio
+  components:
+  - type: Sprite
+    state: science
+  - type: Item
+    heldPrefix: science
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: science-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyScience
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioMedical
+  name: medical radio
+  components:
+  - type: Sprite
+    state: medical
+  - type: Item
+    heldPrefix: medical
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: medical-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: EncryptionKeyMedical

@@ -58,7 +58,7 @@ namespace Content.Client.UserInterface.Controls
 
             var size = Vector2.Zero;
 
-            availableSize.Y -= padSizeTotal;
+            availableSize.Y = MathF.Max(0f, availableSize.Y - padSizeTotal); // BlackM
 
             foreach (var child in Children)
             {
@@ -71,19 +71,11 @@ namespace Content.Client.UserInterface.Controls
 
         protected override Vector2 ArrangeOverride(Vector2 finalSize)
         {
-            var box = new UIBox2(Vector2.Zero, finalSize);
-
-            var padSize = HasMargins ? PadSize : 0;
-
-            if (HasTopEdge)
-            {
-                box += (0, padSize + EdgeSize, 0, 0);
-            }
-
-            if (HasBottomEdge)
-            {
-                box += (0, 0, 0, -(padSize + EdgeSize));
-            }
+            // BlackM
+            var edgeHeight = (HasMargins ? PadSize : 0f) + EdgeSize;
+            var top = HasTopEdge ? MathF.Min(edgeHeight, finalSize.Y) : 0f;
+            var bottom = HasBottomEdge ? MathF.Max(top, finalSize.Y - edgeHeight) : finalSize.Y;
+            var box = new UIBox2(0f, top, finalSize.X, bottom);
 
             foreach (var child in Children)
             {
@@ -99,6 +91,10 @@ namespace Content.Client.UserInterface.Controls
             UIBox2 centerBox = PixelSizeBox;
 
             var padSize = HasMargins ? PadSize : 0;
+            // BlackM
+            var edgeCount = (HasTopEdge ? 1 : 0) + (HasBottomEdge ? 1 : 0);
+            if (PixelWidth <= 0 || PixelHeight <= edgeCount * (padSize + EdgeSize) * UIScale)
+                return;
 
             if (HasTopEdge)
             {

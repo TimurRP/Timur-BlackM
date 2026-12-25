@@ -1,0 +1,134 @@
+- type: fieldManualTopic
+  id: lobby-setup
+  category: operations
+  order: 110
+  title: field-manual-service-lobby-setup
+  summary: field-manual-service-lobby-setup-summary
+  steps:
+  - field-manual-service-lobby-setup-step1
+  - field-manual-service-lobby-setup-step2
+  - field-manual-service-lobby-setup-step3
+  tip: field-manual-service-lobby-setup-tip
+  icons:
+  - PassportBM
+
+- type: fieldManualTopic
+  id: hire-terminal
+  category: operations
+  order: 120
+  title: field-manual-service-hire-terminal
+  summary: field-manual-service-hire-terminal-summary
+  steps:
+  - field-manual-service-hire-terminal-step1
+  - field-manual-service-hire-terminal-step2
+  - field-manual-service-hire-terminal-step3
+  tip: field-manual-service-hire-terminal-tip
+  icons:
+  - HireTerminalBM
+  - PassportBM
+  - AccessCardHolder
+
+- type: fieldManualTopic
+  id: passport-check
+  category: operations
+  order: 130
+  title: field-manual-service-passport-check
+  summary: field-manual-service-passport-check-summary
+  steps:
+  - field-manual-service-passport-check-step1
+  - field-manual-service-passport-check-step2
+  - field-manual-service-passport-check-step3
+  tip: field-manual-service-passport-check-tip
+  icons:
+  - PassportBM
+  - PassportCheckerTerminal
+  - BadgePrintPermit
+
+- type: fieldManualTopic
+  id: access-badges
+  category: operations
+  order: 140
+  title: field-manual-service-access-badges
+  summary: field-manual-service-access-badges-summary
+  steps:
+  - field-manual-service-access-badges-step1
+  - field-manual-service-access-badges-step2
+  - field-manual-service-access-badges-step3
+  tip: field-manual-service-access-badges-tip
+  icons:
+  - AccessCardHolder
+  - BadgePrinter
+  - BadgePrintPermit
+
+- type: fieldManualTopic
+  id: department-radio
+  category: operations
+  order: 150
+  title: field-manual-service-department-radio
+  summary: field-manual-service-department-radio-summary
+  steps:
+  - field-manual-service-department-radio-step1
+  - field-manual-service-department-radio-step2
+  - field-manual-service-department-radio-step3
+  tip: field-manual-service-department-radio-tip
+  icons:
+  - BlackMDepartmentRadioScience
+  - BlackMDepartmentRadioCargo
+  - EncryptionKeyScience
+
+- type: fieldManualTopic
+  id: phrase-wheel
+  category: operations
+  order: 160
+  title: field-manual-service-phrase-wheel
+  summary: field-manual-service-phrase-wheel-summary
+  steps:
+  - field-manual-service-phrase-wheel-step1
+  - field-manual-service-phrase-wheel-step2
+  - field-manual-service-phrase-wheel-step3
+  tip: field-manual-service-phrase-wheel-tip
+
+- type: fieldManualTopic
+  id: announcement-console
+  category: operations
+  order: 170
+  title: field-manual-service-announcement-console
+  summary: field-manual-service-announcement-console-summary
+  steps:
+  - field-manual-service-announcement-console-step1
+  - field-manual-service-announcement-console-step2
+  - field-manual-service-announcement-console-step3
+  tip: field-manual-service-announcement-console-tip
+  icons:
+  - BlackMComputerAnnouncement
+
+- type: fieldManualTopic
+  id: rappel
+  category: operations
+  order: 180
+  title: field-manual-service-rappel
+  summary: field-manual-service-rappel-summary
+  steps:
+  - field-manual-service-rappel-step1
+  - field-manual-service-rappel-step2
+  - field-manual-service-rappel-step3
+  tip: field-manual-service-rappel-tip
+  icons:
+  - BlackMRappelTablet
+  - BlackMRappelRope
+
+- type: fieldManualTopic
+  id: monorail
+  category: operations
+  order: 190
+  title: field-manual-service-monorail
+  summary: field-manual-service-monorail-summary
+  steps:
+  - field-manual-service-monorail-step1
+  - field-manual-service-monorail-step2
+  - field-manual-service-monorail-step3
+  tip: field-manual-service-monorail-tip
+  icons:
+  - BlackMMonorailArrivalBoard
+  - BlackMMonorailCar
+  - BlackMMonorailSeat

@@ -79,7 +79,7 @@
   id: BlackMFabPistolAmmo
   buildSeconds: 10
   name: blackm-fab-recipe-pistol-ammo
-  resinCost: 1
+  resinCost: 2
   output: MagazineBoxPistol
   compatible:
   - WeaponPistolBlackMGlock17
@@ -90,7 +90,7 @@
   id: BlackMFabRifleAmmo
   buildSeconds: 10
   name: blackm-fab-recipe-rifle-ammo
-  resinCost: 1
+  resinCost: 2
   output: MagazineBoxRifle
   compatible:
   - WeaponRifleBlackMM16
@@ -99,7 +99,7 @@
   id: BlackMFabSlugAmmo
   buildSeconds: 10
   name: blackm-fab-recipe-slug-ammo
-  resinCost: 2
+  resinCost: 4
   output: BoxShotgunSlug
   compatible:
   - WeaponShotgunBlackMSpas12

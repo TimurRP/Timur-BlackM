@@ -84,6 +84,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     public void Repopulate()
     {
+        using var rebuild = ModernPresentation?.RebuildHistory(); // BlackM
         Contents.Clear();
 
         foreach (var message in _controller.History)
@@ -108,12 +109,7 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
 
     private void OnChannelFilter(ChatChannel channel, bool active)
     {
-        Contents.Clear();
-
-        foreach (var message in _controller.History)
-        {
-            OnMessageAdded(message.Item2);
-        }
+        Repopulate(); // BlackM
 
         if (active)
         {
@@ -132,11 +128,14 @@ public partial class ChatBox : UIWidget, IEntityLinkClickHandler
         formatted.PushColor(color);
         formatted.AddMarkupOrThrow(message);
         formatted.Pop();
+        formatted = ModernPresentation?.ProjectTypography(formatted) ?? formatted; // BlackM
         Contents.AddMessage(formatted, tagsAllowed: null);
+        ModernPresentation?.OnLine(formatted); // BlackM
     }
 
     public void Focus(ChatSelectChannel? channel = null)
     {
+        ModernPresentation?.Open(); // BlackM
         var input = ChatInput.Input;
         var selectStart = Index.End;
 

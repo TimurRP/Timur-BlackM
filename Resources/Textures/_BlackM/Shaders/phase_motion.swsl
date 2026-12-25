@@ -1,0 +1,38 @@
+uniform highp vec4 shadowColor;
+uniform highp vec4 detailColor;
+uniform highp vec4 rimColor;
+uniform highp float opacity;
+uniform highp float rimWidth;
+uniform highp float rimStrength;
+uniform highp float pixelSize;
+uniform highp float pixelSoftness;
+uniform highp float dissolve;
+uniform highp float fade;
+
+highp float blockNoise(highp vec2 p)
+{
+    highp vec3 v = fract(vec3(p.xyx) * 0.1031);
+    v += dot(v, v.yzx + 33.33);
+    return fract((v.x + v.y) * v.z);
+}
+
+void fragment()
+{
+    highp vec4 source = zTexture(UV);
+    highp vec2 px = TEXTURE_PIXEL_SIZE * rimWidth;
+    highp float neighbors = max(max(texture2D(TEXTURE, UV + vec2(px.x, 0.0)).a,
+                                    texture2D(TEXTURE, UV - vec2(px.x, 0.0)).a),
+                                max(texture2D(TEXTURE, UV + vec2(0.0, px.y)).a,
+                                    texture2D(TEXTURE, UV - vec2(0.0, px.y)).a));
+    highp float edge = max(neighbors - source.a, 0.0) * rimStrength;
+    highp vec3 detail = source.rgb / max(source.a, 0.0001);
+    highp vec3 body = mix(shadowColor.rgb, detailColor.rgb, clamp(zGrayscale(detail), 0.0, 1.0));
+    highp vec3 rgb = body * source.a + rimColor.rgb * edge;
+    highp float mask = 1.0;
+    if (dissolve > 0.0)
+    {
+        highp float cell = blockNoise(floor(UV / (TEXTURE_PIXEL_SIZE * pixelSize)));
+        mask = smoothstep(dissolve - pixelSoftness, dissolve, cell);
+    }
+    COLOR = vec4(rgb, source.a + edge) * (opacity * fade * mask);
+}
