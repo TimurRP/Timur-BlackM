@@ -4,6 +4,13 @@
   name: Xen serum autoinjector
   description: A single-use injector that halts Xen infection before irreversible transformation.
   components:
+  - type: Sprite
+    layers:
+    - texture: _BlackM/Objects/XenBiology/serum_injector/empty.png
+    - texture: _BlackM/Objects/XenBiology/serum_injector/full.png
+      map: ["enum.SolutionContainerLayers.Fill"]
+  - type: SolutionContainerVisuals
+    emptySpriteName: null
   - type: Solution
     solution:
       reagents:

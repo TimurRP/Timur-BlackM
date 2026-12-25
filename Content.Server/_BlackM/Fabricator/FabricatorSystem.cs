@@ -177,9 +177,9 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
 
         args.Cancel();
         if (!args.Silent)
-            _popup.PopupEntity(Loc.GetString(hasAccess
-                ? "blackm-fabricator-order-busy"
-                : "blackm-fabricator-security-only"), uid, args.User);
+            _popup.PopupEntity(hasAccess
+                ? Loc.GetString("blackm-fabricator-order-busy")
+                : Loc.GetString(comp.AccessDeniedMessage), uid, args.User);
     }
 
     private void OnOpened(Entity<BlackMFabricatorComponent> ent, ref BoundUIOpenedEvent args)

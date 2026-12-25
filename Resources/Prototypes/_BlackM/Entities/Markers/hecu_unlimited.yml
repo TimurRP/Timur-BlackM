@@ -5,6 +5,7 @@
   description: Точка безлимитной гост-роли HECU. Доступна по вайтлисту только после запуска АМС.
   components:
   - type: HecuGhostRoleSpawner
+    role: HECUUnlimitedDeployment
   - type: Sprite
     drawdepth: Overdoors
     sprite: Markers/cross.rsi

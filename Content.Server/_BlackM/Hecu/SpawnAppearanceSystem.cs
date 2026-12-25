@@ -19,11 +19,6 @@ public sealed partial class BlackMSpawnAppearanceSystem : EntitySystem
     [Dependency] private CustomHairAppearanceSystem _customHair = default!;
 
     private static readonly ProtoId<TagPrototype> Hecu = "HECU";
-    private static readonly HashSet<HumanoidVisualLayers> HairLayers =
-    [
-        HumanoidVisualLayers.Hair,
-        HumanoidVisualLayers.FacialHair,
-    ];
     private readonly HashSet<EntityUid> _spawning = new();
     private readonly HashSet<EntityUid> _hairlessSpawning = new();
 
@@ -65,61 +60,28 @@ public sealed partial class BlackMSpawnAppearanceSystem : EntitySystem
         if (!hairless && !_spawning.Contains(ent.Owner))
             return;
 
-        var markings = args.Markings.ToDictionary(pair => pair.Key, pair => pair.Value.ToDictionary());
-        if (hairless)
-        {
-            ClearHair(markings);
-            args = new ApplyOrganMarkingsEvent(markings);
-            return;
-        }
-
-        foreach (var layers in markings.Values)
-        {
-            foreach (var layer in layers.Keys.ToArray())
-            {
-                if (layer is HumanoidVisualLayers.UndergarmentTop or HumanoidVisualLayers.UndergarmentBottom
-                    or HumanoidVisualLayers.Hair or HumanoidVisualLayers.FacialHair)
-                    continue;
-
-                layers[layer] = [];
-            }
-        }
-
-        args = new ApplyOrganMarkingsEvent(markings);
+        args = new ApplyOrganMarkingsEvent(FilterSpawnMarkings(args.Markings, keepHair: !hairless));
     }
 
-    private static void ClearHair(Dictionary<ProtoId<OrganCategoryPrototype>,
-        Dictionary<HumanoidVisualLayers, List<Marking>>> markings)
+    private static Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> FilterSpawnMarkings(
+        Dictionary<ProtoId<OrganCategoryPrototype>, Dictionary<HumanoidVisualLayers, List<Marking>>> markings,
+        bool keepHair)
     {
-        foreach (var layers in markings.Values)
-        {
-            foreach (var layer in HairLayers)
-            {
-                if (layers.ContainsKey(layer))
-                    layers[layer] = [];
-            }
-        }
-
-        if (!markings.TryGetValue("Head", out var head))
-        {
-            head = new();
-            markings.Add("Head", head);
-        }
-
-        foreach (var layer in HairLayers)
-            head[layer] = [];
+        return markings.ToDictionary(organ => organ.Key, organ => organ.Value.ToDictionary(
+            layer => layer.Key,
+            layer => layer.Key is HumanoidVisualLayers.UndergarmentTop or HumanoidVisualLayers.UndergarmentBottom ||
+                     keepHair && layer.Key is (HumanoidVisualLayers.Hair or HumanoidVisualLayers.FacialHair)
+                ? layer.Value
+                : new List<Marking>()));
     }
 
     private void OnPlayerSpawned(PlayerSpawnCompleteEvent args)
     {
-        if (!IsHairlessJob(args.JobId))
+        if (!_tags.HasTag(args.Mob, Hecu) && !IsHairlessJob(args.JobId))
             return;
 
-        if (_visualBody.TryGatherMarkingsData(args.Mob, HairLayers, out _, out _, out var markings))
-        {
-            ClearHair(markings);
-            _visualBody.ApplyMarkings(args.Mob, markings);
-        }
+        if (_visualBody.TryGatherMarkingsData(args.Mob, null, out _, out _, out var markings))
+            _visualBody.ApplyMarkings(args.Mob, FilterSpawnMarkings(markings, keepHair: false));
 
         _customHair.ApplyProfile(args.Mob, args.Profile.WithCustomHairStyle((Guid?) null));
     }

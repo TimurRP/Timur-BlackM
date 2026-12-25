@@ -1,0 +1,11 @@
+- type: entity
+  parent: RubberStampRd
+  id: RubberStampNio
+  name: NIO research director's rubber stamp
+  description: A rubber stamp for certifying scientific documents.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Misc/stamp_nio.rsi
+    state: icon
+  - type: Item
+    sprite: Objects/Misc/stamps.rsi

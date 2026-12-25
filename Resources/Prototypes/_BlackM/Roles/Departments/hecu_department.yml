@@ -7,3 +7,4 @@
   color: "#3a5c3a"
   roles:
   - HECU
+  - HECUCommander

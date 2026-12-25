@@ -5,7 +5,7 @@
   description: A tactical grenade that releases a large, long-lasting cloud of smoke when used.
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Grenades/smoke.rsi
+    sprite: _BlackM/Objects/Weapons/Grenades/smoke.rsi # BlackM
   - type: SmokeOnTrigger
     keysIn:
     - timer

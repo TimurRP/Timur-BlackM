@@ -1390,7 +1390,7 @@ public sealed partial class MonorailSystem : EntitySystem
     private bool IsMonorailPassenger(EntityUid ent)
     {
         var parent = Transform(ent).ParentUid;
-        while (parent.IsValid() && TryComp<TransformComponent>(parent, out var xform))
+        while (parent.IsValid() && TryComp(parent, out TransformComponent? xform))
         {
             if (HasComp<MonorailCarComponent>(parent))
                 return true;

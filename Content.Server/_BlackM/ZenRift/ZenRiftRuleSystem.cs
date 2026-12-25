@@ -413,7 +413,7 @@ public sealed partial class ZenRiftRuleSystem : StationEventSystem<ZenRiftRuleCo
             var gridUid = anchor.Grid;
             if (TerminatingOrDeleted(gridUid) ||
                 !TryComp<MapGridComponent>(gridUid, out var grid) ||
-                !TryComp<TransformComponent>(gridUid, out var gridXform))
+                !TryComp(gridUid, out TransformComponent? gridXform))
                 continue;
 
             var center = Vector2.Transform(anchor.Coordinates.Position, _transform.GetInvWorldMatrix(gridXform));

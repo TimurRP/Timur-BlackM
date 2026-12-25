@@ -9,8 +9,8 @@ public sealed partial class CardControlledInterfaceComponent : Component;
 
 public sealed partial class CardControlledInterfaceSystem : EntitySystem
 {
-    [Dependency] private readonly AccessReaderSystem _reader = default!;
-    [Dependency] private readonly SharedPopupSystem _popup = default!;
+    [Dependency] private AccessReaderSystem _reader = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {

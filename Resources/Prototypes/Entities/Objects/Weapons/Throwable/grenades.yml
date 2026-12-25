@@ -4,6 +4,8 @@
   parent: [VolatileGrenadeBase, TimerGrenadeBase, BaseSyndicateContraband]
   id: ExGrenade
   components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Weapons/Grenades/m67.rsi # BlackM
   - type: ExplodeOnTrigger
     keysIn:
     - timer
@@ -28,7 +30,7 @@
   id: GrenadeFlashBang
   components:
   - type: Sprite
-    sprite: Objects/Weapons/Grenades/flashbang.rsi
+    sprite: _BlackM/Objects/Weapons/Grenades/flashbang.rsi # BlackM
   - type: FlashOnTrigger
     keysIn:
     - timer

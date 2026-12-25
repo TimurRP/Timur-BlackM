@@ -1,0 +1,20 @@
+- type: entity
+  parent: LockerScientist
+  id: LockerScienceNio
+  name: NIO scientific locker
+  description: A secure locker for the research department's clothing and supplies.
+
+- type: entity
+  parent: LockerScienceNio
+  id: LockerScienceNioFilled
+  suffix: Filled
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: ClothingBackpackSatchelNio
+        - id: ClothingHeadHatBeretNio
+        - id: ClothingBackpackDuffelNio
+        - id: ClothingBackpackNio
+        - id: ClothingOuterCoatNio

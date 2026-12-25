@@ -144,7 +144,7 @@ public sealed partial class EmergencyLightingRuleSystem : StationEventSystem<Eme
                 !TryComp<EmergencyLightingFixtureComponent>(fixtureUid, out var fixture) ||
                 fixture.Rule != uid ||
                 !TryComp<PointLightComponent>(fixtureUid, out var light) ||
-                !TryComp<TransformComponent>(fixtureUid, out var xform) ||
+                !TryComp(fixtureUid, out TransformComponent? xform) ||
                 !IsStationFixture(fixtureUid, xform, station))
             {
                 _stale.Add(fixtureUid);
@@ -260,7 +260,7 @@ public sealed partial class EmergencyLightingRuleSystem : StationEventSystem<Eme
                 TryComp<EmergencyLightingFixtureComponent>(fixtureUid, out var fixture) &&
                 fixture.Rule == uid &&
                 HasComp<PointLightComponent>(fixtureUid) &&
-                TryComp<TransformComponent>(fixtureUid, out var xform) &&
+                TryComp(fixtureUid, out TransformComponent? xform) &&
                 IsStationFixture(fixtureUid, xform, ownerStation))
             {
                 fixture.Rule = next;

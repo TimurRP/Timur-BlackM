@@ -159,8 +159,8 @@ public sealed partial class XenEmergenceVisualsSystem : XenEmergenceBlockerSyste
     private void UpdateFlight(EntityUid uid, SpriteComponent sprite, NetCoordinates origin, float progress)
     {
         if (TerminatingOrDeleted(uid) ||
-            !TryComp<MetaDataComponent>(uid, out var metadata) || (metadata.Flags & MetaDataFlags.Detached) != 0 ||
-            !TryComp<TransformComponent>(uid, out var xform) || xform.MapID == MapId.Nullspace)
+            !TryComp(uid, out MetaDataComponent? metadata) || (metadata.Flags & MetaDataFlags.Detached) != 0 ||
+            !TryComp(uid, out TransformComponent? xform) || xform.MapID == MapId.Nullspace)
         {
             RemoveFlight(uid);
             return;
@@ -177,9 +177,9 @@ public sealed partial class XenEmergenceVisualsSystem : XenEmergenceBlockerSyste
             return;
 
         if (!TryGetEntity(origin.NetEntity, out var source) || source is not { } sourceUid ||
-            TerminatingOrDeleted(sourceUid) || !TryComp<TransformComponent>(sourceUid, out var sourceXform) ||
+            TerminatingOrDeleted(sourceUid) || !TryComp(sourceUid, out TransformComponent? sourceXform) ||
             sourceXform.MapID != xform.MapID ||
-            !TryComp<MetaDataComponent>(sourceUid, out var sourceMeta) ||
+            !TryComp(sourceUid, out MetaDataComponent? sourceMeta) ||
             (sourceMeta.Flags & MetaDataFlags.Detached) != 0)
         {
             HandleUnavailableOrigin(uid, flight);

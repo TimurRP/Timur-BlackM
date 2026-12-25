@@ -115,10 +115,10 @@ public sealed partial class SpeechBarksSystem : EntitySystem
     private bool ValidSpeaker(EntityUid source)
     {
         return !TerminatingOrDeleted(source) &&
-               TryComp<TransformComponent>(source, out var speaker) &&
+               TryComp(source, out TransformComponent? speaker) &&
                speaker.MapID != MapId.Nullspace &&
                _player.LocalEntity is { } listener &&
-               TryComp<TransformComponent>(listener, out var local) &&
+               TryComp(listener, out TransformComponent? local) &&
                speaker.MapID == local.MapID;
     }
 

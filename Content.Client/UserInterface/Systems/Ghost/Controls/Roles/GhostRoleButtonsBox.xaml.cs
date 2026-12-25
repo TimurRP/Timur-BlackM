@@ -30,6 +30,8 @@ namespace Content.Client.UserInterface.Systems.Ghost.Controls.Roles
                 if (!hasAccess)
                 {
                     button.RequestButton.Disabled = true;
+                    if (role.ServerDeniedReason != null) // BlackM
+                        button.FollowButton.Disabled = true; // BlackM
 
                     if (reason != null && !reason.IsEmpty)
                     {

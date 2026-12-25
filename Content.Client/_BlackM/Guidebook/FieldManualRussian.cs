@@ -5,24 +5,18 @@ namespace Content.Client._BlackM.Guidebook;
 
 internal sealed class FieldManualRussian
 {
-    private static readonly string[] Files =
-    {
-        "field-manual.ftl",
-        "field-manual-topics.ftl",
-        "field-manual-topics-lab.ftl",
-        "field-manual-topics-operations.ftl",
-        "field-manual-topics-production.ftl",
-        "field-manual-topics-feedback.ftl",
-        "field-manual-service-additions.ftl",
-    };
+    private static readonly ResPath LocaleDirectory = new("/Locale/ru-RU/_BlackM");
 
     private readonly Dictionary<string, string> _entries = new(StringComparer.Ordinal);
 
     public FieldManualRussian(IResourceManager resources)
     {
-        foreach (var file in Files)
+        foreach (var file in resources.ContentFindFiles(LocaleDirectory))
         {
-            using var reader = resources.ContentFileReadText(new ResPath($"/Locale/ru-RU/_BlackM/{file}"));
+            if (file.Directory != LocaleDirectory || file.Extension != "ftl")
+                continue;
+
+            using var reader = resources.ContentFileReadText(file);
             while (reader.ReadLine() is { } line)
             {
                 if (!line.StartsWith("field-manual-", StringComparison.Ordinal))
