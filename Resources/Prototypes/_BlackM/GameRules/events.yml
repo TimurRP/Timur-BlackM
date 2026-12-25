@@ -9,6 +9,7 @@
     - id: ClericalError
     - id: CockroachMigration
     - id: ComplexFog
+    - id: EmergencyLightingTimed
     - id: EngineeringBreakdownMinor
     - id: EngineeringBreakdownPower
     - id: EngineeringBreakdownCascade

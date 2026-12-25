@@ -817,7 +817,9 @@ public sealed partial class AmsSystem : EntitySystem
             if (Transform(eUid).GridUid != grid)
                 continue;
 
-            _savedEmergencyColors[eUid] = eLight.Color;
+            _savedEmergencyColors[eUid] = TryComp<Content.Shared._BlackM.Events.Lighting.EmergencyLightingFixtureComponent>(eUid, out var lighting)
+                ? lighting.GetUnderlyingColor(eLight.Color)
+                : eLight.Color;
             _pointLight.SetEnabled(eUid, true, eLight);
             _pointLight.SetColor(eUid, Color.Red, eLight);
         }
