@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client._BlackM.Lobby.Terminal;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
@@ -32,7 +33,7 @@ internal sealed partial class BlackMRulesSignatureSheet : BoxContainer
         {
             Text = Loc.GetString("blackm-rules-sign-instruction"),
             FontOverride = typography.Interface,
-            FontColorOverride = Color.FromHex("#E0DBD3"),
+            FontColorOverride = LobbyPalette.Text,
             Align = Label.AlignMode.Center,
             ClipText = true,
         };
@@ -46,15 +47,6 @@ internal sealed partial class BlackMRulesSignatureSheet : BoxContainer
         };
         AddChild(_entrance);
 
-        var keyboard = new Label
-        {
-            Text = Loc.GetString("blackm-rules-sign-keyboard"),
-            FontOverride = typography.Interface,
-            FontColorOverride = Color.FromHex("#C6BEB2"),
-            Align = Label.AlignMode.Center,
-            ClipText = true,
-        };
-        AddChild(keyboard);
         _ink.Changed += () => MarkChanged?.Invoke();
     }
 

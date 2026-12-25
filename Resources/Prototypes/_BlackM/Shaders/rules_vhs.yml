@@ -1,0 +1,4 @@
+- type: shader
+  id: RulesMonochromeVhs
+  kind: source
+  path: /Textures/_BlackM/Shaders/rules_vhs.swsl

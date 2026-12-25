@@ -1,0 +1,10 @@
+blackm-rules-settings-title = Настройки
+blackm-rules-settings-intro = Игровые настройки --> BlackM
+blackm-rules-settings-chat-title = Игровой чат
+blackm-rules-settings-chat-description = У нас новый чат - для многих он непривычен. Пожалуйста, разберитесь в интерфейсе по карточкам ниже и не пишите в ахелп с вопросами, как вернуть старый...
+blackm-rules-settings-mode-modern = Новый чат
+blackm-rules-settings-mode-classic = Старый чат
+blackm-rules-settings-radio-title = Уведомления рации
+blackm-rules-settings-radio-description = По дефолту уведомление рации находится над худом. Чтобы переместить его, зайдите в настройки во время раунда, нажмите "Переместить уведомления рации" и перетащите в нужное место..
+blackm-rules-settings-ambient-title = Аудио
+blackm-rules-settings-ambient-description = Фоновую музыку можно включить или выключить. Лучше оставить - с ней приятней.
