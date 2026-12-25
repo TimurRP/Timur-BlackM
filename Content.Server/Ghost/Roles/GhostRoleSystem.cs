@@ -201,9 +201,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
             return;
 
         _needsUpdateGhostRoleCount = false;
-        var response = new GhostUpdateGhostRoleCountEvent(GetGhostRoleCount());
         foreach (var player in _playerManager.Sessions)
         {
+            var response = new GhostUpdateGhostRoleCountEvent(GetGhostRoleCount(player)); // BlackM
             RaiseNetworkEvent(response, player.Channel);
         }
     }
@@ -303,7 +303,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     {
         if (args.NewStatus == SessionStatus.InGame)
         {
-            var response = new GhostUpdateGhostRoleCountEvent(_ghostRoles.Count);
+            var response = new GhostUpdateGhostRoleCountEvent(_ghostRoles.Count(pair => CanSeeRestrictedGhostRole(pair.Value.Owner, args.Session))); // BlackM
             RaiseNetworkEvent(response, args.Session.Channel);
         }
         else
@@ -467,7 +467,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     /// <param name="identifier">ID of the ghost role.</param>
     public void Request(ICommonSession player, uint identifier)
     {
-        if (!_ghostRoles.TryGetValue(identifier, out var roleEnt))
+        if (!_ghostRoles.TryGetValue(identifier, out var roleEnt) || !CanSeeRestrictedGhostRole(roleEnt.Owner, player)) // BlackM
             return;
 
         TryPrototypes(roleEnt, out var antags, out var jobs);
@@ -574,7 +574,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
     /// <returns>True if takeover was successful, otherwise false.</returns>
     public bool Takeover(ICommonSession player, uint identifier)
     {
-        if (!_ghostRoles.TryGetValue(identifier, out var role))
+        if (!_ghostRoles.TryGetValue(identifier, out var role) || !CanSeeRestrictedGhostRole(role.Owner, player)) // BlackM
             return false;
 
         var ev = new TakeGhostRoleEvent(player);
@@ -592,7 +592,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
     public void Follow(ICommonSession player, uint identifier)
     {
-        if (!_ghostRoles.TryGetValue(identifier, out var role))
+        if (!_ghostRoles.TryGetValue(identifier, out var role) || !CanSeeRestrictedGhostRole(role.Owner, player)) // BlackM
             return;
 
         if (player.AttachedEntity == null)
@@ -625,9 +625,9 @@ public sealed partial class GhostRoleSystem : EntitySystem
     /// <summary>
     /// Returns the number of available ghost roles.
     /// </summary>
-    public int GetGhostRoleCount()
+    public int GetGhostRoleCount(ICommonSession? player = null) // BlackM
     {
-        return _ghostRoles.Count(pair => MetaData(pair.Value.Owner).EntityPaused == false);
+        return _ghostRoles.Count(pair => !MetaData(pair.Value.Owner).EntityPaused && CanSeeRestrictedGhostRole(pair.Value.Owner, player)); // BlackM
     }
 
     /// <summary>
@@ -642,7 +642,7 @@ public sealed partial class GhostRoleSystem : EntitySystem
 
         foreach (var (id, (uid, role)) in _ghostRoles)
         {
-            if (MetaData(uid).EntityPaused)
+            if (MetaData(uid).EntityPaused || !CanSeeRestrictedGhostRole(uid, player)) // BlackM
                 continue;
 
 

@@ -26,6 +26,8 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
     private readonly Dictionary<NetUserId, HashSet<string>> _whitelists = new();
     private ISawmill _sawmill = default!;
 
+    public event Action<ICommonSession>? WhitelistUpdated; // BlackM
+
     public void Initialize()
     {
         _net.RegisterNetMessage<MsgJobWhitelist>();
@@ -107,6 +109,7 @@ public sealed partial class JobWhitelistManager : IPostInjectInit
         };
 
         _net.ServerSendMessage(msg, player.Channel);
+        WhitelistUpdated?.Invoke(player); // BlackM
     }
 
     void IPostInjectInit.PostInject()

@@ -48,6 +48,11 @@ public sealed class AmsLaunchedEvent : EntityEventArgs
 {
 }
 
+public sealed class AmsHecuDeployedEvent(EntityUid ams) : EntityEventArgs
+{
+    public EntityUid Ams { get; } = ams;
+}
+
 public sealed class AmsDetonatedEvent : EntityEventArgs
 {
 }
@@ -230,6 +235,7 @@ public sealed partial class AmsSystem : EntitySystem
                     SpawnHecuSoldiers(uid, ams);
                     SendHecuAnnouncement();
                     OpenInfectedMaintDoors();
+                    Try("hecu reserve deployment", () => RaiseLocalEvent(new AmsHecuDeployedEvent(uid)));
                 }
 
                 if (elapsed >= ams.ChargeTime)
