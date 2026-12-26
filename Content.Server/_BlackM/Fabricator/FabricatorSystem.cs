@@ -1,4 +1,5 @@
 using System.Linq;
+using System.Numerics;
 using Content.Server.Hands.Systems;
 using Content.Shared._BlackM.Fabricator;
 using Content.Shared._BlackM.Zombies;
@@ -20,6 +21,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using static Content.Shared._BlackM.Fabricator.BlackMFabricatorComponent;
@@ -52,6 +54,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
     private static readonly TimeSpan FeedbackInterval = TimeSpan.FromSeconds(0.25);
     private static readonly AudioParams FeedbackAudio = AudioParams.Default.WithMaxDistance(6f).WithReferenceDistance(1.5f);
     private static readonly EntProtoId Resin = "BlackMResin";
+    private static readonly Vector2 OutputOffset = new(0f, -0.8f);
 
     public override void Initialize()
     {
@@ -75,6 +78,12 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
     }
 
     private ContainerSlot Slot(EntityUid uid, string id) => (ContainerSlot) _containers.GetContainer(uid, id);
+
+    private EntityCoordinates OutputCoordinates(EntityUid uid)
+    {
+        var xform = Transform(uid);
+        return xform.Coordinates.Offset(xform.LocalRotation.RotateVec(OutputOffset));
+    }
 
     private EntityUid? Content(EntityUid uid, string id)
     {
@@ -275,7 +284,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
     private bool Return(EntityUid uid, string slot, EntityUid? recipient)
     {
         if (Content(uid, slot) is not { } item ||
-            !_containers.Remove(item, Slot(uid, slot), force: true, destination: Transform(uid).Coordinates))
+            !_containers.Remove(item, Slot(uid, slot), force: true, destination: OutputCoordinates(uid)))
             return false;
 
         if (recipient is { } actor)
@@ -335,7 +344,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
 
     private EntityUid SpawnProduct(EntityUid machine, BlackMFabricatorRecipePrototype recipe)
     {
-        var coordinates = Transform(machine).Coordinates;
+        var coordinates = OutputCoordinates(machine);
         if (!recipe.EmptyFirearm)
             return Spawn(recipe.Output, coordinates);
 
@@ -368,7 +377,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
                         TryComp<ContainerManagerComponent>(input, out var manager))
                     {
                         foreach (var nested in _containers.GetAllContainers(input, manager))
-                            _containers.EmptyContainer(nested, true, Transform(uid).Coordinates);
+                            _containers.EmptyContainer(nested, true, OutputCoordinates(uid));
                     }
 
                     QueueDel(input);

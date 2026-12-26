@@ -1,0 +1,9 @@
+- type: department
+  id: MilitaryPolice
+  allowsCivilianClothing: false
+  name: department-military-police
+  description: department-military-police-description
+  color: "#A3262E"
+  weight: 19
+  roles:
+  - MilitaryPolice

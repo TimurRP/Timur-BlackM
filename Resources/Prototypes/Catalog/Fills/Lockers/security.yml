@@ -74,7 +74,7 @@
     children:
     - id: FlashlightSeclite
       prob: 0.8
-    - id: WeaponDisabler
+    # BlackM
     - id: ClothingUniformJumpsuitSecGrey
       prob: 0.3
     # BlackM
@@ -84,7 +84,7 @@
     - id: Flash
       prob: 0.5
     - id: ClothingEyesGlassesSecurity
-    - id: ClothingHeadsetSecurity
+    # BlackM: headset removed
     - id: ClothingHandsGlovesColorBlack
     - id: ClothingShoesBootsJack
     - id: WeaponMeleeNeedle
@@ -113,7 +113,7 @@
   table: !type:AllSelector
     children:
     - id: ClothingEyesGlassesSecurity
-    - id: WeaponDisabler
+    # BlackM
     - id: TrackingImplanter
       amount: 2
     - id: ClothingOuterHardsuitBrigmedic

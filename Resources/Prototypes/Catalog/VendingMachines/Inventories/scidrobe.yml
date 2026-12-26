@@ -27,7 +27,7 @@
     icon: { entity: ClothingOuterCoatRnd }
     startingInventory:
       ClothingNeckTieSci: 3
-      ClothingHeadsetScience: 3
+      # BlackM: headset removed
       ClothingMaskGas: 3
       ClothingNeckScarfStripedPurple: 3
     contrabandInventory:

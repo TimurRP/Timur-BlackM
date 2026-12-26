@@ -250,7 +250,7 @@ public sealed partial class DepartmentRadioSystem : EntitySystem
 
         var signed = _typed is { } tx && tx.Radio == args.RadioSource && tx.Sender == args.MessageSource && tx.Channel == args.Channel;
         if (!signed && HasComp<HeadsetComponent>(args.RadioSource) && _monitoredHeadsetPackets.Add(args.ChatMsg))
-            SendRadioMonitor(args.MessageSource, args.Channel, args.Message);
+            SendRadioMonitor(args.MessageSource, args.Channel, args.Message, args.ChatMsg);
         if (!ReferenceEquals(_lastPacket, args.ChatMsg) || _lastLine == null)
         {
             _lastPacket = args.ChatMsg;

@@ -19,6 +19,7 @@
             HeadOfSecurity: [ 0, 16 ]
             Warden: [ 0, 16 ]
             SecurityOfficer: [ 0, 16 ]
+            MilitaryPolice: [ 0, 16 ]
             SecurityCadet: [ 0, 16 ]
             Brigmedic: [ 0, 16 ]
             ResearchDirector: [ 0, 16 ]

@@ -32,7 +32,7 @@
   - name: vending-machine-category-equipment
     icon: { entity: ClothingNeckScarfStripedOrange }
     startingInventory:
-      ClothingHeadsetEngineering: 3
+      # BlackM: headset removed
       ClothingNeckScarfStripedOrange: 3
     contrabandInventory:
       ToyFigurineEngineer: 1

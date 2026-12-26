@@ -13,7 +13,6 @@
       ClothingHeadHelmetKovakMed: 2
       ClothingHandsGlovesColorBlack: 6
       ClothingMaskGasSecurity: 4
-      ClothingHeadsetSecurity: 4
 
 - type: localizedDataset
   id: KovakDrobeAds

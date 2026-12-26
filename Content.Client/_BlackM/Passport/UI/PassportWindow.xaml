@@ -15,7 +15,7 @@
         <PanelContainer Name="Book" HorizontalAlignment="Left" VerticalAlignment="Top"
                         Margin="80 0 0 0" MinSize="640 430" MaxSize="640 430">
         <PanelContainer Name="PageCover" MinSize="640 430">
-            <TextureRect Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Top"
+            <TextureRect Name="CoverTexture" Stretch="Keep" HorizontalAlignment="Left" VerticalAlignment="Top"
                          TexturePath="/Textures/_BlackM/Interface/Passport/passport_cover.png"/>
             <Control Name="CoverZone" MouseFilter="Stop" HorizontalAlignment="Left" VerticalAlignment="Top"
                      Margin="150 46 0 0" MinSize="340 364"/>

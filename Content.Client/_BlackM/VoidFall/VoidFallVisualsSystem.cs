@@ -2,6 +2,8 @@ using System.Numerics;
 using Content.Client.Parallax;
 using Content.Shared._BlackM.VoidFall;
 using Content.Shared.Rotation;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Robust.Client.ComponentTrees;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -23,6 +25,7 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
 
     private readonly Dictionary<EntityUid, SpriteComponent> _underFloor = new();
     private readonly List<EntityUid> _finished = new();
+    private readonly Dictionary<EntityUid, (MapId Map, Vector2 Origin, float Reach, TimeSpan Until)> _restingReach = new();
     private EntityQuery<TransformComponent> _xforms;
     private EntityQuery<MetaDataComponent> _metadata;
 
@@ -31,6 +34,7 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
         base.Initialize();
         _xforms = GetEntityQuery<TransformComponent>();
         _metadata = GetEntityQuery<MetaDataComponent>();
+        UpdatesAfter.Add(typeof(ContainerSystem));
         UpdatesBefore.Add(typeof(SpriteTreeSystem));
         SubscribeLocalEvent<BlackMVoidFallingComponent, ComponentRemove>(OnRemove);
         _overlays.AddOverlay(new BlackMVoidFallOverlay(this));
@@ -53,9 +57,9 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
         foreach (var (uid, held) in _underFloor)
         {
             if (TerminatingOrDeleted(uid) ||
-                !TryComp<BlackMVoidFallingComponent>(uid, out _) ||
+                !TryComp<BlackMVoidFallingComponent>(uid, out var fall) ||
                 !TryComp<SpriteComponent>(uid, out var sprite) || !ReferenceEquals(sprite, held) ||
-                held.OverrideContainerOcclusion || _containers.IsEntityOrParentInContainer(uid))
+                !CanTrack(uid, fall, held))
             {
                 _finished.Add(uid);
             }
@@ -66,8 +70,7 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
         var query = EntityQueryEnumerator<BlackMVoidFallingComponent, SpriteComponent>();
         while (query.MoveNext(out var uid, out var fall, out var sprite))
         {
-            if (!sprite.Visible || sprite.OverrideContainerOcclusion || fall.EndTime == TimeSpan.Zero ||
-                _containers.IsEntityOrParentInContainer(uid))
+            if (!CanTrack(uid, fall, sprite))
                 continue;
 
             if (_underFloor.ContainsKey(uid))
@@ -85,6 +88,12 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
         }
     }
 
+    private bool CanTrack(EntityUid uid, BlackMVoidFallingComponent fall, SpriteComponent sprite) =>
+        sprite.Visible && !sprite.OverrideContainerOcclusion && fall.EndTime != TimeSpan.Zero &&
+        _metadata.TryComp(uid, out var meta) && (meta.Flags & MetaDataFlags.Detached) == 0 &&
+        _xforms.TryComp(uid, out var xform) && xform.MapID != MapId.Nullspace &&
+        !_containers.IsEntityOrParentInContainer(uid);
+
     private void OnRemove(Entity<BlackMVoidFallingComponent> ent, ref ComponentRemove args)
     {
         Restore(ent.Owner);
@@ -92,6 +101,7 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
 
     private void Restore(EntityUid uid)
     {
+        _restingReach.Remove(uid);
         if (!_underFloor.Remove(uid, out var held) || TerminatingOrDeleted(uid) ||
             !TryComp<SpriteComponent>(uid, out var current) || !ReferenceEquals(current, held) ||
             _containers.IsEntityOrParentInContainer(uid))
@@ -107,6 +117,28 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
 
         var tile = _map.CoordinatesToTile(gridUid, grid, _transform.ToCoordinates(gridUid, point));
         return _map.TryGetTileRef(gridUid, grid, tile, out var reference) && !reference.Tile.IsEmpty;
+    }
+
+    private float GetReach(EntityUid uid, BlackMVoidFallingComponent fall, MapId map, Vector2 origin, TimeSpan now)
+    {
+        if (fall.Resting && _restingReach.TryGetValue(uid, out var entry) &&
+            entry.Map == map && entry.Origin == origin && now < entry.Until)
+            return entry.Reach;
+
+        var reach = fall.LooseItem && !fall.ImpactDebris ? 2.38f : 2.64f;
+        for (var step = 1; step <= 22; step++)
+        {
+            var distance = reach * step / 22f;
+            if (!IsCovered(new MapCoordinates(origin - Vector2.UnitY * distance, map)))
+                continue;
+
+            reach = MathF.Max(0f, distance - 0.19f);
+            break;
+        }
+
+        if (fall.Resting)
+            _restingReach[uid] = (map, origin, reach, now + TimeSpan.FromSeconds(0.2));
+        return reach;
     }
 
     private TimeSpan GetRenderStateTime()
@@ -165,17 +197,7 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
             var impactOffset = fall.ImpactOffset * (impactTravel * impactTravel * 0.72f);
             var impactHop = MathF.Sin(MathF.PI * impact) * impactTravel * 0.14f;
 
-            var reach = fall.LooseItem && !fall.ImpactDebris ? 2.38f : 2.64f;
-            for (var step = 1; step <= 22; step++)
-            {
-                var distance = reach * step / 22f;
-                if (!IsCovered(new MapCoordinates(origin + down * distance, args.MapId)))
-                    continue;
-
-                reach = MathF.Max(0f, distance - 0.19f);
-                break;
-            }
-
+            var reach = GetReach(uid, fall, args.MapId, origin, now);
             var bounce = fall.LooseItem ? 0.23f : 0.08f;
             var ground = origin + down * reach - impactOffset;
             var position = origin + down * (depth * reach + lipStep * (1f - depth) * 0.08f - rebound * bounce - impactHop)
@@ -187,7 +209,9 @@ public sealed partial class BlackMVoidFallVisualsSystem : SharedBlackMVoidFallSy
             var size = 1f / (1f + depth * (fall.LooseItem ? 0.62f : 0.52f));
             var tilt = progress > 0f ? MathF.Min(descent * 5f, 1f) : lipStep;
             var settledScale = scale * size * new Vector2(1f + rebound * 0.16f, 1f - rebound * 0.18f);
-            var shade = 1f - depth * 0.05f;
+            var remains = fall.LooseItem || fall.Resting ||
+                TryComp<MobStateComponent>(uid, out var mob) && mob.CurrentState == MobState.Dead;
+            var shade = 1f - depth * (remains ? 0.58f : 0.05f);
             var angle = rotation + Angle.FromDegrees(sign * (tilt * 17f + descent * 17f));
 
             if (fall.LooseItem)

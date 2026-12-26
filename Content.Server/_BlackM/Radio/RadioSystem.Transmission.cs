@@ -1,6 +1,8 @@
 using System.Text;
 using Content.Server._BlackM.Radio;
 using Content.Shared._BlackM.CCVar;
+using Content.Shared.Chat;
+using Robust.Shared.Player;
 using Robust.Shared.Configuration;
 using Robust.Shared.Random;
 using Content.Shared.Radio;
@@ -14,6 +16,12 @@ public sealed partial class RadioSystem
     [Dependency] private RadioSfxSystem _radioSfx = default!;
 
     private const string StaticChars = "#%&*@~";
+
+    private void DeliverIntrinsicRadioChat(EntityUid recipient, ICommonSession session, EntityUid radioSource, MsgChatMessage packet)
+    {
+        if (!EntityManager.System<DepartmentRadioSystem>().QueueIntrinsicCopy(recipient, session, radioSource, packet))
+            _netMan.ServerSendMessage(packet, session.Channel);
+    }
 
     private string GetRadioName(string name, EntityUid speaker, RadioChannelPrototype channel, out string? voiceOverride)
     {

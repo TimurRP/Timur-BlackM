@@ -28,7 +28,6 @@
                 <hotbar:HotbarGui />
             </hotbar:SplitHotbarStrip>
             <!-- BlackM // Start -->
-            <needs:VitalsHud />
             <shift:ShiftInfoHud />
             <!-- BlackM // End -->
             <BoxContainer Name="TopLeftContainer" Orientation="Vertical">

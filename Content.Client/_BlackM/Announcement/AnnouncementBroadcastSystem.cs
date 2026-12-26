@@ -4,6 +4,7 @@ using Content.Client.UserInterface.Systems.Chat;
 using Content.Shared._BlackM.Announcement;
 using Content.Shared.Chat;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface;
 using Robust.Shared.Utility;
@@ -18,6 +19,7 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
 
     private const string FallbackPortrait = "/Textures/_BlackM/Interface/welcome_portrait.png";
     private const string ConsolePortrait = "/Textures/_BlackM/Interface/Announcement/announcement_console.png";
+    private const int ConsolePortraitFrameCount = 7;
 
     private const float EntityWaitSeconds = 1.5f;
     private const float ViewportWaitSeconds = 3f;
@@ -83,14 +85,22 @@ public sealed partial class AnnouncementBroadcastSystem : EntitySystem
                 return;
         }
 
-        var portrait = ev.UseConsoleIcon && _res.TryGetResource<TextureResource>(ConsolePortrait, out var consoleIcon)
-            ? consoleIcon.Texture
-            : speaker == null
+        Texture? portrait;
+        var frameCount = 1;
+        if (ev.UseConsoleIcon && _res.TryGetResource<TextureResource>(ConsolePortrait, out var consoleIcon))
+        {
+            portrait = consoleIcon.Texture;
+            frameCount = ConsolePortraitFrameCount;
+        }
+        else
+        {
+            portrait = speaker == null
                 ? WelcomeMessageSystem.CropPortrait(_res.GetTexture(FallbackPortrait), new Vector2i(4, 0), new Vector2i(24, 18))
                 : null;
+        }
 
         if (_welcome.Present(new HudMessage(ev.Sender, ev.Title, ev.Text, portrait, speaker, ev.Duration,
-            ChannelColor: ev.Accent), playTransitionSounds: !ev.UseConsoleIcon))
+            ChannelColor: ev.Accent, PortraitFrameCount: frameCount), playTransitionSounds: !ev.UseConsoleIcon))
         {
             _pending = null;
         }

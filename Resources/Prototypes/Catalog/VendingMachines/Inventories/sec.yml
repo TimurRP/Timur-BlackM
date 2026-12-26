@@ -4,8 +4,7 @@
   - name: vending-machine-category-restraints
     icon: { entity: Handcuffs }
     startingInventory:
-      Handcuffs: 8
-      Zipties: 12
+      # BlackM
       SecurityBola: 6
   - name: vending-machine-category-grenades
     icon: { entity: GrenadeFlashBang }
@@ -23,7 +22,7 @@
       FlashlightSeclite: 5
       ClothingBeltSecurityWebbing: 5
       CombatKnife: 3
-      RadioHandheldSecurity: 5
+      # BlackM
     # Security officers need to follow a diet regimen!
     contrabandInventory:
       WeaponMeleeNeedle: 2

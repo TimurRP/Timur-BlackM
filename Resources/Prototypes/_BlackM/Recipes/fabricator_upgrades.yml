@@ -131,3 +131,32 @@
   buildSeconds: 60
   emptyFirearm: true
   output: WeaponRifleBlackMM16
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMedkitCombat
+  resinCost: 5
+  output: MedkitCombatFilled
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMagazineRifle
+  buildSeconds: 10
+  resinCost: 2
+  output: MagazineRifle
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMagazinePistolSubMachineGun
+  buildSeconds: 10
+  resinCost: 2
+  output: MagazinePistolSubMachineGun
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabMagazinePistol
+  buildSeconds: 10
+  resinCost: 2
+  output: MagazinePistol
+
+- type: blackMFabricatorRecipe
+  id: BlackMFabBoxLethalshot
+  buildSeconds: 10
+  resinCost: 4
+  output: BoxLethalshot

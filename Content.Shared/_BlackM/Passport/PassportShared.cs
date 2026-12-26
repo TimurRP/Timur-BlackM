@@ -1,4 +1,5 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
 using Robust.Shared.Serialization;
 
 namespace Content.Shared._BlackM.Passport;
@@ -23,6 +24,7 @@ public sealed partial class PassportComponent : Component
     [DataField, AutoNetworkedField] public string AdditionalJobId { get; set; } = string.Empty;
     [DataField, AutoNetworkedField] public string AdditionalJob { get; set; } = string.Empty;
     [DataField, AutoNetworkedField] public List<string> Badges { get; set; } = new();
+    [DataField, AutoNetworkedField] public ProtoId<PassportStylePrototype>? Style { get; set; }
 }
 
 [Serializable, NetSerializable]
@@ -51,13 +53,15 @@ public sealed class PassportBoundUserInterfaceState : BoundUserInterfaceState
     public PassportStampState Stamp;
     public string AdditionalJob;
     public List<string> Badges;
+    public ProtoId<PassportStylePrototype>? Style;
 
     public PassportBoundUserInterfaceState(
         string ownerName, string surname, string city, string jobTitle,
         string passportNumber, string issuedDate,
         string signature, string mrzLine1, string mrzLine2, NetEntity? ownerEntity,
         bool hasBureaucraticError, string errorField, PassportStampState stamp,
-        string additionalJob = "", List<string>? badges = null)
+        string additionalJob = "", List<string>? badges = null,
+        ProtoId<PassportStylePrototype>? style = null)
     {
         OwnerName            = ownerName;
         Surname              = surname;
@@ -74,6 +78,7 @@ public sealed class PassportBoundUserInterfaceState : BoundUserInterfaceState
         Stamp                = stamp;
         AdditionalJob        = additionalJob;
         Badges = badges ?? new List<string>();
+        Style = style;
     }
 }
 

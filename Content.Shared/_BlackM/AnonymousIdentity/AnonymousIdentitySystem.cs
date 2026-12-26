@@ -1,4 +1,7 @@
+using Content.Shared.Administration;
+using Content.Shared.Administration.Managers;
 using Content.Shared.Chat;
+using Content.Shared.Ghost.Components;
 using Content.Shared.IdentityManagement;
 using Content.Shared.IdentityManagement.Components;
 
@@ -6,6 +9,13 @@ namespace Content.Shared._BlackM.AnonymousIdentity;
 
 public sealed partial class AnonymousIdentitySystem : EntitySystem
 {
+    [Dependency] private ISharedAdminManager _admins = default!;
+
+    public bool IsAdminObserver(EntityUid viewer) =>
+        HasComp<GhostComponent>(viewer) &&
+        MetaData(viewer).EntityPrototype?.ID == "AdminObserver" &&
+        _admins.HasAdminFlag(viewer, AdminFlags.Admin);
+
     public override void Initialize()
     {
         base.Initialize();

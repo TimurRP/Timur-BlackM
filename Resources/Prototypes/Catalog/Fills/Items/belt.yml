@@ -51,11 +51,8 @@
   id: BeltSecurityEntityTable
   table: !type:AllSelector
     children:
-    - id: Stunbaton
-    - id: Handcuffs
-      amount: 2
+    # BlackM
     - id: HoloprojectorSecurity
-    - id: RadioHandheldSecurity
 
 - type: entity
   id: ClothingBeltSecurityFilled

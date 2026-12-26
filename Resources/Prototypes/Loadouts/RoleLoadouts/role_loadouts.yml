@@ -366,7 +366,7 @@
   - ScientistOuterClothing
   - ScientistGloves
   - ScientistShoes
-  - ScientistPDA
+  # BlackM: use the empty starting gear card
   - Glasses
   - AssistiveItems
   - Survival

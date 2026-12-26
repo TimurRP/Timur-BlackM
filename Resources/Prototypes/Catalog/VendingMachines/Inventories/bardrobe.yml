@@ -26,7 +26,7 @@
     startingInventory:
       ClothingHeadHatBowlerHat: 2
       ClothingHeadHatTophat: 2
-      ClothingHeadsetService: 2
+      # BlackM: headset removed
       ClothingShoesColorBlack: 2
       ClothingBeltBandolier: 2
     contrabandInventory:

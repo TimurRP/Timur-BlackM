@@ -1,4 +1,6 @@
+using Content.Shared.Administration;
 using Content.Shared.Chat;
+using Content.Shared.Radio.Components;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
@@ -13,7 +15,9 @@ public sealed partial class DepartmentRadioSystem
     private sealed class RadioChatDispatch
     {
         public readonly Dictionary<ICommonSession, EntityUid> HeadsetRecipients = new();
+        public readonly Dictionary<ICommonSession, EntityUid> IntrinsicRecipients = new();
         public readonly HashSet<ICommonSession> HandheldRecipients = new();
+        public readonly HashSet<ICommonSession> MonitorRecipients = new();
     }
 
     private RadioChatDispatch GetHeadsetDispatch(MsgChatMessage packet)
@@ -26,11 +30,34 @@ public sealed partial class DepartmentRadioSystem
 
     internal bool QueueHeadsetCopy(EntityUid recipient, ICommonSession session, MsgChatMessage packet)
     {
+        if (WasMonitored(packet, session))
+            return true;
+
         if (_devices.Count == 0 || packet.Message.Channel != ChatChannel.Radio)
             return false;
 
         GetHeadsetDispatch(packet).HeadsetRecipients.TryAdd(session, recipient);
         return true;
+    }
+
+    internal bool QueueIntrinsicCopy(EntityUid recipient, ICommonSession session, EntityUid radioSource, MsgChatMessage packet)
+    {
+        if (WasMonitored(packet, session))
+            return true;
+
+        // The department receiver that emits a headset monitor may run after the intrinsic receiver.
+        if (_devices.Count == 0 || !HasComp<HeadsetComponent>(radioSource) ||
+            !_radioAdmins.HasAdminFlag(session, AdminFlags.Adminchat))
+            return false;
+
+        GetHeadsetDispatch(packet).IntrinsicRecipients.TryAdd(session, recipient);
+        return true;
+    }
+
+    private bool WasMonitored(MsgChatMessage packet, ICommonSession session)
+    {
+        return _headsetChatDispatches.TryGetValue(packet, out var dispatch) &&
+            dispatch.MonitorRecipients.Contains(session);
     }
 
     private bool MarkHandheldDelivery(MsgChatMessage packet, ICommonSession session)
@@ -44,7 +71,14 @@ public sealed partial class DepartmentRadioSystem
         {
             foreach (var (session, recipient) in dispatch.HeadsetRecipients)
             {
-                if (session.AttachedEntity == recipient && !dispatch.HandheldRecipients.Contains(session))
+                if (session.AttachedEntity == recipient && !dispatch.HandheldRecipients.Contains(session) &&
+                    !dispatch.MonitorRecipients.Contains(session))
+                    _headsetChatNet.ServerSendMessage(packet, session.Channel);
+            }
+
+            foreach (var (session, recipient) in dispatch.IntrinsicRecipients)
+            {
+                if (session.AttachedEntity == recipient && !dispatch.MonitorRecipients.Contains(session))
                     _headsetChatNet.ServerSendMessage(packet, session.Channel);
             }
         }

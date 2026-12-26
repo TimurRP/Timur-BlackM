@@ -32,6 +32,8 @@ public sealed partial class PassportWindow : PassportFramelessWindow
     private const string FontMain   = "/Fonts/_BlackM/Passport/PT_Serif-Web-Regular.ttf";
     private const string FontItalic = "/Fonts/_BlackM/Passport/MarckScript-Regular.ttf";
     private const string FontMono   = "/Fonts/RobotoMono/RobotoMono-Regular.ttf";
+    private const string DefaultCover = "/Textures/_BlackM/Interface/Passport/passport_cover.png";
+    private const string DefaultOrganization = "Black Mesa Research Facility";
 
     private static readonly Color Ink      = Color.FromHex("#2A2820");
     private static readonly Color Caption  = Color.FromHex("#7A7456");
@@ -77,7 +79,7 @@ public sealed partial class PassportWindow : PassportFramelessWindow
                                   PassportNumberLabel, IssuedDateLabel, OrgLabel })
             l.FontColorOverride = Ink;
 
-        SetFitted(OrgLabel, "Black Mesa Research Facility", WideWidth);
+        SetFitted(OrgLabel, DefaultOrganization, WideWidth);
 
         foreach (var l in new[] { SurnameCaption, NameCaption, CityCaption, NumberCaption, IssuedCaption,
                                   JobCaption, AdditionalJobCaption, OrgCaption })
@@ -244,8 +246,23 @@ public sealed partial class PassportWindow : PassportFramelessWindow
         RightBoard.Visible = onMain && _badgeCount >= 2;
     }
 
+    private void UpdateStyle(Robust.Shared.Prototypes.ProtoId<PassportStylePrototype>? styleId)
+    {
+        PassportStylePrototype? style = null;
+        if (styleId is { } id)
+            _prototype.TryIndex(id, out style);
+
+        var cover = style?.CoverTexture.ToString() ?? DefaultCover;
+        if (_resourceCache.TryGetResource<TextureResource>(cover, out var tex))
+            CoverTexture.Texture = tex.Texture;
+
+        SetFitted(OrgLabel,
+            style?.Organization is { } org ? Loc.GetString(org) : DefaultOrganization, WideWidth);
+    }
+
     public void UpdateState(PassportBoundUserInterfaceState state, IEntityManager entMan)
     {
+        UpdateStyle(state.Style);
         UpdateBadges(state.Badges);
         SetFitted(SurnameLabel, state.Surname, NarrowWidth);
         SetFitted(NameLabel, state.OwnerName, NarrowWidth);

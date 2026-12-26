@@ -47,6 +47,7 @@ public sealed partial class PassportSystem : EntitySystem
     {
         "Security",
         "Command",
+        "MilitaryPolice",
     };
 
     private static readonly string[] CityKeys =
@@ -211,7 +212,7 @@ public sealed partial class PassportSystem : EntitySystem
             displayNumber, displayDate,
             signature, mrz1, mrz2, comp.OwnerEntity,
             comp.HasBureaucraticError, comp.ErrorField, comp.Stamp,
-            comp.AdditionalJob, new(comp.Badges));
+            comp.AdditionalJob, new(comp.Badges), comp.Style);
     }
     public void RefreshBadges(EntityUid mob)
     {
@@ -272,9 +273,9 @@ public sealed partial class PassportSystem : EntitySystem
 
     public EntityUid SpawnAndGivePassport(EntityUid characterUid,
         string firstName, string surname, string jobTitle,
-        string cityKey = "passport-city-1", string jobId = "")
+        string cityKey = "passport-city-1", string jobId = "", EntProtoId? prototype = null)
     {
-        var passport = SpawnAttachedTo(PassportPrototype, Transform(characterUid).Coordinates);
+        var passport = SpawnAttachedTo(prototype ?? PassportPrototype, Transform(characterUid).Coordinates);
         FillPassport(passport, characterUid, firstName, surname, jobTitle, cityKey, jobId: jobId);
 
         if (_inv.TryGetSlot(characterUid, InventorySlot, out _)

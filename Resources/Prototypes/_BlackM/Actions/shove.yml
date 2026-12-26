@@ -1,0 +1,36 @@
+- type: entity
+  parent: BaseAction
+  id: ActionShove
+  name: Толчок
+  description: Отправить кого-нибудь в полёт. Дальность не ограничена.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    itemIconStyle: NoItem
+    raiseOnUser: true
+    checkCanInteract: false
+  - type: Sprite
+    sprite: Clothing/Hands/Gloves/Boxing/boxingred.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+    repeat: true
+  - type: EntityTargetAction
+    canTargetSelf: false
+    event: !type:ShoveActionEvent
+
+- type: entity
+  parent: ActionShove
+  id: ActionShoveClose
+  name: Толчок вблизи
+  description: Отправить кого-нибудь в полёт. Нужно подойти вплотную.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TargetAction
+    checkCanAccess: true
+    range: 1.5
+    repeat: true

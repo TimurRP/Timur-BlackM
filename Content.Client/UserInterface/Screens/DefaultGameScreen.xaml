@@ -31,7 +31,6 @@
     <inventory:InventoryGui Name="Inventory" Access="Protected" />
     <hotbar:HotbarGui Name="Hotbar" Access="Protected" />
     <!-- BlackM // Start -->
-    <needs:VitalsHud />
     <shift:ShiftInfoHud />
     <!-- BlackM // End -->
     <chat:ResizableChatBox Name="Chat" Access="Protected" />

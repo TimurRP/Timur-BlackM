@@ -119,7 +119,7 @@ namespace Content.Client.Inventory
             _strippingMenu = this.CreateWindowCenteredLeft<StrippingMenu>();
             _strippingMenu.OnDirty += UpdateMenu;
             _strippingMenu.Title = Loc.GetString("strippable-bound-user-interface-stripping-menu-title",
-                ("ownerName", Identity.Name(Owner, EntMan)));
+                ("ownerName", Identity.Name(Owner, EntMan, _player.LocalEntity))); // BlackM
         }
 
         protected override void Dispose(bool disposing)

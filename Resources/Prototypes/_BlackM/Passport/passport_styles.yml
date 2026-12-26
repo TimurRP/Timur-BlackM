@@ -1,0 +1,11 @@
+- type: passportStyle
+  id: MilitaryPolice
+  coverTexture: /Textures/_BlackM/Interface/Passport/passport_cover_military_police.png
+  organization: passport-organization-military-police
+
+- type: passportJobs
+  id: PassportJobsMilitaryPolice
+  passport: PassportMilitaryPolice
+  priority: 1
+  jobs:
+    - MilitaryPolice

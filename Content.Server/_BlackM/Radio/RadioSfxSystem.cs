@@ -1,3 +1,4 @@
+using Content.Shared.Chat;
 using Content.Shared.Radio;
 using System.Linq;
 using Content.Shared._BlackM.CCVar;
@@ -70,10 +71,10 @@ public sealed partial class RadioSfxSystem : EntitySystem
         EnsureComp<RadioSfxComponent>(uid);
     }
 
-    public void OnTransmit(EntityUid messageSource, EntityUid radioSource, int messageLength)
+    public void OnTransmit(EntityUid messageSource, EntityUid radioSource, int messageLength, MsgChatMessage packet)
     {
         if (HasComp<DepartmentRadioComponent>(radioSource))
-            EntityManager.System<DepartmentRadioSystem>().MonitorAcceptedHandheld(radioSource, messageSource);
+            EntityManager.System<DepartmentRadioSystem>().MonitorAcceptedHandheld(radioSource, messageSource, packet);
 
         if (!_enabled || !TryComp<RadioSfxComponent>(radioSource, out var sfx))
             return;

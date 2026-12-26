@@ -1,0 +1,33 @@
+- type: entity
+  parent: EncryptionKeySecurity
+  id: BlackMEncryptionKeyRadioMilitaryPolice
+  name: military police encryption key
+  components:
+  - type: EncryptionKey
+    channels:
+    - Security
+    - Command
+    - Medical
+    - Science
+    - Supply
+    defaultChannel: Security
+
+- type: entity
+  parent: BaseBlackMDepartmentRadio
+  id: BlackMDepartmentRadioMilitaryPolice
+  name: military police radio
+  components:
+  - type: Sprite
+    state: security
+  - type: Item
+    heldPrefix: security
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: security-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioMilitaryPolice

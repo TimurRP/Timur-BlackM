@@ -1,0 +1,29 @@
+- type: soundCollection
+  id: XenInfectedGroans
+  files:
+  - /Audio/_BlackM/Mobs/xen_infected/idle_01.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_02.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_03.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_04.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_05.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_06.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_07.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_08.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_09.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_10.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_11.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/idle_12.ogg
+
+- type: soundCollection
+  id: XenInfectedBites
+  files:
+  - /Audio/_BlackM/Mobs/xen_infected/bite_01.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/bite_02.ogg
+  - /Audio/_BlackM/Mobs/xen_infected/bite_03.ogg
+
+- type: emoteSounds
+  id: XenInfectedVoice
+  sound:
+    collection: XenInfectedGroans
+    params:
+      variation: 0.08
