@@ -4,6 +4,7 @@
   description: job-description-military-police
   playTimeTracker: JobMilitaryPolice
   requirements: []
+  whitelisted: true
   startingGear: MilitaryPoliceGear
   icon: JobIconMilitaryPolice
   supervisors: job-supervisors-hos
