@@ -9,6 +9,17 @@
   abstract: true
   components:
     - type: StationBankAccount
+      # BlackM // Start
+      primaryCut: 1.0
+      lockboxCut: 0.0
+      revenueDistribution:
+        Cargo: 1.0
+        Engineering: 0.0
+        Medical: 0.0
+        Science: 0.0
+        Security: 0.0
+        Service: 0.0
+      # BlackM // End
     - type: StationCargoOrderDatabase
       orders:
         Cargo: [ ]
