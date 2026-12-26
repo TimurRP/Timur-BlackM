@@ -1,3 +1,4 @@
+using Content.Shared._BlackM.AnonymousIdentity; // BlackM
 using Content.Shared.Ghost.Components;
 using Content.Shared.IdentityManagement.Components;
 
@@ -24,9 +25,12 @@ public static class Identity
         if (!uid.IsValid())
             return string.Empty;
 
-        // BlackM // Start
-        if (ent.HasComponent<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(uid))
+        // BlackM
+        if (ent.HasComponent<AnonymousIdentityComponent>(uid))
         {
+            if (viewer is {} observer && ent.System<AnonymousIdentitySystem>().IsAdminObserver(observer))
+                return ent.GetComponent<MetaDataComponent>(uid).EntityName;
+
             if (ent.TryGetComponent<IdentityComponent>(uid, out var anonymous) &&
                 anonymous.IdentityEntitySlot?.ContainedEntity is { } display &&
                 ent.TryGetComponent<MetaDataComponent>(display, out var label) &&
@@ -35,7 +39,6 @@ public static class Identity
 
             return Loc.GetString("generic-unknown");
         }
-        // BlackM // End
 
         var meta = ent.GetComponent<MetaDataComponent>(uid);
         if (meta.EntityLifeStage <= EntityLifeStage.Initializing)
@@ -87,10 +90,9 @@ public static class Identity
     {
         // Would check for uid == viewer here but I think it's better for you to see yourself
         // how everyone else will see you, otherwise people will probably get confused and think they aren't disguised
-        // BlackM // Start
-        if (ent.HasComponent<Content.Shared._BlackM.AnonymousIdentity.AnonymousIdentityComponent>(uid))
-            return false;
-        // BlackM // End
+        // BlackM
+        if (ent.HasComponent<AnonymousIdentityComponent>(uid))
+            return ent.System<AnonymousIdentitySystem>().IsAdminObserver(viewer);
 
         return ent.HasComponent<GhostComponent>(viewer);
     }

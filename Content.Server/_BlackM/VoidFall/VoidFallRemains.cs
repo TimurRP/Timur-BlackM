@@ -4,6 +4,8 @@ using Content.Server.Mind;
 using Content.Shared._BlackM.VoidFall;
 using Content.Shared.Body;
 using Content.Shared.Clothing.Components;
+using Content.Shared.Buckle.Components;
+using Content.Shared.Destructible;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Gibbing;
 using Content.Shared.Inventory;
@@ -31,6 +33,7 @@ public sealed partial class BlackMVoidFallSystem
         new(-0.02f, 0.01f),
     };
 
+    [Dependency] private SharedDestructibleSystem _destructible = default!;
     [Dependency] private BodySystem _bodies = default!;
     [Dependency] private DetachableOrganSystem _detachable = default!;
     [Dependency] private GibbingSystem _gibbing = default!;
@@ -41,12 +44,26 @@ public sealed partial class BlackMVoidFallSystem
     private void Settle(EntityUid uid, BlackMVoidFallingComponent comp)
     {
         var now = _timing.CurTime;
-        if (!comp.LooseItem && TryComp<MobStateComponent>(uid, out var state) &&
-            SplitAtImpact(uid, comp, state, now))
-            return;
+        if (!comp.LooseItem && TryComp<MobStateComponent>(uid, out var state))
+        {
+            if (!_mobState.HasState(uid, MobState.Dead, state) || !_destructible.CanDestroy(uid))
+            {
+                RemComp<BlackMVoidFallingComponent>(uid);
+                _overVoid[uid] = (comp.SourceMap, null);
+                return;
+            }
+            if (!StillFalling(uid, comp) || SplitAtImpact(uid, comp, state, now))
+                return;
+        }
 
-        BeginResting(uid, comp, _transform.GetMapCoordinates(uid), now);
+        if (StillFalling(uid, comp))
+            BeginResting(uid, comp, _transform.GetMapCoordinates(uid), now);
     }
+
+    private bool StillFalling(EntityUid uid, BlackMVoidFallingComponent fall) =>
+        IsLive(uid) && TryComp<BlackMVoidFallingComponent>(uid, out var current) &&
+        ReferenceEquals(fall, current) && !fall.Resting && _xforms.TryComp(uid, out var xform) &&
+        TryComp<PhysicsComponent>(uid, out var body) && CanKeepFalling(uid, fall, xform, body);
 
     private bool SplitAtImpact(EntityUid uid, BlackMVoidFallingComponent fall, MobStateComponent state, TimeSpan now)
     {
@@ -87,10 +104,13 @@ public sealed partial class BlackMVoidFallSystem
             RemComp<PendingZombieComponent>(uid);
             RemComp<TransferMindOnGibComponent>(uid);
             _mobState.ChangeMobState(uid, MobState.Dead, state);
-            if (TerminatingOrDeleted(uid) || EntityManager.IsQueuedForDeletion(uid))
+            if (!StillFalling(uid, fall) || state.CurrentState != MobState.Dead)
                 return true;
 
             MoveMindToGhost(uid);
+            if (!StillFalling(uid, fall))
+                return true;
+
             if (TryComp<MobThresholdsComponent>(uid, out var thresholds))
             {
                 fall.RestoreAllowRevives = thresholds.AllowRevives;
@@ -102,11 +122,18 @@ public sealed partial class BlackMVoidFallSystem
 
             foreach (var (organ, slot) in parts)
             {
-                if (_detachable.Detach(organ) is { } detached)
+                if (!StillFalling(uid, fall))
+                    return true;
+                if (IsLive(organ) && TryComp<OrganComponent>(organ, out var organComp) && organComp.Body == uid &&
+                    _detachable.Detach(organ) is { } detached)
                     PlaceImpactDebris(uid, detached, map, origin, SegmentOffsets[slot], now, slot == SegmentOffsets.Length - 1);
             }
 
+            if (!StillFalling(uid, fall))
+                return true;
             gear.UnionWith(_gibbing.Gib(uid, dropGiblets: false));
+            if (IsLive(uid))
+                return false;
             var scatter = 0;
             foreach (var item in gear)
             {
@@ -149,7 +176,7 @@ public sealed partial class BlackMVoidFallSystem
     private void PlaceImpactDebris(EntityUid source, EntityUid uid, EntityUid map, MapCoordinates origin,
         Vector2 offset, TimeSpan now, bool impactCue = false)
     {
-        if (source == uid || !IsRealDebris(uid) || !_xforms.TryComp(uid, out var xform))
+        if (source == uid || !IsLive(map) || !IsRealDebris(uid) || !_xforms.TryComp(uid, out var xform))
             return;
 
         if (xform.MapUid != map)
@@ -182,7 +209,9 @@ public sealed partial class BlackMVoidFallSystem
             _transform.SetCoordinates(uid, coordinates);
         }
 
-        if (TerminatingOrDeleted(uid) || _container.IsEntityOrParentInContainer(uid))
+        if (!IsLive(uid) || !IsLive(map) || xform.MapUid != map || xform.Coordinates != coordinates ||
+            xform.Anchored || _container.IsEntityOrParentInContainer(uid) ||
+            HasComp<BlackMVoidFallingComponent>(uid))
             return;
 
         var comp = EnsureComp<BlackMVoidFallingComponent>(uid);
@@ -201,10 +230,11 @@ public sealed partial class BlackMVoidFallSystem
         comp.Resting = true;
         comp.RestingExpiresAt = now + RestingLifetime;
         Dirty(uid, comp);
-        Forget(uid);
+        _overVoid.Remove(uid);
         _ui.CloseUis(uid);
 
-        if (!TryComp<PhysicsComponent>(uid, out var body))
+        if (!IsLive(uid) || !TryComp<BlackMVoidFallingComponent>(uid, out var active) ||
+            !ReferenceEquals(active, comp) || !TryComp<PhysicsComponent>(uid, out var body))
             return;
 
         comp.PreviousBodyType = body.BodyType;
@@ -227,23 +257,27 @@ public sealed partial class BlackMVoidFallSystem
             comp.RestingExpiresAt is not { } expiry || expiry > now || Paused(uid))
             return;
 
-        if (!_xforms.TryComp(uid, out var xform) || xform.MapUid != comp.SourceMap ||
-            _container.IsEntityOrParentInContainer(uid))
+        if (!StillInVoid(uid, comp))
         {
-            RemComp<BlackMVoidFallingComponent>(uid);
-            Forget(uid);
-            return;
-        }
-
-        var actual = _transform.GetMapCoordinates(uid, xform);
-        if (actual.MapId != comp.RestingLocation.MapId ||
-            Vector2.DistanceSquared(actual.Position, comp.RestingLocation.Position) > 0.0004f)
-        {
-            RemComp<BlackMVoidFallingComponent>(uid);
-            Forget(uid);
+            _releaseResting.Add(uid);
             return;
         }
 
         QueueDel(uid);
+    }
+
+    private bool StillInVoid(EntityUid uid, BlackMVoidFallingComponent comp)
+    {
+        if (!IsLive(uid) || !_xforms.TryComp(uid, out var xform) || xform.Anchored ||
+            xform.MapUid != comp.SourceMap || !IsVoidMap(xform.MapUid) ||
+            _container.IsEntityOrParentInContainer(uid) ||
+            TryComp<BuckleComponent>(uid, out var buckle) && buckle.Buckled ||
+            !comp.LooseItem && TryComp<MobStateComponent>(uid, out var state) && state.CurrentState != MobState.Dead)
+            return false;
+
+        var actual = _transform.GetMapCoordinates(uid, xform);
+        return actual.MapId == comp.RestingLocation.MapId &&
+            Vector2.DistanceSquared(actual.Position, comp.RestingLocation.Position) <= 0.0004f &&
+            !IsSupported(uid, xform, remember: false);
     }
 }

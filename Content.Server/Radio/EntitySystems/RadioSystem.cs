@@ -48,7 +48,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
     private void OnIntrinsicReceive(EntityUid uid, IntrinsicRadioReceiverComponent component, ref RadioReceiveEvent args)
     {
         if (TryComp(uid, out ActorComponent? actor))
-            _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
+            DeliverIntrinsicRadioChat(uid, actor.PlayerSession, args.RadioSource, args.ChatMsg); // BlackM
     }
 
     /// <inheritdoc/>
@@ -118,7 +118,7 @@ public sealed partial class RadioSystem : SharedRadioSystem
 
         // BlackM // Start
         if (canSend)
-            _radioSfx.OnTransmit(messageSource, radioSource, message.Length);
+            _radioSfx.OnTransmit(messageSource, radioSource, message.Length, chatMsg); // BlackM
         // BlackM // End
 
         var radioQuery = EntityQueryEnumerator<ActiveRadioComponent, TransformComponent>();

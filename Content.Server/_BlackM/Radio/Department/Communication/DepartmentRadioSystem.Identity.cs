@@ -175,7 +175,7 @@ public sealed partial class DepartmentRadioSystem
             : null;
     }
 
-    internal void MonitorAcceptedHandheld(EntityUid radio, EntityUid sender)
+    internal void MonitorAcceptedHandheld(EntityUid radio, EntityUid sender, MsgChatMessage packet)
     {
         if (_typed is not { } typed || typed.Radio != radio || typed.Sender != sender || typed.Monitored)
             return;
@@ -183,16 +183,15 @@ public sealed partial class DepartmentRadioSystem
         typed.Monitored = true;
         RaiseNetworkEvent(new DepartmentRadioTransmitPulseEvent(GetNetEntity(sender)),
             Filter.Pvs(sender, entityManager: EntityManager));
-        SendRadioMonitor(sender, typed.Channel, typed.Text);
+        SendRadioMonitor(sender, typed.Channel, typed.Text, packet);
     }
 
-    private void SendRadioMonitor(EntityUid sender, RadioChannelPrototype channel, string text)
+    private void SendRadioMonitor(EntityUid sender, RadioChannelPrototype channel, string text, MsgChatMessage packet)
     {
-        var channels = _radioAdmins.ActiveAdmins
-            .Where(admin => _radioAdmins.GetAdminData(admin)?.HasFlag(AdminFlags.Adminchat) == true)
-            .Select(admin => admin.Channel)
+        var recipients = _radioAdmins.ActiveAdmins
+            .Where(admin => _radioAdmins.HasAdminFlag(admin, AdminFlags.Adminchat))
             .ToList();
-        if (channels.Count == 0)
+        if (recipients.Count == 0)
             return;
 
         var name = _radioMinds.TryGetMind(sender, out _, out var mind) && !string.IsNullOrWhiteSpace(mind.CharacterName)
@@ -205,7 +204,10 @@ public sealed partial class DepartmentRadioSystem
                 ("channel", channel.LocalizedName), ("number", number), ("name", name), ("callsign", callsign), ("message", text))
             : Loc.GetString("blackm-dept-radio-admin-line",
                 ("channel", channel.LocalizedName), ("number", number), ("name", name), ("message", text));
-        _chat.ChatMessageToMany(ChatChannel.AdminChat, message, FormattedMessage.EscapeText(message), EntityUid.Invalid,
-            hideChat: false, recordReplay: false, channels);
+        var wrapped = $"[bold]{FormattedMessage.EscapeText(message)}[/bold]";
+        _chat.ChatMessageToMany(ChatChannel.AdminChat, message, wrapped, EntityUid.Invalid,
+            hideChat: false, recordReplay: false, recipients.Select(admin => admin.Channel),
+            colorOverride: Color.FromHex("#55D6CF"));
+        GetHeadsetDispatch(packet).MonitorRecipients.UnionWith(recipients);
     }
 }

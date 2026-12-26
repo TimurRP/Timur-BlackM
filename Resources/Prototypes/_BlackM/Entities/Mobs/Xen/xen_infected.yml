@@ -1,6 +1,7 @@
 - type: entity
   parent: MobHuman
-  id: MobXenInfected
+  id: BaseXenInfected
+  abstract: true
   name: Xen infected
   description: A human organism irreversibly altered by Xen infection.
   components:
@@ -51,7 +52,35 @@
       task: SimpleHostileCompound
 
 - type: entity
-  parent: MobXenInfected
+  parent: BaseXenInfected
+  id: MobXenInfected
+  components:
+  - type: Loadout
+    prototypes:
+    - XenInfectedWorkerGear
+    - XenInfectedScienceGear
+    - XenInfectedMedicalGear
+
+- type: startingGear
+  id: XenInfectedWorkerGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitColorGrey
+    shoes: ClothingShoesColorBlack
+
+- type: startingGear
+  id: XenInfectedScienceGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitScientist
+    shoes: ClothingShoesColorBrown
+
+- type: startingGear
+  id: XenInfectedMedicalGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitMedicalDoctor
+    shoes: ClothingShoesColorWhite
+
+- type: entity
+  parent: BaseXenInfected
   id: MobXenInfectedHEV
   name: HEV Xen infected
   description: A Xen-infected human fused with a damaged HEV suit.

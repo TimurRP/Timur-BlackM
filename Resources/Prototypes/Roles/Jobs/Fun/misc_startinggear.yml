@@ -149,7 +149,7 @@
   id: MobAghostGear
   equipment:
     back: ClothingBackpackSatchelAdmin
-    id: AdminPDA
+    id: AccessCardHolderCaptain # BlackM
   storage:
     back:
     - GasAnalyzer

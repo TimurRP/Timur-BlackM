@@ -20,6 +20,7 @@
 - type: startingGear
   id: ScientistGear
   equipment:
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetScience
   #storage:
     #back:

@@ -8,6 +8,7 @@
     size: Small
   - type: Sprite
     sprite: _BlackM/Objects/XenBiology/resin_collector.rsi
+    scale: 0.75, 0.75
     layers:
     - state: empty
       map: ["collector"]

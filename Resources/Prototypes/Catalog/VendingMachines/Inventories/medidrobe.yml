@@ -55,7 +55,7 @@
     icon: { entity: ClothingEyesHudMedical }
     startingInventory:
       ClothingMaskSterile: 2
-      ClothingHeadsetMedical: 2
+      # BlackM: headset removed
     contrabandInventory:
       ToyFigurineMedicalDoctor: 1
       ToyFigurineParamedic: 1

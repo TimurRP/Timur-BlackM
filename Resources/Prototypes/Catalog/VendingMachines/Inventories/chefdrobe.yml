@@ -20,7 +20,7 @@
   - name: vending-machine-category-equipment
     icon: { entity: ClothingHeadHatChef }
     startingInventory:
-      ClothingHeadsetService: 2
+      # BlackM: headset removed
       ClothingHeadHatChef: 2
       ClothingBeltChef: 2
     contrabandInventory:

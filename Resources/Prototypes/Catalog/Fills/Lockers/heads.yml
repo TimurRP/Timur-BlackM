@@ -3,7 +3,7 @@
   table: !type:AllSelector
     children:
     - id: BoxFolderQmClipboard
-    - id: BoxQMCircuitboards
+    # BlackM: circuitboard box removed
     - id: BoxQMStamps
     - id: CigPackGreen
       prob: 0.50
@@ -19,14 +19,13 @@
       entity_storage: !type:NestedSelector
         tableId: LockerFillQuarterMaster
 
-# No laser table
+# BlackM
 - type: entityTable
-  id: LockerFillCaptainNoLaser
+  id: LockerFillCaptainNoLaserWithoutHeadset
   table: !type:AllSelector
     children:
     - id: CigarGoldCase
       prob: 0.25
-    - id: ClothingHeadsetAltCommand
     - id: BoxCaptainCircuitboards
     - id: RubberStampCaptain
     - id: SpaceCash1000
@@ -37,6 +36,15 @@
         max: 15
     - id: PlushieLizardJobCaptain
       prob: 0.02
+
+# No laser table
+- type: entityTable
+  id: LockerFillCaptainNoLaser
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: LockerFillCaptainNoLaserWithoutHeadset # BlackM
+    - id: ClothingHeadsetAltCommand
 
 # No laser table + Laser table
 - type: entityTable
@@ -79,7 +87,7 @@
       entity_storage: !type:AllSelector
         children:
         - !type:NestedSelector
-          tableId: LockerFillCaptainNoLaser
+          tableId: LockerFillCaptainNoLaserWithoutHeadset # BlackM
         - id: WeaponRevolverPythonAP
         - id: SpeedLoaderMagnumAP
 
@@ -142,7 +150,6 @@
     - id: ClothingBeltChiefEngineerFilled
     - id: ClothingEyesGlassesMeson
     - id: ClothingHandsGlovesColorYellow
-    - id: BoxCECircuitboards
     - id: RCD
     - id: RCDAmmo
     - id: RubberStampCE
@@ -184,6 +191,7 @@
           tableId: LockerFillChiefEngineerNoHardsuit
         - !type:NestedSelector
           tableId: FillChiefEngineerHardsuit
+        - id: BoxCECircuitboards # BlackM
 
 # No hardsuit table
 - type: entityTable
@@ -197,7 +205,6 @@
     # Standard command gear
     - id: RubberStampCMO
     - id: BoxEncryptionKeyMedical
-    - id: BoxCMOCircuitboards
 
 # Hardsuit table, used for suit storage as well
 - type: entityTable
@@ -233,6 +240,7 @@
           tableId: LockerFillChiefMedicalOfficerNoHardsuit
         - !type:NestedSelector
           tableId: FillChiefMedicalOfficerHardsuit
+        - id: BoxCMOCircuitboards # BlackM
 
 # No hardsuit table
 - type: entityTable
@@ -282,7 +290,7 @@
 
 # No hardsuit table
 - type: entityTable
-  id: LockerFillHeadOfSecurityNoHardsuit
+  id: LockerFillHeadOfSecurityNoHardsuitWithoutHeadset # BlackM
   table: !type:AllSelector
     children:
     - id: CigarGoldCase
@@ -290,13 +298,21 @@
     - id: ClothingBeltSecurityFilled
     - id: ClothingEyesGlassesSecurity
     - id: ClothingHandsGlovesCombat
-    - id: ClothingHeadsetAltSecurity
     # BlackM
     - id: ClothingShoesBootsJack
     - id: FlashlightSeclite
     - id: RubberStampHos
     - id: WeaponDisabler
     - id: DrinkHosFlask
+
+# BlackM
+- type: entityTable
+  id: LockerFillHeadOfSecurityNoHardsuit
+  table: !type:AllSelector
+    children:
+    - !type:NestedSelector
+      tableId: LockerFillHeadOfSecurityNoHardsuitWithoutHeadset
+    - id: ClothingHeadsetAltSecurity
 
 # Hardsuit table, used for suit storage as well
 - type: entityTable
@@ -317,7 +333,7 @@
   - type: EntityTableContainerFill
     containers:
       entity_storage: !type:NestedSelector
-        tableId: LockerFillHeadOfSecurityNoHardsuit
+        tableId: LockerFillHeadOfSecurityNoHardsuitWithoutHeadset # BlackM
 
 # No hardsuit + Hardsuit locker
 - type: entity

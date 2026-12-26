@@ -48,16 +48,21 @@ public sealed partial class ChatSystem
                 speech = proto;
         }
 
-        var messageName = ChatNameLinks ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(name)}\" entity=\"{GetNetEntity(source)}\" entitynamecolor=\"true\"]" : FormattedMessage.EscapeText(name);
+        // BlackM
+        var verb = Loc.GetString(_random.Pick(speech.SpeechVerbStrings));
+        var text = ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor);
+        string Wrap(string speaker)
+        {
+            var label = ChatNameLinks
+                ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(speaker)}\" entity=\"{GetNetEntity(source)}\" entitynamecolor=\"true\"]"
+                : FormattedMessage.EscapeText(speaker);
+            return Loc.GetString(speech.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
+                ("entityName", label), ("verb", verb), ("fontType", speech.FontId), ("fontSize", speech.FontSize),
+                ("message", text));
+        }
 
-        var wrappedMessage = Loc.GetString(speech.Bold ? "chat-manager-entity-say-bold-wrap-message" : "chat-manager-entity-say-wrap-message",
-            ("entityName", messageName),
-            ("verb", Loc.GetString(_random.Pick(speech.SpeechVerbStrings))),
-            ("fontType", speech.FontId),
-            ("fontSize", speech.FontSize),
-            ("message", ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor))); // BlackM
-
-        SendInVoiceRange(ChatChannel.Local, message, wrappedMessage, source, range);
+        var observerMessage = AnonymousSpeakerName(source, name, nameOverride) is {} realName ? Wrap(realName) : null;
+        SendInVoiceRange(ChatChannel.Local, message, Wrap(name), source, range, observerMessage: observerMessage);
 
         var ev = new EntitySpokeEvent(source, message, null, null);
         RaiseLocalEvent(source, ev, true);
@@ -119,10 +124,16 @@ public sealed partial class ChatSystem
             RaiseLocalEvent(source, nameEv);
             name = nameEv.VoiceName;
         }
+        var observerName = AnonymousSpeakerName(source, name, nameOverride); // BlackM
         name = FormattedMessage.EscapeText(name);
 
         var wrappedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
             ("entityName", name), ("message", ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor))); // BlackM
+
+        // BlackM
+        var observerMessage = observerName == null ? null : Loc.GetString("chat-manager-entity-whisper-wrap-message",
+            ("entityName", FormattedMessage.EscapeText(observerName)),
+            ("message", ApplyPhraseColor(FormattedMessage.EscapeText(message), phraseColor)));
 
         var wrappedobfuscatedMessage = Loc.GetString("chat-manager-entity-whisper-wrap-message",
             ("entityName", nameIdentity), ("message", ApplyPhraseColor(FormattedMessage.EscapeText(obfuscatedMessage), phraseColor))); // BlackM
@@ -143,7 +154,7 @@ public sealed partial class ChatSystem
                 continue; // Won't get logged to chat, and ghosts are too far away to see the pop-up, so we just won't send it to them.
 
             if (data.Range <= WhisperClearRange || data.Observer)
-                _chatManager.ChatMessageToOne(ChatChannel.Whisper, message, wrappedMessage, source, false, session.Channel);
+                _chatManager.ChatMessageToOne(ChatChannel.Whisper, message, RecipientMessage(listener, wrappedMessage, observerMessage), source, false, session.Channel); // BlackM
             //If listener is too far, they only hear fragments of the message
             else if (_examineSystem.InRangeUnOccluded(source, listener, WhisperMuffledRange))
                 _chatManager.ChatMessageToOne(ChatChannel.Whisper, obfuscatedMessage, wrappedobfuscatedMessage, source, false, session.Channel);
@@ -199,19 +210,21 @@ public sealed partial class ChatSystem
 
         // get the entity's apparent name (if no override provided).
         var ent = Identity.Entity(source, EntityManager);
-        string name = FormattedMessage.EscapeText(nameOverride ?? Name(ent));
-
-        // Emotes use Identity.Name, since it doesn't actually involve your voice at all.
-        var wrappedMessage = Loc.GetString("chat-manager-entity-me-wrap-message",
-            ("entityName", name),
-            ("entity", ent),
-            ("message", ApplyPhraseColor(FormattedMessage.RemoveMarkupOrThrow(action), phraseColor))); // BlackM
+        var publicName = nameOverride ?? Identity.Name(source, EntityManager); // BlackM
+        string name = FormattedMessage.EscapeText(publicName);
+        var text = ApplyPhraseColor(FormattedMessage.RemoveMarkupOrThrow(action), phraseColor);
+        string Wrap(string escapedName, EntityUid speaker) => Loc.GetString("chat-manager-entity-me-wrap-message",
+            ("entityName", escapedName), ("entity", speaker), ("message", text));
 
         if (checkEmote &&
             !TryEmoteChatInput(source, action))
             return;
 
-        SendInVoiceRange(ChatChannel.Emotes, action, wrappedMessage, source, range, author);
+        // BlackM
+        var observerMessage = AnonymousSpeakerName(source, publicName, nameOverride) is {} realName
+            ? Wrap(FormattedMessage.EscapeText(realName), source)
+            : null;
+        SendInVoiceRange(ChatChannel.Emotes, action, Wrap(name, ent), source, range, author, observerMessage);
         if (!hideLog)
             if (name != Name(source))
                 _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Emote from {source} as {name}: {action}");
@@ -222,8 +235,6 @@ public sealed partial class ChatSystem
     // ReSharper disable once InconsistentNaming
     private void SendLOOC(EntityUid source, ICommonSession player, string message, bool hideChat)
     {
-        var name = FormattedMessage.EscapeText(Identity.Name(source, EntityManager));
-        name = ChatNameLinks ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(name)}\" entity=\"{GetNetEntity(source)}\" color=\"{ChatChannel.LOOC.TextColor().ToHex()}\"]": FormattedMessage.EscapeText(name);
         if (_adminManager.IsAdmin(player))
         {
             if (!_adminLoocEnabled) return;
@@ -234,11 +245,20 @@ public sealed partial class ChatSystem
         if (!_critLoocEnabled && _mobStateSystem.IsCritical(source))
             return;
 
-        var wrappedMessage = Loc.GetString("chat-manager-entity-looc-wrap-message",
-            ("entityName", name),
-            ("message", FormattedMessage.EscapeText(message)));
+        // BlackM
+        var text = FormattedMessage.EscapeText(message);
+        string Wrap(string speaker)
+        {
+            var label = ChatNameLinks
+                ? $"[textlink=\"{FormattedMessage.EscapeStringParameter(speaker)}\" entity=\"{GetNetEntity(source)}\" color=\"{ChatChannel.LOOC.TextColor().ToHex()}\"]"
+                : FormattedMessage.EscapeText(speaker);
+            return Loc.GetString("chat-manager-entity-looc-wrap-message", ("entityName", label), ("message", text));
+        }
 
-        SendInVoiceRange(ChatChannel.LOOC, message, wrappedMessage, source, hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, player.UserId);
+        var publicName = Identity.Name(source, EntityManager);
+        var observerMessage = AnonymousSpeakerName(source, publicName, null) is {} realName ? Wrap(realName) : null;
+        SendInVoiceRange(ChatChannel.LOOC, message, Wrap(publicName), source,
+            hideChat ? ChatTransmitRange.HideChat : ChatTransmitRange.Normal, player.UserId, observerMessage);
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"LOOC from {source}: {message}");
     }
 

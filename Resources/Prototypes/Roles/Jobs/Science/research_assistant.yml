@@ -23,7 +23,7 @@
   # // BlackM // Start
   equipment:
     shoes: ClothingShoesColorWhite
-    id: AccessCardHolderLambdaCorps # BlackM
+    id: AccessCardHolder # BlackM
     ears: ClothingHeadsetScience
   # // BlackM // End
   #storage:

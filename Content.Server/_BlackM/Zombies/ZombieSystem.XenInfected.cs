@@ -6,8 +6,10 @@ using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.NPC.Prototypes;
+using Content.Shared.Weapons.Melee;
 using Content.Shared.Weapons.Melee.Events;
 using Content.Shared.Zombies;
+using Robust.Shared.Audio;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
 
@@ -72,6 +74,14 @@ public sealed partial class ZombieSystem
                 pair => pair.Value with { EyeColor = zombie.EyeColor }));
             if (zombie.BeforeZombifiedMarkings is { } markings)
                 _visualBody.ApplyMarkings(uid, markings);
+        }
+
+        zombie.EmoteSoundsId = "XenInfectedVoice";
+        zombie.BiteSound = new SoundCollectionSpecifier("XenInfectedBites");
+        if (TryComp<MeleeWeaponComponent>(uid, out var melee))
+        {
+            melee.HitSound = zombie.BiteSound;
+            DirtyField(uid, melee, nameof(MeleeWeaponComponent.HitSound));
         }
 
         zombie.BaseZombieInfectionChance = XenBiteChances[0];

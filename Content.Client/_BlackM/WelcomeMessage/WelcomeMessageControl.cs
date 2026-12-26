@@ -26,7 +26,8 @@ public sealed record HudMessage(
     Texture? Portrait,
     EntityUid? PortraitEntity,
     float Duration,
-    Color? ChannelColor = null);
+    Color? ChannelColor = null,
+    int PortraitFrameCount = 1);
 
 public sealed class WelcomeMessageControl : Control
 {
@@ -119,7 +120,7 @@ public sealed class WelcomeMessageControl : Control
 
             if (hasPortrait)
             {
-                senderColumn.AddChild(new PortraitView(msg.Portrait, msg.PortraitEntity, msg.ChannelColor)
+                senderColumn.AddChild(new PortraitView(msg.Portrait, msg.PortraitEntity, msg.ChannelColor, msg.PortraitFrameCount)
                 {
                     SetHeight = PortraitHeight,
                 });
@@ -482,15 +483,20 @@ public sealed class WelcomeMessageControl : Control
 
         private const float EntityScale = 6f;
         private const float EntityViewSize = 32f * EntityScale;
+        private const float FrameSeconds = 0.12f;
 
         private readonly Texture? _texture;
+        private readonly int _frameCount;
+        private float _frameElapsed;
         private readonly SpriteView? _spriteView;
         private readonly Color _background;
         private readonly VhsOverlay _vhs;
 
-        public PortraitView(Texture? texture, EntityUid? entity, Color? channelColor)
+        public PortraitView(Texture? texture, EntityUid? entity, Color? channelColor, int frameCount)
         {
             _texture = texture;
+            _frameCount = texture != null && frameCount > 1 && texture.Width >= frameCount &&
+                texture.Width % frameCount == 0 ? frameCount : 1;
             _background = channelColor is { } accent
                 ? Color.InterpolateBetween(accent, Color.Black, 0.32f).WithAlpha(1f)
                 : DefaultCameraBackground;
@@ -526,16 +532,34 @@ public sealed class WelcomeMessageControl : Control
             return finalSize;
         }
 
+        protected override void FrameUpdate(FrameEventArgs args)
+        {
+            base.FrameUpdate(args);
+            if (_frameCount > 1)
+                _frameElapsed = (_frameElapsed + args.DeltaSeconds) % (_frameCount * FrameSeconds);
+        }
+
         protected override void Draw(DrawingHandleScreen handle)
         {
             handle.DrawRect(PixelSizeBox, _background);
             if (_texture == null || PixelHeight <= 0)
                 return;
 
-            var drawWidth = _texture.Width * (float) PixelHeight / _texture.Height;
+            var frameWidth = _texture.Width / _frameCount;
+            var drawWidth = frameWidth * (float) PixelHeight / _texture.Height;
             var left = MathF.Round((PixelWidth - drawWidth) / 2f);
             var size = new Vector2(drawWidth, PixelHeight);
-            handle.DrawTextureRect(_texture, UIBox2.FromDimensions(new Vector2(left, 0f), size));
+            var target = UIBox2.FromDimensions(new Vector2(left, 0f), size);
+
+            if (_frameCount == 1)
+            {
+                handle.DrawTextureRect(_texture, target);
+                return;
+            }
+
+            var index = Math.Min((int) (_frameElapsed / FrameSeconds), _frameCount - 1);
+            var source = UIBox2.FromDimensions(new Vector2(index * frameWidth, 0), new Vector2(frameWidth, _texture.Height));
+            handle.DrawTextureRectRegion(_texture, target, source);
         }
     }
 
