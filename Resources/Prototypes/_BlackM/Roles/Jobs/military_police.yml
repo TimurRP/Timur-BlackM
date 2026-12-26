@@ -1,0 +1,61 @@
+- type: job
+  id: MilitaryPolice
+  name: job-name-military-police
+  description: job-description-military-police
+  playTimeTracker: JobMilitaryPolice
+  requirements: []
+  startingGear: MilitaryPoliceGear
+  icon: JobIconMilitaryPolice
+  supervisors: job-supervisors-hos
+  guides: [ Security ]
+  access:
+  - Security
+  - Brig
+  - Maintenance
+  - External
+  - Cryogenics
+  special:
+  - !type:AddImplantSpecial
+    implants: [ MindShieldImplant ]
+
+- type: playTimeTracker
+  id: JobMilitaryPolice
+
+- type: startingGear
+  id: MilitaryPoliceGear
+  equipment:
+    jumpsuit: ClothingUniformSecurityTrooper
+    mask: ClothingMaskNeckGaiter
+    head: ClothingHeadHatBeretSecurity
+    id: AccessCardHolderHecu
+    outerClothing: ClothingOuterArmorKovakChief
+    suitstorage: WeaponRifleBlackMM16
+    shoes: ClothingShoesKovakSoldier
+  storage:
+    back:
+    - BlackMDepartmentRadioMilitaryPolice
+    - BlackMKovakKevlarPlate
+    - BlackMKovakKevlarPlate
+    - MagazineRifle
+    - WeaponTaserSuper
+    - Handcuffs
+    - Handcuffs
+
+- type: roleLoadout
+  id: JobMilitaryPolice
+  groups:
+  - KovakBack
+  - SecurityBelt
+  - AssistiveItems
+  - SurvivalSecurity
+  - Trinkets
+  - SecurityJobTrinkets
+  - GroupSpeciesBreathToolSecurity
+
+- type: jobIcon
+  parent: JobIcon
+  id: JobIconMilitaryPolice
+  icon:
+    sprite: /Textures/_BlackM/Interface/Misc/military_police_job_icons.rsi
+    state: MilitaryPolice
+  jobName: job-name-military-police

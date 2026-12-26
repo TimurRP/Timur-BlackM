@@ -130,3 +130,52 @@
     containers:
       key_slots:
         id: EncryptionKeyMedical
+
+- type: entity
+  parent: EncryptionKeyStationMaster
+  id: BlackMEncryptionKeyRadioUniversal
+  name: universal radio encryption key
+  description: Grants every radio channel to a universal radio.
+  components:
+  - type: EncryptionKey
+    channels:
+    - Common
+    - CentCom
+    - Command
+    - Engineering
+    - Medical
+    - Science
+    - Security
+    - Service
+    - Supply
+    - Syndicate
+    - Handheld
+    - Binary
+    - Freelance
+    - Xenoborg
+    - Mothership
+    defaultChannel: Common
+
+- type: entity
+  parent: [BaseBlackMDepartmentRadio, BaseCentcommCommandContraband]
+  id: BlackMDepartmentRadioUniversal
+  name: universal radio
+  description: A sealed handheld radio with access to every radio channel. Use it in hand to select a channel.
+  components:
+  - type: EncryptionKeyHolder
+    keySlots: 1
+    keysUnlocked: false
+  - type: Sprite
+    state: command
+  - type: Item
+    heldPrefix: command
+  - type: Clothing
+    clothingVisuals:
+      belt:
+      - state: command-inhand-right
+        scale: "0.8, 0.8"
+        offset: "0, -0.125"
+  - type: EntityTableContainerFill
+    containers:
+      key_slots:
+        id: BlackMEncryptionKeyRadioUniversal

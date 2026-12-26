@@ -93,3 +93,4 @@ passport-verb-admin-view = Посмотреть паспорт
 
 passport-checker-no-permit-unqualified = Паспорт одобрен, но персоналу без квалификации разрешение на печать ключей не выдаётся.
 passport-auto-checked-by = Служба безопасности (автоматически)
+passport-organization-military-police = Военная полиция НИЦ Чёрная Меза

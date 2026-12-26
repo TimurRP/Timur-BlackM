@@ -10,4 +10,10 @@ public sealed partial class PassportJobsPrototype : IPrototype
 
     [DataField("jobs")]
     public HashSet<string> Jobs { get; private set; } = new();
+
+    [DataField]
+    public EntProtoId Passport { get; private set; } = "PassportBM";
+
+    [DataField]
+    public int Priority { get; private set; }
 }

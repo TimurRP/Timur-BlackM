@@ -22,12 +22,14 @@
             - SecurityOfficer
             - SecurityCadet
             - Brigmedic
+            - MilitaryPolice
         - type: StationJobs
           availableJobs:
             Captain: [ 1, 1 ]
             HeadOfSecurity: [ 1, 1 ]
             Warden: [ 1, 1 ]
             SecurityOfficer: [ 6, 11 ]
+            MilitaryPolice: [ 2, 4 ]
             SecurityCadet: [ 1, 3 ]
             Brigmedic: [ 1, 1 ]
             ResearchDirector: [ 1, 1 ]

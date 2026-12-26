@@ -89,6 +89,7 @@ public sealed partial class DepartmentRadioStartingGearSystem : EntitySystem
             case "ChiefMedicalOfficer": return "BlackMDepartmentRadioMedicalHead";
             case "ChiefEngineer": return "BlackMDepartmentRadioEngineeringHead";
             case "IAA": return "BlackMDepartmentRadioCommand";
+            case "MilitaryPolice": return null;
         }
 
         if (!_jobs.TryGetPrimaryDepartment(job, out var department))

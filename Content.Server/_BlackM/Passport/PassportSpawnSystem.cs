@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Content.Shared._BlackM.Passport;
 using Content.Shared.GameTicking;
 using Content.Shared.Hands.EntitySystems;
@@ -20,7 +21,6 @@ public sealed partial class PassportSpawnSystem : EntitySystem
     [Dependency] private SharedJobSystem _jobs = default!;
     [Dependency] private IRobustRandom _random = default!;
 
-    private static readonly ProtoId<PassportJobsPrototype> PassportJobs = "PassportJobsDefault";
     private static readonly string[] CityKeys =
     [
         "passport-city-1",
@@ -38,7 +38,8 @@ public sealed partial class PassportSpawnSystem : EntitySystem
 
     private void OnPlayerSpawnComplete(PlayerSpawnCompleteEvent args)
     {
-        if (args.JobId == null || !ProtoMan.TryIndex<JobPrototype>(args.JobId, out var job) || !GetsPassport(job))
+        if (args.JobId == null || !ProtoMan.TryIndex<JobPrototype>(args.JobId, out var job)
+            || !TryGetPassportJobs(job, out var passportJobs))
             return;
 
         if (_inventory.TryGetSlotEntity(args.Mob, PassportSystem.InventorySlot, out var equipped)
@@ -58,7 +59,8 @@ public sealed partial class PassportSpawnSystem : EntitySystem
         }
 
         var (firstName, surname) = SplitName(args.Mob);
-        _passport.SpawnAndGivePassport(args.Mob, firstName, surname, job.LocalizedName, _random.Pick(CityKeys), job.ID);
+        _passport.SpawnAndGivePassport(args.Mob, firstName, surname, job.LocalizedName, _random.Pick(CityKeys), job.ID,
+            passportJobs.Passport);
     }
 
     private void OnPassportEquipped(EntityUid uid, PassportComponent component, EntGotInsertedIntoContainerMessage args)
@@ -69,15 +71,25 @@ public sealed partial class PassportSpawnSystem : EntitySystem
         var wearer = args.Container.Owner;
         if (_mind.TryGetMind(wearer, out var mind, out _)
             && _jobs.MindTryGetJob(mind, out var job)
-            && GetsPassport(job))
+            && TryGetPassportJobs(job, out _))
         {
             FillPassport((uid, component), wearer, job);
         }
     }
 
-    private bool GetsPassport(JobPrototype job)
+    private bool TryGetPassportJobs(JobPrototype job, [NotNullWhen(true)] out PassportJobsPrototype? result)
     {
-        return ProtoMan.Resolve(PassportJobs, out var passportJobs) && passportJobs.Jobs.Contains(job.ID);
+        result = null;
+        foreach (var passportJobs in ProtoMan.EnumeratePrototypes<PassportJobsPrototype>())
+        {
+            if (!passportJobs.Jobs.Contains(job.ID))
+                continue;
+
+            if (result == null || passportJobs.Priority > result.Priority)
+                result = passportJobs;
+        }
+
+        return result != null;
     }
 
     private void FillPassport(Entity<PassportComponent> passport, EntityUid wearer, JobPrototype job)
