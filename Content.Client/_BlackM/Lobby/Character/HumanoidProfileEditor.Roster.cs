@@ -11,6 +11,7 @@ public sealed partial class HumanoidProfileEditor
     [
         "Captain", "IAA",
         "HeadOfSecurity", "Warden", "SecurityOfficer", "SecurityCadet", "Brigmedic",
+        "MilitaryPolice",
         "ResearchDirector", "Scientist", "ResearchAssistant",
         "ChiefMedicalOfficer", "MedicalDoctor", "MedicalIntern",
         "Quartermaster", "CargoTechnician",
