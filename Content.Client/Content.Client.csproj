@@ -27,4 +27,22 @@
   <!-- // BlackM // Start -->
   <Import Project="_BlackM\Lobby\Lobby.targets" />
   <!-- // BlackM // End -->
+
+  <!-- Start the engine before sandbox loader. -->
+  <Target Name="CreateLocalClientAppHost"
+          AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(FullRelease)' != 'True' and '$(UseAppHost)' == 'true' and '$(SelfContained)' != 'true' and '$(RuntimeIdentifier)' == '' and '$(AppHostSourcePath)' != ''">
+    <ItemGroup>
+      <LocalClientEngine Include="@(_ResolvedProjectReferencePaths)"
+                         Condition="'%(_ResolvedProjectReferencePaths.Filename)' == 'Robust.Client'" />
+    </ItemGroup>
+    <PropertyGroup>
+      <LocalClientEnginePath>@(LocalClientEngine)</LocalClientEnginePath>
+      <LocalClientEntryPoint>$([MSBuild]::MakeRelative('$(TargetDir)', '$(LocalClientEnginePath)'))</LocalClientEntryPoint>
+    </PropertyGroup>
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(TargetDir)$(AssemblyName)$(_NativeExecutableExtension)"
+                   AppBinaryName="$(LocalClientEntryPoint)"
+                   IntermediateAssembly="@(IntermediateAssembly->'%(FullPath)')" />
+  </Target>
 </Project>
