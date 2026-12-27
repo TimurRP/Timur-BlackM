@@ -15,6 +15,7 @@
     - id: EngineeringBreakdownCascade
     - id: ZenRiftMinor
     - id: ZenRiftMajor
+    - id: RiftHotspot
     - id: MassHallucinations
     - id: PowerGridCheck
     - id: RandomSentience

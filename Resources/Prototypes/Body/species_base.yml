@@ -168,7 +168,7 @@
   - MobFlammable
   - BaseSpeciesMobNoCrawl
   - BaseMobDestructible
-  - BaseHungerThirstSlowdown
+  - BaseThirstSlowdown # // BlackM
   id: BaseSpeciesMobOrganicNoCrawl
   save: false
   components:

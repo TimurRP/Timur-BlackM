@@ -41,14 +41,7 @@ public sealed partial class SharedBlackMHungerSystem : EntitySystem
         if (entity.Comp.LifeStage >= ComponentLifeStage.Stopping)
             return;
 
-        var modifier = entity.Comp.DarknessLevel switch
-        {
-            1 => 0.95f,
-            2 => 0.91f,
-            3 => 0.88f,
-            _ => 1f,
-        };
-
-        args.ModifySpeed(modifier);
+        if (entity.Comp.DarknessLevel > 0)
+            args.ModifySpeed(0.5f);
     }
 }

@@ -1,0 +1,27 @@
+- type: entity
+  id: RiftHotspotBlackM
+  name: очаг разлома
+  description: Дрожащее фиолетовое искажение пространства. Рядом с ним становится не по себе.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: RiftHotspot
+    radius: 4.5
+    color: "#9B4DFF"
+    speedModifier: 0.75
+  - type: RiftHotspotSpawner
+    spawnBudget: 8
+    maxAlive: 3
+    spawnRadius: 4
+  - type: PointLight
+    enabled: true
+    radius: 6
+    energy: 1.2
+    softness: 1
+    color: "#9B4DFF"
+  - type: AmbientSound
+    range: 8
+    volume: -9
+    sound:
+      path: /Audio/_BlackM/Effects/RiftHotspot/portal_field.ogg

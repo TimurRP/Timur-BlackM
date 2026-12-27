@@ -54,9 +54,9 @@ public sealed partial class HungerDarknessSystem : EntitySystem
         var target = hunger.DarknessLevel switch
         {
             0 => 0f,
-            1 => 0.06f,
-            2 => 0.12f,
-            _ => 0.20f,
+            1 => 0.15f,
+            2 => 0.30f,
+            _ => 0.45f,
         };
         _opacity += (target - _opacity) * (1f - MathF.Exp(-FadeResponse * frameTime));
         if (MathF.Abs(_opacity - target) < OpacityEpsilon)
