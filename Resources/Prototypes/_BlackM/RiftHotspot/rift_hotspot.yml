@@ -1,0 +1,212 @@
+- type: entity
+  id: RiftHotspot
+  parent: BaseStationEventShortDelay
+  components:
+  - type: StationEvent
+    weight: 6
+    earliestStart: 10
+    reoccurrenceDelay: 15
+    duration: 1800
+    maxDuration: 1860
+    startAnnouncement: rift-hotspot-announce-start
+    endAnnouncement: rift-hotspot-announce-end
+    startAnnouncementColor: "#9B4DFF"
+    endAnnouncementColor: "#9B4DFF"
+  - type: RiftHotspotRule
+
+- type: entity
+  id: RiftHotspotBlackM
+  name: очаг разлома
+  description: Дрожащий фиолетовый разрыв пространства. Он тихо тянет к себе, а с той стороны доносятся чьи-то голоса.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    drawdepth: Objects
+    noRot: true
+    color: "#FFFFFF00"
+    layers:
+    - state: portal
+      shader: unshaded
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      rift-entry:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.42
+        mask:
+        - FullTileMask
+        - GhostImpassable
+        layer:
+        - WallLayer
+        hard: false
+  - type: RiftHotspot
+    radius: 3
+    visualRadius: 1.5
+    pullRadius: 3.5
+    pullStrength: 4.5
+    color: "#9B4DFF"
+    speedModifier: 0.8
+  - type: RiftHotspotSpawner
+    spawnBudget: 24
+    maxAlive: 4
+    spawnRadius: 3
+  - type: RiftPocketLink
+  - type: Speech
+    speechVerb: RiftEchoBlackM
+  - type: PointLight
+    enabled: true
+    radius: 4
+    energy: 1.4
+    softness: 1
+    color: "#9B4DFF"
+  - type: AmbientSound
+    range: 7
+    volume: -9
+    sound:
+      path: /Audio/_BlackM/Effects/RiftHotspot/portal_field.ogg
+
+- type: entity
+  id: BaseEffectRiftBlackM
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: TimedDespawn
+    lifetime: 0.8
+
+- type: entity
+  parent: BaseEffectRiftBlackM
+  id: EffectRiftShatterBlackM
+  name: rift shatter
+  components:
+  - type: RiftFlash
+    kind: Shatter
+    radius: 3.4
+    duration: 1.4
+    color: "#C58BFF"
+  - type: PointLight
+    radius: 7
+    energy: 4
+    color: "#EEDBFF"
+    netsync: false
+  - type: LightFade
+    duration: 1.4
+  - type: TimedDespawn
+    lifetime: 1.45
+
+- type: entity
+  parent: BaseItem
+  id: RiftDisruptorBlackM
+  name: резонансный дестабилизатор
+  description: Экспериментальный прибор научного отдела. Фокусирует резонансный луч на ядре разлома и раскалывает его. Пока он при вас, разлом не может вас вытолкнуть.
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Research/anomalylocatorwide.rsi
+    layers:
+    - state: icon
+      color: "#D9C2FF"
+    - state: screen
+      shader: unshaded
+      color: "#C58BFF"
+  - type: Item
+    sprite: Objects/Specific/Research/anomalylocatorwide.rsi
+    size: Normal
+  - type: RiftDisruptor
+    range: 2.5
+  - type: PointLight
+    enabled: true
+    radius: 1.2
+    energy: 0.6
+    color: "#B57BFF"
+    netsync: false
+
+- type: tile
+  id: FloorRiftRockBlackM
+  parent: BaseFloorPlanet
+  name: tiles-rift-rock
+  sprite: /Textures/_BlackM/Tiles/RiftPocket/rock.png
+  variants: 4
+  placementVariants:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  edgeSpritePriority: 5
+  edgeSprites:
+    South: /Textures/_BlackM/Tiles/RiftPocket/rock_double_edge_S.png
+    East: /Textures/_BlackM/Tiles/RiftPocket/rock_double_edge_E.png
+    North: /Textures/_BlackM/Tiles/RiftPocket/rock_double_edge_N.png
+    West: /Textures/_BlackM/Tiles/RiftPocket/rock_double_edge_W.png
+  weather: false
+
+- type: tile
+  id: FloorRiftMossBlackM
+  parent: FloorRiftRockBlackM
+  name: tiles-rift-moss
+  sprite: /Textures/_BlackM/Tiles/RiftPocket/moss.png
+  edgeSpritePriority: 6
+  edgeSprites:
+    South: /Textures/_BlackM/Tiles/RiftPocket/moss_double_edge_S.png
+    East: /Textures/_BlackM/Tiles/RiftPocket/moss_double_edge_E.png
+    North: /Textures/_BlackM/Tiles/RiftPocket/moss_double_edge_N.png
+    West: /Textures/_BlackM/Tiles/RiftPocket/moss_double_edge_W.png
+  footstepSounds:
+    collection: FootstepGrass
+
+- type: parallax
+  id: BlackMRiftVoid
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: /Textures/_BlackM/Parallaxes/rift_void.png
+    slowness: 0.94
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: /Textures/_BlackM/Parallaxes/rift_void_rocks.png
+    slowness: 0.82
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: /Textures/_BlackM/Parallaxes/rift_void_stars.png
+    slowness: 0.6
+
+- type: shader
+  id: BlackMRiftHotspot
+  kind: source
+  path: "/Textures/_BlackM/Shaders/rift_hotspot.swsl"
+
+- type: shader
+  id: BlackMRiftBurst
+  kind: source
+  path: "/Textures/_BlackM/Shaders/rift_burst.swsl"
+
+- type: shader
+  id: BlackMRiftFog
+  kind: source
+  path: "/Textures/_BlackM/Shaders/rift_fog.swsl"
+
+- type: speechVerb
+  id: RiftEchoBlackM
+  name: chat-speech-verb-name-rift-echo
+  speechVerbStrings:
+  - chat-speech-verb-rift-echo-1
+  - chat-speech-verb-rift-echo-2
+  - chat-speech-verb-rift-echo-3
+
+- type: entity
+  id: RiftHotspotSpawnMarkerBlackM
+  parent: MarkerBase
+  name: точка очага разлома
+  suffix: Разлом
+  description: Метка, на которой может открыться очаг разлома во время события.
+  components:
+  - type: RiftHotspotSpawnMarker
+  - type: Sprite
+    state: pink

@@ -1,0 +1,63 @@
+light_mode unshaded;
+
+uniform highp vec4 fogColor;
+uniform highp vec4 glowColor;
+uniform highp vec2 drift;
+uniform highp float time;
+uniform highp float period;
+uniform highp float density;
+uniform highp float softness;
+uniform highp float seed;
+uniform highp float glow;
+
+highp float hash(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21) + seed * 0.013);
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+highp float tiled(highp vec2 p, highp float size) {
+    highp vec2 i = floor(p);
+    highp vec2 f = fract(p);
+    highp vec2 u = f * f * (3.0 - 2.0 * f);
+    highp float a = hash(mod(i, size));
+    highp float b = hash(mod(i + vec2(1.0, 0.0), size));
+    highp float c = hash(mod(i + vec2(0.0, 1.0), size));
+    highp float d = hash(mod(i + vec2(1.0, 1.0), size));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+highp float fbm(highp vec2 p) {
+    highp float v = 0.0;
+    highp float a = 0.5;
+    highp float size = period;
+    for (int i = 0; i < 5; i++) {
+        v += a * tiled(p, size);
+        p *= 2.0;
+        size *= 2.0;
+        a *= 0.5;
+    }
+    return v / 0.96875;
+}
+
+void fragment() {
+    highp vec2 p = UV * period + drift * time;
+    highp vec2 warp = vec2(
+        fbm(p + vec2(1.7, 9.2) + time * 0.011),
+        fbm(p + vec2(8.3, 2.8) - time * 0.009));
+    highp float n = fbm(p + warp * 1.8);
+    highp float wisps = fbm(p * 2.0 + warp * 2.6 + vec2(4.1, 7.7));
+
+    highp float body = smoothstep(0.5 - softness, 0.9, n);
+    highp float detail = smoothstep(0.55, 0.95, wisps) * 0.25;
+    highp float alpha = clamp((body * body + detail * body) * density, 0.0, 1.0);
+
+    highp float sheen = smoothstep(0.62, 0.92, n) * (0.55 + 0.45 * sin(time * 0.35 + warp.x * 6.2831));
+    highp vec3 color = mix(fogColor.rgb, glowColor.rgb, clamp(sheen + detail, 0.0, 1.0));
+
+    highp float halo = smoothstep(0.35, 0.8, n) * (0.75 + 0.25 * sin(time * 0.21 + warp.y * 6.2831));
+    highp float shine = halo * body * glow;
+    color = mix(color, glowColor.rgb, clamp(shine * 2.0, 0.0, 0.6));
+
+    COLOR = vec4(color, clamp(alpha * fogColor.a + shine * 0.5, 0.0, 1.0));
+}

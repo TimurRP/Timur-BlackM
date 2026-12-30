@@ -1,6 +1,7 @@
-using Content.Shared.Audio;
+using Content.Server.StationEvents.Events;
 using Content.Server._BlackM.SpawnEffects;
-using Content.Shared._BlackM.RiftHotspot;
+using Content.Shared.Audio;
+using Content.Shared.GameTicking.Components;
 using Content.Shared.Humanoid;
 using Content.Shared.Interaction;
 using Content.Shared.Jittering;
@@ -9,6 +10,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Popups;
 using Content.Shared.Random.Helpers;
+using Content.Shared._BlackM.RiftHotspot;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -29,7 +31,6 @@ public sealed partial class RiftHotspotSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedAmbientSoundSystem _ambience = default!;
     [Dependency] private SharedMapSystem _map = default!;
-    [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private TurfSystem _turf = default!;
 
@@ -82,7 +83,6 @@ public sealed partial class RiftHotspotSystem : EntitySystem
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
-        UpdateEmerging();
 
         if (_timing.CurTime < _nextUpdate)
             return;
@@ -125,6 +125,9 @@ public sealed partial class RiftHotspotSystem : EntitySystem
     {
         spawner.Alive.RemoveWhere(mob => TerminatingOrDeleted(mob) || !_mobState.IsAlive(mob));
 
+        if (hotspot.Breached || hotspot.Sealed)
+            return;
+
         if (spawner.Spawned >= spawner.SpawnBudget)
         {
             if (spawner.Alive.Count == 0)
@@ -139,10 +142,10 @@ public sealed partial class RiftHotspotSystem : EntitySystem
         var min = spawner.MinSpawnInterval.TotalSeconds;
         var max = Math.Max(min, spawner.MaxSpawnInterval.TotalSeconds);
         spawner.NextSpawn = now + TimeSpan.FromSeconds(_random.NextDouble(min, max));
-        SpawnBatch(uid, hotspot, spawner, xform, now);
+        SpawnBatch(uid, spawner, xform);
     }
 
-    private void SpawnBatch(EntityUid uid, RiftHotspotComponent hotspot, RiftHotspotSpawnerComponent spawner, TransformComponent xform, TimeSpan now)
+    private void SpawnBatch(EntityUid uid, RiftHotspotSpawnerComponent spawner, TransformComponent xform)
     {
         if (spawner.Mobs.Count == 0 || xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
             return;
@@ -154,7 +157,6 @@ public sealed partial class RiftHotspotSystem : EntitySystem
             return;
 
         CollectCandidates(uid, spawner, (gridUid, grid), xform);
-        var origin = _transform.GetWorldPosition(xform);
         var spawnedAny = false;
 
         for (var i = 0; i < count && _candidates.Count > 0; i++)
@@ -163,18 +165,7 @@ public sealed partial class RiftHotspotSystem : EntitySystem
             var coords = _candidates[index];
             _candidates.RemoveAt(index);
 
-            var overrides = new ComponentRegistry
-            {
-                ["MobSpawnZap"] = new(new MobSpawnZapComponent { Suppressed = true }),
-            };
-            var mob = SpawnAttachedTo(_random.Pick(spawner.Mobs).Id, coords, overrides);
-
-            var emerging = EnsureComp<RiftEmergingComponent>(mob);
-            emerging.Origin = origin;
-            emerging.Start = now;
-            emerging.FlightDuration = spawner.FlightDuration;
-            emerging.Color = hotspot.Color;
-            Dirty(mob, emerging);
+            var mob = SpawnMob(spawner.Mobs, coords);
 
             spawner.Spawned++;
             spawner.Alive.Add(mob);
@@ -213,19 +204,14 @@ public sealed partial class RiftHotspotSystem : EntitySystem
         }
     }
 
-    private void UpdateEmerging()
+    public EntityUid SpawnMob(Dictionary<EntProtoId, float> table, EntityCoordinates coords)
     {
-        _remove.Clear();
-        var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<RiftEmergingComponent>();
-        while (query.MoveNext(out var uid, out var emerging))
+        var overrides = new ComponentRegistry
         {
-            if (now >= emerging.Start + emerging.FlightDuration + emerging.LandDuration)
-                _remove.Add(uid);
-        }
+            ["MobSpawnZap"] = new(new MobSpawnZapComponent { Suppressed = true }),
+        };
 
-        foreach (var uid in _remove)
-            RemComp<RiftEmergingComponent>(uid);
+        return SpawnAttachedTo(_random.Pick(table).Id, coords, overrides);
     }
 
     private void Finish(EntityUid uid)
@@ -273,5 +259,89 @@ public sealed partial class RiftHotspotSystem : EntitySystem
             if (_random.Prob(0.15f))
                 _jitter.DoJitter(uid, TimeSpan.FromSeconds(1.5), true, 3f, 4f);
         }
+    }
+}
+
+public sealed partial class RiftHotspotRuleSystem : StationEventSystem<RiftHotspotRuleComponent>
+{
+    [Dependency] private RiftHotspotSystem _hotspot = default!;
+    [Dependency] private SharedTransformSystem _transform = default!;
+
+    public override void Initialize()
+    {
+        base.Initialize();
+        SubscribeLocalEvent<RiftHotspotRuleComponent, RiftHotspotCollapsedEvent>(OnCollapsed);
+    }
+
+    protected override void Started(Entity<RiftHotspotRuleComponent, GameRuleComponent> rule, ref GameRuleStartedEvent args)
+    {
+        base.Started(rule, ref args);
+        var (uid, comp, gameRule) = rule;
+
+        if (!TryPickMarker(out var coords))
+        {
+            ForceEndSelf(uid, gameRule);
+            return;
+        }
+
+        var hotspot = Spawn(comp.Prototype, coords);
+        _hotspot.Configure(hotspot, uid);
+        comp.Spawned = hotspot;
+    }
+
+    private bool TryPickMarker(out EntityCoordinates coords)
+    {
+        coords = EntityCoordinates.Invalid;
+
+        var busy = new List<MapCoordinates>();
+        var hotspots = EntityQueryEnumerator<RiftHotspotComponent, TransformComponent>();
+        while (hotspots.MoveNext(out var hotspotUid, out _, out _))
+        {
+            busy.Add(_transform.GetMapCoordinates(hotspotUid));
+        }
+
+        var candidates = new List<EntityCoordinates>();
+        var markers = EntityQueryEnumerator<RiftHotspotSpawnMarkerComponent, TransformComponent>();
+        while (markers.MoveNext(out var markerUid, out var marker, out var xform))
+        {
+            if (xform.GridUid == null || TerminatingOrDeleted(markerUid))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(markerUid, xform);
+            var free = true;
+            foreach (var other in busy)
+            {
+                if (other.MapId == pos.MapId && (other.Position - pos.Position).Length() < marker.BusyRadius)
+                {
+                    free = false;
+                    break;
+                }
+            }
+
+            if (free)
+                candidates.Add(xform.Coordinates);
+        }
+
+        if (candidates.Count == 0)
+            return false;
+
+        coords = RobustRandom.Pick(candidates);
+        return true;
+    }
+
+    private void OnCollapsed(Entity<RiftHotspotRuleComponent> ent, ref RiftHotspotCollapsedEvent args)
+    {
+        ent.Comp.Spawned = null;
+        ForceEndSelf(ent.Owner);
+    }
+
+    protected override void Ended(Entity<RiftHotspotRuleComponent> rule, ref GameRuleEndedEvent args)
+    {
+        base.Ended(rule, ref args);
+
+        if (rule.Comp.Spawned is { } hotspot && !TerminatingOrDeleted(hotspot))
+            _hotspot.Collapse(hotspot);
+
+        rule.Comp.Spawned = null;
     }
 }

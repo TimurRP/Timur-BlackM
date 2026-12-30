@@ -1,0 +1,18 @@
+- files:
+    - rock.png
+    - rock_double_edge_N.png
+    - rock_double_edge_E.png
+    - rock_double_edge_S.png
+    - rock_double_edge_W.png
+  license: CC-BY-SA-3.0
+  copyright: Adapted and recolored for BlackM. Created by Spooky @ Shiptest, modified by AftrLite (GitHub). Surface details from Decals/basalt.rsi (https://github.com/tgstation/tgstation/tree/423404b31e36c4605faacec881b324db8997b0a6). South ledge from _BlackM/Structures/Decoration/hl_map_rock_ledge.rsi. CM-SS13 development team. Frame extracted and trimmed to visible pixels from https://github.com/cmss13-devs/cmss13/blob/dd8f07ea105d5cd0d3297ea556678cda6caf4657/icons/obj/structures/props/natural/huge_canyon.dmi
+  source: https://github.com/shiptest-ss13/Shiptest/blob/0074e283f49378cf125131d873069e2366a7e459/icons/turf/floors/beachsand.dmi
+- files:
+    - moss.png
+    - moss_double_edge_N.png
+    - moss_double_edge_E.png
+    - moss_double_edge_S.png
+    - moss_double_edge_W.png
+  license: CC-BY-SA-3.0
+  copyright: "Adapted and recolored for BlackM. Created by TheShuEd. Surface details from Decals/basalt.rsi (https://github.com/tgstation/tgstation/tree/423404b31e36c4605faacec881b324db8997b0a6). "
+  source: https://github.com/crystallpunk-14/crystall-punk-14/

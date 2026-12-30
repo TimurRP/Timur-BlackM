@@ -1,0 +1,895 @@
+- type: entity
+  id: RiftCoreBlackM
+  name: ядро разлома
+  description: Гудящий кристаллический монолит, на котором держится разрыв. Обычным оружием его не взять — нужен особый прибор.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0,0.8
+    scale: 1.3,1.3
+    layers:
+    - state: heart
+    - state: heart_glow
+      shader: unshaded
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.6
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+        - HighImpassable
+  - type: RiftCore
+    breakDuration: 12
+    color: "#C58BFF"
+  - type: PointLight
+    enabled: true
+    radius: 6
+    energy: 2.6
+    softness: 1
+    color: "#B57BFF"
+  - type: AmbientSound
+    range: 8
+    volume: -4
+    sound:
+      path: /Audio/_BlackM/Ambient/Energy/anomaly.ogg
+
+- type: entity
+  id: RiftCoreRemnantBlackM
+  name: остов ядра
+  description: Расколотые основания кристаллов. Они больше не светятся изнутри.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0,0.8
+    scale: 1.3,1.3
+    layers:
+    - state: heart_broken
+    - state: heart_broken_glow
+      shader: unshaded
+  - type: Clickable
+  - type: PointLight
+    enabled: true
+    radius: 2.5
+    energy: 0.6
+    color: "#7A33D6"
+
+- type: entity
+  id: RiftBarrierBlackM
+  name: край острова
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,0.5"
+        mask:
+        - FullTileMask
+        layer:
+        - GlassLayer
+
+- type: entity
+  id: BaseRiftSolidBlackM
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+
+- type: entity
+  id: RiftJumpPadBlackM
+  name: прыжковая мембрана
+  description: Тугая живая мембрана. Наступишь — и она швырнёт тебя через пропасть.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    drawdepth: FloorObjects
+    noRot: true
+    layers:
+    - state: pad
+    - state: pad_glow
+      shader: unshaded
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      rift-pad:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.45
+        mask:
+        - FullTileMask
+        - GhostImpassable
+        layer:
+        - WallLayer
+        hard: false
+  - type: RiftJumpPad
+    color: "#FF9A3C"
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.65
+    softness: 1
+    color: "#FF9A3C"
+
+- type: entity
+  parent: BaseRiftSolidBlackM
+  id: BaseRiftTallBlackM
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_tall.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0,0.5
+
+- type: entity
+  parent: BaseRiftTallBlackM
+  id: RiftLightStalkBlackM
+  name: светостебель
+  description: Тонкий стебель с холодным светящимся шаром на вершине.
+  components:
+  - type: Sprite
+    layers:
+    - state: stalk
+    - state: stalk_glow
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 200
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: PointLight
+    enabled: true
+    radius: 3.5
+    energy: 1.4
+    softness: 1
+    offset: 0,1.2
+    color: "#46D1C4"
+
+- type: entity
+  parent: BaseRiftTallBlackM
+  id: RiftSpindlePodBlackM
+  name: веретённый стручок
+  description: Высокий тёмный кокон. Сквозь щель в оболочке пробивается розовый свет.
+  components:
+  - type: Sprite
+    layers:
+    - state: pod
+    - state: pod_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.8
+    energy: 0.8
+    offset: 0,0.6
+    color: "#E04FBF"
+
+- type: entity
+  parent: BaseRiftSolidBlackM
+  id: BaseRiftBoulderBlackM
+  abstract: true
+  name: камень Зена
+  description: Тёмный камень с фиолетовыми прожилками.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_flora.rsi
+    drawdepth: Objects
+    noRot: true
+
+- type: entity
+  parent: BaseRiftBoulderBlackM
+  id: RiftBoulderOneBlackM
+  components:
+  - type: Sprite
+    state: boulder0
+
+- type: entity
+  parent: BaseRiftBoulderBlackM
+  id: RiftBoulderTwoBlackM
+  components:
+  - type: Sprite
+    state: boulder1
+
+- type: entity
+  parent: BaseRiftBoulderBlackM
+  id: RiftBoulderThreeBlackM
+  components:
+  - type: Sprite
+    state: boulder2
+
+- type: entity
+  parent: BaseRiftSolidBlackM
+  id: RiftCoralBlackM
+  name: бирюзовый коралл
+  description: Ветвистый коралл. Кончики светятся.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_flora.rsi
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: coral
+    - state: coral_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 2
+    energy: 1
+    color: "#46D1C4"
+
+- type: entity
+  id: BaseRiftDecorBlackM
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_flora.rsi
+    drawdepth: FloorObjects
+    noRot: true
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: BaseRiftGrassBlackM
+  abstract: true
+  name: трава Зена
+
+- type: entity
+  parent: BaseRiftGrassBlackM
+  id: RiftGrassOneBlackM
+  components:
+  - type: Sprite
+    state: grass0
+
+- type: entity
+  parent: BaseRiftGrassBlackM
+  id: RiftGrassTwoBlackM
+  components:
+  - type: Sprite
+    state: grass1
+
+- type: entity
+  parent: BaseRiftGrassBlackM
+  id: RiftGrassThreeBlackM
+  components:
+  - type: Sprite
+    state: grass2
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: BaseRiftShardBlackM
+  abstract: true
+  name: янтарные осколки
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 1.5
+    energy: 0.8
+    netsync: false
+    color: "#FFA53A"
+
+- type: entity
+  parent: BaseRiftShardBlackM
+  id: RiftShardOneBlackM
+  components:
+  - type: Sprite
+    layers:
+    - state: shard0
+    - state: shard0_glow
+      shader: unshaded
+
+- type: entity
+  parent: BaseRiftShardBlackM
+  id: RiftShardTwoBlackM
+  components:
+  - type: Sprite
+    layers:
+    - state: shard1
+    - state: shard1_glow
+      shader: unshaded
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftBulbBlackM
+  name: светоягоды
+  description: Мясистые стебли с розовыми светящимися ягодами.
+  components:
+  - type: Sprite
+    layers:
+    - state: bulb
+    - state: bulb_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.5
+    energy: 0.7
+    netsync: false
+    color: "#FF8FE0"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftPebblesBlackM
+  name: камешки
+  components:
+  - type: Sprite
+    state: pebbles
+
+- type: entity
+  id: RiftMoteBlackM
+  name: искра
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: RiftFlash
+    kind: Mote
+    radius: 0.32
+    color: "#C58BFF"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftMushroomOneBlackM
+  name: светогрибы
+  description: Гроздь грибов с мягко светящимися шляпками.
+  components:
+  - type: Sprite
+    layers:
+    - state: mushroom0
+    - state: mushroom0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.8
+    energy: 0.9
+    softness: 1
+    netsync: false
+    color: "#43BBA5"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftMushroomTwoBlackM
+  name: светогрибы
+  description: Гроздь грибов с мягко светящимися шляпками.
+  components:
+  - type: Sprite
+    layers:
+    - state: mushroom1
+    - state: mushroom1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.8
+    energy: 0.9
+    softness: 1
+    netsync: false
+    color: "#A97CF0"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftMushroomThreeBlackM
+  name: большой светогриб
+  description: Высокий гриб, шляпка мерцает бирюзой.
+  components:
+  - type: Sprite
+    layers:
+    - state: mushroom2
+    - state: mushroom2_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 2.2
+    energy: 1.0
+    softness: 1
+    netsync: false
+    color: "#43BBA5"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftTendrilOneBlackM
+  name: щупальца
+  description: Из камня тянутся мясистые отростки. Кажется, они шевелятся.
+  components:
+  - type: Sprite
+    layers:
+    - state: tendril0
+    - state: tendril0_glow
+      shader: unshaded
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftTendrilTwoBlackM
+  name: щупальца
+  description: Из камня тянутся мясистые отростки. Кажется, они шевелятся.
+  components:
+  - type: Sprite
+    layers:
+    - state: tendril1
+    - state: tendril1_glow
+      shader: unshaded
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftPuddleTealBlackM
+  name: лужа слизи
+  description: Тягучая светящаяся жижа.
+  components:
+  - type: Sprite
+    layers:
+    - state: puddle0
+    - state: puddle0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.7
+    softness: 1
+    netsync: false
+    color: "#3CC4A6"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftPuddleVioletBlackM
+  name: лужа слизи
+  description: Тягучая светящаяся жижа.
+  components:
+  - type: Sprite
+    layers:
+    - state: puddle1
+    - state: puddle1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.7
+    softness: 1
+    netsync: false
+    color: "#9468DC"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftFissureVioletBlackM
+  name: трещина
+  description: Из глубины трещины пробивается свет.
+  components:
+  - type: Sprite
+    layers:
+    - state: fissure0
+    - state: fissure0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.4
+    energy: 0.6
+    softness: 1
+    netsync: false
+    color: "#A97CF0"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftFissureTealBlackM
+  name: трещина
+  description: Из глубины трещины пробивается свет.
+  components:
+  - type: Sprite
+    layers:
+    - state: fissure1
+    - state: fissure1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.4
+    energy: 0.6
+    softness: 1
+    netsync: false
+    color: "#43BBA5"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftVioletCrystalOneBlackM
+  name: аметистовые кристаллы
+  description: Холодные фиолетовые кристаллы.
+  components:
+  - type: Sprite
+    layers:
+    - state: vcrystal0
+    - state: vcrystal0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.8
+    energy: 1.0
+    softness: 1
+    netsync: false
+    color: "#A97CF0"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftVioletCrystalTwoBlackM
+  name: аметистовые кристаллы
+  description: Холодные фиолетовые кристаллы.
+  components:
+  - type: Sprite
+    layers:
+    - state: vcrystal1
+    - state: vcrystal1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.5
+    energy: 0.8
+    softness: 1
+    netsync: false
+    color: "#A97CF0"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftAmberClusterBlackM
+  name: янтарная друза
+  description: Россыпь тёплых кристаллов.
+  components:
+  - type: Sprite
+    layers:
+    - state: amber2
+    - state: amber2_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.8
+    energy: 1.0
+    softness: 1
+    netsync: false
+    color: "#FFA53A"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftEggsBlackM
+  name: кладка
+  description: Полупрозрачные мешочки. Внутри что-то шевелится.
+  components:
+  - type: Sprite
+    layers:
+    - state: eggs
+    - state: eggs_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.7
+    softness: 1
+    netsync: false
+    color: "#F0A6C8"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftBonesBlackM
+  name: кости
+  description: Обглоданный скелет неизвестного существа.
+  components:
+  - type: Sprite
+    state: bones
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftAnemoneTealBlackM
+  name: анемон
+  description: Пучок отростков с бирюзовыми огоньками на концах.
+  components:
+  - type: Sprite
+    layers:
+    - state: anemone0
+    - state: anemone0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.8
+    softness: 1
+    netsync: false
+    color: "#43BBA5"
+
+- type: entity
+  parent: BaseRiftDecorBlackM
+  id: RiftAnemonePinkBlackM
+  name: анемон
+  description: Пучок отростков с розовыми огоньками на концах.
+  components:
+  - type: Sprite
+    layers:
+    - state: anemone1
+    - state: anemone1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.8
+    softness: 1
+    netsync: false
+    color: "#F0A6C8"
+
+- type: entity
+  parent: BaseRiftTallBlackM
+  id: RiftLampTreeBlackM
+  name: фонарное дерево
+  description: Скрюченный ствол с гроздьями светящихся розовых плодов.
+  components:
+  - type: Sprite
+    layers:
+    - state: lamptree
+    - state: lamptree_glow
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.25
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: PointLight
+    enabled: true
+    radius: 3.5
+    energy: 1.5
+    softness: 1
+    netsync: false
+    offset: 0,1.2
+    color: "#F0A6C8"
+
+- type: entity
+  parent: BaseRiftTallBlackM
+  id: RiftTentacleBlackM
+  name: исполинское щупальце
+  description: Толстое щупальце торчит прямо из скалы.
+  components:
+  - type: Sprite
+    layers:
+    - state: tentacle
+    - state: tentacle_glow
+      shader: unshaded
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 500
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.6
+    softness: 1
+    netsync: false
+    offset: 0,0.8
+    color: "#CF7AA6"
+
+- type: entity
+  parent: WallRock
+  id: RiftCaveRockBlackM
+  name: камень Зена
+  description: Холодная порода, сросшаяся в низкие своды.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    color: "#9D8CC4"
+
+- type: entity
+  id: RiftShadowTreeOneBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree01
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: RiftShadowTreeTwoBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree02
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: RiftShadowTreeThreeBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree03
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: RiftShadowTreeFourBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree04
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: RiftShadowTreeFiveBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree05
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: RiftShadowTreeSixBlackM
+  name: тёмное дерево
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/Flora/flora_shadow_trees.rsi
+    state: tree06
+    drawdepth: Mobs
+    noRot: true
+    offset: 0,0.9
+
+- type: entity
+  id: BaseRiftGlowBlackM
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: false
+  - type: PointLight
+    enabled: true
+    radius: 5
+    energy: 0.9
+    softness: 1.4
+  - type: LightBehaviour
+    behaviours:
+    - !type:PulseBehaviour
+      interpolate: Cubic
+      maxDuration: 6.0
+      startValue: 0.55
+      endValue: 1.0
+      isLooped: true
+      property: Energy
+      enabled: true
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftGlowTealBlackM
+  components:
+  - type: PointLight
+    color: "#3FD6C8"
+    radius: 5
+    energy: 0.9
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftGlowVioletBlackM
+  components:
+  - type: PointLight
+    color: "#9A5CFF"
+    radius: 5
+    energy: 1.0
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftGlowPinkBlackM
+  components:
+  - type: PointLight
+    color: "#FF5C9A"
+    radius: 4.5
+    energy: 0.85
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftGlowAmberBlackM
+  components:
+  - type: PointLight
+    color: "#FFB24A"
+    radius: 4
+    energy: 0.8
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftAbyssGlowBlackM
+  components:
+  - type: PointLight
+    color: "#7B4DFF"
+    radius: 7
+    energy: 0.7
+    softness: 2
+    castShadows: false
+  - type: LightBehaviour
+    behaviours:
+    - !type:PulseBehaviour
+      interpolate: Cubic
+      maxDuration: 9.0
+      startValue: 0.35
+      endValue: 1.0
+      isLooped: true
+      property: Energy
+      enabled: true
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftArrivalGlowBlackM
+  components:
+  - type: PointLight
+    color: "#C9B8FF"
+    radius: 4
+    energy: 0.6

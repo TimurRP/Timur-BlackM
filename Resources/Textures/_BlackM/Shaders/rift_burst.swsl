@@ -1,0 +1,170 @@
+uniform sampler2D SCREEN_TEXTURE;
+uniform highp vec4 fieldColor;
+uniform highp float time;
+uniform highp float progress;
+uniform highp float mode;
+uniform highp float intensity;
+
+highp float sq(highp float x) {
+    return x * x;
+}
+
+highp float hash(highp vec2 p) {
+    p = fract(p * vec2(123.34, 456.21));
+    p += dot(p, p + 45.32);
+    return fract(p.x * p.y);
+}
+
+highp float noise(highp vec2 p) {
+    highp vec2 i = floor(p);
+    highp vec2 f = fract(p);
+    highp vec2 u = f * f * (3.0 - 2.0 * f);
+    highp float a = hash(i);
+    highp float b = hash(i + vec2(1.0, 0.0));
+    highp float c = hash(i + vec2(0.0, 1.0));
+    highp float d = hash(i + vec2(1.0, 1.0));
+    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+}
+
+highp float fbm(highp vec2 p) {
+    highp float v = 0.0;
+    highp float a = 0.5;
+    for (int i = 0; i < 5; i++) {
+        v += a * noise(p);
+        p = p * 2.03 + vec2(17.1, 9.2);
+        a *= 0.5;
+    }
+    return v;
+}
+
+highp float ridged(highp vec2 p) {
+    return 1.0 - abs(fbm(p) * 2.0 - 1.0);
+}
+
+highp vec3 sampleScene(highp vec2 uv, highp vec2 dir, highp float ca) {
+    highp vec3 s;
+    s.r = zTextureSpec(SCREEN_TEXTURE, uv + dir * ca).r;
+    s.g = zTextureSpec(SCREEN_TEXTURE, uv).g;
+    s.b = zTextureSpec(SCREEN_TEXTURE, uv - dir * ca).b;
+    return s;
+}
+
+void fragment() {
+    highp vec2 p = UV * 2.0 - 1.0;
+    highp float r = length(p);
+    highp vec2 dir = p / max(r, 0.0001);
+    highp float ang = atan(p.y, p.x);
+    highp float t = time;
+    highp float ph = clamp(progress, 0.0, 1.0);
+    highp vec2 screenUV = FRAGCOORD.xy * SCREEN_PIXEL_SIZE;
+
+    highp vec3 tint = fieldColor.rgb;
+    highp vec3 bright = mix(tint, vec3(1.0), 0.6);
+    highp vec3 deep = tint * 0.25 + vec3(0.02, 0.0, 0.06);
+
+    highp float edge = 0.0;
+    highp float swirlAmount = 2.4;
+    highp float pull = 0.0;
+    highp float wave = 0.0;
+    highp float waveRadius = 0.0;
+    highp float waveWidth = 14.0;
+    highp float flash = 0.0;
+    highp float rays = 0.0;
+    highp float glow = 0.0;
+
+    if (mode < 0.5) {
+        highp float open = smoothstep(0.0, 0.14, ph);
+        highp float shut = 1.0 - smoothstep(0.25, 0.92, ph);
+        edge = 0.72 * open * shut;
+        swirlAmount = 2.4 + ph * 9.0;
+        pull = smoothstep(0.1, 0.9, ph) * (1.0 - smoothstep(0.92, 1.0, ph));
+        flash = exp(-sq((ph - 0.9) * 11.0)) * 1.4 * exp(-r * r * 30.0);
+        waveRadius = smoothstep(0.88, 1.0, ph) * 0.9;
+        wave = exp(-sq((r - waveRadius) * waveWidth)) * smoothstep(0.88, 0.93, ph) * (1.0 - ph) * 8.0;
+    } else if (mode < 1.5) {
+        highp float open = smoothstep(0.0, 0.22, ph);
+        highp float shut = 1.0 - smoothstep(0.55, 1.0, ph);
+        edge = 0.62 * open * shut;
+        swirlAmount = 3.2 - ph * 1.5;
+        flash = exp(-sq((ph - 0.08) * 14.0)) * 1.1 * exp(-r * r * 26.0);
+        waveRadius = smoothstep(0.0, 0.7, ph) * 0.98;
+        wave = exp(-sq((r - waveRadius) * waveWidth)) * (1.0 - smoothstep(0.3, 0.75, ph));
+    } else if (mode < 2.5) {
+        highp float e = 1.0 - pow(1.0 - ph, 3.0);
+        waveRadius = e * 0.96;
+        waveWidth = 9.0;
+        wave = exp(-sq((r - waveRadius) * waveWidth)) * (1.0 - smoothstep(0.45, 1.0, ph)) * 0.9;
+        highp float n = fbm(vec2(ang * 1.7 + 3.0, 2.3)) * 9.0;
+        highp float spokes = pow(abs(sin(ang * 5.0 + n)), 40.0) + pow(abs(sin(ang * 8.0 - n * 0.7)), 60.0) * 0.6;
+        highp float reach = (1.0 - smoothstep(waveRadius - 0.25, waveRadius + 0.05, r)) * smoothstep(0.02, 0.12, r);
+        rays = spokes * reach * (1.0 - smoothstep(0.2, 0.85, ph)) * (0.7 + 0.3 * ridged(vec2(r * 9.0, ang * 3.0)));
+        flash = exp(-r * r * 38.0) * sq(1.0 - ph) * 1.6 + exp(-sq(ph * 9.0)) * 0.7 * exp(-r * r * 9.0);
+        glow = exp(-r * 4.5) * sq(1.0 - ph) * 0.45;
+        edge = 0.42 * (1.0 - smoothstep(0.0, 0.35, ph));
+        swirlAmount = 6.0;
+    } else if (mode < 3.5) {
+        highp float e = 1.0 - sq(1.0 - ph);
+        waveRadius = 0.15 + e * 0.8;
+        waveWidth = 16.0;
+        wave = exp(-sq((r - waveRadius) * waveWidth)) * (1.0 - ph) * 0.9;
+        glow = exp(-r * r * 9.0) * pow(1.0 - ph, 3.0) * 0.6;
+    } else {
+        highp float flicker = 0.85 + 0.15 * sin(t * 7.3) * sin(t * 3.1 + 1.7);
+        glow = (exp(-r * r * 26.0) * 0.9 + exp(-r * 5.0) * 0.35) * flicker;
+        flash = exp(-r * r * 140.0) * flicker;
+        edge = 0.28;
+        swirlAmount = 5.0;
+    }
+
+    highp float edgeNoise = fbm(dir * 1.6 + vec2(t * 0.6, -t * 0.5)) - 0.5;
+    highp float edgeR = max(edge + edgeNoise * 0.16 * edge, 0.0);
+    highp float inside = edge > 0.001 ? 1.0 - smoothstep(edgeR - 0.035, edgeR + 0.005, r) : 0.0;
+    highp float halo = edge > 0.001 ? exp(-abs(r - edgeR) * 22.0) * smoothstep(0.0, 0.08, edge) : 0.0;
+    if (mode > 3.5) {
+        inside *= 0.35;
+        halo *= 0.25;
+    }
+
+    highp float outer = exp(-max(r - edgeR, 0.0) * 9.0) * (1.0 - inside) * 0.3 * smoothstep(0.0, 0.1, edge);
+    highp float vignette = 1.0 - smoothstep(0.82, 1.0, r);
+
+    highp float total = (inside + halo + outer + wave + flash + rays + glow) * vignette;
+    if (total <= 0.004) {
+        COLOR = vec4(0.0);
+    } else {
+        highp float depth = clamp(1.0 - r / max(edgeR, 0.0001), 0.0, 1.0) * inside;
+        highp float swirlAng = ang + depth * depth * swirlAmount + t * (0.35 + pull * 4.0);
+        highp vec2 swirl = vec2(cos(swirlAng), sin(swirlAng)) * r;
+
+        highp vec2 flow = vec2(
+            fbm(swirl * 2.6 + vec2(t * 0.5, 0.0)),
+            fbm(swirl * 2.6 + vec2(4.7, -t * 0.45))) - 0.5;
+
+        highp vec2 offset = (flow * 0.018 - p * 0.012 * depth) * inside;
+        offset -= p * pull * 0.035 * (1.0 - smoothstep(0.0, 0.9, r));
+        offset += dir * wave * 0.022;
+        highp float ca = 0.0035 * inside * (0.6 + depth) + 0.006 * wave + 0.003 * rays;
+
+        highp vec3 scene = sampleScene(screenUV + offset * intensity, dir, ca * intensity);
+
+        highp float veinsA = pow(ridged(swirl * 3.2 + vec2(t * 0.21, t * 0.13)), 9.0);
+        highp float veinsB = pow(ridged(swirl * 5.5 - vec2(t * 0.31, -t * 0.17) + 3.1), 12.0);
+        highp float veins = (veinsA + veinsB * 0.7) * inside * (0.35 + depth * 0.65);
+
+        highp float streaks = 0.0;
+        if (pull > 0.0) {
+            highp float s = noise(vec2(ang * 7.0 / 3.14159, r * 3.0 + t * 5.0 + ph * 10.0));
+            streaks = pow(s, 7.0) * pull * (1.0 - smoothstep(0.2, 0.95, r)) * 2.5;
+        }
+
+        highp float rings = pow(0.5 + 0.5 * sin(r * 26.0 - t * 2.6 + edgeNoise * 6.0), 6.0) * inside * (1.0 - depth) * 0.35;
+
+        highp vec3 col = mix(scene, scene * 0.55 + deep, inside * (0.45 + depth * 0.35));
+        col += tint * (veins * 1.3 + rings + halo * 1.1 + outer + glow + wave * 0.9 + streaks);
+        col += bright * (halo * halo * 0.6 + wave * wave * 0.5 + rays * 1.4 + streaks * 0.5);
+        col = mix(col, vec3(1.0), clamp(flash, 0.0, 1.0));
+
+        highp float alpha = clamp(total, 0.0, 1.0) * intensity;
+        COLOR = vec4(col, alpha);
+    }
+}

@@ -1,4 +1,0 @@
-- type: shader
-  id: BlackMRiftHotspot
-  kind: source
-  path: "/Textures/_BlackM/Shaders/rift_hotspot.swsl"
