@@ -814,16 +814,16 @@
     anchored: false
   - type: PointLight
     enabled: true
-    radius: 5
-    energy: 0.9
+    radius: 7
+    energy: 1.3
     softness: 1.4
   - type: LightBehaviour
     behaviours:
     - !type:PulseBehaviour
       interpolate: Cubic
       maxDuration: 6.0
-      startValue: 0.55
-      endValue: 1.0
+      startValue: 0.9
+      endValue: 1.4
       isLooped: true
       property: Energy
       enabled: true
@@ -834,8 +834,8 @@
   components:
   - type: PointLight
     color: "#3FD6C8"
-    radius: 5
-    energy: 0.9
+    radius: 7
+    energy: 1.3
 
 - type: entity
   parent: BaseRiftGlowBlackM
@@ -843,8 +843,8 @@
   components:
   - type: PointLight
     color: "#9A5CFF"
-    radius: 5
-    energy: 1.0
+    radius: 7
+    energy: 1.4
 
 - type: entity
   parent: BaseRiftGlowBlackM
@@ -852,8 +852,8 @@
   components:
   - type: PointLight
     color: "#FF5C9A"
-    radius: 4.5
-    energy: 0.85
+    radius: 6.5
+    energy: 1.25
 
 - type: entity
   parent: BaseRiftGlowBlackM
@@ -861,8 +861,8 @@
   components:
   - type: PointLight
     color: "#FFB24A"
-    radius: 4
-    energy: 0.8
+    radius: 6
+    energy: 1.2
 
 - type: entity
   parent: BaseRiftGlowBlackM
@@ -870,8 +870,8 @@
   components:
   - type: PointLight
     color: "#7B4DFF"
-    radius: 7
-    energy: 0.7
+    radius: 9
+    energy: 1.1
     softness: 2
     castShadows: false
   - type: LightBehaviour
@@ -879,8 +879,8 @@
     - !type:PulseBehaviour
       interpolate: Cubic
       maxDuration: 9.0
-      startValue: 0.35
-      endValue: 1.0
+      startValue: 0.6
+      endValue: 1.2
       isLooped: true
       property: Energy
       enabled: true
@@ -891,5 +891,129 @@
   components:
   - type: PointLight
     color: "#C9B8FF"
-    radius: 4
-    energy: 0.6
+    radius: 7
+    energy: 1.2
+
+- type: entity
+  parent: BaseRiftGlowBlackM
+  id: RiftFillGlowBlackM
+  components:
+  - type: PointLight
+    color: "#B49CFF"
+    radius: 7
+    energy: 0.8
+    softness: 2
+    castShadows: false
+  - type: LightBehaviour
+    behaviours:
+    - !type:PulseBehaviour
+      interpolate: Cubic
+      maxDuration: 10.0
+      startValue: 0.65
+      endValue: 0.9
+      isLooped: true
+      property: Energy
+      enabled: true
+
+- type: entity
+  id: BaseRiftDebrisBlackM
+  abstract: true
+  categories: [ HideSpawnMenu ]
+  name: парящий обломок
+  components:
+  - type: Transform
+    anchored: false
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_flora.rsi
+    drawdepth: LowFloors
+    noRot: true
+  - type: RiftDebris
+
+- type: entity
+  parent: BaseRiftDebrisBlackM
+  id: BaseRiftDebrisRockBlackM
+  abstract: true
+  components:
+  - type: PointLight
+    enabled: true
+    radius: 1.6
+    energy: 0.4
+    softness: 2
+    castShadows: false
+    netsync: false
+    color: "#7B4DFF"
+
+- type: entity
+  parent: BaseRiftDebrisRockBlackM
+  id: RiftDebrisRockOneBlackM
+  components:
+  - type: Sprite
+    state: boulder0
+
+- type: entity
+  parent: BaseRiftDebrisRockBlackM
+  id: RiftDebrisRockTwoBlackM
+  components:
+  - type: Sprite
+    state: boulder1
+
+- type: entity
+  parent: BaseRiftDebrisRockBlackM
+  id: RiftDebrisRockThreeBlackM
+  components:
+  - type: Sprite
+    state: boulder2
+
+- type: entity
+  parent: BaseRiftDebrisBlackM
+  id: RiftDebrisShardOneBlackM
+  components:
+  - type: Sprite
+    layers:
+    - state: shard0
+    - state: shard0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 2.2
+    energy: 0.9
+    softness: 1.5
+    castShadows: false
+    netsync: false
+    color: "#FFA53A"
+
+- type: entity
+  parent: BaseRiftDebrisBlackM
+  id: RiftDebrisShardTwoBlackM
+  components:
+  - type: Sprite
+    layers:
+    - state: shard1
+    - state: shard1_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 2.2
+    energy: 0.9
+    softness: 1.5
+    castShadows: false
+    netsync: false
+    color: "#FFA53A"
+
+- type: entity
+  parent: BaseRiftDebrisBlackM
+  id: RiftDebrisCrystalBlackM
+  components:
+  - type: Sprite
+    layers:
+    - state: vcrystal0
+    - state: vcrystal0_glow
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    radius: 2.4
+    energy: 1.0
+    softness: 1.5
+    castShadows: false
+    netsync: false
+    color: "#A97CF0"

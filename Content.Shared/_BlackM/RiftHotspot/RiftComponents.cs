@@ -195,6 +195,53 @@ public sealed partial class RiftAtmosphereComponent : Component
     public int Seed;
 }
 
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class RiftDebrisComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public float Depth = 1f;
+
+    [DataField, AutoNetworkedField]
+    public float Drift = 0.35f;
+
+    [DataField, AutoNetworkedField]
+    public float Period = 9f;
+
+    [DataField, AutoNetworkedField]
+    public float Spin = 6f;
+
+    [DataField, AutoNetworkedField]
+    public float Phase;
+}
+
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class RiftPocketMoodComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public Color Calm = Color.FromHex("#56467E");
+
+    [DataField, AutoNetworkedField]
+    public Color Anger = Color.FromHex("#A3263F");
+
+    [DataField, AutoNetworkedField]
+    public Color Flash = Color.FromHex("#FF8A8A");
+
+    [DataField, AutoNetworkedField]
+    public Color Aftermath = Color.FromHex("#6B1A2C");
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan? BreakStart;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan BreakDuration = TimeSpan.FromSeconds(12);
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan? ShatterStart;
+
+    [DataField, AutoNetworkedField]
+    public TimeSpan ShatterDuration = TimeSpan.FromSeconds(5);
+}
+
 [RegisterComponent]
 public sealed partial class RiftHotspotSpawnMarkerComponent : Component
 {

@@ -336,6 +336,7 @@ public sealed partial class RiftPocketSystem : EntitySystem
         core.BreakStart = _timing.CurTime;
         core.Breaker = args.User;
         Dirty(target, core);
+        SetMood(target, core.BreakStart, core.BreakDuration);
 
         if (TryComp(Transform(target).MapUid, out RiftPocketComponent? pocket) && TryComp(pocket.Hotspot, out RiftPocketLinkComponent? link))
             _audio.PlayPvs(link.BeamSound, target);
@@ -359,6 +360,7 @@ public sealed partial class RiftPocketSystem : EntitySystem
         ent.Comp.Breaker = null;
         Dirty(ent);
         _nextBeamSound.Remove(ent);
+        SetMood(ent, null, ent.Comp.BreakDuration);
 
         if (args.Cancelled || args.Handled)
             return;
@@ -397,6 +399,14 @@ public sealed partial class RiftPocketSystem : EntitySystem
 
         pocket.Alive.Clear();
         pocket.CoreDestroyed = true;
+
+        if (TryComp<RiftPocketMoodComponent>(map, out var mood))
+        {
+            mood.BreakStart = null;
+            mood.ShatterStart = _timing.CurTime;
+            Dirty(map, mood);
+        }
+
         pocket.Core = null;
         QueueDel(ent);
 
@@ -494,6 +504,19 @@ public sealed partial class RiftPocketSystem : EntitySystem
         }
     }
 
+    private void SetMood(EntityUid core, TimeSpan? start, TimeSpan duration)
+    {
+        if (Transform(core).MapUid is not { } map || !TryComp<RiftPocketMoodComponent>(map, out var mood) || mood.ShatterStart != null)
+            return;
+
+        if (mood.BreakStart == start && mood.BreakDuration == duration)
+            return;
+
+        mood.BreakStart = start;
+        mood.BreakDuration = duration;
+        Dirty(map, mood);
+    }
+
     private int CountLiving(EntityUid map)
     {
         var count = 0;
@@ -521,6 +544,7 @@ public sealed partial class RiftPocketSystem : EntitySystem
                 core.Breaker = null;
                 Dirty(uid, core);
                 _nextBeamSound.Remove(uid);
+                SetMood(uid, null, core.BreakDuration);
                 continue;
             }
 

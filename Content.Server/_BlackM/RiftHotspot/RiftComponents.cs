@@ -26,22 +26,22 @@ public sealed partial class RiftHotspotSpawnerComponent : Component
     };
 
     [DataField]
-    public TimeSpan FirstSpawnDelay = TimeSpan.FromSeconds(20);
+    public TimeSpan FirstSpawnDelay = TimeSpan.FromSeconds(40);
 
     [DataField]
-    public TimeSpan MinSpawnInterval = TimeSpan.FromSeconds(20);
+    public TimeSpan MinSpawnInterval = TimeSpan.FromSeconds(50);
 
     [DataField]
-    public TimeSpan MaxSpawnInterval = TimeSpan.FromSeconds(40);
+    public TimeSpan MaxSpawnInterval = TimeSpan.FromSeconds(80);
 
     [DataField]
     public int MinBatch = 1;
 
     [DataField]
-    public int MaxBatch = 2;
+    public int MaxBatch = 1;
 
     [DataField]
-    public int SpawnBudget = 8;
+    public int SpawnBudget = 10;
 
     [DataField]
     public int MaxAlive = 3;
@@ -89,19 +89,19 @@ public sealed partial class RiftPocketLinkComponent : Component
     };
 
     [DataField]
-    public int InitialMobs = 4;
+    public int InitialMobs = 2;
 
     [DataField]
-    public int MaxAlive = 10;
+    public int MaxAlive = 8;
 
     [DataField]
-    public int MiddleMobs = 5;
+    public int MiddleMobs = 2;
 
     [DataField]
-    public int CoreGuards = 4;
+    public int CoreGuards = 3;
 
     [DataField]
-    public TimeSpan RespawnInterval = TimeSpan.FromSeconds(30);
+    public TimeSpan RespawnInterval = TimeSpan.FromSeconds(60);
 
     [DataField]
     public TimeSpan ReturnDelay = TimeSpan.FromSeconds(5);

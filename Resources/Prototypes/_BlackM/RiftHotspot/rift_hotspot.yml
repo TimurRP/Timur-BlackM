@@ -3,9 +3,9 @@
   parent: BaseStationEventShortDelay
   components:
   - type: StationEvent
-    weight: 6
-    earliestStart: 10
-    reoccurrenceDelay: 15
+    weight: 4
+    earliestStart: 20
+    reoccurrenceDelay: 30
     duration: 1800
     maxDuration: 1860
     startAnnouncement: rift-hotspot-announce-start
@@ -54,10 +54,20 @@
     color: "#9B4DFF"
     speedModifier: 0.8
   - type: RiftHotspotSpawner
-    spawnBudget: 24
-    maxAlive: 4
+    spawnBudget: 10
+    maxAlive: 3
+    minBatch: 1
+    maxBatch: 1
+    firstSpawnDelay: 40
+    minSpawnInterval: 50
+    maxSpawnInterval: 80
     spawnRadius: 3
   - type: RiftPocketLink
+    initialMobs: 2
+    middleMobs: 2
+    coreGuards: 3
+    maxAlive: 8
+    respawnInterval: 60
   - type: Speech
     speechVerb: RiftEchoBlackM
   - type: PointLight

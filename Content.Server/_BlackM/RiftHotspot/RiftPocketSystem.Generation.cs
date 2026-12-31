@@ -12,11 +12,12 @@ namespace Content.Server._BlackM.RiftHotspot;
 public sealed partial class RiftPocketSystem
 {
     private const string PocketParallax = "BlackMRiftVoid";
-    private static readonly Color PocketLight = Color.FromHex("#32244E");
+    private static readonly Color PocketLight = Color.FromHex("#56467E");
 
-    private const int IsleCount = 3;
+    private const int IsleCount = 5;
     private const int ArrivalIsle = 0;
-    private const int CoreIsle = 2;
+    private const int CoreIsle = IsleCount - 1;
+    private const int LayoutAttempts = 200;
 
     private const int GroveBiome = 0;
     private const int FleshBiome = 1;
@@ -33,6 +34,26 @@ public sealed partial class RiftPocketSystem
     private static readonly EntProtoId AbyssGlowPrototype = "RiftAbyssGlowBlackM";
     private static readonly EntProtoId ArrivalGlowPrototype = "RiftArrivalGlowBlackM";
     private static readonly EntProtoId GroveGlowPrototype = "RiftGlowVioletBlackM";
+    private static readonly EntProtoId FillGlowPrototype = "RiftFillGlowBlackM";
+    private const float FillGlowSpacing = 8f;
+    private const int DebrisPerIsle = 7;
+    private const int DebrisMinGap = 3;
+    private const int DebrisMaxGap = 11;
+    private const float DebrisSpacing = 4.5f;
+
+    private static readonly EntProtoId[] DebrisRocks =
+    {
+        "RiftDebrisRockOneBlackM",
+        "RiftDebrisRockTwoBlackM",
+        "RiftDebrisRockThreeBlackM",
+    };
+
+    private static readonly EntProtoId[] DebrisCrystals =
+    {
+        "RiftDebrisShardOneBlackM",
+        "RiftDebrisShardTwoBlackM",
+        "RiftDebrisCrystalBlackM",
+    };
 
     private static readonly string[] BiomeGlows =
     {
@@ -77,7 +98,9 @@ public sealed partial class RiftPocketSystem
         (string Id, float Weight)[] Filler,
         (string Id, float Weight)[] Rim,
         (string Id, float Weight)[] Cave,
-        int Groves);
+        int Groves,
+        int PatchArea,
+        int Caves);
 
     private static readonly BiomeDef[] Biomes =
     {
@@ -101,7 +124,9 @@ public sealed partial class RiftPocketSystem
             new[] { ("RiftPebblesBlackM", 2f), ("RiftMushroomOneBlackM", 1f), ("RiftAnemoneTealBlackM", 1f) },
             new[] { ("RiftBoulderThreeBlackM", 2f), ("RiftBoulderOneBlackM", 1f) },
             new[] { ("RiftMushroomThreeBlackM", 2f), ("RiftMushroomOneBlackM", 1f) },
-            4),
+            4,
+            50,
+            1),
         new(
             new PatchDef[]
             {
@@ -122,7 +147,9 @@ public sealed partial class RiftPocketSystem
             new[] { ("RiftPebblesBlackM", 2f), ("RiftBulbBlackM", 1f), ("RiftEggsBlackM", 1f) },
             new[] { ("RiftBoulderOneBlackM", 1f), ("RiftBoulderThreeBlackM", 1f) },
             new[] { ("RiftBonesBlackM", 2f), ("RiftEggsBlackM", 1f) },
-            3),
+            3,
+            50,
+            1),
         new(
             new PatchDef[]
             {
@@ -138,12 +165,20 @@ public sealed partial class RiftPocketSystem
                 new(1f, new[] { ("RiftBoulderOneBlackM", 1f), ("RiftBoulderTwoBlackM", 1f) }, 1, 2,
                     new[] { ("RiftShardTwoBlackM", 1f) }, 0.08f,
                     new[] { ("RiftPebblesBlackM", 2f) }, 1.8f, 2.4f),
+                new(2f, new[] { ("RiftLightStalkBlackM", 1f) }, 2, 3,
+                    new[] { ("RiftVioletCrystalOneBlackM", 2f), ("RiftMushroomTwoBlackM", 2f), ("RiftGrassThreeBlackM", 1f) }, 0.18f,
+                    new[] { ("RiftFissureVioletBlackM", 1f) }, 2.6f, 3.4f),
+                new(2f, new[] { ("RiftLampTreeBlackM", 1f) }, 1, 2,
+                    new[] { ("RiftAmberClusterBlackM", 1f), ("RiftGrassOneBlackM", 2f), ("RiftMushroomTwoBlackM", 1f) }, 0.16f,
+                    new[] { ("RiftPuddleVioletBlackM", 1f) }, 2.4f, 3.2f),
             },
-            new[] { ("RiftGrassOneBlackM", 1f) }, 0.02f, 0.74f,
+            new[] { ("RiftGrassOneBlackM", 2f), ("RiftGrassThreeBlackM", 1f) }, 0.1f, 0.52f,
             new[] { ("RiftPebblesBlackM", 2f), ("RiftShardTwoBlackM", 1f), ("RiftVioletCrystalTwoBlackM", 1f) },
             new[] { ("RiftBoulderOneBlackM", 1f), ("RiftBoulderTwoBlackM", 1f) },
             new[] { ("RiftVioletCrystalOneBlackM", 2f), ("RiftAmberClusterBlackM", 1f) },
-            1),
+            3,
+            36,
+            2),
     };
 
     private sealed class PocketLayout
@@ -184,6 +219,7 @@ public sealed partial class RiftPocketSystem
         Dirty(map, atmosphere);
 
         var grid = _maps.CreateGridEntity(mapId);
+        grid.Comp.CanSplit = false;
         var rng = new System.Random(seed);
 
         var layout = ShapeLayout(rng, seed);
@@ -203,6 +239,11 @@ public sealed partial class RiftPocketSystem
         };
         AddComp(map, pocket);
 
+        var mood = AddComp<RiftPocketMoodComponent>(map);
+        mood.Calm = PocketLight;
+        mood.ShatterDuration = link.Comp.ReturnDelay;
+        Dirty(map, mood);
+
         link.Comp.Map = map;
         link.Comp.Grid = grid.Owner;
 
@@ -210,6 +251,7 @@ public sealed partial class RiftPocketSystem
         BuildLandmarks(grid, pocket, layout);
         Decorate(grid, layout, rng, seed);
         Illuminate(grid, layout, rng);
+        ScatterDebris(grid, layout, rng);
         PopulateMobs(grid, pocket, link.Comp, layout, rng);
 
         return map;
@@ -221,24 +263,39 @@ public sealed partial class RiftPocketSystem
         var radii = new float[IsleCount];
         var points = new Vector2[IsleCount];
 
-        for (var attempt = 0; attempt < 50; attempt++)
+        var placed = false;
+        for (var attempt = 0; attempt < LayoutAttempts && !placed; attempt++)
         {
-            radii[0] = NextFloat(rng, 11f, 13f);
-            radii[1] = NextFloat(rng, 11f, 13f);
-            radii[2] = NextFloat(rng, 10f, 11.5f);
+            for (var i = 0; i < IsleCount; i++)
+                radii[i] = i == CoreIsle ? NextFloat(rng, 12.5f, 14f) : NextFloat(rng, 10.5f, 13f);
 
-            var angle = NextFloat(rng, 0f, MathF.Tau);
-            var turn = (rng.Next(2) == 0 ? -1f : 1f) * NextFloat(rng, 0.96f, 1.83f);
+            var heading = NextFloat(rng, 0f, MathF.Tau);
+            var sign = rng.Next(2) == 0 ? -1f : 1f;
             points[0] = Vector2.Zero;
             for (var i = 1; i < IsleCount; i++)
             {
-                var dir = angle + turn * (i - 1);
+                if (i > 1)
+                {
+                    if (rng.NextDouble() < 0.4)
+                        sign = -sign;
+
+                    heading += sign * NextFloat(rng, 0.35f, 1.15f);
+                }
+
                 var dist = radii[i - 1] + radii[i] + NextFloat(rng, 5.5f, 7f);
-                points[i] = points[i - 1] + new Vector2(MathF.Cos(dir), MathF.Sin(dir)) * dist;
+                points[i] = points[i - 1] + new Vector2(MathF.Cos(heading), MathF.Sin(heading)) * dist;
             }
 
-            if (Vector2.Distance(points[0], points[IsleCount - 1]) >= radii[0] + radii[IsleCount - 1] + 10f)
-                break;
+            placed = LayoutClear(points, radii);
+        }
+
+        if (!placed)
+        {
+            var heading = NextFloat(rng, 0f, MathF.Tau);
+            var dir = new Vector2(MathF.Cos(heading), MathF.Sin(heading));
+            points[0] = Vector2.Zero;
+            for (var i = 1; i < IsleCount; i++)
+                points[i] = points[i - 1] + dir * (radii[i - 1] + radii[i] + 6f);
         }
 
         for (var i = 0; i < IsleCount; i++)
@@ -333,11 +390,26 @@ public sealed partial class RiftPocketSystem
         layout.Land.UnionWith(layout.Islets);
 
         layout.Biomes[ArrivalIsle] = rng.Next(2) == 0 ? GroveBiome : FleshBiome;
-        layout.Biomes[1] = layout.Biomes[ArrivalIsle] == GroveBiome ? FleshBiome : GroveBiome;
+        for (var i = 1; i < CoreIsle; i++)
+            layout.Biomes[i] = layout.Biomes[i - 1] == GroveBiome ? FleshBiome : GroveBiome;
         layout.Biomes[CoreIsle] = CrystalBiome;
 
         ShapeMoss(layout, seed);
         return layout;
+    }
+
+    private static bool LayoutClear(Vector2[] points, float[] radii)
+    {
+        for (var i = 0; i < points.Length; i++)
+        {
+            for (var j = i + 2; j < points.Length; j++)
+            {
+                if (Vector2.Distance(points[i], points[j]) < radii[i] + radii[j] + 12f)
+                    return false;
+            }
+        }
+
+        return true;
     }
 
     private static HashSet<Vector2i> ShapeIsland(Vector2i[] centers, float[] radii, int index, System.Random rng, int seed)
@@ -484,7 +556,7 @@ public sealed partial class RiftPocketSystem
         for (var i = 0; i + 1 < layout.Pads.Count; i += 2)
             jumps.Add((layout.Pads[i].Tile, layout.Pads[i + 1].Tile));
 
-        for (var attempt = 0; attempt < 300 && layout.IsletShapes.Count < 9; attempt++)
+        for (var attempt = 0; attempt < 300 && layout.IsletShapes.Count < IsleCount * 3; attempt++)
         {
             var center = new Vector2i(rng.Next(minX - 9, maxX + 10), rng.Next(minY - 9, maxY + 10));
             var radius = NextFloat(rng, 1.4f, 3f);
@@ -753,7 +825,7 @@ public sealed partial class RiftPocketSystem
         Shuffle(candidates, rng);
 
         var centers = new List<(Vector2i Tile, PatchDef Patch)>();
-        var target = Math.Max(3, candidates.Count / 50);
+        var target = Math.Max(3, candidates.Count / Math.Max(1, biome.PatchArea));
         var nearby = new List<PatchDef>();
         foreach (var tile in candidates)
         {
@@ -886,7 +958,7 @@ public sealed partial class RiftPocketSystem
 
     private void BuildCaves(Entity<MapGridComponent> grid, PocketLayout layout, HashSet<Vector2i> isle, List<Vector2i> tiles, BiomeDef biome, System.Random rng, int seed)
     {
-        var count = isle.Count > 420 ? 2 : 1;
+        var count = isle.Count > 420 ? Math.Max(2, biome.Caves) : biome.Caves;
         var sites = new List<Vector2i>(tiles);
         Shuffle(sites, rng);
 
@@ -897,7 +969,7 @@ public sealed partial class RiftPocketSystem
                 break;
 
             var radius = NextFloat(rng, 2.6f, 3.4f);
-            if (Distance(center, layout.Core) < radius + 6f || !CaveFits(layout, isle, built, center, radius))
+            if (Distance(center, layout.Core) < radius + 5f || !CaveFits(layout, isle, built, center, radius))
                 continue;
 
             built.Add((center, radius));
@@ -1069,18 +1141,41 @@ public sealed partial class RiftPocketSystem
     {
         Spawn(ArrivalGlowPrototype, Local(grid, layout.Arrival));
 
+        var fill = new List<Vector2i>();
+        foreach (var tile in Sorted(layout.Land))
+        {
+            if (layout.Solids.Contains(tile))
+                continue;
+
+            var free = true;
+            foreach (var other in fill)
+            {
+                if (Distance(tile, other) < FillGlowSpacing)
+                {
+                    free = false;
+                    break;
+                }
+            }
+
+            if (!free)
+                continue;
+
+            fill.Add(tile);
+            Spawn(FillGlowPrototype, Local(grid, tile));
+        }
+
         foreach (var (tile, biome) in layout.CaveCenters)
             Spawn(BiomeGlows[Array.IndexOf(Biomes, biome)], Local(grid, tile));
 
         foreach (var tile in layout.GroveCenters)
         {
-            if (rng.NextDouble() < 0.5)
+            if (rng.NextDouble() < 0.9)
                 Spawn(GroveGlowPrototype, Local(grid, tile));
         }
 
         foreach (var (center, _) in layout.IsletShapes)
         {
-            if (rng.NextDouble() < 0.35)
+            if (rng.NextDouble() < 0.75)
                 Spawn(IsletGlows[rng.Next(IsletGlows.Length)], Local(grid, center));
         }
 
@@ -1102,7 +1197,7 @@ public sealed partial class RiftPocketSystem
         Shuffle(rim, rng);
 
         var placed = new List<Vector2i>();
-        var target = IsleCount * 3;
+        var target = IsleCount * 5;
         foreach (var tile in rim)
         {
             if (placed.Count >= target)
@@ -1111,7 +1206,7 @@ public sealed partial class RiftPocketSystem
             var free = true;
             foreach (var other in placed)
             {
-                if (Distance(tile, other) < 10f)
+                if (Distance(tile, other) < 8f)
                 {
                     free = false;
                     break;
@@ -1123,6 +1218,60 @@ public sealed partial class RiftPocketSystem
 
             placed.Add(tile);
             Spawn(AbyssGlowPrototype, Local(grid, tile));
+        }
+    }
+
+    private void ScatterDebris(Entity<MapGridComponent> grid, PocketLayout layout, System.Random rng)
+    {
+        var minX = int.MaxValue;
+        var maxX = int.MinValue;
+        var minY = int.MaxValue;
+        var maxY = int.MinValue;
+        foreach (var tile in layout.Land)
+        {
+            minX = Math.Min(minX, tile.X);
+            maxX = Math.Max(maxX, tile.X);
+            minY = Math.Min(minY, tile.Y);
+            maxY = Math.Max(maxY, tile.Y);
+        }
+
+        var target = IsleCount * DebrisPerIsle;
+        var placed = new List<Vector2i>();
+        for (var attempt = 0; attempt < target * 40 && placed.Count < target; attempt++)
+        {
+            var tile = new Vector2i(
+                rng.Next(minX - DebrisMaxGap, maxX + DebrisMaxGap + 1),
+                rng.Next(minY - DebrisMaxGap, maxY + DebrisMaxGap + 1));
+
+            if (NearAny(layout.Land, tile, DebrisMinGap) || !NearAny(layout.Land, tile, DebrisMaxGap))
+                continue;
+
+            var free = true;
+            foreach (var other in placed)
+            {
+                if (Distance(tile, other) < DebrisSpacing)
+                {
+                    free = false;
+                    break;
+                }
+            }
+
+            if (!free)
+                continue;
+
+            placed.Add(tile);
+            var crystal = rng.NextDouble() < 0.35;
+            var pool = crystal ? DebrisCrystals : DebrisRocks;
+            var uid = Spawn(pool[rng.Next(pool.Length)], Jitter(grid, tile, rng));
+            if (!TryComp<RiftDebrisComponent>(uid, out var debris))
+                continue;
+
+            debris.Depth = crystal ? NextFloat(rng, 0.92f, 1f) : NextFloat(rng, 0.84f, 1f);
+            debris.Drift = NextFloat(rng, 0.2f, 0.45f);
+            debris.Period = NextFloat(rng, 7f, 13f);
+            debris.Spin = NextFloat(rng, 3f, 11f) * (rng.Next(2) == 0 ? -1f : 1f);
+            debris.Phase = NextFloat(rng, 0f, MathF.Tau);
+            Dirty(uid, debris);
         }
     }
 
