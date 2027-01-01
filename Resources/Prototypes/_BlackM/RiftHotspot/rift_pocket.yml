@@ -69,6 +69,7 @@
   - type: Clickable
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 2.5
     energy: 0.6
     color: "#7A33D6"
@@ -151,6 +152,7 @@
     color: "#FF9A3C"
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.65
     softness: 1
@@ -192,6 +194,7 @@
         - LowImpassable
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 3.5
     energy: 1.4
     softness: 1
@@ -211,6 +214,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.8
     energy: 0.8
     offset: 0,0.6
@@ -265,6 +269,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 2
     energy: 1
     color: "#46D1C4"
@@ -316,6 +321,7 @@
   components:
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.5
     energy: 0.8
     netsync: false
@@ -354,6 +360,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.5
     energy: 0.7
     netsync: false
@@ -392,6 +399,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.8
     energy: 0.9
     softness: 1
@@ -411,6 +419,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.8
     energy: 0.9
     softness: 1
@@ -430,6 +439,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 2.2
     energy: 1.0
     softness: 1
@@ -473,6 +483,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.7
     softness: 1
@@ -492,6 +503,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.7
     softness: 1
@@ -511,6 +523,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.4
     energy: 0.6
     softness: 1
@@ -530,6 +543,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.4
     energy: 0.6
     softness: 1
@@ -549,6 +563,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.8
     energy: 1.0
     softness: 1
@@ -568,6 +583,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.5
     energy: 0.8
     softness: 1
@@ -587,6 +603,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.8
     energy: 1.0
     softness: 1
@@ -606,6 +623,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.7
     softness: 1
@@ -634,6 +652,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.8
     softness: 1
@@ -653,6 +672,7 @@
       shader: unshaded
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.8
     softness: 1
@@ -684,6 +704,7 @@
         - LowImpassable
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 3.5
     energy: 1.5
     softness: 1
@@ -716,6 +737,7 @@
         - LowImpassable
   - type: PointLight
     enabled: true
+    castShadows: false
     radius: 1.6
     energy: 0.6
     softness: 1

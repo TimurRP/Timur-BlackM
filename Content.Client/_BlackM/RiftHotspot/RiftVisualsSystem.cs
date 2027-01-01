@@ -48,6 +48,7 @@ public sealed partial class RiftVisualsSystem : EntitySystem
     private readonly List<EntityUid> _finished = new();
     private readonly Dictionary<EntityUid, float> _moods = new();
     private Overlay[] _overlayList = Array.Empty<Overlay>();
+    private RiftFxOverlay? _fxOverlay;
 
     private sealed class LeapSprite(SpriteComponent sprite, Vector2 rest)
     {
@@ -61,9 +62,10 @@ public sealed partial class RiftVisualsSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _fxOverlay = new RiftFxOverlay();
         _overlayList = new Overlay[]
         {
-            new RiftFxOverlay(),
+            _fxOverlay,
             new RiftVoidFogOverlay(ParallaxSystem.ParallaxZIndex + 1, Background),
             new RiftGroundMistOverlay(Ground),
         };
@@ -86,6 +88,7 @@ public sealed partial class RiftVisualsSystem : EntitySystem
         _finished.Clear();
         _shakes.Clear();
         _moods.Clear();
+        _fxOverlay = null;
     }
 
     public override void FrameUpdate(float frameTime)
@@ -93,6 +96,8 @@ public sealed partial class RiftVisualsSystem : EntitySystem
         base.FrameUpdate(frameTime);
 
         var now = _timing.CurTime;
+        var eye = _eye.CurrentEye;
+        _fxOverlay?.UpdateActive(eye.Position.MapId, _eye.GetWorldViewport());
         UpdatePortals(now);
         UpdateCores(now);
         UpdateDebris();

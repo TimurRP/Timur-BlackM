@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Shared._BlackM.RiftHotspot;
 using Robust.Client.Graphics;
 using Robust.Shared.Enums;
+using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -44,6 +45,7 @@ public sealed partial class RiftFxOverlay : Overlay
     private const float EdgeFraction = 0.78f;
     private const float ShadowRadius = 0.32f;
     private const float ShadowAlpha = 0.22f;
+    private const float ActiveMargin = 10f;
 
     private readonly SharedTransformSystem _transform;
     private readonly RiftFxSystem _fx;
@@ -52,7 +54,7 @@ public sealed partial class RiftFxOverlay : Overlay
     private readonly RiftShaderPool _bursts;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceBelowFOV;
-    public override bool RequestScreenTexture { get; set; } = true;
+    public override bool RequestScreenTexture { get; set; }
 
     public RiftFxOverlay()
     {
@@ -65,12 +67,47 @@ public sealed partial class RiftFxOverlay : Overlay
         ZIndex = 2;
     }
 
+    public void UpdateActive(MapId map, Box2 view)
+    {
+        RequestScreenTexture = map != MapId.Nullspace && AnyVisible(map, view.Enlarged(ActiveMargin));
+    }
+
+    private bool AnyVisible(MapId map, Box2 view)
+    {
+        var hotspots = _entities.EntityQueryEnumerator<RiftHotspotComponent, TransformComponent>();
+        while (hotspots.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapID == map && view.Contains(_transform.GetWorldPosition(xform)))
+                return true;
+        }
+
+        var visuals = _entities.EntityQueryEnumerator<RiftPortalVisualComponent, TransformComponent>();
+        while (visuals.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapID == map && view.Contains(_transform.GetWorldPosition(xform)))
+                return true;
+        }
+
+        var flashes = _entities.EntityQueryEnumerator<RiftFlashComponent, TransformComponent>();
+        while (flashes.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapID == map && view.Contains(_transform.GetWorldPosition(xform)))
+                return true;
+        }
+
+        var leaps = _entities.EntityQueryEnumerator<RiftLeapComponent, TransformComponent>();
+        while (leaps.MoveNext(out _, out _, out var xform))
+        {
+            if (xform.MapID == map && view.Contains(_transform.GetWorldPosition(xform)))
+                return true;
+        }
+
+        return false;
+    }
+
     protected override bool BeforeDraw(in OverlayDrawArgs args)
     {
-        return _entities.Count<RiftHotspotComponent>() > 0 ||
-               _entities.Count<RiftPortalVisualComponent>() > 0 ||
-               _entities.Count<RiftFlashComponent>() > 0 ||
-               _entities.Count<RiftLeapComponent>() > 0;
+        return RequestScreenTexture;
     }
 
     protected override void Draw(in OverlayDrawArgs args)
