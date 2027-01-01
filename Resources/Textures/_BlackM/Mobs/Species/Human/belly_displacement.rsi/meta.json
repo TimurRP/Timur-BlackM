@@ -1,0 +1,46 @@
+{
+    "version": 1,
+    "license": "CC-BY-SA-3.0",
+    "copyright": "Belly displacement maps",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "load": {
+        "srgb": false
+    },
+    "states": [
+        {
+            "name": "belly-1",
+            "directions": 4
+        },
+        {
+            "name": "belly-1-female",
+            "directions": 4
+        },
+        {
+            "name": "belly-2",
+            "directions": 4
+        },
+        {
+            "name": "belly-2-female",
+            "directions": 4
+        },
+        {
+            "name": "belly-3",
+            "directions": 4
+        },
+        {
+            "name": "belly-3-female",
+            "directions": 4
+        },
+        {
+            "name": "belly-4",
+            "directions": 4
+        },
+        {
+            "name": "belly-4-female",
+            "directions": 4
+        }
+    ]
+}

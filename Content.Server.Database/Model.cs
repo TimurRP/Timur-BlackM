@@ -298,6 +298,7 @@ namespace Content.Server.Database
                 .HasDefaultValue(HwidType.Legacy);
 
             CustomHairModel.Configure(modelBuilder); // BlackM
+            BellyModel.Configure(modelBuilder); // BlackM
             ModelBan.OnModelCreating(modelBuilder);
             ModelCustomVoteLog.OnModelCreating(modelBuilder);
         }
@@ -326,6 +327,7 @@ namespace Content.Server.Database
         public bool CustomHairGranted { get; set; } // BlackM
         public DateTime? CustomHairBanUntilUtc { get; set; } // BlackM
         public string? CustomHairBanReason { get; set; } // BlackM
+        public bool BellyGranted { get; set; } // BlackM
         public List<Profile> Profiles { get; } = new();
     }
 

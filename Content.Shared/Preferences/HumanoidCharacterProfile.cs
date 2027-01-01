@@ -800,6 +800,7 @@ namespace Content.Shared.Preferences
             Voice = voice;
             Gender = gender;
             Appearance = appearance;
+            EnsureBellyAccess(session, collection); // BlackM
             SpawnPriority = spawnPriority;
 
             _jobPriorities.Clear();

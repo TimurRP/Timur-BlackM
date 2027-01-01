@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._BlackM.Body; // BlackM
 using Content.Client.DisplacementMap;
 using Content.Shared.Body;
 using Content.Shared.CCVar;
@@ -92,6 +93,8 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         {
             _displacement.EnsureDisplacementIsNotOnSprite((target, Comp<SpriteComponent>(target)), ent.Comp.Layer);
         }
+
+        RaiseLocalEvent(new BodyVisualsUpdatedEvent(target, ent, false)); // BlackM
     }
 
     private void RemoveVisual(Entity<VisualOrganComponent> ent, EntityUid target)
@@ -113,6 +116,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
     private void OnMarkingsGotRemoved(Entity<VisualOrganMarkingsComponent> ent, ref OrganGotRemovedEvent args)
     {
         RemoveMarkings(ent, args.Target);
+        RaiseLocalEvent(new BodyVisualsUpdatedEvent(args.Target, ent, true)); // BlackM
     }
 
     private void OnMarkingsState(Entity<VisualOrganMarkingsComponent> ent, ref AfterAutoHandleStateEvent args)
@@ -217,6 +221,7 @@ public sealed partial class VisualBodySystem : SharedVisualBodySystem
         }
 
         ent.Comp.AppliedMarkings = applied;
+        RaiseLocalEvent(new BodyVisualsUpdatedEvent(target.Owner, ent, false)); // BlackM
     }
 
     /// <summary>
