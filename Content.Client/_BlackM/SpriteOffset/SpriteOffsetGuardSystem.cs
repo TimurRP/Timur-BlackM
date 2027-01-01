@@ -21,6 +21,8 @@ public sealed partial class SpriteOffsetGuardSystem : EntitySystem
     private readonly Dictionary<EntityUid, Watch> _watch = new();
     private readonly List<EntityUid> _gone = new();
 
+    private EntityQuery<MetaDataComponent> _metaQuery;
+
     private struct Watch
     {
         public Vector2 Offset;
@@ -30,6 +32,7 @@ public sealed partial class SpriteOffsetGuardSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        _metaQuery = GetEntityQuery<MetaDataComponent>();
         SubscribeLocalEvent<PrototypesReloadedEventArgs>(OnPrototypesReloaded);
     }
 
@@ -48,7 +51,7 @@ public sealed partial class SpriteOffsetGuardSystem : EntitySystem
 
     public Vector2 Rest(EntityUid uid)
     {
-        return TryComp<MetaDataComponent>(uid, out var meta) ? Rest(meta) : Vector2.Zero;
+        return _metaQuery.TryComp(uid, out var meta) ? Rest(meta) : Vector2.Zero;
     }
 
     public void Reset(EntityUid uid)

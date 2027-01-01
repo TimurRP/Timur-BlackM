@@ -250,7 +250,7 @@ public sealed partial class RiftVisualsSystem : EntitySystem
 
     private void UpdateLeaps(TimeSpan now)
     {
-        if (_leaps.Count == 0 && EntityManager.Count<RiftLeapComponent>() == 0)
+        if (_leaps.Count == 0 && !EntityQueryEnumerator<RiftLeapComponent>().MoveNext(out _))
             return;
 
         var eyeRotation = _eye.CurrentEye.Rotation;
