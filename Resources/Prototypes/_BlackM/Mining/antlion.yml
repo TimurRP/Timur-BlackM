@@ -1,0 +1,835 @@
+- type: entity
+  abstract: true
+  parent: SimpleMobBase
+  id: MobBMAntlionBase
+  name: муравьиный лев
+  description: Хитиновый хищник с Зена. Роет ходы, стережёт колонию и очень не любит гостей с кирками.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    offset: "0,0.15"
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion.rsi
+    - map: ["enum.DamageStateVisualLayers.BaseUnshaded", "movementglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion.rsi
+      shader: unshaded
+    - map: ["action"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion.rsi
+      visible: false
+    - map: ["actionglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion.rsi
+      shader: unshaded
+      visible: false
+  - type: SpriteMovement
+    movementLayers:
+      movement:
+        state: walk
+      movementglow:
+        state: walk-glow
+    noMovementLayers:
+      movement:
+        state: idle
+      movementglow:
+        state: idle-glow
+  - type: BMAntlion
+    spitState: attack
+  - type: Puller
+    needsHands: false
+  - type: BMAntlionDragger
+  - type: Appearance
+  - type: DamageStateVisuals
+    states:
+      Alive:
+        Base: idle
+        BaseUnshaded: idle-glow
+      Dead:
+        Base: dead
+        BaseUnshaded: dead-glow
+  - type: MobState
+    allowedStates:
+    - Alive
+    - Dead
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Dead
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: BMAntlionIchor
+        Quantity: 150
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: CombatMode
+  - type: NpcFactionMember
+    factions:
+    - BlackMXen
+  - type: HTN
+    rootTask:
+      task: BMAntlionCompound
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh1.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 12
+        Piercing: 4
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.5
+    baseSprintSpeed: 3.5
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        density: 150
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+
+- type: entity
+  parent: MobBMAntlionBase
+  id: MobBMAntlion
+  name: муравьиный лев
+  description: Хитиновый хищник с Зена. Роет ходы, стережёт колонию и очень не любит гостей с кирками.
+
+- type: entity
+  parent: MobBMAntlionBase
+  id: MobBMAntlionXen
+  name: ксеновый муравьиный лев
+  description: Ксеновая порода с голубым свечением под панцирем. Крепче и злее обычных.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    offset: "0,0.15"
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion_xen.rsi
+    - map: ["enum.DamageStateVisualLayers.BaseUnshaded", "movementglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion_xen.rsi
+      shader: unshaded
+    - map: ["action"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion_xen.rsi
+      visible: false
+    - map: ["actionglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion_xen.rsi
+      shader: unshaded
+      visible: false
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: BMAntlionXenIchor
+        Quantity: 150
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh1.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 15
+        Piercing: 5
+  - type: PointLight
+    radius: 1.5
+    energy: 0.6
+    color: "#5a96de"
+
+- type: entity
+  parent: MobBMAntlionBase
+  id: MobBMAntlionAcid
+  name: муравьиный лев-плевун
+  description: Держится позади и плюётся кислотой. Каска от неё не спасает, проверено.
+  components:
+  - type: BMAntlion
+    attackState: spit
+    attackLength: 0.5
+    spitState: spit
+  - type: Sprite
+    drawdepth: Mobs
+    offset: "0,0.15"
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base", "movement"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion_acid.rsi
+    - map: ["enum.DamageStateVisualLayers.BaseUnshaded", "movementglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion_acid.rsi
+      shader: unshaded
+    - map: ["action"]
+      state: idle
+      sprite: _BlackM/Mobs/antlion_acid.rsi
+      visible: false
+    - map: ["actionglow"]
+      state: idle-glow
+      sprite: _BlackM/Mobs/antlion_acid.rsi
+      shader: unshaded
+      visible: false
+  - type: Bloodstream
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: BMAntlionAcidIchor
+        Quantity: 150
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      80: Dead
+  - type: HTN
+    rootTask:
+      task: BMAntlionRangedCompound
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 1.6
+  - type: BasicEntityAmmoProvider
+    proto: BMAntlionAcidSpit
+    capacity: 1
+    count: 1
+  - type: Gun
+    fireRate: 0.6
+    projectileSpeed: 10
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/Xeno/alien_spitacid.ogg
+  - type: MeleeWeapon
+    hidden: true
+    soundHit:
+      path: /Audio/Weapons/Xeno/alien_claw_flesh1.ogg
+    angle: 0
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 7
+        Caustic: 3
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3
+    baseSprintSpeed: 3
+  - type: PointLight
+    radius: 1.5
+    energy: 0.6
+    color: "#84d648"
+
+- type: entity
+  parent: BaseBullet
+  id: BMAntlionAcidSpit
+  categories: [ HideSpawnMenu ]
+  name: плевок кислоты
+  description: Сгусток едкой гемолимфы.
+  components:
+  - type: Sprite
+    noRot: false
+    sprite: _BlackM/Mobs/antlion_acid_fx.rsi
+    layers:
+    - state: spit
+      shader: unshaded
+  - type: Shot
+    smoke: false
+    projectileSmoke: false
+    impact: false
+    light: false
+  - type: Projectile
+    impactEffect: BMAntlionAcidSplash
+    stoppableByBallisticArmor: false
+    damage:
+      types:
+        Caustic: 9
+    soundHit:
+      path: /Audio/Effects/Fluids/splat.ogg
+  - type: Ammo
+    muzzleFlash: null
+  - type: BMAcidSpit
+  - type: TimedDespawn
+    lifetime: 1
+  - type: SpawnOnDespawn
+    prototype: BMAntlionAcidPool
+  - type: PointLight
+    radius: 1.2
+    energy: 0.8
+    color: "#84d648"
+
+- type: entity
+  id: BMAntlionAcidSplash
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Effects
+    layers:
+    - shader: unshaded
+      map: [ "enum.EffectLayers.Unshaded" ]
+      sprite: _BlackM/Mobs/antlion_acid_fx.rsi
+      state: splash
+  - type: TimedDespawn
+    lifetime: 0.3
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: EffectVisuals
+
+- type: entity
+  id: BMAntlionAcidPool
+  categories: [ HideSpawnMenu ]
+  name: лужа кислоты
+  description: Шипит и разъедает подошвы. Лучше обойти.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    drawdepth: FloorObjects
+    sprite: _BlackM/Mobs/antlion_acid_fx.rsi
+    layers:
+    - state: pool
+    - state: pool-glow
+      shader: unshaded
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+    canCollide: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        layer:
+        - MidImpassable
+  - type: DamageContacts
+    damage:
+      types:
+        Caustic: 3
+    ignoreWhitelist:
+      components:
+      - BMAntlion
+  - type: TimedDespawn
+    lifetime: 12
+  - type: AmbientSound
+    enabled: true
+    volume: -12
+    range: 3
+    sound:
+      path: /Audio/Effects/sizzle.ogg
+  - type: PointLight
+    radius: 1.1
+    energy: 0.4
+    color: "#84d648"
+
+- type: entity
+  abstract: true
+  id: BMAntlionCocoonBase
+  name: кокон муравьиного льва
+  description: Тёплый смоляной кокон. Внутри что-то шевелится и скоро вылупится.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    offset: "0,0.15"
+    sprite: _BlackM/Mobs/antlion_cocoon.rsi
+    layers:
+    - state: idle
+      map: ["base"]
+    - state: idle-glow
+      map: ["glow"]
+      shader: unshaded
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BMCocoonVisuals.State:
+        base:
+          Idle: { state: idle }
+          Hatching: { state: hatch }
+          Empty: { state: empty }
+        glow:
+          Idle: { state: idle-glow }
+          Hatching: { state: hatch-glow }
+          Empty: { state: empty-glow }
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Injurable
+    damageContainer: StructuralBiological
+  - type: Damageable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 30
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/gib2.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: BMAntlionCocoon
+    spawn: MobBMAntlion
+  - type: PointLight
+    radius: 1.2
+    energy: 0.4
+    color: "#d68034"
+
+- type: entity
+  parent: BMAntlionCocoonBase
+  id: BMAntlionCocoon
+  name: кокон муравьиного льва
+  description: Тёплый смоляной кокон. Внутри что-то шевелится и скоро вылупится.
+  components:
+  - type: BMAntlionCocoon
+    autoHatchDelay: 90
+
+- type: entity
+  parent: BMAntlionCocoonBase
+  id: BMAntlionCocoonXen
+  name: кокон ксенового муравья
+  description: Кокон с голубоватым отсветом. Из таких выходят ксеновые муравьи.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    offset: "0,0.15"
+    sprite: _BlackM/Mobs/antlion_xen_cocoon.rsi
+    layers:
+    - state: idle
+      map: ["base"]
+    - state: idle-glow
+      map: ["glow"]
+      shader: unshaded
+  - type: BMAntlionCocoon
+    spawn: MobBMAntlionXen
+  - type: PointLight
+    radius: 1.3
+    energy: 0.5
+    color: "#5a96de"
+
+- type: entity
+  parent: BMAntlionCocoonBase
+  id: BMAntlionCocoonAcid
+  name: кокон плевуна
+  description: Пахнет кислотой. Внутри зреет будущий плевун.
+  components:
+  - type: Sprite
+    drawdepth: Objects
+    offset: "0,0.15"
+    sprite: _BlackM/Mobs/antlion_acid_cocoon.rsi
+    layers:
+    - state: idle
+      map: ["base"]
+    - state: idle-glow
+      map: ["glow"]
+      shader: unshaded
+  - type: BMAntlionCocoon
+    spawn: MobBMAntlionAcid
+  - type: PointLight
+    radius: 1.3
+    energy: 0.5
+    color: "#84d648"
+
+- type: entity
+  id: BMAntlionResin
+  name: смола муравьиных львов
+  description: Липкая смола колонии. Ею муравьи метят свою территорию.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      slow:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        hard: false
+        density: 7
+        layer:
+        - MidImpassable
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.6
+    sprintSpeedModifier: 0.6
+    ignoreWhitelist:
+      components:
+      - BMAntlion
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/resin.rsi
+    drawdepth: FloorObjects
+    noRot: true
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/resin.rsi
+    state: resin0
+  - type: Appearance
+  - type: IconSmooth
+    key: BMAntlionResin
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ BMAntlionResin ]
+      base: amber
+  - type: BMAntlionResin
+  - type: Injurable
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Voice/Slime/slime_squish.ogg
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: reagent
+  parent: Blood
+  id: BMAntlionIchor
+  name: reagent-name-bm-antlion-ichor
+  group: Biological
+  desc: reagent-desc-bm-antlion-ichor
+  flavor: horrible
+  color: "#8a7320"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-viscous
+
+- type: reagent
+  parent: Blood
+  id: BMAntlionXenIchor
+  name: reagent-name-bm-antlion-xen-ichor
+  group: Biological
+  desc: reagent-desc-bm-antlion-xen-ichor
+  flavor: horrible
+  color: "#2f9a74"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-glowing
+
+- type: reagent
+  parent: Blood
+  id: BMAntlionAcidIchor
+  name: reagent-name-bm-antlion-acid-ichor
+  group: Biological
+  desc: reagent-desc-bm-antlion-acid-ichor
+  flavor: horrible
+  color: "#4f8a1e"
+  recognizable: true
+  physicalDesc: reagent-physical-desc-glowing
+
+- type: htnCompound
+  id: BMAntlionCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionDragCarryCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionHuntDrillCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionDragFetchCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionGnawCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: htnCompound
+  id: BMAntlionRangedCompound
+  branches:
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionDragCarryCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionHuntDrillCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: InnateRangedCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: MeleeCombatCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionDragFetchCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionGnawCompound
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: htnCompound
+  id: BMAntlionDragCarryCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMDragCarryOperator
+            targetCoordinatesKey: BMDragCoreCoordinates
+            pathfindKey: BMDragCorePathfind
+            rangeKey: BMDragDropRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            removeKeyOnFinish: true
+            targetKey: BMDragCoreCoordinates
+            pathfindKey: BMDragCorePathfind
+            rangeKey: BMDragDropRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:BMDragReleaseOperator
+
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMDragTunnelOperator
+
+        - !type:HTNPrimitiveTask
+          operator: !type:BMDragReleaseOperator
+
+- type: htnCompound
+  id: BMAntlionDragFetchCompound
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMPickDragVictimOperator
+            targetKey: BMDragVictim
+            targetCoordinatesKey: BMDragVictimCoordinates
+            pathfindKey: BMDragVictimPathfind
+            rangeKey: BMDragGrabRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            removeKeyOnFinish: true
+            targetKey: BMDragVictimCoordinates
+            pathfindKey: BMDragVictimPathfind
+            rangeKey: BMDragGrabRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:BMDragGrabOperator
+            targetKey: BMDragVictim
+
+- type: htnCompound
+  id: BMAntlionGnawCompound
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMPickSupportOperator
+            targetKey: BMSupport
+            targetCoordinatesKey: BMSupportCoordinates
+            pathfindKey: BMSupportPathfind
+        - !type:HTNCompoundTask
+          task: BMAntlionApproachAndGnaw
+
+- type: htnCompound
+  id: BMAntlionHuntDrillCompound
+  branches:
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMPickSupportOperator
+            occupiedDrillOnly: true
+            targetKey: BMSupport
+            targetCoordinatesKey: BMSupportCoordinates
+            pathfindKey: BMSupportPathfind
+        - !type:HTNCompoundTask
+          task: BMAntlionApproachAndGnaw
+
+- type: htnCompound
+  id: BMAntlionApproachAndGnaw
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            targetKey: BMSupportCoordinates
+            pathfindKey: BMSupportPathfind
+            rangeKey: BMGnawRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:BMGnawSupportOperator
+            targetKey: BMSupport
+
+- type: htnCompound
+  id: BMAntlionBuilderCompound
+  branches:
+    - tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMFleeOperator
+            targetCoordinatesKey: BMFleeCoordinates
+            pathfindKey: BMFleePathfind
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            removeKeyOnFinish: true
+            targetKey: BMFleeCoordinates
+            pathfindKey: BMFleePathfind
+            rangeKey: MovementRange
+    - tasks:
+        - !type:HTNCompoundTask
+          task: BMAntlionGnawCompound
+    - preconditions:
+        - !type:BuckledPrecondition
+          isBuckled: false
+        - !type:PulledPrecondition
+          isPulled: false
+      tasks:
+        - !type:HTNPrimitiveTask
+          operator: !type:BMPickBuildSpotOperator
+            targetCoordinatesKey: BMBuildCoordinates
+            pathfindKey: BMBuildPathfind
+
+        - !type:HTNPrimitiveTask
+          operator: !type:MoveToOperator
+            pathfindInPlanning: false
+            removeKeyOnFinish: false
+            targetKey: BMBuildCoordinates
+            pathfindKey: BMBuildPathfind
+            rangeKey: MeleeRange
+
+        - !type:HTNPrimitiveTask
+          operator: !type:BMBuildOperator
+            targetCoordinatesKey: BMBuildCoordinates
+    - tasks:
+        - !type:HTNCompoundTask
+          task: IdleCompound
+
+- type: entity
+  id: BMAntlionCore
+  name: ядро муравьиной колонии
+  description: Тёплый узел из смолы и хитина, сердце колонии. Строитель ведёт от него новые ходы, а солдаты стаскивают сюда добычу.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: 0,0.65
+    layers:
+    - state: heart
+      color: "#ffcf8d"
+    - state: heart_glow
+      color: "#ffae6d"
+      shader: unshaded
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      core:
+        shape: !type:PhysShapeCircle
+          radius: 0.42
+        density: 500
+        mask: [ MachineMask ]
+        layer: [ MidImpassable ]
+  - type: PointLight
+    color: "#e0974f"
+    radius: 3
+    energy: 0.75
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+  - type: Destructible
+    thresholds:
+    - trigger: !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: BMAntlionCore
+
+- type: entity
+  parent: MobBMAntlionXen
+  id: MobBMAntlionExcavator
+  name: муравьиный лев-строитель
+  description: Крупный муравей с тяжёлыми жвалами. Медленно, но упрямо прогрызает ход от ядра колонии к людям.
+  components:
+  - type: Sprite
+    scale: 1.45,1.45
+  - type: HTN
+    rootTask:
+      task: BMAntlionBuilderCompound
+  - type: BMAntlionBuilder
+    maxResin: 60
+    buildRange: 8
+  - type: BMAntlionExcavator
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+
+- type: entity
+  parent: MobBMAntlion
+  id: MobBMAntlionScout
+  name: муравьиный лев-разведчик
+  description: Лёгкий и быстрый. Первым находит людей и первым зовёт остальных.
+  components:
+  - type: Sprite
+    scale: 0.81,0.81
+    color: "#ebe6ad"
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4.4
+    baseSprintSpeed: 4.4
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      70: Dead
+
+- type: entity
+  parent: MobBMAntlion
+  id: MobBMAntlionGuard
+  name: панцирный муравьиный лев
+  description: Панцирь держит пистолетную пулю. Целиться лучше в сочленения.
+  components:
+  - type: Sprite
+    scale: 1.15,1.15
+    color: "#db9d80"
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.7
+    baseSprintSpeed: 2.7
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      155: Dead
