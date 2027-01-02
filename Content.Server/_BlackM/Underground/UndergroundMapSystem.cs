@@ -131,7 +131,8 @@ public sealed partial class UndergroundMapSystem : EntitySystem
 
             AddOuterWalls(mapUid.Value, grid, generated, landingTile);
             AddInfectionDecals(mapUid.Value, grid, generated, landingTile, seed);
-            SpawnXenCrystals(mapUid.Value, grid, generated, landingTile, seed);
+            if (!TrySpawnXenCrystals(mapUid.Value, grid, generated, landingTile, seed))
+                return (null, true);
             _maps.SetPaused(mapUid.Value, false);
             _pending.Remove(owner);
             published = true;
@@ -552,7 +553,7 @@ public sealed partial class UndergroundMapSystem : EntitySystem
         return true;
     }
 
-    private const string XenCrystalPrototype = "MaterialXenCrystalConcentrate1";
+    private const string XenCrystalPrototype = "ZenCrystal";
     private const int XenCrystalMin = 1;
     private const int XenCrystalMax = 2;
     private const int XenCrystalMinDistance = 14;
@@ -567,7 +568,7 @@ public sealed partial class UndergroundMapSystem : EntitySystem
         "MobVortigauntBlackM",
     };
 
-    private void SpawnXenCrystals(EntityUid map, MapGridComponent grid, IReadOnlyList<Dungeon> dungeons,
+    private bool TrySpawnXenCrystals(EntityUid map, MapGridComponent grid, IReadOnlyList<Dungeon> dungeons,
         Vector2i landing, int seed)
     {
         var random = new Random(seed ^ 0x5EED);
@@ -585,10 +586,11 @@ public sealed partial class UndergroundMapSystem : EntitySystem
 
         if (candidates.Count == 0)
         {
+            seen.Clear();
             foreach (var dungeon in dungeons)
             foreach (var tile in dungeon.RoomTiles)
             {
-                if (IsUsableFloor(grid, tile) && tile != landing)
+                if (seen.Add(tile) && IsUsableFloor(grid, tile) && tile != landing)
                     candidates.Add(tile);
             }
         }
@@ -596,30 +598,28 @@ public sealed partial class UndergroundMapSystem : EntitySystem
         if (candidates.Count == 0)
         {
             Log.Warning($"Underground: no free tile for Xen crystals (seed {seed}).");
-            return;
+            return false;
         }
 
-        var count = random.Next(XenCrystalMin, XenCrystalMax + 1);
-        var placed = new List<Vector2i>();
-        for (var attempt = 0; attempt < 50 && placed.Count < count; attempt++)
+        var count = Math.Min(candidates.Count, random.Next(XenCrystalMin, XenCrystalMax + 1));
+        for (var i = 0; i < count; i++)
         {
-            var tile = candidates[random.Next(candidates.Count)];
-            var tooClose = false;
-            foreach (var other in placed)
-            {
-                if (Math.Abs(other.X - tile.X) + Math.Abs(other.Y - tile.Y) < 10)
-                {
-                    tooClose = true;
-                    break;
-                }
-            }
-            if (tooClose && attempt < 40)
-                continue;
-
-            placed.Add(tile);
+            var index = random.Next(candidates.Count);
+            var tile = candidates[index];
+            candidates.RemoveAt(index);
             Spawn(XenCrystalPrototype, _maps.GridTileToLocal(map, grid, tile));
             SpawnGuards(map, grid, tile, CrystalGuards, random);
+
+            if (i + 1 < count)
+            {
+                var distant = candidates.FindAll(other =>
+                    Math.Abs(other.X - tile.X) + Math.Abs(other.Y - tile.Y) >= 10);
+                if (distant.Count > 0)
+                    candidates = distant;
+            }
         }
+
+        return true;
     }
 
     private void SpawnGuards(EntityUid map, MapGridComponent grid, Vector2i center, int count, Random random)

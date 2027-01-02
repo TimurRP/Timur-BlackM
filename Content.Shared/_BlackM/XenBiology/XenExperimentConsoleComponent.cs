@@ -25,9 +25,6 @@ public sealed partial class XenExperimentConsoleComponent : Component
     public EntProtoId ElectricalDischarge = "XenExperimentElectricalDischarge";
 
     [DataField]
-    public EntProtoId RadiationEffect = "XenExperimentRadiationPulse";
-
-    [DataField]
     public List<EntProtoId> XenMobs = new()
     {
         "MobHeadcrabStationBlackM",

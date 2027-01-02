@@ -66,10 +66,10 @@ public sealed partial class CargoWorkshopSystem
                 SetStatus(ent, "workshop-status-idle");
                 break;
             case WorkshopCommand.EjectInput:
-                Eject(ent, false);
+                Eject(ent, args.Actor, false, args.Id);
                 break;
             case WorkshopCommand.EjectOutput:
-                Eject(ent, true);
+                Eject(ent, args.Actor, true, args.Id);
                 break;
             case WorkshopCommand.Pack:
                 Pack(ent, station, args.Id);
@@ -156,15 +156,17 @@ public sealed partial class CargoWorkshopSystem
         _ui.SetUiState(ent.Owner, WorkshopUiKey.Terminal, state);
     }
 
-    private List<WorkshopItemEntry> ContainerEntries(Container container)
+    private List<WorkshopItemEntry> ContainerEntries(Container container, WorkshopJob? job = null)
     {
         var items = new List<WorkshopItemEntry>();
         foreach (var uid in container.ContainedEntities)
         {
-            if (TryReadInput(uid, out var resource))
-                items.Add(ItemEntry(resource.Commodity.Id, resource.Count, consignment: resource.Consignment));
-            else
-                items.Add(new WorkshopItemEntry { Name = Name(uid), ProtoId = MetaData(uid).EntityPrototype?.ID ?? "", Amount = _stack.GetCount(uid) });
+            var item = TryReadInput(uid, out var resource)
+                ? ItemEntry(resource.Commodity.Id, resource.Count, consignment: resource.Consignment)
+                : new WorkshopItemEntry { Name = Name(uid), ProtoId = MetaData(uid).EntityPrototype?.ID ?? "", Amount = _stack.GetCount(uid) };
+            item.BatchId = GetNetEntity(uid).ToString();
+            item.Reserved = job?.Inputs.ContainsKey(uid) == true;
+            items.Add(item);
         }
         return items;
     }
@@ -178,7 +180,7 @@ public sealed partial class CargoWorkshopSystem
             Working = _jobs.ContainsKey(ent), Status = Loc.GetString(ent.Comp.Status),
             RecipeId = ent.Comp.Recipe ?? "", FilterId = ent.Comp.Filter ?? "", Progress = ent.Comp.Progress,
             InputCapacity = Math.Clamp(ent.Comp.InputCapacity, 1, 32), OutputCapacity = Math.Clamp(ent.Comp.OutputCapacity, 1, 16),
-            Inputs = ContainerEntries(Input(ent)), Outputs = ContainerEntries(Output(ent)),
+            Inputs = ContainerEntries(Input(ent), _jobs.GetValueOrDefault(ent)), Outputs = ContainerEntries(Output(ent)),
         };
         foreach (var commodity in _proto.EnumeratePrototypes<CargoWorkshopCommodityPrototype>().Where(c => !c.Native || c.InputStack != null).OrderBy(c => c.ID))
             state.Commodities.Add(ItemEntry(commodity.ID));
