@@ -1,0 +1,494 @@
+- type: entity
+  id: BMMineEntrance
+  name: шахтная клеть
+  description: Подъёмная клеть старого рудничного ствола. Заходите сами или поставьте на платформу ящики, вещи и тела, и клеть отвезёт всё вниз.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+      tower:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,0.55,0.7,1.45"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/cage.rsi
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: base
+    - state: lamp
+      shader: unshaded
+    - state: car
+      map: ["car"]
+    - state: carlamp
+      map: ["carlamp"]
+      shader: unshaded
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/cage.rsi
+    state: icon
+  - type: PointLight
+    radius: 5
+    energy: 1.4
+    color: "#ffd9a0"
+  - type: NavMapBeacon
+    defaultText: Шахта
+    color: "#d9a441"
+  - type: BMMineEntrance
+    down: true
+    delay: 3
+  - type: BMMineCage
+    top: true
+    rsi: _BlackM/Structures/Mining/cage.rsi
+
+- type: entity
+  id: BMMineExit
+  name: шахтная клеть
+  description: Клеть наверх. Всё, что лежит на платформе, поедет вместе с вами. Груз можно отправить и без пассажиров.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+      tower:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,0.55,0.7,1.45"
+        density: 1000
+        mask:
+        - MachineMask
+        layer:
+        - WallLayer
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/cage.rsi
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: base
+    - state: lamp
+      shader: unshaded
+    - state: car
+      map: ["car"]
+    - state: carlamp
+      map: ["carlamp"]
+      shader: unshaded
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/cage.rsi
+    state: icon
+  - type: PointLight
+    radius: 4
+    energy: 1.2
+    color: "#ffd9a0"
+  - type: BMMineEntrance
+    down: false
+    delay: 3
+  - type: BMMineCage
+    top: false
+    rsi: _BlackM/Structures/Mining/cage.rsi
+
+- type: entity
+  abstract: true
+  id: BMMineSupportBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: SpriteFade
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        layer:
+        - MidImpassable
+  - type: Anchorable
+  - type: Pullable
+
+- type: entity
+  parent: BMMineSupportBase
+  id: BMMineSupportWood
+  name: деревянная крепь
+  description: Деревянная стойка с верхняком. Держит свод, пока её не подгрызут.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/support_wood.rsi
+    offset: "0,1"
+    drawdepth: OverMobs
+    noRot: true
+    layers:
+    - state: base
+      map: ["base"]
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/support_wood.rsi
+    state: base
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BMMineSupportVisuals.Damaged:
+        base:
+          True: { state: damaged }
+          False: { state: base }
+  - type: BMMineSupport
+    radius: 4.75
+    maxLoad: 25
+    brokenSpawn: MaterialWoodPlank1
+    brokenSpawnCount: 2
+    wreckSpawn: BMMineSupportWoodWreck
+    breakSound:
+      path: /Audio/Effects/break_stone.ogg
+      params:
+        volume: 2
+        pitch: 0.8
+  - type: Construction
+    graph: BMMineSupportWood
+    node: support
+  - type: Tag
+    tags:
+    - Wooden
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 60
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
+
+- type: entity
+  parent: BMMineSupportBase
+  id: BMMineSupportSteel
+  name: стальная крепь
+  description: Стальная арочная крепь на болтах. Держит больше и дольше, муравьиные жвала о неё тупятся.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/support_steel.rsi
+    offset: "0,1"
+    drawdepth: OverMobs
+    noRot: true
+    layers:
+    - state: base
+      map: ["base"]
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/support_steel.rsi
+    state: base
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BMMineSupportVisuals.Damaged:
+        base:
+          True: { state: damaged }
+          False: { state: base }
+  - type: BMMineSupport
+    radius: 7.5
+    maxLoad: 60
+    brokenSpawn: PartRodMetal1
+    brokenSpawnCount: 2
+    wreckSpawn: BMMineSupportSteelWreck
+    breakSound:
+      path: /Audio/Effects/break_stone.ogg
+      params:
+        volume: 4
+        pitch: 0.6
+  - type: Construction
+    graph: BMMineSupportSteel
+    node: support
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          PartRodMetal1:
+            min: 1
+            max: 2
+
+- type: entity
+  parent: BaseWall
+  id: BMMineBedrock
+  name: коренная порода
+  description: Монолит, который не берут ни кирка, ни бур. Дальше хода нет.
+  components:
+  - type: Transform
+    noRot: true
+  - type: Sprite
+    sprite: Structures/Walls/stone-dirt.rsi
+    color: "#6b6560"
+  - type: Icon
+    sprite: Structures/Walls/stone-dirt.rsi
+    state: full
+    color: "#6b6560"
+  - type: IconSmooth
+    key: stone
+    states:
+    - !type:CornerSpriteSmoothing
+      mask: [ stone, doors ]
+      base: stone
+      index: 0
+
+- type: entity
+  id: BMMineRubble
+  name: завал
+  description: Груда камня после обвала. Разберите её, если нужно пройти.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 50
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.45"
+        layer:
+        - MidImpassable
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/rubble.rsi
+    drawdepth: FloorObjects
+    noRot: true
+    state: base
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/rubble.rsi
+    state: base
+  - type: SpeedModifierContacts
+    walkSpeedModifier: 0.6
+    sprintSpeedModifier: 0.6
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 15
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          path: /Audio/Effects/break_stone.ogg
+          params:
+            volume: -6
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: BMMineLamp
+  name: шахтный светильник
+  description: Шахтный светильник в решётчатом плафоне. Лампы в нём меняли ещё до каскадного резонанса.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        layer:
+        - MidImpassable
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/lamp.rsi
+    drawdepth: Objects
+    noRot: true
+    offset: "0,0.25"
+    layers:
+    - state: base
+    - state: glow
+      shader: unshaded
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/lamp.rsi
+    state: base
+  - type: PointLight
+    radius: 6
+    energy: 1.4
+    color: "#ffe2b0"
+  - type: Anchorable
+  - type: Pullable
+
+- type: entity
+  parent: MarkerBase
+  id: BMMineEntranceMarker
+  name: маркер входа в шахту
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+    - sprite: _BlackM/Structures/Mining/cage.rsi
+      state: icon
+      color: "#ffffff80"
+  - type: BMMineEntranceMarker
+
+- type: entity
+  abstract: true
+  id: BMMineSupportWreckBase
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: SpriteFade
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        layer:
+        - MidImpassable
+
+- type: entity
+  parent: BMMineSupportWreckBase
+  id: BMMineSupportWoodWreck
+  name: обломок деревянной крепи
+  description: Расщеплённые брусья, всё, что осталось от крепи.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/support_wood_wreck.rsi
+    offset: "0,0.5"
+    drawdepth: OverMobs
+    noRot: true
+    state: base
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 25
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 0
+            max: 1
+
+- type: entity
+  parent: BMMineSupportWreckBase
+  id: BMMineSupportSteelWreck
+  name: обломок стальной крепи
+  description: Погнутые арки и болты, всё, что осталось от крепи.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/support_steel_wreck.rsi
+    offset: "0,0.5"
+    drawdepth: OverMobs
+    noRot: true
+    state: base
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          PartRodMetal1:
+            min: 0
+            max: 1
+
+- type: shader
+  id: MineCollapseGas
+  kind: source
+  path: "/Textures/_BlackM/Shaders/collapse_gas.swsl"
+
+- type: entity
+  id: MineCollapseGas
+  name: шахтный газ
+  description: Едкая каменная пыль с газом после обвала. Расползается по ходам, жжёт горло и лёгкие. Спасают противогаз или дыхательный баллон.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: CollapseGas
+  - type: TimedDespawn
+    lifetime: 150

@@ -18,6 +18,7 @@ public sealed partial class HumanoidProfileEditor
             Profile = style == null ? Profile.WithCustomHairStyle((Guid?)null) : Profile.WithCustomHairStyle(style);
             ReloadProfilePreview();
         });
+        BellyPicker.Configure(_entManager, _prototypeManager, _markingsModel, () => Profile);
         ApplyMarkingBranch(Markings);
     }
 
@@ -38,7 +39,7 @@ public sealed partial class HumanoidProfileEditor
                 tabs.OnChildAdded += ApplyMarkingBranch;
                 break;
             case LayerMarkingPicker picker:
-                if (picker.IsEarLayer)
+                if (picker.IsEarLayer || picker.IsBellyLayer)
                     Robust.Client.UserInterface.Controls.TabContainer.SetTabVisible(picker, false);
                 picker.Margin = new Thickness(6);
                 picker.SeparationOverride = 6;

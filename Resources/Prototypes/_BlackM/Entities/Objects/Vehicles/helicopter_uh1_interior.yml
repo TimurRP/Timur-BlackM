@@ -1,0 +1,276 @@
+- type: entity
+  id: BlackMHelicopterShadow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Vehicles/helicopter_uh1.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    layers:
+    - state: shadow_hull_soft
+      map: [ "enum.BMHelicopterShadowLayers.HullSoft" ]
+    - state: shadow_hull
+      map: [ "enum.BMHelicopterShadowLayers.Hull" ]
+    - sprite: _BlackM/Objects/Vehicles/helicopter_uh1_rotor.rsi
+      state: shadow_rotor
+      offset: "0,1.22"
+      map: [ "enum.BMHelicopterShadowLayers.Rotor" ]
+    - sprite: _BlackM/Objects/Vehicles/helicopter_uh1_rotor.rsi
+      state: shadow_rotor_blur
+      visible: false
+      offset: "0,1.22"
+      map: [ "enum.BMHelicopterShadowLayers.RotorBlur" ]
+
+
+- type: entity
+  id: BlackMHelicopterCabinHull
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: _BlackM/Objects/Vehicles/helicopter_uh1_cabin.rsi
+    state: hull
+    noRot: false
+    drawdepth: FloorTiles
+    scale: 0.5,0.5
+  - type: Godmode
+
+- type: entity
+  id: BlackMHelicopterCabinWalls
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      nose:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.25,1.9,2.25,2.75"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      pilotLeft:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.25,1.25,-0.45,1.9"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      pilotRight:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "1.45,1.25,2.25,1.9"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      console:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.36,1.25,0.64,1.9"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      aftLeft:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.25,-2.25,-0.75,-0.75"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      aftRight:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "1.75,-2.25,2.25,-0.75"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      rear:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.25,-2.25,2.25,-1.9"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+      transmission:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.36,-1.9,0.64,-0.9"
+        density: 100
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Godmode
+
+- type: entity
+  abstract: true
+  id: BlackMHelicopterHatchBase
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _BlackM/Objects/Vehicles/helicopter_uh1_door.rsi
+    noRot: false
+    drawdepth: FloorObjects
+  - type: Physics
+    bodyType: Static
+  - type: Godmode
+  - type: BMHelicopterHatch
+
+- type: entity
+  parent: BlackMHelicopterHatchBase
+  id: BlackMHelicopterHatchRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    offset: 0.25,1
+    layers:
+    - state: right
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.005,0.005,0.495,1.995"
+        density: 100
+        layer:
+        - MidImpassable
+        - LowImpassable
+      doorway:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "0.3,0.02,1.2,1.98"
+        hard: false
+        layer:
+        - HighImpassable
+
+- type: entity
+  parent: BlackMHelicopterHatchBase
+  id: BlackMHelicopterHatchLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    offset: -0.25,1
+    layers:
+    - state: left
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.495,0.005,-0.005,1.995"
+        density: 100
+        layer:
+        - MidImpassable
+        - LowImpassable
+      doorway:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1.2,0.02,-0.3,1.98"
+        hard: false
+        layer:
+        - HighImpassable
+
+- type: entity
+  abstract: true
+  id: BlackMHelicopterSeatBase
+  components:
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    sprite: _BlackM/Objects/Vehicles/helicopter_uh1_seats.rsi
+    noRot: false
+    drawdepth: FloorObjects
+    scale: 0.5,0.5
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.12
+        density: 100
+        mask:
+        - TableMask
+  - type: Strap
+    position: Stand
+    buckleOffset: "0,0"
+    modifyBuckleDrawDepth: false
+  - type: Godmode
+
+- type: entity
+  parent: BlackMHelicopterSeatBase
+  id: BlackMHelicopterPilotSeatLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: pilot_l
+  - type: BMHelicopterCockpit
+
+- type: entity
+  parent: BlackMHelicopterSeatBase
+  id: BlackMHelicopterPilotSeatRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: pilot_r
+  - type: BMHelicopterCockpit
+
+- type: entity
+  parent: BlackMHelicopterSeatBase
+  id: BlackMHelicopterBenchLeft
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bench_l
+
+- type: entity
+  parent: BlackMHelicopterSeatBase
+  id: BlackMHelicopterBenchCenter
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bench_c
+
+- type: entity
+  parent: BlackMHelicopterSeatBase
+  id: BlackMHelicopterBenchRight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    state: bench_r
+
+- type: entity
+  id: BlackMHelicopterCabinLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 3
+    energy: 0.7
+    softness: 1
+    color: "#ffcf8a"
+
+- type: entity
+  id: BlackMHelicopterPanelLight
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    radius: 1.4
+    energy: 0.6
+    softness: 1.5
+    color: "#9fd6ff"

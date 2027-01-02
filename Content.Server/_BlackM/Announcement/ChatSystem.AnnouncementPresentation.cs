@@ -2,6 +2,7 @@ using Content.Server._BlackM.Announcement;
 using Content.Shared._BlackM.Announcement;
 using Content.Shared.Chat;
 using Content.Shared.Database;
+using Robust.Shared.Audio;
 using Robust.Shared.Enums;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
@@ -11,6 +12,18 @@ namespace Content.Server.Chat.Systems;
 public sealed partial class ChatSystem
 {
     private static readonly Color BlackMAnnouncementAccent = Color.FromHex("#9fb4cc");
+
+    [Dependency] private AnnouncementSpeakerSystem _announcementSpeaker = default!;
+
+    public void PlayBlackMAnnouncementSound(SoundSpecifier? sound, Filter filter, AudioParams? audioParams = null)
+    {
+        _announcementSpeaker.PlayAnnouncement(sound, filter, audioParams);
+    }
+
+    public void PlayBlackMAnnouncementSound(ResolvedSoundSpecifier sound, Filter filter, AudioParams? audioParams = null)
+    {
+        _announcementSpeaker.PlayAnnouncement(sound, filter, audioParams);
+    }
 
     private void DispatchBlackMAnnouncement(
         Filter audience,

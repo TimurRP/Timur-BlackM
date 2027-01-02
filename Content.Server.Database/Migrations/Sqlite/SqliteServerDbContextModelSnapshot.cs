@@ -1139,6 +1139,12 @@ namespace Content.Server.Database.Migrations.Sqlite
                         .HasColumnType("TEXT")
                         .HasColumnName("admin_ooc_color");
 
+                    b.Property<bool>("BellyGranted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER")
+                        .HasDefaultValue(false)
+                        .HasColumnName("belly_granted");
+
                     b.PrimitiveCollection<string>("ConstructionFavorites")
                         .IsRequired()
                         .HasColumnType("TEXT")

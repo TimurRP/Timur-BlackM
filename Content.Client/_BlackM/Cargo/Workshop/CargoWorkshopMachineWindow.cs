@@ -115,6 +115,8 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
         _cancel.OnPressed += _ => Send(WorkshopCommand.CancelJob);
         _ejectInput.OnPressed += _ => Send(WorkshopCommand.EjectInput);
         _ejectOutput.OnPressed += _ => Send(WorkshopCommand.EjectOutput);
+        _inputs.Selected += id => Send(WorkshopCommand.EjectInput, id);
+        _outputs.Selected += id => Send(WorkshopCommand.EjectOutput, id);
         _pack.OnPressed += _ =>
         {
             if (SelectedContract() is { } contract)
@@ -166,9 +168,9 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
             state.Commodities.Select(c => new WorkshopRowData(c.Id, c.Name, Proto: c.ProtoId, Enabled: state.Powered))), state.FilterId);
         _inputCount.Text = Loc.GetString("workshop-ui-input-capacity", ("count", state.Inputs.Count), ("capacity", state.InputCapacity));
         _outputCount.Text = Loc.GetString("workshop-ui-output-capacity", ("count", state.Outputs.Count), ("capacity", state.OutputCapacity));
-        _inputs.Update(state.Inputs.Select((item, index) => InventoryRow(item, index)));
-        _outputs.Update(state.Outputs.Select((item, index) => InventoryRow(item, index)));
-        _ejectInput.Disabled = !state.Powered || state.Inputs.Count == 0 || state.Working;
+        _inputs.Update(state.Inputs.Select(item => InventoryRow(item, state.Powered)));
+        _outputs.Update(state.Outputs.Select(item => InventoryRow(item, state.Powered)));
+        _ejectInput.Disabled = !state.Powered || !state.Inputs.Any(item => !item.Reserved);
         _ejectOutput.Disabled = !state.Powered || state.Outputs.Count == 0;
         _run.ToggleMode = true;
         _run.Pressed = state.Enabled;
@@ -182,11 +184,11 @@ public sealed class CargoWorkshopMachineWindow : WorkshopWindow
         RefreshSelection();
     }
 
-    private static WorkshopRowData InventoryRow(WorkshopItemEntry item, int index) => new(
-        index.ToString(CultureInfo.InvariantCulture), item.Name,
+    private static WorkshopRowData InventoryRow(WorkshopItemEntry item, bool powered) => new(
+        item.BatchId, item.Name,
         item.Consignment > 0
             ? Loc.GetString("workshop-ui-consignment-amount", ("amount", item.Amount), ("number", item.Consignment))
-            : Loc.GetString("workshop-ui-amount", ("amount", item.Amount)), item.ProtoId, false);
+            : Loc.GetString("workshop-ui-amount", ("amount", item.Amount)), item.ProtoId, powered && !item.Reserved);
 
     private WorkshopContractEntry? SelectedContract() => _state?.Contracts.Find(c => c.Active && ContractKey(c) == _selectedContract);
 

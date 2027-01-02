@@ -1,0 +1,30 @@
+- type: parallax
+  id: BlackMHelicopterLanded
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/ParallaxHikeGround.png"
+    slowness: 0
+    scale: "1, 1"
+
+- type: parallax
+  id: BlackMHelicopterFlight
+  layers:
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/ParallaxHikeGround.png"
+    scrolling: "0, -0.9"
+    slowness: 0.98
+    scale: "1, 1"
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/ParallaxHikeCloudsLow.png"
+    scrolling: "0, -1.8"
+    slowness: 0.965
+    scale: "1, 1"
+  - texture:
+      !type:ImageParallaxTextureSource
+      path: "/Textures/Parallaxes/ParallaxHikeCloudsHigh.png"
+    scrolling: "0, -3"
+    slowness: 0.94
+    scale: "1, 1"

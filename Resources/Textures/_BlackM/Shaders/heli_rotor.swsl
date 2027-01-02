@@ -1,0 +1,64 @@
+
+uniform highp vec2 center;
+uniform highp vec2 axisX;
+uniform highp vec2 axisY;
+uniform highp float radius;
+uniform highp float bladeAngle;
+uniform highp float blur;
+uniform highp float opacity;
+uniform highp vec4 bladeColor;
+uniform highp vec4 tipColor;
+uniform highp float shadowMode;
+
+const highp float PI = 3.14159265;
+const highp float TAU = 6.28318531;
+
+highp float wrapAngle(highp float a) {
+    return a - TAU * floor((a + PI) / TAU);
+}
+
+highp float blade(highp float ang, highp float r, highp float phi, highp float halfWidth, highp float smear) {
+    highp float da = wrapAngle(ang - phi);
+    highp float sharp = (abs(da) < 1.5 && r * abs(sin(da)) < halfWidth) ? 1.0 : 0.0;
+    highp float trail = wrapAngle(phi - ang);
+    highp float tail = 0.0;
+    if (smear > 0.001 && trail > 0.0 && trail < smear)
+        tail = exp(-trail / (smear * 0.22)) * 0.3;
+    return max(sharp * (1.0 - 0.72 * blur), tail * blur);
+}
+
+void fragment() {
+    highp vec2 d = FRAGCOORD.xy - center;
+    highp vec2 p = vec2(dot(d, axisX) / dot(axisX, axisX), dot(d, axisY) / dot(axisY, axisY));
+    p = (floor(p * 32.0) + 0.5) / 32.0;
+
+    highp float r = length(p);
+    highp float rr = r / radius;
+    highp float ang = atan(p.y, p.x);
+
+    highp float smear = blur * 2.6;
+    highp float halfWidth = 1.0 / 32.0;
+    highp float a = max(blade(ang, r, bladeAngle, halfWidth, smear),
+                        blade(ang, r, bladeAngle + PI, halfWidth, smear));
+
+    highp float disc = rr < 1.0 ? 0.035 * blur : 0.0;
+    highp float ring = (rr > 0.965 && rr < 1.0) ? 0.06 * blur : 0.0;
+    a = max(a, max(disc, ring));
+    if (rr > 1.0 || rr < 0.02)
+        a = 0.0;
+
+    highp vec3 col = bladeColor.rgb;
+    if (rr > 0.94)
+        col = tipColor.rgb;
+    if (shadowMode > 0.5)
+        col = bladeColor.rgb;
+
+    highp float hubR = r * 32.0;
+    if (hubR < 4.0 && shadowMode < 0.5) {
+        a = 1.0;
+        col = hubR < 1.5 ? vec3(0.35, 0.38, 0.41) : (hubR > 3.0 ? vec3(0.05, 0.055, 0.06) : vec3(0.095, 0.105, 0.115));
+    }
+
+    a = floor(a * 8.0 + 0.5) / 8.0;
+    COLOR = vec4(col, a * opacity);
+}

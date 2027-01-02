@@ -1,0 +1,91 @@
+bm-heli-verb-board = Сесть в вертолёт
+bm-heli-verb-exit = Выйти
+bm-heli-verb-jump = Прыгнуть с парашютом
+bm-heli-verb-peek = Выглянуть
+bm-heli-verb-rearm = Перезарядить, ракет { $count } из { $max }
+bm-heli-verb-drop = Выбросить за борт
+bm-heli-verb-drop-pulled = Выбросить за борт { $item }
+
+bm-heli-boarded = Вы в десантном отсеке.
+bm-heli-entered-pilot = Вы за штурвалом.
+bm-heli-copilot = Вы в кресле второго пилота.
+bm-heli-exit-blocked = Снаружи нет места.
+bm-heli-peek-hint = Вы выглядываете наружу.
+
+bm-heli-starting = Турбина набирает обороты.
+bm-heli-ready = Винт раскручен.
+bm-heli-stopping = Турбина глохнет.
+bm-heli-land-first = Сначала сядьте.
+bm-heli-not-ready = Винт ещё не раскручен.
+bm-heli-takeoff = Вертолёт взлетает.
+bm-heli-landing = Вертолёт садится.
+bm-heli-cant-land = Здесь не сесть.
+bm-heli-emergency = Пилот не отвечает! Аварийная посадка!
+bm-heli-crash = Жёсткая посадка!
+
+bm-heli-cabin-takeoff = Вертолёт взлетает!
+bm-heli-cabin-landed = Вертолёт сел.
+bm-heli-jump-wait = Красный свет. Ждите.
+bm-heli-jump-too-fast = Красный свет. Слишком быстро.
+bm-heli-jumped = Купол раскрылся.
+bm-heli-landed-chute = Вы приземлились.
+
+bm-heli-climbing = Набор высоты.
+bm-heli-descending = Снижение.
+bm-heli-high-reached = Большая высота.
+bm-heli-low-reached = Малая высота.
+bm-heli-altitude-wait = Дождитесь взлёта или посадки.
+bm-heli-altitude-ground = Сначала взлетите.
+bm-heli-descend-to-land = Снижение для посадки.
+bm-heli-landing-cancelled = Посадка отменена.
+
+bm-heli-rockets-safe = Ракеты на предохранителе.
+bm-heli-rockets-armed = Ракеты готовы. Осталось { $count }.
+bm-heli-rockets-armed-empty = Ракеты готовы, но блоки пусты.
+bm-heli-rockets-empty = Ракет нет.
+bm-heli-rockets-too-close = Слишком близко.
+bm-heli-rockets-too-high = Слишком высоко для пуска.
+bm-heli-rockets-left = Осталось ракет { $count }.
+bm-heli-rearmed = Вертолёт перезаряжен.
+bm-heli-rearming = Перезарядка { $count } из { $max }.
+
+bm-heli-gunner-hint = Вы у бортового пулемёта. Патронов { $ammo }.
+bm-heli-gun-empty = Патроны кончились.
+bm-heli-gun-too-high = Слишком высоко для стрельбы.
+
+ent-BlackMHelicopterUH1 = вертолёт UH-1
+    .desc = Армейский вертолёт с десантным отсеком и ракетными блоками.
+ent-BlackMHelicopterCabinHull = корпус вертолёта
+ent-BlackMHelicopterCabinWalls = борт вертолёта
+ent-BlackMHelicopterHatchRight = дверной проём
+    .desc = Открытый проём десантного отсека.
+ent-BlackMHelicopterHatchLeft = дверной проём
+    .desc = Открытый проём десантного отсека.
+ent-BlackMHelicopterPilotSeatLeft = кресло второго пилота
+    .desc = Бронированное кресло пилота.
+ent-BlackMHelicopterPilotSeatRight = кресло командира
+    .desc = Бронированное кресло пилота.
+ent-BlackMHelicopterBenchLeft = место на лавке
+    .desc = Брезентовое сиденье на трубчатой раме.
+ent-BlackMHelicopterBenchCenter = место на лавке
+    .desc = Брезентовое сиденье на трубчатой раме.
+ent-BlackMHelicopterBenchRight = место на лавке
+    .desc = Брезентовое сиденье на трубчатой раме.
+ent-BlackMHelicopterCabinLight = плафон отсека
+ent-BlackMHelicopterPanelLight = подсветка приборов
+ent-BlackMHelicopterRocket = неуправляемая ракета
+ent-BlackMHeliMGBullet = пуля 7.62
+ent-BlackMHeliMGTracer = трассер 7.62
+
+ent-ActionBMHelicopterEngine = Турбина
+    .desc = Запустить или заглушить турбину.
+ent-ActionBMHelicopterLift = Взлёт и посадка
+    .desc = Поднять вертолёт или посадить его.
+ent-ActionBMHelicopterSpotlight = Прожектор
+    .desc = Включить или выключить прожектор.
+ent-ActionBMHelicopterExit = Отпустить штурвал
+    .desc = Покинуть кресло пилота.
+ent-ActionBMHelicopterAltitude = Высота
+    .desc = Сменить высоту полёта.
+ent-ActionBMHelicopterRockets = Ракеты
+    .desc = Снять ракеты с предохранителя или поставить обратно.

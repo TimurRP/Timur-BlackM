@@ -106,7 +106,6 @@ xen-experiment-console-capacitor-destroyed = Защитный конденсат
 xen-experiment-console-incident-announcement-sender = система контроля Зен
 xen-experiment-console-incident-announcement = Межпространственный резонанс сорван. По комплексу фиксируются вторичные очаги.
 xen-experiment-console-incident-sparks = В случайном секторе комплекса произошёл резонансный электрический пробой.
-xen-experiment-console-incident-radiation = В комплексе зафиксирована интенсивная радиационная утечка.
 xen-experiment-console-incident-xen-mob = В комплексе открылись разрывы с существами из Зена.
 
 xen-experiment-console-ui-title = Консоль Зен-экспериментов

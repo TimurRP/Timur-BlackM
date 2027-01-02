@@ -23,7 +23,7 @@
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: _BlackM/Structures/RiftPocket/xen_core.rsi
+    sprite: _BlackM/Structures/RiftPocket/rift_core.rsi
     drawdepth: Objects
     noRot: true
     color: "#FFFFFF00"

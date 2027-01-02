@@ -3,6 +3,7 @@
          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
          xmlns:humanoid="clr-namespace:Content.Client.Humanoid"
          xmlns:hair="clr-namespace:Content.Client._BlackM.CustomHair"
+         xmlns:belly="clr-namespace:Content.Client._BlackM.Belly"
          xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
          xmlns:ui="clr-namespace:Content.Client.Lobby.UI"
          xmlns:profile="clr-namespace:Content.Client.Lobby.UI.ProfileEditorControls"
@@ -126,7 +127,10 @@
                                 <RichTextLabel Text="{Loc 'blackm-civilian-clothing-description'}" Margin="0 2 0 6" HorizontalExpand="True"/>
                                 <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" SeparationOverride="10">
                                     <GridContainer Name="CivilianClothingGrid" Columns="4" HSeparationOverride="8" VSeparationOverride="8" />
-                                    <hair:HairEditorLauncher Name="HairLauncher" HorizontalExpand="True" />
+                                    <terminal:SponsorSection HorizontalExpand="True">
+                                        <hair:HairEditorLauncher Name="HairLauncher" HorizontalExpand="True" />
+                                        <belly:BellyPicker Name="BellyPicker" HorizontalExpand="True" />
+                                    </terminal:SponsorSection>
                                 </BoxContainer>
                             </BoxContainer>
                             <BoxContainer Margin="10" Orientation="Vertical">
@@ -158,6 +162,7 @@
                 </BoxContainer>
                 <BoxContainer Orientation="Vertical">
                     <OptionButton Name="PreferenceUnavailableButton" />
+                    <RichTextLabel Name="KovakEditorPreferenceWarning" Visible="False" MaxWidth="420" Margin="6 4 6 4" HorizontalAlignment="Left" />
                     <ScrollContainer VerticalExpand="True">
                         <BoxContainer Name="JobList" Orientation="Vertical" />
                     </ScrollContainer>

@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server._BlackM.Kovak;
 using Content.Server.Hands.Systems;
 using Content.Shared._BlackM.Fabricator;
 using Content.Shared._BlackM.Zombies;
@@ -31,6 +32,7 @@ namespace Content.Server._BlackM.Fabricator;
 public sealed partial class BlackMFabricatorSystem : EntitySystem
 {
     [Dependency] private AccessReaderSystem _access = default!;
+    [Dependency] private KovakScenarioSystem _scenario = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
@@ -175,7 +177,8 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
         if (ent.Comp.Operator == null)
             return;
 
-        _ui.SetUiState(ent.Owner, Key, new BlackMFabricatorState(ResinCount(ent), ItemId(ent), ent.Comp.Recipe));
+        _ui.SetUiState(ent.Owner, Key,
+            new BlackMFabricatorState(ResinCount(ent), ItemId(ent), ent.Comp.Recipe, _scenario.IsCanonicalRound));
     }
 
     private void OnOpenAttempt(EntityUid uid, BlackMFabricatorComponent comp, ActivatableUIOpenAttemptEvent args)
@@ -261,7 +264,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
         if (id == null || HasComp<GunComponent>(item) && !id.Contains("BlackM", StringComparison.Ordinal))
             return false;
 
-        return _prototypes.EnumeratePrototypes<BlackMFabricatorRecipePrototype>().Any(recipe => recipe.Accepts(id));
+        return _prototypes.EnumeratePrototypes<BlackMFabricatorRecipePrototype>().Any(recipe => recipe.Accepts(id, _scenario.IsCanonicalRound));
     }
 
     private bool TryInsert(Entity<BlackMFabricatorComponent> ent, EntityUid actor, EntityUid item)
@@ -338,7 +341,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
         return !string.IsNullOrEmpty(id) &&
                _prototypes.TryIndex<BlackMFabricatorRecipePrototype>(id, out recipe!) &&
                recipe.BuildSeconds > 0 && recipe.ResinCost > 0 && ResinCount(uid) >= recipe.ResinCost &&
-               recipe.CanCraftWith(ItemId(uid)) &&
+               recipe.CanCraftWith(ItemId(uid), _scenario.IsCanonicalRound) &&
                _prototypes.TryIndex(recipe.Output, out var output) && !output.Abstract;
     }
 
@@ -371,7 +374,7 @@ public sealed partial class BlackMFabricatorSystem : EntitySystem
             var product = SpawnProduct(uid, recipe);
             if (_stacks.TryUse(stack, recipe.ResinCost))
             {
-                if (recipe.Input != null && comp.ReservedInput is { } input)
+                if (recipe.ResolveInput(_scenario.IsCanonicalRound) != null && comp.ReservedInput is { } input)
                 {
                     if (!HasComp<BallisticAmmoProviderComponent>(input) &&
                         TryComp<ContainerManagerComponent>(input, out var manager))

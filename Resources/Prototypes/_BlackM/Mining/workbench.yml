@@ -1,0 +1,604 @@
+- type: entity
+  id: BMMineWorkbench
+  name: шахтный фабрикатор
+  description: Станок из шахтной мастерской. Переплавляет руду и собирает по чертежам всё, что нужно в забое.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,1.45,0.4"
+        density: 100
+        mask:
+        - TableMask
+        layer:
+        - TableLayer
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/workbench.rsi
+    offset: "0.5,0.5"
+    drawdepth: Objects
+    noRot: true
+    layers:
+    - state: base
+    - state: idle
+      map: ["enum.LatheVisualLayers.IsRunning"]
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/workbench.rsi
+    state: icon
+  - type: Appearance
+  - type: Lathe
+    idleState: idle
+    runningState: working
+    staticPacks:
+    - BMMineWorkbench
+  - type: MaterialStorage
+    whitelist:
+      tags:
+      - Sheet
+      - RawMaterial
+      - Ingot
+      - Ore
+  - type: BMMineOreRefiner
+  - type: ActivatableUI
+    key: enum.LatheUiKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.LatheUiKey.Key:
+        type: MineWorkbenchBoundUserInterface
+  - type: Anchorable
+  - type: Pullable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Damageable
+    damageModifierSet: StructuralMetallic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 250
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          SheetSteel1:
+            min: 3
+            max: 4
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Construction
+    graph: BMMineWorkbench
+    node: workbench
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: BMMineKitBase
+  components:
+  - type: Item
+    size: Large
+  - type: BMMineKit
+    spawn: BMMineSupportWood
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineSupportWoodKit
+  name: комплект деревянной крепи
+  description: Связка брусьев и скоб. Разверните на месте, чтобы поставить крепь.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_wood.rsi
+    state: icon
+  - type: BMMineKit
+    spawn: BMMineSupportWood
+    delay: 3
+  - type: Tag
+    tags:
+    - Wooden
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineSupportSteelKit
+  name: комплект стальной крепи
+  description: Арки, болты и затяжки. Разверните там, где свод особенно ненадёжен.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_steel.rsi
+    state: icon
+  - type: BMMineKit
+    spawn: BMMineSupportSteel
+    delay: 5
+  - type: Item
+    size: Large
+
+- type: entity
+  parent: BaseItem
+  id: BMMineCanary
+  name: канарейка в клетке
+  description: Старая горняцкая сигнализация. Птица начинает волноваться задолго до того, как свод посыплется.
+  components:
+  - type: Item
+    size: Normal
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/canary.rsi
+    layers:
+    - state: calm
+      map: ["bird"]
+  - type: Icon
+    sprite: _BlackM/Structures/Mining/canary.rsi
+    state: icon
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BMCanaryVisuals.Mood:
+        bird:
+          Calm: { state: calm }
+          Nervous: { state: nervous }
+          Panic: { state: panic }
+  - type: BMMineCanary
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineGeoGeneratorKit
+  name: комплект геотермального генератора
+  description: Ящик с деталями геотермальной установки. Собирается только над паровым гейзером.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_geogen.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: BMMineKit
+    spawn: BMMineGeoGenerator
+    delay: 8
+    requiresGeyser: true
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineSmallGeneratorKit
+  name: комплект малого генератора
+  description: Разобранный угольный котёл. Разверните его на свободном полу.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_smallgen.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: BMMineKit
+    spawn: BMMineSmallGenerator
+    delay: 4
+
+- type: stack
+  id: BMMineConveyorKit
+  name: секции шахтной ленты
+  icon: { sprite: _BlackM/Structures/Mining/kit_conveyor.rsi, state: icon }
+  spawn: BMMineConveyorKit1
+  maxCount: 16
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineConveyorKit
+  name: секции шахтной ленты
+  description: Секции ленты на паровом приводе. Укладываются в ту сторону, куда вы смотрите.
+  suffix: 4
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_conveyor.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: Stack
+    stackType: BMMineConveyorKit
+    count: 4
+  - type: BMMineKit
+    spawn: BMMineConveyor
+    delay: 1.5
+    alignToUser: true
+
+- type: entity
+  parent: BMMineConveyorKit
+  id: BMMineConveyorKit1
+  suffix: 1
+  components:
+  - type: Stack
+    stackType: BMMineConveyorKit
+    count: 1
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineTurretKit
+  name: комплект шахтной турели
+  description: Турель в походном положении. Разверните и подведите пар.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_turret.rsi
+    state: icon
+  - type: Item
+    size: Large
+  - type: BMMineKit
+    spawn: BMMineTurret
+    delay: 5
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineFoldingLampKit
+  name: сложенный шахтный светильник
+  description: Сложенная тренога с прожектором. Разверните там, где темно.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_lamp.rsi
+    state: icon
+  - type: Item
+    size: Normal
+  - type: BMMineKit
+    spawn: BMMineFoldingLamp
+    delay: 1.5
+
+- type: entity
+  parent: BMMineKitBase
+  id: BMMineDrillKit
+  name: комплект угольного бура
+  description: Бур на транспортной раме. Для сборки нужно много места.
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Mining/kit_drill.rsi
+    state: icon
+  - type: Item
+    size: Huge
+  - type: BMMineKit
+    spawn: BMMineDrill
+    delay: 10
+    alignToUser: true
+
+- type: latheRecipe
+  id: BMMineSupportWoodKit
+  categories: [ MineGroundworks ]
+  description: mine-fabricator-desc-wood
+  result: BMMineSupportWoodKit
+  completetime: 4
+  materials:
+    Wood: 500
+
+- type: latheRecipe
+  id: BMMineSupportSteelKit
+  categories: [ MineGroundworks ]
+  description: mine-fabricator-desc-steel
+  result: BMMineSupportSteelKit
+  completetime: 6
+  materials:
+    Steel: 600
+    Coal: 100
+
+- type: latheRecipe
+  id: BMMineGeoGeneratorKit
+  categories: [ MinePower ]
+  description: mine-fabricator-desc-geo
+  result: BMMineGeoGeneratorKit
+  completetime: 12
+  materials:
+    Steel: 2000
+    Glass: 400
+    Silver: 200
+    Gold: 100
+
+- type: latheRecipe
+  id: BMMineSmallGeneratorKit
+  categories: [ MinePower ]
+  description: mine-fabricator-desc-small
+  result: BMMineSmallGeneratorKit
+  completetime: 6
+  materials:
+    Steel: 900
+    Glass: 200
+    Coal: 100
+
+- type: latheRecipe
+  id: BMMineConveyorKit
+  categories: [ MineGroundworks ]
+  description: mine-fabricator-desc-conveyor
+  result: BMMineConveyorKit
+  completetime: 4
+  materials:
+    Steel: 500
+    Glass: 100
+
+- type: latheRecipe
+  id: BMMineCanary
+  categories: [ MineSafety ]
+  description: mine-fabricator-desc-canary
+  result: BMMineCanary
+  completetime: 3
+  materials:
+    Steel: 300
+    Wood: 200
+    Glass: 100
+
+- type: latheRecipe
+  id: BMMinePickaxe
+  categories: [ MineExtraction ]
+  description: mine-fabricator-desc-pick
+  result: Pickaxe
+  completetime: 4
+  materials:
+    Steel: 500
+    Wood: 100
+
+- type: latheRecipe
+  id: BMMineShovel
+  categories: [ MineExtraction ]
+  description: mine-fabricator-desc-shovel
+  result: Shovel
+  completetime: 3
+  materials:
+    Steel: 300
+    Wood: 200
+
+- type: latheRecipe
+  id: BMMineLantern
+  categories: [ MinePower ]
+  description: mine-fabricator-desc-lantern
+  result: Lantern
+  completetime: 3
+  materials:
+    Steel: 200
+    Glass: 200
+
+- type: latheRecipe
+  id: BMMineHardhat
+  categories: [ MineSafety ]
+  description: mine-fabricator-desc-hardhat
+  result: ClothingHeadHatHardhatOrange
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 100
+
+- type: latheRecipe
+  id: BMMineOreBag
+  categories: [ MineExtraction ]
+  description: mine-fabricator-desc-bag
+  result: OreBag
+  completetime: 3
+  materials:
+    Wood: 300
+    Steel: 100
+
+- type: latheRecipe
+  id: BMMineTurretKit
+  categories: [ MineSafety ]
+  description: mine-fabricator-desc-turret
+  result: BMMineTurretKit
+  completetime: 8
+  materials:
+    Steel: 1200
+    Glass: 300
+    Silver: 200
+
+- type: latheRecipe
+  id: BMMineFoldingLampKit
+  categories: [ MinePower ]
+  description: mine-fabricator-desc-lamp
+  result: BMMineFoldingLampKit
+  completetime: 3
+  materials:
+    Steel: 300
+    Glass: 200
+    Silver: 100
+
+- type: latheRecipe
+  id: BMMineDrillKit
+  categories: [ MineExtraction ]
+  description: mine-fabricator-desc-drill
+  result: BMMineDrillKit
+  completetime: 30
+  materials:
+    Steel: 3000
+    Plasteel: 1000
+    Uranium: 500
+    Silver: 500
+    Gold: 300
+    Glass: 300
+    Plasma: 200
+
+- type: latheRecipe
+  id: BMMineGasMask
+  result: ClothingMaskGas
+  categories: [ MineSafety ]
+  description: mine-fabricator-desc-mask
+  completetime: 5
+  materials:
+    Steel: 200
+    Glass: 100
+    Coal: 200
+
+- type: latheRecipePack
+  id: BMMineWorkbench
+  recipes:
+  - BMMineGasMask
+  - BMMineSupportWoodKit
+  - BMMineSupportSteelKit
+  - BMMineGeoGeneratorKit
+  - BMMineSmallGeneratorKit
+  - BMMineConveyorKit
+  - BMMineCanary
+  - BMMineTurretKit
+  - BMMineFoldingLampKit
+  - BMMineDrillKit
+  - BMMinePickaxe
+  - BMMineShovel
+  - BMMineLantern
+  - BMMineHardhat
+  - BMMineOreBag
+
+- type: latheCategory
+  id: MineExtraction
+  name: mine-fabricator-extraction
+
+- type: latheCategory
+  id: MineGroundworks
+  name: mine-fabricator-groundworks
+
+- type: latheCategory
+  id: MinePower
+  name: mine-fabricator-power
+
+- type: latheCategory
+  id: MineSafety
+  name: mine-fabricator-safety
+
+- type: construction
+  parent: BaseFurniture
+  id: BMMineWorkbench
+  graph: BMMineWorkbench
+  targetNode: workbench
+  canRotate: false
+  conditions:
+  - !type:TileNotBlocked
+
+- type: constructionGraph
+  id: BMMineSupportWood
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: support
+      steps:
+      - material: WoodPlank
+        amount: 4
+        doAfter: 4
+  - node: support
+    entity: BMMineSupportWood
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: MaterialWoodPlank1
+        amount: 3
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Prying
+        doAfter: 4
+
+- type: constructionGraph
+  id: BMMineSupportSteel
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: support
+      steps:
+      - material: Steel
+        amount: 3
+        doAfter: 3
+      - material: MetalRod
+        amount: 2
+        doAfter: 3
+  - node: support
+    entity: BMMineSupportSteel
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 2
+      - !type:SpawnPrototype
+        prototype: PartRodMetal1
+        amount: 1
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Anchoring
+        doAfter: 3
+      - tool: Prying
+        doAfter: 4
+
+- type: constructionGraph
+  id: BMMineWorkbench
+  start: start
+  graph:
+  - node: start
+    edges:
+    - to: workbench
+      steps:
+      - material: Steel
+        amount: 5
+        doAfter: 3
+      - material: MetalRod
+        amount: 2
+        doAfter: 2
+  - node: workbench
+    entity: BMMineWorkbench
+    edges:
+    - to: start
+      completed:
+      - !type:SpawnPrototype
+        prototype: SheetSteel1
+        amount: 5
+      - !type:SpawnPrototype
+        prototype: PartRodMetal1
+        amount: 2
+      - !type:EmptyAllContainers {}
+      - !type:DeleteEntity {}
+      steps:
+      - tool: Anchoring
+        doAfter: 4
+
+- type: bmMineStage
+  id: BMMineStageDescent
+  name: mine-stage-descent
+  hint: mine-stage-descent-hint
+  order: 1
+  recipes:
+  - BMMinePickaxe
+  - BMMineShovel
+  - BMMineLantern
+  - BMMineHardhat
+  - BMMineOreBag
+
+- type: bmMineStage
+  id: BMMineStageRoof
+  name: mine-stage-roof
+  hint: mine-stage-roof-hint
+  order: 2
+  recipes:
+  - BMMineSupportWoodKit
+  - BMMineCanary
+  - BMMineGasMask
+  - BMMineFoldingLampKit
+
+- type: bmMineStage
+  id: BMMineStageSteam
+  name: mine-stage-steam
+  hint: mine-stage-steam-hint
+  order: 3
+  recipes:
+  - BMMineSmallGeneratorKit
+  - BMMineConveyorKit
+  - BMMineSupportSteelKit
+
+- type: bmMineStage
+  id: BMMineStageDefense
+  name: mine-stage-defense
+  hint: mine-stage-defense-hint
+  order: 4
+  recipes:
+  - BMMineTurretKit
+
+- type: bmMineStage
+  id: BMMineStageHeavy
+  name: mine-stage-heavy
+  hint: mine-stage-heavy-hint
+  order: 5
+  recipes:
+  - BMMineGeoGeneratorKit
+  - BMMineDrillKit

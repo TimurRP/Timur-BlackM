@@ -1,0 +1,5 @@
+
+- type: shader
+  id: BlackMHeliRotor
+  kind: source
+  path: "/Textures/_BlackM/Shaders/heli_rotor.swsl"

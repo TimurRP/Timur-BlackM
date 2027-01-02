@@ -427,17 +427,13 @@ public sealed partial class XenExperimentConsoleSystem : EntitySystem
         Entity<XenExperimentConsoleComponent> console,
         XenExperimentLevel level)
     {
-        switch (_random.Next(3))
+        switch (_random.Next(2))
         {
             case 0:
                 SpawnStationIncident(console, console.Comp.ElectricalDischarge);
                 ShowIncident(console, "xen-experiment-console-incident-sparks");
                 break;
             case 1:
-                SpawnStationIncident(console, console.Comp.RadiationEffect);
-                ShowIncident(console, "xen-experiment-console-incident-radiation");
-                break;
-            case 2:
                 var xenMobs = level is XenExperimentLevel.Dangerous or XenExperimentLevel.Cascade
                     ? console.Comp.DangerousXenMobs
                     : console.Comp.XenMobs;

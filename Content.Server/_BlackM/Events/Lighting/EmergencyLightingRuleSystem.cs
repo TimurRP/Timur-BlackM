@@ -73,7 +73,7 @@ public sealed partial class EmergencyLightingRuleSystem : StationEventSystem<Eme
         if (stationEvent.StartAnnouncement != null)
             ChatSystem.DispatchBlackMStationRuleAnnouncement(players, ent.Owner, Loc.GetString(stationEvent.StartAnnouncement), stationEvent.StartAnnouncementColor, completed: false);
 
-        Audio.PlayGlobal(stationEvent.StartAudio, players, true);
+        ChatSystem.PlayBlackMAnnouncementSound(stationEvent.StartAudio, players);
     }
 
     private bool IsAvailable(EntityUid station)

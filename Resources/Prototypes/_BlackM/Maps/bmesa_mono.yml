@@ -10,6 +10,38 @@
       stationProto: BlackMesaStation
       components:
         - type: NoSpace
+        - type: BMMineStation
+          autoPlaceEntrance: false
+          width: 80
+          height: 96
+          mobs:
+            - proto: MobHeadcrabBlackM
+              count: 4
+              minDepth: 0.55
+            - proto: MobBMAntlion
+              count: 3
+              minDepth: 0.5
+            - proto: MobBMAntlionXen
+              count: 2
+              minDepth: 0.7
+            - proto: MobBMAntlionAcid
+              count: 2
+              minDepth: 0.75
+            - proto: BMAntlionCocoon
+              count: 2
+              minDepth: 0.6
+              groupMin: 2
+              groupMax: 3
+            - proto: BMAntlionCocoonXen
+              count: 1
+              minDepth: 0.75
+              groupMin: 2
+              groupMax: 3
+            - proto: BMAntlionCocoonAcid
+              count: 1
+              minDepth: 0.85
+              groupMin: 2
+              groupMax: 3
         - type: ZenInterventionStation
         - type: StationNameSetup
           mapNameTemplate: 'Подземный Комплекс Черная Меза'
@@ -47,4 +79,3 @@
             Bartender: [ 1, 1 ]
             Janitor: [ 1, 2 ]
             Passenger: [ -1, -1 ]
-

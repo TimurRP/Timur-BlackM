@@ -136,7 +136,7 @@ public sealed partial class PowerGridCheckRule : StationEventSystem<PowerGridChe
         Timer.Spawn(3000,
             () =>
         {
-            Audio.PlayGlobal(rule.Comp.PowerOnSound, Filter.Broadcast(), true);
+            ChatSystem.PlayBlackMAnnouncementSound(rule.Comp.PowerOnSound, Filter.Broadcast()); // BlackM
         },
             rule.Comp.AnnounceCancelToken.Token);
     }

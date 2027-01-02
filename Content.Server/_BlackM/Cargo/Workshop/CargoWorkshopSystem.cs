@@ -5,6 +5,7 @@ using Content.Server.Cargo.Systems;
 using Content.Server.Power.Components;
 using Content.Server.Power.EntitySystems;
 using Content.Server.Stack;
+using Content.Shared.Hands.EntitySystems;
 using Content.Server.Station.Systems;
 using Content.Shared._BlackM.Cargo;
 using Content.Shared._BlackM.Cargo.Workshop;
@@ -38,6 +39,8 @@ public sealed partial class CargoWorkshopSystem : EntitySystem
     [Dependency] private StationSystem _station = default!;
     [Dependency] private CargoSystem _cargo = default!;
     [Dependency] private CargoLogisticsSystem _logistics = default!;
+    [Dependency] private SharedHandsSystem _hands = default!;
+    [Dependency] private SharedInteractionSystem _interaction = default!;
     [Dependency] private SharedContainerSystem _containers = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;

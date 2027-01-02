@@ -1,0 +1,135 @@
+- type: marking
+  id: BlackMBelly1
+  bodyPart: Overlay
+  groupWhitelist: [Human]
+  forcedColoring: true
+  canBeDisplaced: false
+  randomWeight: 0
+  sprites:
+  - sprite: _BlackM/Mobs/Customization/belly.rsi
+    state: blank
+
+- type: marking
+  id: BlackMBelly2
+  bodyPart: Overlay
+  groupWhitelist: [Human]
+  forcedColoring: true
+  canBeDisplaced: false
+  randomWeight: 0
+  sprites:
+  - sprite: _BlackM/Mobs/Customization/belly.rsi
+    state: blank
+
+- type: marking
+  id: BlackMBelly3
+  bodyPart: Overlay
+  groupWhitelist: [Human]
+  forcedColoring: true
+  canBeDisplaced: false
+  randomWeight: 0
+  sprites:
+  - sprite: _BlackM/Mobs/Customization/belly.rsi
+    state: blank
+
+- type: marking
+  id: BlackMBelly4
+  bodyPart: Overlay
+  groupWhitelist: [Human]
+  forcedColoring: true
+  canBeDisplaced: false
+  randomWeight: 0
+  sprites:
+  - sprite: _BlackM/Mobs/Customization/belly.rsi
+    state: blank
+
+- type: displacementData
+  id: BlackMBelly1
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-1
+
+- type: displacementData
+  id: BlackMBelly1Female
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-1-female
+
+- type: displacementData
+  id: BlackMBelly2
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-2
+
+- type: displacementData
+  id: BlackMBelly2Female
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-2-female
+
+- type: displacementData
+  id: BlackMBelly3
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-3
+
+- type: displacementData
+  id: BlackMBelly3Female
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-3-female
+
+- type: displacementData
+  id: BlackMBelly4
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-4
+
+- type: displacementData
+  id: BlackMBelly4Female
+  displacement:
+    sizeMaps:
+      32:
+        sprite: _BlackM/Mobs/Species/Human/belly_displacement.rsi
+        state: belly-4-female
+
+- type: bellySize
+  id: BellySmall
+  size: 1
+  marking: BlackMBelly1
+  displacement: BlackMBelly1
+  femaleJumpsuitDisplacement: BlackMBelly1Female
+
+- type: bellySize
+  id: BellyMedium
+  size: 2
+  marking: BlackMBelly2
+  displacement: BlackMBelly2
+  femaleJumpsuitDisplacement: BlackMBelly2Female
+
+- type: bellySize
+  id: BellyLarge
+  size: 3
+  marking: BlackMBelly3
+  displacement: BlackMBelly3
+  femaleJumpsuitDisplacement: BlackMBelly3Female
+
+- type: bellySize
+  id: BellyHuge
+  size: 4
+  marking: BlackMBelly4
+  displacement: BlackMBelly4
+  femaleJumpsuitDisplacement: BlackMBelly4Female

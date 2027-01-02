@@ -1,0 +1,85 @@
+<controls:FancyWindow xmlns="https://spacestation14.io"
+                      xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+                      Title="{Loc 'mine-fabricator-title'}" MinSize="740 460" SetSize="1180 750">
+    <BoxContainer Margin="12 8 12 10" Orientation="Vertical" VerticalExpand="True" SeparationOverride="8">
+        <BoxContainer Name="Header" SeparationOverride="10" MinHeight="38">
+            <Label Name="Summary" HorizontalExpand="True" VerticalAlignment="Center" ClipText="True"/>
+            <BoxContainer Name="PageButtons" SeparationOverride="5" VerticalAlignment="Center"/>
+        </BoxContainer>
+        <controls:Separator StyleClasses="LowDivider"/>
+        <TabContainer Name="Pages" TabsVisible="False" VerticalExpand="True" HorizontalExpand="True">
+            <BoxContainer Name="CatalogLayout" VerticalExpand="True" HorizontalExpand="True" SeparationOverride="12">
+                <BoxContainer Name="CatalogPane" MinWidth="315" Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True" SeparationOverride="6">
+                    <BoxContainer Name="SearchHost" SeparationOverride="5"/>
+                    <BoxContainer Name="FilterHost" SeparationOverride="5"/>
+                    <controls:Separator StyleClasses="LowDivider"/>
+                    <PanelContainer StyleClasses="PanelDeep" VerticalExpand="True" HorizontalExpand="True">
+                        <ScrollContainer Name="ListScroll" HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True" HorizontalExpand="True">
+                            <BoxContainer Name="Recipes" Margin="5" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5"/>
+                        </ScrollContainer>
+                        <Label Name="EmptyList" Visible="False" Margin="11 10"
+                               Text="{Loc 'mine-fabricator-empty-results'}" VerticalAlignment="Top" HorizontalAlignment="Center"/>
+                    </PanelContainer>
+                </BoxContainer>
+                <BoxContainer Name="DetailPane" MinWidth="344" Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True"
+                              SizeFlagsStretchRatio="1.18" SeparationOverride="7">
+                    <PanelContainer StyleClasses="PanelDeep" VerticalExpand="True" HorizontalExpand="True">
+                        <ScrollContainer Name="DetailScroll" HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True" HorizontalExpand="True">
+                            <BoxContainer Name="Details" Visible="False" Margin="11 9" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="10">
+                                <BoxContainer SeparationOverride="10">
+                                    <BoxContainer Name="PartIcon" SetSize="51 51" VerticalAlignment="Center"/>
+                                    <BoxContainer Orientation="Vertical" VerticalAlignment="Center" HorizontalExpand="True" SeparationOverride="3">
+                                        <RichTextLabel Name="PartName" HorizontalExpand="True"/>
+                                        <RichTextLabel Name="Metadata" HorizontalExpand="True"/>
+                                    </BoxContainer>
+                                </BoxContainer>
+                                <RichTextLabel Name="Effect" HorizontalExpand="True"/>
+                                <BoxContainer Orientation="Vertical" SeparationOverride="4">
+                                    <Label Name="MaterialTitle" Text="{Loc 'mine-fabricator-materials'}"/>
+                                    <BoxContainer Margin="6 1" SeparationOverride="7">
+                                        <Control HorizontalExpand="True"/>
+                                        <Label Name="NeedTitle" Text="{Loc 'mine-fabricator-need'}" SetWidth="76" Align="Right"/>
+                                        <Label Name="HaveTitle" Text="{Loc 'mine-fabricator-have'}" SetWidth="76" Align="Right"/>
+                                    </BoxContainer>
+                                    <BoxContainer Name="Costs" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="4"/>
+                                </BoxContainer>
+                            </BoxContainer>
+                        </ScrollContainer>
+                        <Label Name="EmptyDetails" Margin="11 10" Text="{Loc 'mine-fabricator-select'}" VerticalAlignment="Top" HorizontalAlignment="Left"/>
+                    </PanelContainer>
+                    <controls:Separator StyleClasses="LowDivider"/>
+                    <BoxContainer Margin="6 1 0 1" SeparationOverride="9">
+                        <BoxContainer Orientation="Vertical" HorizontalExpand="True" SeparationOverride="2" VerticalAlignment="Center">
+                            <Label Name="ActionCost" ClipText="True"/>
+                            <Label Name="ActionNote" ClipText="True"/>
+                        </BoxContainer>
+                        <SpinBox Name="Quantity" SetWidth="108" VerticalAlignment="Center"/>
+                        <Button Name="Print" MinHeight="43" MinWidth="125" StyleClasses="ButtonSquare" Text="{Loc 'mine-fabricator-print'}" Disabled="True" VerticalAlignment="Center"/>
+                    </BoxContainer>
+                </BoxContainer>
+            </BoxContainer>
+            <PanelContainer StyleClasses="PanelDeep" HorizontalExpand="True" VerticalExpand="True">
+                <ScrollContainer HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True" HorizontalExpand="True">
+                    <BoxContainer Name="StockRows" Margin="11 9" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5"/>
+                </ScrollContainer>
+            </PanelContainer>
+            <PanelContainer StyleClasses="PanelDeep" HorizontalExpand="True" VerticalExpand="True">
+                <ScrollContainer HScrollEnabled="False" ReserveScrollbarSpace="True" VerticalExpand="True" HorizontalExpand="True">
+                    <BoxContainer Margin="11 9" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5">
+                        <BoxContainer Name="Active" Visible="False" SeparationOverride="7">
+                            <BoxContainer Name="ActiveIcon" SetSize="38 38" VerticalAlignment="Center"/>
+                            <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalAlignment="Center">
+                                <RichTextLabel Name="ActiveName" HorizontalExpand="True"/>
+                                <Label Name="ActiveStatus" Text="{Loc 'mine-fabricator-producing'}"/>
+                            </BoxContainer>
+                            <Button Name="Abort" Text="{Loc 'mine-fabricator-stop'}" MinHeight="34" StyleClasses="ButtonSquare"
+                                    ToolTip="{Loc 'lathe-menu-delete-fabricating-tooltip'}" VerticalAlignment="Center"/>
+                        </BoxContainer>
+                        <Label Name="EmptyQueue" Text="{Loc 'mine-fabricator-queue-empty'}"/>
+                        <BoxContainer Name="QueueRows" Orientation="Vertical" HorizontalExpand="True" SeparationOverride="5"/>
+                    </BoxContainer>
+                </ScrollContainer>
+            </PanelContainer>
+        </TabContainer>
+    </BoxContainer>
+</controls:FancyWindow>

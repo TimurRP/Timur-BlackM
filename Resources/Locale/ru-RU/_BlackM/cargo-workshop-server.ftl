@@ -18,6 +18,7 @@ workshop-kind-packer = Упаковщик
 workshop-kind-sorter = Сортировщик
 workshop-kind-buffer = Накопитель
 workshop-insert-failed = Партия не принята: проверьте доступ, питание, свободное место и заказ.
+workshop-eject-clear-intake = Освободите руку или отойдите от входного конвейера, чтобы забрать партию.
 workshop-lift-required = Не найден доступный грузовой лифт для доставки.
 workshop-lot-consigned = [color=yellow]Собственность заказчика. Заказ №{ $number }. Не подходит для выпуска материалов комплекса.[/color]
 workshop-return-consigned = Вернуть сырьё заказчику

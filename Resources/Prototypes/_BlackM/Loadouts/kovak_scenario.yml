@@ -1,0 +1,7 @@
+- type: startingGear
+  id: KovakCanonicalOfficerGear
+  parent: SecurityOfficerGear
+  equipment:
+    head: ClothingHeadHelmetKovakSoldierSecurity
+    jumpsuit: ClothingUniformJumpsuitKovakSoldierSecurity
+    outerClothing: ClothingOuterArmorKovakSoldierSecurity
