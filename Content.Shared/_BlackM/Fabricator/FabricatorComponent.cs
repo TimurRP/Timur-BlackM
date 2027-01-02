@@ -69,9 +69,10 @@ public sealed class BlackMFabricatorMessage(BlackMFabricatorAction action, strin
 }
 
 [Serializable, NetSerializable]
-public sealed class BlackMFabricatorState(int resin, string? input, string? recipe) : BoundUserInterfaceState
+public sealed class BlackMFabricatorState(int resin, string? input, string? recipe, bool canonicalKovak = false) : BoundUserInterfaceState
 {
     public readonly int Resin = resin;
     public readonly string? Input = input;
     public readonly string? Recipe = recipe;
+    public readonly bool CanonicalKovak = canonicalKovak;
 }

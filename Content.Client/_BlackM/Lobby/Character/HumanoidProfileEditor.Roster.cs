@@ -1,3 +1,6 @@
+using System.Linq;
+using Content.Client._BlackM.Kovak;
+using Content.Shared._BlackM.Kovak;
 using Content.Shared.Roles;
 using Robust.Shared.Prototypes;
 
@@ -22,11 +25,15 @@ public sealed partial class HumanoidProfileEditor
 
     private IEnumerable<ProtoId<JobPrototype>> GetLobbyDepartmentRoles(DepartmentPrototype department)
     {
-        return department.ID switch
+        IEnumerable<ProtoId<JobPrototype>> roles = department.ID switch
         {
             "Civilian" => _prototypeManager.Index(ServiceDepartment).Roles,
             "Service" => [],
             _ => department.Roles
         };
+
+        return KovakLobbyView.IsCanonical(_entManager)
+            ? roles.Where(job => !KovakScenarioRoles.IsHiddenJob(job))
+            : roles;
     }
 }

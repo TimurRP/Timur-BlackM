@@ -1,4 +1,5 @@
 using Content.Server.Chat.Managers;
+using Content.Server._BlackM.Kovak;
 using Content.Server.GameTicking;
 using Content.Server.Voting;
 using Content.Server.Voting.Managers;
@@ -17,11 +18,15 @@ public sealed partial class StartingLootVoteSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IConfigurationManager _cfg = default!;
     [Dependency] private IChatManager _chat = default!;
+    [Dependency] private KovakScenarioSystem _kovak = default!;
 
     public bool Enabled { get; private set; }
 
     private bool _voteStarted;
     private IVoteHandle? _activeVote;
+
+    public bool VoteStarted => _voteStarted;
+    public bool VoteInProgress => _activeVote is { Finished: false };
 
     public override void Initialize()
     {
@@ -60,6 +65,9 @@ public sealed partial class StartingLootVoteSystem : EntitySystem
         var timeLeft = _ticker.BlackMStartingLootRoundStart - _timing.CurTime;
         var startAt = TimeSpan.FromSeconds(_cfg.GetCVar(BlackMCVars.StartingLootVoteStartSeconds));
         if (timeLeft <= TimeSpan.Zero || timeLeft > startAt)
+            return;
+
+        if (!_kovak.CanStartStartingLootVote())
             return;
 
         StartVote(timeLeft);

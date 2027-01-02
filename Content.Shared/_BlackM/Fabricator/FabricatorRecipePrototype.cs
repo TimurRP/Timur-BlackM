@@ -11,19 +11,26 @@ public sealed partial class BlackMFabricatorRecipePrototype : IPrototype
     [DataField] public int BuildSeconds = 15;
     [DataField] public bool EmptyFirearm;
     [DataField] public EntProtoId? Input;
+    [DataField] public EntProtoId? CanonicalInput;
+    [DataField] public List<EntProtoId> InputAlternatives = new();
     [DataField] public List<EntProtoId> Compatible = new();
     [DataField] public LocId? Name;
 
-    public bool Accepts(string id)
+    public EntProtoId? ResolveInput(bool canonicalKovak) => canonicalKovak ? CanonicalInput ?? Input : Input;
+
+    private bool IsInput(string? id, bool canonicalKovak) => id != null &&
+        (ResolveInput(canonicalKovak)?.Id == id || InputAlternatives.Contains(new EntProtoId(id)));
+
+    public bool Accepts(string id, bool canonicalKovak = false)
     {
-        return Input?.Id == id || Compatible.Contains(new EntProtoId(id));
+        return IsInput(id, canonicalKovak) || Compatible.Contains(new EntProtoId(id));
     }
 
-    public bool CanCraftWith(string? id)
+    public bool CanCraftWith(string? id, bool canonicalKovak = false)
     {
-        if (Input is { } required)
-            return required.Id == id;
+        if (ResolveInput(canonicalKovak) != null)
+            return IsInput(id, canonicalKovak);
 
-        return id == null || Compatible.Count == 0 || Accepts(id);
+        return id == null || Compatible.Count == 0 || Accepts(id, canonicalKovak);
     }
 }

@@ -145,17 +145,13 @@ ui-options-header-text-chat = Чат
 ui-options-header-text-other = Прочий ввод текста
 
 ui-options-hotkey-keymap = Использовать клавиши QWERTY (США)
-# // BlackM // Start
 ui-options-hotkey-toggle-walk = Переключать ходьбу и бег вместо удержания
-# // BlackM // End
 
 ui-options-function-move-up = Двигаться вверх
 ui-options-function-move-left = Двигаться налево
 ui-options-function-move-down = Двигаться вниз
 ui-options-function-move-right = Двигаться направо
-# // BlackM // Start
 ui-options-function-walk = Ходьба / бег
-# // BlackM // End
 ui-options-function-toggle-knockdown = Переключить ползание
 
 ui-options-function-camera-rotate-left = Повернуть налево

@@ -135,6 +135,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<float> GunCameraStrength =
         CVarDef.Create("blackm.gun_camera_strength", 0.6f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    public static readonly CVarDef<bool> SpentCasingCleanupEnabled =
+        CVarDef.Create("blackm.spent_casing_cleanup_enabled", true, CVar.SERVERONLY);
+
     public static readonly CVarDef<bool> ShotEffectsEnabled =
         CVarDef.Create("blackm.shot_effects_enabled", true, CVar.CLIENTONLY | CVar.ARCHIVE);
 

@@ -1,3 +1,5 @@
+using Content.Client._BlackM.Kovak;
+using Content.Client.Message;
 using Content.Client._BlackM.Lobby.Terminal;
 using System.Linq;
 using System.Numerics;
@@ -17,6 +19,13 @@ public sealed partial class HumanoidProfileEditor
 
     private readonly Dictionary<string, BoxContainer> _jobCategories;
 
+    public void RefreshKovakScenario()
+    {
+        RefreshJobs();
+        if (Profile != null)
+            SpriteView.LoadPreview(Profile, showClothes: ShowClothes.Pressed);
+    }
+
     private void UpdateJobPriorities()
     {
         foreach (var (jobId, prioritySelector) in _jobPriorities)
@@ -24,11 +33,14 @@ public sealed partial class HumanoidProfileEditor
             var priority = Profile?.JobPriorities.GetValueOrDefault(jobId, JobPriority.Never) ?? JobPriority.Never;
             prioritySelector.Select((int)priority);
         }
+
+        KovakEditorPreferenceWarning.Visible = KovakLobbyView.HasUnavailablePreference(_entManager, Profile);
     }
 
     public void RefreshJobs()
     {
         JobList.RemoveAllChildren();
+        KovakEditorPreferenceWarning.SetMarkup("[color=yellow]" + Loc.GetString("blackm-kovak-profile-preferences-unavailable") + "[/color]");
         _jobCategories.Clear();
         _jobPriorities.Clear();
         var firstCategory = true;

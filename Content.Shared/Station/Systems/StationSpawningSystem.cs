@@ -382,7 +382,7 @@ public sealed partial class StationSpawningSystem : EntitySystem
 
         if (prototype?.StartingGear != null)
         {
-            var startingGear = ProtoMan.Index<StartingGearPrototype>(prototype.StartingGear);
+            var startingGear = ResolveKovakStartingGear(job, station, prototype.StartingGear.Value); // BlackM
             EquipStartingGear(entity.Value, startingGear, raiseEvent: false);
         }
 

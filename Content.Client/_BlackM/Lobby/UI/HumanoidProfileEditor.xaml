@@ -162,6 +162,7 @@
                 </BoxContainer>
                 <BoxContainer Orientation="Vertical">
                     <OptionButton Name="PreferenceUnavailableButton" />
+                    <RichTextLabel Name="KovakEditorPreferenceWarning" Visible="False" MaxWidth="420" Margin="6 4 6 4" HorizontalAlignment="Left" />
                     <ScrollContainer VerticalExpand="True">
                         <BoxContainer Name="JobList" Orientation="Vertical" />
                     </ScrollContainer>
