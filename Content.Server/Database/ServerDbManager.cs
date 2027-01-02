@@ -26,7 +26,7 @@ using MSLogLevel = Microsoft.Extensions.Logging.LogLevel;
 
 namespace Content.Server.Database
 {
-    public interface IServerDbManager : Content.Server._BlackM.CustomHair.ICustomHairStore // BlackM
+    public interface IServerDbManager : Content.Server._BlackM.CustomHair.ICustomHairStore, Content.Server._BlackM.Belly.IBellyAccessStore // BlackM
     {
         void Init();
 

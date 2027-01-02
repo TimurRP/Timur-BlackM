@@ -48,6 +48,10 @@
     enum.HumanoidVisualLayers.Special:
       limit: 0
       required: false
+    enum.HumanoidVisualLayers.Overlay: # BlackM
+      limit: 1
+      required: false
+      weight: 0
 
 - type: entity
   parent: BaseSpeciesAppearance

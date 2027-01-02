@@ -45,15 +45,18 @@ public sealed class HairEditorLauncher : BoxContainer
             MouseFilter = MouseFilterMode.Ignore,
             SeparationOverride = 6,
         };
-        content.AddChild(new TextureRect
+        var shine = new SponsorShine();
+        var icon = new SponsorGlowIcon(shine, _open)
         {
             TexturePath = "/Textures/_BlackM/Interface/Icons/lobby-boosty.svg.png",
             SetSize = new Vector2(34, 44),
             CanShrink = true,
             Stretch = TextureRect.StretchMode.KeepAspectCentered,
             MouseFilter = MouseFilterMode.Ignore,
-        });
+        };
+        content.AddChild(icon);
         content.AddChild(_caption);
+        _open.AddChild(shine);
         _open.AddChild(content);
         _normal.AddStyleClass(StyleNano.StyleClassButtonTerminalBlackM);
         _normal.Text = Loc.GetString("custom-hair-use-standard");
