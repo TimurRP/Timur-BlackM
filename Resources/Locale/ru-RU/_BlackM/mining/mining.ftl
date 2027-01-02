@@ -1,4 +1,5 @@
 bm-mine-map-name = Шахта
+stack-bm-mine-conveyor-kit = секции шахтной ленты
 bm-mine-verb-down = Спуститься
 bm-mine-verb-up = Подняться
 bm-mine-verb-send-cargo = Отправить груз
