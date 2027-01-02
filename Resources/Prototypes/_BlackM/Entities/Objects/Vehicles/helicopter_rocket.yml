@@ -1,0 +1,33 @@
+- type: entity
+  id: BlackMHelicopterRocket
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Objects/Weapons/Guns/Projectiles/projectiles2.rsi
+    noRot: false
+    drawdepth: Overdoors
+    layers:
+    - state: frag
+  - type: Physics
+    bodyType: Dynamic
+    bodyStatus: InAir
+    fixedRotation: true
+    linearDamping: 0
+    angularDamping: 0
+  - type: TileFrictionModifier
+    modifier: 0
+  - type: Fixtures
+    fixtures:
+      projectile:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.1
+        hard: false
+        density: 1
+  - type: PointLight
+    radius: 3.5
+    color: orange
+    energy: 0.8
+    netsync: false
+  - type: TimedDespawn
+    lifetime: 6

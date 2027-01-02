@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Discord @sweekyl",
+    "size": {
+        "x": 96,
+        "y": 96
+    },
+    "states": [
+        {
+            "name": "pilot_l"
+        },
+        {
+            "name": "pilot_r"
+        },
+        {
+            "name": "bench_l"
+        },
+        {
+            "name": "bench_c"
+        },
+        {
+            "name": "bench_r"
+        }
+    ]
+}

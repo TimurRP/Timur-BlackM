@@ -1,0 +1,24 @@
+- files: ["rotor_loop.ogg", "rotor_flight_loop.ogg", "cabin_loop.ogg"]
+  license: "CC0-1.0"
+  copyright: "Rmutt, UH-1 helicopter.wav (2012); selected excerpts, mono conversion, EQ, loop crossfades and level adjustment. Cabin is a filtered exterior recording."
+  source: "https://freesound.org/people/Rmutt/sounds/156906/"
+
+- files: ["rotor_start.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "OroborosNZ on freesound.org, UH-1 Huey Iroquois Helicopter (2012); excerpted, time-compressed, EQ, fades and mono conversion."
+  source: "https://freesound.org/people/OroborosNZ/sounds/157722/"
+
+- files: ["rotor_stop.ogg"]
+  license: "CC-BY-4.0"
+  copyright: "Paul368, Explorer Helicopter. Engine Ignition Start, Idle and Engine Shutdown.wav (2017); excerpted, time-compressed, EQ, fades and mono conversion."
+  source: "https://freesound.org/people/Paul368/sounds/410603/"
+
+- files: ["door_wind.ogg"]
+  license: "CC0-1.0"
+  copyright: "Joseph Sardin, LaSonotheque, 2 helicopters, landing and takeoff #2 (sound 2735); excerpted, filtered for rotor wash, loop crossfade, mono conversion and level adjustment."
+  source: "https://lasonotheque.org/2-helicopteres-atterrissage-et-decollage-2-s2735.html"
+
+- files: ["jump_buzzer.ogg", "emergency_alarm.ogg"]
+  license: "Custom"
+  copyright: "Abiotic Factor audio; original rights holders. Local user-supplied export, edited; distribution permission not verified."
+  source: "Abiotic Factor WAV export (user-supplied)"
