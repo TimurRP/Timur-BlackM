@@ -89,6 +89,9 @@ public sealed partial class RadioSystem : SharedRadioSystem
             // BlackM // End
             ("message", content));
 
+        if (!escapeMarkup && FormattedMessage.TryFromMarkup(radioText, out var formatted)) // BlackM
+            radioText = formatted.ToString();
+
         // most radios are relayed to chat, so lets parse the chat message beforehand
         var chat = new ChatMessage(
             ChatChannel.Radio,

@@ -26,6 +26,8 @@ public sealed class WorkshopRequestMessage(WorkshopCommand command, string id = 
 [Serializable, NetSerializable]
 public sealed class WorkshopItemEntry
 {
+    public string BatchId = "";
+    public bool Reserved;
     public string Id = "";
     public string ProtoId = "";
     public string Name = "";

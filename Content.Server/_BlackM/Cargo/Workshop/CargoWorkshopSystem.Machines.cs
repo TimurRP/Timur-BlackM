@@ -378,19 +378,26 @@ public sealed partial class CargoWorkshopSystem
         SetStatus(ent, "workshop-status-working");
     }
 
-    private void Eject(Entity<CargoWorkshopMachineComponent> ent, bool output)
+    private void Eject(Entity<CargoWorkshopMachineComponent> ent, EntityUid actor, bool output, string batchId)
     {
-        if (!output && _jobs.ContainsKey(ent))
+        if (!_interaction.CanAccess(actor, ent.Owner) || !_interaction.InRangeUnobstructed(actor, ent.Owner))
             return;
+
         var container = output ? Output(ent) : Input(ent);
-        var item = container.ContainedEntities.FirstOrDefault();
-        if (item == EntityUid.Invalid)
+        _jobs.TryGetValue(ent, out var job);
+        var item = container.ContainedEntities.FirstOrDefault(uid =>
+            (batchId.Length == 0 || GetNetEntity(uid).ToString() == batchId) &&
+            (output || job?.Inputs.ContainsKey(uid) != true));
+        if (item == EntityUid.Invalid || _hands.TryPickupAnyHand(actor, item))
             return;
-        var at = Port(ent, new Vector2(output ? -0.8f : 0.8f, 0));
-        if (!FreePort(ent, at) || !_containers.Remove(item, container))
+
+        var at = Transform(actor).Coordinates;
+        if (TryGetFeeder(ent, out var feeder) && _transform.InRange(at, Transform(feeder).Coordinates, 1f))
+        {
+            _popup.PopupEntity(Loc.GetString("workshop-eject-clear-intake"), ent, actor);
             return;
-        _transform.SetCoordinates(item, at);
-        _transform.AttachToGridOrMap(item);
-        _stack.TryMergeToContacts(item);
+        }
+        if (_containers.Remove(item, container, destination: at))
+            _stack.TryMergeToContacts(item);
     }
 }
