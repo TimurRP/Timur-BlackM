@@ -1,0 +1,132 @@
+bm-mine-map-name = Шахта
+bm-mine-verb-down = Спуститься
+bm-mine-verb-up = Подняться
+bm-mine-verb-send-cargo = Отправить груз
+bm-mine-no-mine = Шахта недоступна.
+bm-mine-cage-busy = Клеть в пути, дождитесь её возвращения.
+bm-mine-cage-full = Клеть заполнена.
+bm-mine-cargo-empty = На платформе ничего нет. Положите на неё ящик, предметы или тело.
+bm-mine-cargo-loading = Клеть уже загружается.
+bm-mine-cargo-sent = Груз отправлен: { $count } шт.
+bm-mine-kit-no-room = Недостаточно места для установки.
+bm-mine-kit-need-geyser = Устанавливается только на паровой гейзер.
+bm-mine-kit-geyser-busy = На гейзер можно установить только геотермальный генератор.
+bm-mine-kit-resin = Пол покрыт смолой, сначала очистите его.
+bm-mine-kit-broken = Не удалось собрать комплект. Подробности в логе сервера.
+
+bm-gen-verb-on = Включить
+bm-gen-verb-off = Выключить
+bm-gen-full = Топка заполнена.
+bm-gen-no-geyser = Под генератором нет гейзера.
+bm-gen-geyser-dry = Гейзер иссяк.
+bm-gen-no-fuel = Нет топлива. Добавьте уголь или доски.
+
+bm-steam-verb-conveyor-forward = Лента: вперёд
+bm-steam-verb-conveyor-reverse = Лента: назад
+bm-steam-verb-conveyor-off = Лента: стоп
+bm-steam-verb-deconstruct = Разобрать
+
+bm-drill-fuel-full = Топка бура заполнена.
+bm-drill-no-fuel = В топке бура нет угля.
+bm-drill-seated = Вы управляете буром. Действие Двигатель запускает мотор, действие Бур включает режущую головку. WASD для движения, Режим руля включает танковое управление.
+bm-drill-head-on = Режущая головка запущена.
+bm-drill-head-off = Режущая головка остановлена.
+bm-drill-head-no-engine = Сначала запустите двигатель.
+bm-drill-examine-fuel = Уголь в топке: [color=orange]{ $percent }%[/color].
+bm-drill-storage-full = Бункер бура заполнен.
+
+bm-antlion-drag-start = Муравьиный лев утаскивает тело в колонию!
+bm-antlion-drag-drop = Тело оставлено у ядра колонии.
+
+reagent-name-bm-antlion-ichor = гемолимфа муравьиного льва
+reagent-desc-bm-antlion-ichor = Густая жидкость янтарного цвета.
+reagent-name-bm-antlion-xen-ichor = гемолимфа ксенового муравья
+reagent-desc-bm-antlion-xen-ichor = Густая жидкость, слабо светится голубым.
+reagent-name-bm-antlion-acid-ichor = гемолимфа плевуна
+reagent-desc-bm-antlion-acid-ichor = Едкая шипящая жидкость.
+
+bm-collapse-gas-light = Пыль раздражает горло.
+bm-collapse-gas-heavy = Вы задыхаетесь от газа!
+
+mine-fabricator-title = Шахтный фабрикатор
+mine-fabricator-recipes = Чертежи
+mine-fabricator-stock = Склад
+mine-fabricator-queue = Очередь: { $count }
+mine-fabricator-extraction = Добыча
+mine-fabricator-groundworks = Крепь и ленты
+mine-fabricator-power = Энергия и свет
+mine-fabricator-safety = Защита
+mine-fabricator-other = Прочее
+mine-fabricator-material = Материал
+mine-fabricator-need = Нужно
+mine-fabricator-have = Есть
+mine-fabricator-unit = { $name }, { $unit }
+mine-fabricator-quantity = { NATURALFIXED($count, 2) }
+mine-fabricator-print = Собрать
+mine-fabricator-print-time = Собрать за { NATURALFIXED($seconds, 1) } с
+mine-fabricator-stop = Остановить
+mine-fabricator-running = Собирается: { $item }
+mine-fabricator-batch = { $name } x{ $count }
+mine-fabricator-queue-empty = Очередь пуста.
+mine-fabricator-materials = Материалы
+mine-fabricator-search = Поиск
+mine-fabricator-all-branches = Все категории
+mine-fabricator-filter-all = Все
+mine-fabricator-filter-ready = Можно собрать
+mine-fabricator-filter-missing = Не хватает материалов
+mine-fabricator-ready-count = Доступно: { $ready } из { $total }
+mine-fabricator-summary-stage = { $summary }. Этап: { $stage }
+mine-fabricator-empty-results = Ничего не найдено.
+mine-fabricator-select = Выберите чертёж.
+mine-fabricator-duration = { NATURALFIXED($seconds, 1) } с
+mine-fabricator-enter-amount = Количество
+mine-fabricator-producing = Собирается
+mine-fabricator-metadata = { $stage }, { $branch }
+
+mine-fabricator-stage-title = Этап { $number }: { $name }
+mine-fabricator-stage-other = Без этапа
+mine-fabricator-stage-ready = Готово: { $ready } из { $total }
+mine-fabricator-stage-current = Текущий этап.
+
+mine-stage-descent = Первый спуск
+mine-stage-descent-hint = Кирка, фонарь и каска. Базовое снаряжение для работы в шахте.
+mine-stage-roof = Крепь и безопасность
+mine-stage-roof-hint = Крепь защищает от обвалов, канарейка предупреждает о них, противогаз спасает от газа.
+mine-stage-steam = Пар и ленты
+mine-stage-steam-hint = Генератор питает оборудование, лента перевозит руду, стальная крепь держит длинные проходы.
+mine-stage-defense = Оборона
+mine-stage-defense-hint = Турели защищают шахту от муравьёв. Ставьте их на пути ходов колонии.
+mine-stage-heavy = Тяжёлая техника
+mine-stage-heavy-hint = Геотермальный генератор и угольный бур.
+
+mine-fabricator-desc-wood = Держит свод на небольшом участке. Муравьи могут её разрушить.
+mine-fabricator-desc-steel = Держит свод на большом участке. Прочнее деревянной.
+mine-fabricator-desc-geo = Устанавливается на паровой гейзер. Питает оборудование без топлива.
+mine-fabricator-desc-small = Питает ближайшее оборудование. Работает на угле и досках.
+mine-fabricator-desc-conveyor = Перевозит руду. Работает от пара.
+mine-fabricator-desc-canary = Предупреждает об обвале. Чем ближе обвал, тем чаще кричит.
+mine-fabricator-desc-pick = Разбивает рудные жилы и каменные стены.
+mine-fabricator-desc-shovel = Копает мягкий грунт и разгребает завалы.
+mine-fabricator-desc-lantern = Ручной фонарь на батарее.
+mine-fabricator-desc-hardhat = Защищает голову и освещает путь.
+mine-fabricator-desc-bag = Автоматически собирает руду.
+mine-fabricator-desc-turret = Автоматически стреляет по муравьям. Работает от пара.
+mine-fabricator-desc-lamp = Переносной прожектор. Быстро устанавливается.
+mine-fabricator-desc-drill = Прокапывает проход шириной в три клетки и собирает руду в бункер. Работает на угле.
+mine-fabricator-desc-mask = Защищает от газа и пыли.
+
+mine-fabricator-name-bmminesupportwoodkit = Деревянная крепь
+mine-fabricator-name-bmminesupportsteelkit = Стальная крепь
+mine-fabricator-name-bmminegeogeneratorkit = Геотермальный генератор
+mine-fabricator-name-bmminesmallgeneratorkit = Малый генератор
+mine-fabricator-name-bmmineconveyorkit = Конвейерная лента
+mine-fabricator-name-bmminecanary = Канарейка
+mine-fabricator-name-bmminepickaxe = Кирка
+mine-fabricator-name-bmmineshovel = Лопата
+mine-fabricator-name-bmminelantern = Фонарь
+mine-fabricator-name-bmminehardhat = Каска
+mine-fabricator-name-bmmineorebag = Сумка для руды
+mine-fabricator-name-bmmineturretkit = Турель
+mine-fabricator-name-bmminefoldinglampkit = Прожектор
+mine-fabricator-name-bmminedrillkit = Угольный бур
+mine-fabricator-name-bmminegasmask = Противогаз
