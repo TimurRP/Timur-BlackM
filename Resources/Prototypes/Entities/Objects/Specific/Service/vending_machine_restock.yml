@@ -123,6 +123,7 @@
     - RoboDrobeInventory
     - SciDrobeInventory
     - SecDrobeInventory
+    - KovakCanonicalDrobeInventory # BlackM
     - ViroDrobeInventory
     - WinterDrobeInventory
     - CuraDrobeInventory

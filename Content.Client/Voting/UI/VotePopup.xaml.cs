@@ -53,6 +53,8 @@ namespace Content.Client.Voting.UI
                 var i1 = i;
                 button.OnPressed += _ => _voteManager.SendCastVote(vote.Id, i1);
             }
+
+            ConfigureKovakOptionsLayout(vote); // BlackM
         }
 
         public void UpdateData()

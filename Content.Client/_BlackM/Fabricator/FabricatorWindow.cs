@@ -27,7 +27,7 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
     private enum Category : byte { Modules, Exchanges, Ammo, Weapons }
     private enum Availability : byte { Working, MissingItem, Incompatible, MissingResin, Ready }
 
-    private sealed record RecipeTile(Category Category, ContainerButton Button, RichTextLabel State);
+    private sealed record RecipeTile(Category Category, ContainerButton Button, RichTextLabel State, TextureRect? RequiredInputIcon);
 
     private readonly GridContainer _grid = new()
     {
@@ -133,7 +133,7 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
                      .OrderBy(r => r.ResinCost)
                      .ThenBy(r => r.ID, StringComparer.Ordinal))
         {
-            var category = recipe.EmptyFirearm ? Category.Weapons : recipe.Input != null
+            var category = recipe.EmptyFirearm ? Category.Weapons : recipe.ResolveInput(_state.CanonicalKovak) != null
                 ? Category.Exchanges
                 : _prototypes.Index(recipe.Output).HasComp<BlackMFabricatorUpgradeComponent>(_components)
                     ? Category.Modules
@@ -263,10 +263,13 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         var cost = LabelText(recipe.ResinCost.ToString(), "Cost", false, emphasis: true);
         cost.FontColorOverride = BlackMFabricatorStyle.Accent;
         var miniFormula = Row(3, Ui.Image(14, Resin), cost);
-        if (recipe.Input is { } input)
+        TextureRect? requiredInputIcon = null;
+        if (recipe.ResolveInput(_state.CanonicalKovak) is { } input)
         {
             miniFormula.AddChild(Symbol("+"));
-            miniFormula.AddChild(Ui.Image(17, input.Id));
+            requiredInputIcon = Ui.Image(17, input.Id);
+            requiredInputIcon.Name = "RecipeInputIcon";
+            miniFormula.AddChild(requiredInputIcon);
         }
         miniFormula.AddChild(Symbol("→"));
         miniFormula.AddChild(Ui.Image(23, recipe.Output.Id));
@@ -277,7 +280,7 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         contents.AddChild(state);
         button.AddChild(contents);
         button.OnPressed += _ => Select(recipe);
-        _recipes.Add(recipe, new RecipeTile(category, button, state));
+        _recipes.Add(recipe, new RecipeTile(category, button, state, requiredInputIcon));
         _grid.AddChild(button);
     }
 
@@ -387,7 +390,7 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         _category = category;
         _selected = _remembered.GetValueOrDefault(category) ??
             _recipes.Keys.FirstOrDefault(recipe => _recipes[recipe].Category == category &&
-                _state.Input is { } input && recipe.Accepts(input)) ??
+                _state.Input is { } input && recipe.Accepts(input, _state.CanonicalKovak)) ??
             _recipes.Keys.FirstOrDefault(recipe => _recipes[recipe].Category == category);
         ShowRecipe();
     }
@@ -405,8 +408,11 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
 
     public void Refresh(BlackMFabricatorState state)
     {
+        var modeChanged = state.CanonicalKovak != _state.CanonicalKovak;
         var changed = state.Input != _state.Input;
         _state = state;
+        if (modeChanged)
+            RefreshRequiredInputIcons();
         _amount.Text = Loc.GetString("blackm-fabricator-count", ("amount", state.Resin));
         var loaded = state.Input is { } id ? _prototypes.Index<EntityPrototype>(id).Name : Loc.GetString("blackm-fabricator-empty");
         _input.SetMessage(loaded, BlackMFabricatorStyle.Secondary);
@@ -424,9 +430,9 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
             return;
         }
 
-        if (changed && state.Input is { } inserted && _selected?.Accepts(inserted) != true)
+        if (changed && state.Input is { } inserted && _selected?.Accepts(inserted, _state.CanonicalKovak) != true)
         {
-            var matching = _recipes.Keys.Where(r => r.Accepts(inserted)).OrderBy(r => _recipes[r].Category != _category)
+            var matching = _recipes.Keys.Where(r => r.Accepts(inserted, _state.CanonicalKovak)).OrderBy(r => _recipes[r].Category != _category)
                 .ThenBy(r => _recipes[r].Category).FirstOrDefault();
             if (matching != null)
             {
@@ -436,6 +442,20 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         }
 
         ShowRecipe();
+    }
+
+    private void RefreshRequiredInputIcons()
+    {
+        foreach (var (recipe, tile) in _recipes)
+        {
+            if (tile.RequiredInputIcon == null || recipe.ResolveInput(_state.CanonicalKovak) is not { } input)
+                continue;
+
+            tile.RequiredInputIcon.Texture = Ui.Icon(input.Id);
+            tile.Button.ToolTip = _state.CanonicalKovak && recipe.ResolveInput(false) != input
+                ? DisplayName(recipe) + "\n" + _prototypes.Index(input).Name
+                : DisplayName(recipe);
+        }
     }
 
     private void ShowRecipe()
@@ -449,13 +469,13 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
 
         foreach (var (entry, tile) in _recipes)
         {
-            var match = entry.CanCraftWith(_state.Input);
+            var match = entry.CanCraftWith(_state.Input, _state.CanonicalKovak);
             var shortage = Math.Max(0, entry.ResinCost - _state.Resin);
             tile.Button.Visible = tile.Category == _category;
             tile.Button.Pressed = entry == _selected;
             tile.Button.Disabled = busy;
             var state = !match
-                ? Loc.GetString(entry.Input != null ? "blackm-fabricator-tile-item" : "blackm-fabricator-tile-incompatible")
+                ? Loc.GetString(entry.ResolveInput(_state.CanonicalKovak) != null ? "blackm-fabricator-tile-item" : "blackm-fabricator-tile-incompatible")
                 : shortage > 0 ? Loc.GetString("blackm-fabricator-tile-short", ("amount", shortage))
                 : Loc.GetString("blackm-fabricator-ready");
             tile.State.SetMessage(state, match && shortage == 0 ? BlackMFabricatorStyle.Ready : BlackMFabricatorStyle.Secondary);
@@ -480,13 +500,14 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         });
 
         _orderType.Text += " · " + Loc.GetString("blackm-fabricator-build-time", ("seconds", recipe.BuildSeconds));
-        var accepted = recipe.CanCraftWith(_state.Input);
+        var accepted = recipe.CanCraftWith(_state.Input, _state.CanonicalKovak);
         var affordable = _state.Resin >= recipe.ResinCost;
         _flowResinText.SetMessage(Loc.GetString("blackm-fabricator-flow-resin", ("amount", recipe.ResinCost)),
             affordable ? BlackMFabricatorStyle.Accent : BlackMFabricatorStyle.Warning);
-        var requiresEquipment = recipe.Input is { };
+        var requiredInput = recipe.ResolveInput(_state.CanonicalKovak);
+        var requiresEquipment = requiredInput != null;
         _flowInput.Visible = _flowPlus.Visible = requiresEquipment;
-        if (recipe.Input is { } input)
+        if (requiredInput is { } input)
         {
             var equipment = _prototypes.Index(input).Name;
             _flowInputIcon.Texture = Ui.Icon(input.Id);
@@ -496,19 +517,19 @@ public sealed partial class BlackMFabricatorWindow : FancyWindow
         }
 
         var hint = recipe.EmptyFirearm ? Loc.GetString("blackm-fabricator-empty-firearm")
-            : recipe.Input == null ? output.Description : Loc.GetString("blackm-fabricator-confirm");
+            : !requiresEquipment ? output.Description : Loc.GetString("blackm-fabricator-confirm");
         _orderHint.SetMessage(hint, BlackMFabricatorStyle.Secondary);
-        _orderHint.ToolTip = recipe.Input == null && recipe.Compatible.Count != 0
+        _orderHint.ToolTip = !requiresEquipment && recipe.Compatible.Count != 0
             ? hint + "\n" + Loc.GetString("blackm-fabricator-target", ("items",
                 string.Join(", ", recipe.Compatible.Select(id => _prototypes.Index(id).Name))))
             : hint;
         _orderHint.Visible = !string.IsNullOrWhiteSpace(hint);
         _build.Disabled = busy || !accepted || !affordable;
         _build.Text = busy ? Loc.GetString("blackm-fabricator-progress")
-            : Loc.GetString(recipe.Input == null ? "blackm-fabricator-craft" : "blackm-fabricator-exchange",
+            : Loc.GetString(!requiresEquipment ? "blackm-fabricator-craft" : "blackm-fabricator-exchange",
                 ("amount", recipe.ResinCost));
         var availability = busy ? Availability.Working
-            : !accepted && recipe.Input != null ? Availability.MissingItem
+            : !accepted && requiresEquipment ? Availability.MissingItem
             : !accepted ? Availability.Incompatible
             : !affordable ? Availability.MissingResin
             : Availability.Ready;

@@ -5,9 +5,11 @@
   output: BlackMKovakKevlarPlate
   compatible:
   - ClothingOuterArmorKovakSoldier
+  - ClothingOuterArmorKovakSoldierSecurity
   - ClothingOuterArmorKovakWarden
   - BlackMKovakHeavyVest
   - ClothingOuterArmorKovakChief
+  - ClothingOuterArmorKovakChiefSecurity
   - ClothingArmorHecuUnit
   - ClothingArmorHecuHigh
   - ClothingOuterArmorBlackOps
@@ -42,6 +44,7 @@
   name: blackm-fab-recipe-heavy-vest
   resinCost: 6
   input: ClothingOuterArmorKovakSoldier
+  canonicalInput: ClothingOuterArmorKovakSoldierSecurity
   output: BlackMKovakHeavyVest
 
 - type: blackMFabricatorRecipe
@@ -49,6 +52,7 @@
   name: blackm-fab-recipe-heavy-helmet
   resinCost: 3
   input: ClothingHeadHelmetKovakSoldier
+  canonicalInput: ClothingHeadHelmetKovakSoldierSecurity
   output: BlackMKovakHeavyHelmet
 
 - type: blackMFabricatorRecipe

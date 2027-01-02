@@ -1,0 +1,12 @@
+- type: vendingMachineInventory
+  id: KovakCanonicalDrobeInventory
+  categories:
+  - name: vending-machine-category-equipment
+    icon: { entity: ClothingHeadHelmetKovakSoldierSecurity }
+    startingInventory:
+      ClothingUniformJumpsuitKovakSoldierSecurity: 6
+      ClothingOuterArmorKovakSoldierSecurity: 6
+      ClothingShoesKovakSoldier: 10
+      ClothingHeadHelmetKovakSoldierSecurity: 6
+      ClothingHandsGlovesColorBlack: 6
+      ClothingMaskGasSecurity: 4

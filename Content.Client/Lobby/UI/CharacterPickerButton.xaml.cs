@@ -44,7 +44,7 @@ public sealed partial class CharacterPickerButton : ContainerButton
         var highPriorityJob = profile.JobPriorities.SingleOrDefault(p => p.Value == JobPriority.High).Key;
         if (highPriorityJob != default)
         {
-            var jobName = prototypeManager.Index(highPriorityJob).LocalizedName;
+            var jobName = View.IsKovakPreviewJobUnavailable(highPriorityJob) ? Loc.GetString("blackm-kovak-profile-job-unavailable") : prototypeManager.Index(highPriorityJob).LocalizedName; // BlackM
             description = $"{description}\n{jobName}";
         }
 

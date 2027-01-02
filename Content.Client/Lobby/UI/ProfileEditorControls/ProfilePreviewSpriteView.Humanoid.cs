@@ -77,7 +77,7 @@ public sealed partial class ProfilePreviewSpriteView
     /// </summary>
     private JobPrototype GetPreferredJob(HumanoidCharacterProfile profile)
     {
-        var highPriorityJob = profile.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High).Key;
+        var highPriorityJob = profile.JobPriorities.FirstOrDefault(p => p.Value == JobPriority.High && !IsKovakPreviewJobUnavailable(p.Key)).Key; // BlackM
         // ReSharper disable once NullCoalescingConditionIsAlwaysNotNullAccordingToAPIContract (what is resharper smoking?)
         return _prototypeManager.Index<JobPrototype>(highPriorityJob.Id ?? GameTicker.FallbackOverflowJob);
     }
@@ -159,7 +159,7 @@ public sealed partial class ProfilePreviewSpriteView
             }
         }
 
-        if (!_prototypeManager.Resolve(job.StartingGear, out var gear))
+        if (!_prototypeManager.Resolve(ResolveKovakPreviewGear(job), out var gear)) // BlackM
             return;
 
         foreach (var slot in slots)

@@ -8,6 +8,7 @@
                    HorizontalAlignment="Center" VerticalAlignment="Center" Margin="8"
                    Text="{Loc 'lobby-character-preview-panel-unloaded-preferences-label'}" />
         </terminal:LobbyCharacterCard>
+        <RichTextLabel Name="KovakPreferenceWarning" Visible="False" MaxWidth="166" Margin="8 2 8 2" HorizontalAlignment="Left" />
         <Button Name="CharacterSetup" Text="{Loc 'lobby-character-preview-panel-character-setup-button'}"
                 StyleClasses="ButtonTerminalBlackM" MinHeight="29" HorizontalAlignment="Center" Disabled="True" />
     </BoxContainer>
