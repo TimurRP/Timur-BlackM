@@ -1,0 +1,15 @@
+- type: entity
+  abstract: true
+  id: BlackMBaseHunger
+  components:
+  - type: SatiationSpeedModifier
+    satiations:
+      Hunger:
+        thresholds:
+          Peckish: 0.5
+          Starving: 0.5
+          Dead: 0.5
+      Thirst:
+        thresholds:
+          Parched: 0.75
+  - type: Starvation
