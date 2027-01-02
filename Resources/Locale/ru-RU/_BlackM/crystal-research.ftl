@@ -1,4 +1,4 @@
-﻿ent-MachineZenCrystalChamber = камера исследований зен-кристаллов
+ent-MachineZenCrystalChamber = камера исследований зен-кристаллов
     .desc = Камера для контролируемого воздействия и выращивания зен-кристаллов.
 ent-ZenCrystalChamberMachineCircuitboard = камера исследований зен-кристаллов (машинная плата)
     .desc = Печатная плата камеры исследований зен-кристаллов.
@@ -114,4 +114,5 @@ zen-research-supply-silver = Серебро, 30 слитков
 zen-research-supply-plasma = Плазма, 30 листов
 zen-research-supply-uranium = Уран, 30 листов
 zen-research-supply-cloth = Ткань, 30 кусков
+zen-research-supply-rift-disruptor = Резонансный дестабилизатор
 guide-entry-zen-crystal-research = Исследование зен-кристаллов

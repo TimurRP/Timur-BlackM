@@ -20,5 +20,5 @@
 
 - files: ["jump_buzzer.ogg", "emergency_alarm.ogg"]
   license: "Custom"
-  copyright: "Abiotic Factor audio; original rights holders. Local user-supplied export, edited; distribution permission not verified."
-  source: "Abiotic Factor WAV export (user-supplied)"
+  copyright: "Abiotic Factor audio; original rights holders. Local user-supplied WAV export, edited; distribution permission not verified."
+  source: "NA"

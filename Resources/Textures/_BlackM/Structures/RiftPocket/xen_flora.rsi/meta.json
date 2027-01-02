@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Adapted for BlackM Rift Hotspot. Recolored, cropped, composited and edited from these local Resources/Textures sources. _BlackM/Structures/Decoration/hl_map_xen_flora.rsi (cougher, CC-BY-SA-3.0): Marmio64, Half-Life: Episode 13. Frames extracted from https://github.com/Marmio64/halflife-episode13/blob/54b1c6952ab0891319ebcd219c3738a8a9c8dec4/hl13/icons/obj/xenflora.dmi | Structures/Decoration/crystal.rsi (medium4, small3, medium2, small1, medium0, CC-BY-SA-4.0): by vladimir.s | Objects/Decoration/Flora/flora_rockssolid.rsi (rocksolid01, rocksolid02, rocksolid03, CC-BY-SA-3.0): Taken from tgstation at commit https://github.com/tgstation/tgstation/commit/74bda160b97739cb9159dd19fe0800a5526735c0 | Decals/Flora/flora_rocks.rsi (rock06, rock04, CC-BY-SA-3.0): Taken from tgstation at commits https://github.com/tgstation/tgstation/commit/79296e902cbdf2352c9303e4769ea39bf3b34e58, https://github.com/tgstation/tgstation/commit/74bda160b97739cb9159dd19fe0800a5526735c0 | Decals/Flora/flora_bushes.rsi (bushd4, bushf1, bushj1, bushd3, CC-BY-SA-3.0): Taken from tgstation at commits https://github.com/tgstation/tgstation/commit/729d858807905263adab8b5a331c1d8a04982dd3, https://github.com/tgstation/tgstation/commit/79296e902cbdf2352c9303e4769ea39bf3b34e58 | Structures/Specific/Anomalies/flora_anom.rsi (anom, bulb, CC0-1.0): Created by TheShuEd (github) for ss14 | Fluids/puddle.rsi (splat0, splatb, CC-BY-SA-3.0): Made by Alekshhh and modified by potato1234x on github | Tiles/Planet/lava.rsi (full, CC-BY-SA-3.0): Taken from https://github.com/tgstation/tgstation/tree/f116442e34fe3e941a1df474bb57bb410dd177a3/icons/turf and modified | Objects/Specific/Hydroponics/chanterelle.rsi (harvest, CC-BY-SA-3.0): Taken from https://github.com/vgstation-coders/vgstation13/commit/1dbcf389b0ec6b2c51b002df5fef8dd1519f8068, inhands by mubururu_ (github) | Objects/Specific/Hydroponics/fly_amanita.rsi (harvest, CC-BY-SA-3.0): Taken from https://github.com/tgstation/tgstation/commit/40d89d11ea4a5cb81d61dc1018b46f4e7d32c62a, inhands by mubururu_ (github), produce created by Chaoticaa (GitHub), Growth stages, harvest, and dead modified by Chaoticaa (GitHub), inhands modified by Prole0 (GitHub) | Objects/Specific/Hydroponics/towercap.rsi (harvest, CC-BY-SA-3.0): Taken from https://github.com/vgstation-coders/vgstation13/commit/1dbcf389b0ec6b2c51b002df5fef8dd1519f8068, inhands by mubururu_ (github) | Objects/Specific/Hydroponics/galaxythistle.rsi (harvest, CC-BY-SA-3.0): Taken from https://github.com/tgstation/tgstation/commit/40d89d11ea4a5cb81d61dc1018b46f4e7d32c62a, inhands by mubururu_ (github) | Objects/Specific/Hydroponics/death_nettle.rsi (stage-3, CC-BY-SA-3.0): Taken from tgstation at https://github.com/tgstation/tgstation/commit/40d89d11ea4a5cb81d61dc1018b46f4e7d32c62a | Decals/dirty.rsi (remains, CC-BY-SA-3.0): tgstation at 606005645d3a14c4439e5ce14785650121b22678, dirtheavy-mono made by github user @Flareguy, dirtlight/heavy-vertical/horizontal-slats made by SeaWyrm | Mobs/Aliens/Asteroid/goliath.rsi (goliath_tentacle_wiggle, CC-BY-SA-3.0): Taken from Paradise at https://github.com/ParadiseSS13/Paradise/blob/5a68c5f6d3b60ee82c06e0287d1eb8108d2e1fe2/icons/mob/lavaland/lavaland_monsters.dmi",
+  "size": {
+    "x": 32,
+    "y": 32
+  },
+  "states": [
+    {
+      "name": "shard0"
+    },
+    {
+      "name": "shard0_glow"
+    },
+    {
+      "name": "shard1"
+    },
+    {
+      "name": "shard1_glow"
+    },
+    {
+      "name": "coral"
+    },
+    {
+      "name": "coral_glow"
+    },
+    {
+      "name": "grass0"
+    },
+    {
+      "name": "grass1"
+    },
+    {
+      "name": "grass2"
+    },
+    {
+      "name": "bulb"
+    },
+    {
+      "name": "bulb_glow"
+    },
+    {
+      "name": "pebbles"
+    },
+    {
+      "name": "boulder0"
+    },
+    {
+      "name": "boulder1"
+    },
+    {
+      "name": "boulder2"
+    },
+    {
+      "name": "mushroom0"
+    },
+    {
+      "name": "mushroom0_glow"
+    },
+    {
+      "name": "mushroom1"
+    },
+    {
+      "name": "mushroom1_glow"
+    },
+    {
+      "name": "mushroom2"
+    },
+    {
+      "name": "mushroom2_glow"
+    },
+    {
+      "name": "tendril0"
+    },
+    {
+      "name": "tendril0_glow"
+    },
+    {
+      "name": "tendril1"
+    },
+    {
+      "name": "tendril1_glow"
+    },
+    {
+      "name": "puddle0"
+    },
+    {
+      "name": "puddle0_glow"
+    },
+    {
+      "name": "puddle1"
+    },
+    {
+      "name": "puddle1_glow"
+    },
+    {
+      "name": "fissure0"
+    },
+    {
+      "name": "fissure0_glow"
+    },
+    {
+      "name": "fissure1"
+    },
+    {
+      "name": "fissure1_glow"
+    },
+    {
+      "name": "vcrystal0"
+    },
+    {
+      "name": "vcrystal0_glow"
+    },
+    {
+      "name": "vcrystal1"
+    },
+    {
+      "name": "vcrystal1_glow"
+    },
+    {
+      "name": "amber2"
+    },
+    {
+      "name": "amber2_glow"
+    },
+    {
+      "name": "eggs"
+    },
+    {
+      "name": "eggs_glow"
+    },
+    {
+      "name": "bones"
+    },
+    {
+      "name": "anemone0"
+    },
+    {
+      "name": "anemone0_glow"
+    },
+    {
+      "name": "anemone1"
+    },
+    {
+      "name": "anemone1_glow"
+    }
+  ]
+}

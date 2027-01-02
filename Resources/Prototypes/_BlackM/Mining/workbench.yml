@@ -181,7 +181,7 @@
 
 - type: stack
   id: BMMineConveyorKit
-  name: секции шахтной ленты
+  name: stack-bm-mine-conveyor-kit
   icon: { sprite: _BlackM/Structures/Mining/kit_conveyor.rsi, state: icon }
   spawn: BMMineConveyorKit1
   maxCount: 16

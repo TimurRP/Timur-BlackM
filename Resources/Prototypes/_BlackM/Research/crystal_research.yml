@@ -152,3 +152,11 @@
   product: MaterialCloth
   cost: 2500
   stock: 6
+
+- type: zenResearchSupply
+  id: ZenSupplyRiftDisruptor
+  category: Armory
+  name: zen-research-supply-rift-disruptor
+  product: RiftDisruptorBlackM
+  cost: 2500
+  stock: 3

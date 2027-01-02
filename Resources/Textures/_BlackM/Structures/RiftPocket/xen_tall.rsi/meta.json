@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-4.0",
+  "copyright": "Adapted for BlackM Rift Hotspot. Recolored, cropped, composited and edited from these local Resources/Textures sources. _BlackM/Objects/Zen/crystal.rsi (crystal_zen, CC-BY-SA-3.0): Taken from tgstation and edited by The Seeker for TimurRP | _BlackM/Structures/Mining/geyser.rsi (dry, CC-BY-SA-3.0): @sweekyl discord | _BlackM/Mobs/antlion_xen_cocoon.rsi (idle, CC-BY-SA-3.0): @sweekyl discord | Structures/Decoration/crystal.rsi (big1, small4, CC-BY-SA-4.0): by vladimir.s | Objects/Decoration/Flora/flora_stalagmite.rsi (grey_stalagmite2, grey_stalagmite1, grey_stalagmite5, CC-BY-SA-3.0): Taken from TGMC at commit https://github.com/tgstation/TerraGov-Marine-Corps/commit/4bf5d1aafbcbbb7bd2a7d0f52ef87f28e2bbb384, grey ones recolored by rosieposieeee (github) | Decals/Flora/flora_bushes.rsi (bushd3, CC-BY-SA-3.0): Taken from tgstation at commits https://github.com/tgstation/tgstation/commit/729d858807905263adab8b5a331c1d8a04982dd3, https://github.com/tgstation/tgstation/commit/79296e902cbdf2352c9303e4769ea39bf3b34e58 | _BlackM/Structures/Decoration/hl_map_desert_yuccas.rsi (joshua_1, CC-BY-SA-3.0): CM-SS13 development team. Frames extracted from https://github.com/cmss13-devs/cmss13/blob/dd8f07ea105d5cd0d3297ea556678cda6caf4657/icons/obj/structures/props/natural/vegetation/joshuatree.dmi | _Lavaland/Objects/Decoration/Flora/ashtree.rsi (ashtree04, CC-BY-SA-3.0): Made by @nyaxe (Discord) | Structures/Specific/xeno_building.rsi (frenzytower, CC-BY-SA-3.0): https://github.com/tgstation/TerraGov-Marine-Corps/blob/167684df96d25557864152709913e9c6f870564f/icons/Xeno/1x1building.dmi | Structures/Specific/Anomalies/flora_anom.rsi (anom, bulb, CC0-1.0): Created by TheShuEd (github) for ss14 | Mobs/Aliens/Asteroid/goliath.rsi (goliath_tentacle_wiggle, CC-BY-SA-3.0): Taken from Paradise at https://github.com/ParadiseSS13/Paradise/blob/5a68c5f6d3b60ee82c06e0287d1eb8108d2e1fe2/icons/mob/lavaland/lavaland_monsters.dmi",
+  "size": {
+    "x": 32,
+    "y": 64
+  },
+  "states": [
+    {
+      "name": "stalk"
+    },
+    {
+      "name": "stalk_glow"
+    },
+    {
+      "name": "pod"
+    },
+    {
+      "name": "pod_glow"
+    },
+    {
+      "name": "lamptree"
+    },
+    {
+      "name": "lamptree_glow"
+    },
+    {
+      "name": "tentacle"
+    },
+    {
+      "name": "tentacle_glow"
+    }
+  ]
+}

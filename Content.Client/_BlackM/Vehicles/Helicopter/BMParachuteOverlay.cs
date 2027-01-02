@@ -11,7 +11,7 @@ namespace Content.Client._BlackM.Vehicles.Helicopter;
 
 public sealed partial class BMParachuteOverlay : Overlay
 {
-    private const string CanopyPath = "/Textures/_BlackM/Effects/parachute.rsi/canopy.png";
+    private const string CanopyPath = "/Textures/_BlackM/Effects/parachute.rsi";
     private const float PixelsPerMeter = 32f;
     private const float HarnessPixels = 2f;
     private const float ShoulderOffset = 0.2f;
@@ -38,8 +38,11 @@ public sealed partial class BMParachuteOverlay : Overlay
         _xform = _entMan.System<SharedTransformSystem>();
         _sprites = _entMan.System<SpriteSystem>();
 
-        if (_resources.TryGetResource<TextureResource>(CanopyPath, out var res))
-            _canopy = res.Texture;
+        if (_resources.TryGetResource<RSIResource>(CanopyPath, out var res) &&
+            res.RSI.TryGetState("canopy", out var canopy))
+        {
+            _canopy = canopy.Frame0;
+        }
 
         ZIndex = (int) Content.Shared.DrawDepth.DrawDepth.Overdoors;
     }

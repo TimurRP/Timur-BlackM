@@ -53,7 +53,7 @@
     energy: 1.4
     color: "#ffd9a0"
   - type: NavMapBeacon
-    defaultText: Шахта
+    defaultText: bm-mine-map-name
     color: "#d9a441"
   - type: BMMineEntrance
     down: true
@@ -278,7 +278,6 @@
   - type: Icon
     sprite: Structures/Walls/stone-dirt.rsi
     state: full
-    color: "#6b6560"
   - type: IconSmooth
     key: stone
     states:

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "license": "CC-BY-SA-4.0",
-  "copyright": "by ko4erga (discord)",
+  "copyright": "by ko4erga (discord); fill-6.png by RedBookcase (GitHub), CC-BY-SA-3.0.",
   "size": {
     "x": 32,
     "y": 32
@@ -27,6 +27,9 @@
     },
     {
       "name": "fill-5"
+    },
+    {
+      "name": "fill-6"
     }
   ]
 }
