@@ -1,0 +1,55 @@
+- type: entity
+  parent: BaseWallmountMetallic
+  id: BlackMAnnouncementSpeaker
+  name: громкоговоритель оповещения
+  description: Настенный динамик системы оповещения. Через него звучат все объявления комплекса.
+  suffix: BlackM
+  components:
+  - type: Sprite
+    sprite: _BlackM/Structures/Wallmounts/announcement_speaker.rsi
+    layers:
+    - state: base
+    - state: horn
+      map: ["horn"]
+    - state: active
+      map: ["active"]
+      shader: unshaded
+      visible: false
+  - type: AnnouncementSpeaker
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: audioPreset
+  id: BlackMAnnouncementSpeaker
+  density: 0.6
+  diffusion: 0.55
+  gain: 0.5
+  gainHf: 0.42
+  gainLf: 0.22
+  decayTime: 1.9
+  decayHfRatio: 0.45
+  decayLfRatio: 0.5
+  reflectionsGain: 1.1
+  reflectionsDelay: 0.012
+  reflectionsPan: 0,0,0
+  lateReverbGain: 1.4
+  lateReverbDelay: 0.03
+  lateReverbPan: 0,0,0
+  echoTime: 0.14
+  echoDepth: 0.32
+  modulationTime: 0.22
+  modulationDepth: 0.12
+  airAbsorptionGainHf: 0.994
+  hfReference: 3200
+  lfReference: 350
+  roomRolloffFactor: 0
+  decayHfLimit: 1

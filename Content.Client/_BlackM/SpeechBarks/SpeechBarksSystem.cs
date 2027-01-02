@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Client._BlackM.Acoustics;
 using Content.Shared._BlackM.CCVar;
 using Content.Shared._BlackM.SpeechBarks;
 using Robust.Client.Audio;
@@ -25,6 +26,7 @@ public sealed partial class SpeechBarksSystem : EntitySystem
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private RoomAcousticsSystem _acoustics = default!;
 
     private const float BaseVolume = -6f;
     private const float WhisperVolume = -6f;
@@ -203,18 +205,25 @@ public sealed partial class SpeechBarksSystem : EntitySystem
         if (whisper)
             volume += WhisperVolume;
 
+        var local = source != null && source == _player.LocalEntity;
+        if (source is { } speakerUid && !local)
+            volume += _acoustics.GetVoiceMuffle(speakerUid);
+
         var audioParams = AudioParams.Default
             .WithPitchScale(pitch)
             .WithVolume(volume)
             .WithLoop(false)
             .WithMaxDistance(whisper ? WhisperHearingDistance : NormalHearingDistance);
 
-        var played = source == null || source == _player.LocalEntity
+        var played = source == null || local
             ? _audio.PlayGlobal(sound, session, audioParams)
             : _audio.PlayEntity(sound, session, source.Value, audioParams);
 
         if (played is not { } result)
             return;
+
+        if (local)
+            _acoustics.AttachGlobal(result.Entity);
 
         playback.Audio = result.Entity;
         playback.EndsAt = now + TimeSpan.FromSeconds(length);

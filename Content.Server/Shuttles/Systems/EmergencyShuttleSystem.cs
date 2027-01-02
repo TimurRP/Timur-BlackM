@@ -366,7 +366,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
                 playDefaultSound: false);
 
             // TODO: Need filter extensions or something don't blame me.
-            _audio.PlayGlobal(stationShuttleComp.FailureAudio, Filter.Broadcast(), true);
+            _chatSystem.PlayBlackMAnnouncementSound(stationShuttleComp.FailureAudio, Filter.Broadcast()); // BlackM
             return;
         }
 
@@ -425,7 +425,7 @@ public sealed partial class EmergencyShuttleSystem : SharedEmergencyShuttleSyste
             : stationShuttleComp.DockedAudio;
 
         // TODO: Need filter extensions or something don't blame me.
-        _audio.PlayGlobal(audioFile, Filter.Broadcast(), true);
+        _chatSystem.PlayBlackMAnnouncementSound(audioFile, Filter.Broadcast()); // BlackM
     }
 
     private void OnStationInit(EntityUid uid, StationCentcommComponent component, MapInitEvent args)

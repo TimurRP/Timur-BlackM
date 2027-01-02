@@ -265,7 +265,6 @@ public sealed partial class EngineeringBreakdownRule : StationEventSystem<Engine
             filter.RemoveWhere(s => s.AttachedEntity is not { } mob || !_breakdown.IsActiveEngineer(mob));
 
         _chat.DispatchBlackMFormattedAnnouncement(filter, message, Loc.GetString(comp.Sender), color, eventRule, eventCompleted);
-        if (sound != null)
-            Audio.PlayGlobal(sound, filter, true);
+        _chat.PlayBlackMAnnouncementSound(sound, filter);
     }
 }

@@ -40,6 +40,8 @@ public sealed partial class BlackMTab : Control
             BlackMCVars.MusicRadioVolume,
             SliderVolumeMusicRadio);
         musicRadioVolume.ImmediateValueChanged += value => _cfg.SetCVar(BlackMCVars.MusicRadioVolume, value);
+        Control.AddOptionCheckBox(BlackMCVars.EchoEnabled, EchoCheckBox);
+        Control.AddOptionCheckBox(BlackMCVars.EchoStrongPreset, EchoStrongCheckBox);
 
         Control.AddOptionCheckBox(BlackMCVars.DefaultAtmosphereShaderEnabled, DefaultAtmosphereShaderCheckBox);
         Control.AddOptionPercentSlider(BlackMCVars.AtmosphereShaderStrength, AtmosphereStrengthSlider)
