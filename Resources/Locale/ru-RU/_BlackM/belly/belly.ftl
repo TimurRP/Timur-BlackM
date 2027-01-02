@@ -6,7 +6,7 @@ marking-BlackMBelly3 = Живот: большой
 marking-BlackMBelly4 = Живот: огромный
 
 belly-picker-title = Телосложение
-belly-picker-beta = бета
+belly-picker-beta = (Временно только для спонсоров)
 blackm-sponsor-section-title = Для спонсоров
 belly-picker-none = Обычное
 belly-picker-BellySmall = Небольшой
