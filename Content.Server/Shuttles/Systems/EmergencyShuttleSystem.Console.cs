@@ -308,7 +308,7 @@ public sealed partial class EmergencyShuttleSystem
                 playSound: false, colorOverride: DangerColor);
 
         if (!CheckForLaunch(component))
-            _audio.PlayGlobal(AnnounceStartSound, Filter.Broadcast(), recordReplay: true);
+            _chatSystem.PlayBlackMAnnouncementSound(AnnounceStartSound, Filter.Broadcast()); // BlackM
 
         UpdateAllEmergencyConsoles();
     }
@@ -412,7 +412,7 @@ public sealed partial class EmergencyShuttleSystem
             playSound: false,
             colorOverride: DangerColor);
 
-        _audio.PlayGlobal(AnnounceStartSound, Filter.Broadcast(), recordReplay: true);
+        _chatSystem.PlayBlackMAnnouncementSound(AnnounceStartSound, Filter.Broadcast()); // BlackM
     }
 
     public bool DelayEmergencyRoundEnd()

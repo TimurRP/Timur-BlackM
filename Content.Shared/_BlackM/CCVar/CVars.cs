@@ -11,6 +11,9 @@ public sealed class BlackMCVars
     public static readonly CVarDef<bool> AnnounceCrewArrivals =
         CVarDef.Create("blackm.announce_crew_arrivals", false, CVar.SERVERONLY);
 
+    public static readonly CVarDef<bool> AnnouncementSpeakers =
+        CVarDef.Create("blackm.announcement_speakers", true, CVar.SERVERONLY | CVar.ARCHIVE);
+
     public static readonly CVarDef<int> GhostRespawnDelay =
         CVarDef.Create("blackm.ghost_respawn_delay", 600, CVar.SERVERONLY);
 

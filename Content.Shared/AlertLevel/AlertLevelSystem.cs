@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Shared._BlackM.Announcement; // BlackM
 using Content.Shared.Chat;
 using Content.Shared.CCVar;
 using Content.Shared.Station.Systems;
@@ -19,6 +20,7 @@ public sealed partial class AlertLevelSystem : EntitySystem
     [Dependency] private SharedAudioSystem _audio = default!;
     [Dependency] private SharedChatSystem _chat = default!;
     [Dependency] private StationSystem _station = default!;
+    [Dependency] private SharedAnnouncementSpeakerSystem _announcementSpeaker = default!; // BlackM
 
     // Absolute worst case fallbacks.
     private static string _fallbackAlertName = "generic-unknown-title";
@@ -175,7 +177,7 @@ public sealed partial class AlertLevelSystem : EntitySystem
             if (prototype.Sound != null)
             {
                 var filter = _station.GetInOwningStation(station);
-                _audio.PlayGlobal(prototype.Sound, filter, true);
+                _announcementSpeaker.PlayAnnouncement(prototype.Sound, filter); // BlackM
             }
             else
             {

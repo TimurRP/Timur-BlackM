@@ -25,7 +25,7 @@ public sealed partial class ChatSystem
         DispatchBlackMAnnouncement(Filter.Broadcast(), message, wrappedMessage, default, sender, colorOverride, signature, publicJournal: true); // BlackM
         if (playSound)
         {
-            _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, Filter.Broadcast(), true, AudioParams.Default.WithVolume(-2f));
+            PlayBlackMAnnouncementSound(announcementSound ?? DefaultAnnouncementSound, Filter.Broadcast(), AudioParams.Default.WithVolume(-2f)); // BlackM
         }
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Global station announcement from {sender}: {message}");
     }
@@ -47,7 +47,7 @@ public sealed partial class ChatSystem
         DispatchBlackMAnnouncement(filter, message, wrappedMessage, source ?? default, sender, colorOverride, signature); // BlackM
         if (playSound)
         {
-            _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
+            PlayBlackMAnnouncementSound(announcementSound ?? DefaultAnnouncementSound, filter, AudioParams.Default.WithVolume(-2f)); // BlackM
         }
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Station Announcement from {sender}: {message}");
     }
@@ -81,7 +81,7 @@ public sealed partial class ChatSystem
 
         if (playDefaultSound)
         {
-            _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
+            PlayBlackMAnnouncementSound(announcementSound ?? DefaultAnnouncementSound, filter, AudioParams.Default.WithVolume(-2f)); // BlackM
         }
 
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Station Announcement on {station} from {sender}: {message}");
