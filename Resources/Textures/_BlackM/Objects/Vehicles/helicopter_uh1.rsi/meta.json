@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "license": "CC-BY-SA-3.0",
+  "copyright": "Discord @sweekyl",
+    "size": {
+        "x": 128,
+        "y": 576
+    },
+    "states": [
+        {
+            "name": "body"
+        },
+        {
+            "name": "shadow_hull"
+        },
+        {
+            "name": "shadow_hull_soft"
+        },
+        {
+            "name": "tail_rotor"
+        },
+        {
+            "name": "light_nav_left"
+        },
+        {
+            "name": "light_nav_right"
+        },
+        {
+            "name": "light_beacon"
+        },
+        {
+            "name": "light_strobe"
+        }
+    ]
+}

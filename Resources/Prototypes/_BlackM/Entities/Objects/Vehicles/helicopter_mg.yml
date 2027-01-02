@@ -1,0 +1,39 @@
+
+- type: entity
+  parent: BulletRifle
+  id: BlackMHeliMGBullet
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: false
+    sprite: _BlackM/Objects/Weapons/helicopter_tracer.rsi
+    layers:
+    - state: bullet
+      shader: unshaded
+  - type: Shot
+    smoke: false
+    projectileSmoke: false
+    light: false
+  - type: Projectile
+    damage:
+      types:
+        Piercing: 18
+  - type: TimedDespawn
+    lifetime: 2
+
+- type: entity
+  parent: BlackMHeliMGBullet
+  id: BlackMHeliMGTracer
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: false
+    sprite: _BlackM/Objects/Weapons/helicopter_tracer.rsi
+    layers:
+    - state: tracer
+      shader: unshaded
+  - type: PointLight
+    radius: 1.2
+    energy: 1.5
+    color: "#ffb347"
+    netsync: false
